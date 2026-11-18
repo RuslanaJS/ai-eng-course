@@ -16,7 +16,7 @@ with a local qwen2.5:3b (Ollama). Part of the AI Engineering course project, see
 
 ## Rules of the repo
 
-- **Language.** Everything in the repo (code, comments, docstrings, error strings, prompts, changelog, docs) is English. Chat with the user is Ukrainian; the gitignored `WORKING_NOTES.md` may be Ukrainian.
+- **Language.** Everything in the repo (code, comments, docstrings, error strings, prompts, changelog, docs) is English. Exceptions in Ukrainian: the project plan `PROJECT_PLAN.md` and the homework plans `HWn_PLAN.md`. Chat with the user is Ukrainian; the gitignored `WORKING_NOTES.md` may be Ukrainian.
 - **A record is one apartment.** Area, rooms and floor are single numbers; price per m2 is a `{min, max}` range of the whole development (the apartment's own price is hidden on the source site); there is no total price and no building-level field. `floor` is stored as written in the source (`Parter` = 0, `1 piętro` = 1), nothing is converted.
 - **Do not invent.** A field that the text does not state is `null` (`not_stated` for enums). Never derive a price by multiplication.
 - **Two labeled sets.** `data/golden` (dev) is used to find errors and write prompt rules; `data/golden_test` (held-out) is only for measuring. Do not tune on the test set; if you did look at it, say so in `prompts/CHANGELOG.md`.
