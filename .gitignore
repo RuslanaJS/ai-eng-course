@@ -28,3 +28,7 @@ WORKING_NOTES.md
 .DS_Store
 .idea/
 .vscode/
+
+# HW3 agent: reports written by save_report and ad-hoc traces of `make ask-agent` (eval traces are committed)
+reports/
+evals/runs/agent_traces/ask-*.json

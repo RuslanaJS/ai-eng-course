@@ -1,0 +1,60 @@
+"""The connection to the model: one request to the Anthropic Messages API with tools, one Reply back.
+
+Who uses it: agent/cli.py creates Claude(); agent_loop.run_agent() calls Claude.chat() once per step.
+Tests use a fake object with the same chat() method instead, so they need no key and no network.
+"""
+
+from dataclasses import dataclass
+
+import anthropic
+from dotenv import load_dotenv
+
+MODEL = "claude-haiku-4-5"  # 5.5 rejects a non-default temperature, and we run at 0
+PRICE = {"claude-haiku-4-5": (1.0, 5.0)}  # USD per million input and output tokens
+MAX_TOKENS = 1500  # output tokens per model call
+
+
+def usd(model, tokens_in, tokens_out):
+    """The cost of one call in USD from its token counts (0 for a model without a price)."""
+    price_in, price_out = PRICE.get(model, (0.0, 0.0))
+    return (tokens_in * price_in + tokens_out * price_out) / 1e6
+
+
+@dataclass
+class Reply:
+    """One answer of the model: its content blocks (text and tool calls), why it stopped, and tokens."""
+
+    blocks: list  # content blocks as plain dicts, exactly what goes back into `messages`
+    stop_reason: str  # "end_turn" = finished, "tool_use" = wants tools, "max_tokens" = cut off
+    tokens_in: int = 0
+    tokens_out: int = 0
+
+    @property
+    def text(self):
+        """All text blocks joined: the answer, or the model's note before its tool calls."""
+        return "\n".join(b["text"] for b in self.blocks if b["type"] == "text").strip()
+
+    @property
+    def calls(self):
+        """The tool calls of this reply: blocks {type: tool_use, id, name, input}."""
+        return [b for b in self.blocks if b["type"] == "tool_use"]
+
+
+class Claude:
+    """A thin wrapper over the Anthropic SDK. The SDK itself retries 429/5xx of the API with backoff."""
+
+    def __init__(self, model=MODEL, client=None, timeout=60.0, max_retries=3):
+        """Reads ANTHROPIC_API_KEY from .env. `client` lets tests pass a fake SDK client."""
+        load_dotenv()
+        self.model = model
+        self.client = client or anthropic.Anthropic(timeout=timeout, max_retries=max_retries)
+
+    def chat(self, system, messages, tools, final=False):
+        """Send the conversation and the tool specs, return a Reply. final=True forbids tool calls
+        (tool_choice none): used for the last call after a limit, so the model must answer in text.
+        Temperature 0 goes through extra_body because the SDK has no temperature argument."""
+        response = self.client.messages.create(
+            model=self.model, max_tokens=MAX_TOKENS, system=system, messages=messages, tools=tools,
+            tool_choice={"type": "none"} if final else {"type": "auto"}, extra_body={"temperature": 0})
+        blocks = [b.model_dump(mode="json", exclude_none=True) for b in response.content]
+        return Reply(blocks, response.stop_reason, response.usage.input_tokens, response.usage.output_tokens)

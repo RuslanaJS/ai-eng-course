@@ -1,0 +1,312 @@
+"""The agent's four tools and the data shapes they accept and return.
+
+What is here:
+    search_docs    finds fragments of laws and NBP reports (uses the HW2 search)
+    get_document   the catalogue record of one document: date, status, other versions
+    calculate      exact arithmetic, so the model never computes in its head
+    save_report    writes the answer to reports/ (the only tool that changes anything)
+
+Who uses it:
+    tool_runner.execute() calls the tool functions by name, after checking the arguments
+    against ARGS and before checking the result against RESULTS.
+    agent/prompts.py reads ARGS to build the JSON schemas the model sees.
+    agent/cli.py builds the tools once per run with make_tools().
+
+The descriptions the model reads ("when to call this tool") are not here: they are in
+prompts/agent_tools_vN.json, versioned like prompts.
+"""
+
+import ast
+import csv
+import hashlib
+import json
+import operator
+import re
+from datetime import date
+from pathlib import Path
+from typing import Literal
+
+from pydantic import BaseModel, ConfigDict, Field
+
+from ..ingest.fetch import ROOT
+
+MANIFEST = ROOT / "data" / "manifest.csv"
+REPORTS = ROOT / "reports"
+TEXT_CHARS = 1800  # one chunk is at most about 500 tokens; this keeps a whole chunk
+CLIENT_GROUPS = ("public",)  # the groups this agent's user belongs to; chunks carry an `access` list
+CLOSED_LICENCES = ("restricted",)  # licence statuses whose texts may not be served to anyone
+
+
+class AccessDenied(Exception):
+    """Raised by a tool when the document exists but this client may not read it (HTTP 403)."""
+
+
+class NotFound(Exception):
+    """Raised by a tool when the document is not in the corpus (HTTP 404)."""
+
+
+# ---------------------------------------------------------------- argument shapes
+# A Pydantic model describes and validates data: tool_runner.execute() turns the model's JSON into
+# one of these objects, or returns the validation error to the model. extra="forbid" rejects
+# arguments the tool does not know.
+
+class Args(BaseModel):
+    """Base of all argument models: unknown arguments are an error, not silently ignored."""
+
+    model_config = ConfigDict(extra="forbid")
+
+
+class SearchArgs(Args):
+    """Arguments of search_docs: the query, how many fragments, and two optional filters."""
+
+    query: str = Field(min_length=2, max_length=300)
+    k: int = Field(default=4, ge=1, le=8)
+    include_superseded: bool = False
+    doc_type: Literal["law", "report"] | None = None
+
+
+class DocArgs(Args):
+    """Arguments of get_document: one document id such as D007."""
+
+    doc_id: str = Field(pattern=r"^D\d{3}$")
+
+
+class CalcArgs(Args):
+    """Arguments of calculate: one arithmetic expression."""
+
+    expression: str = Field(min_length=1, max_length=200)
+
+
+class ReportArgs(Args):
+    """Arguments of save_report: a title the user gave, the text, and the refs it cites."""
+
+    title: str = Field(min_length=3, max_length=80)
+    body: str = Field(min_length=20, max_length=8000)
+    sources: list[str] = Field(min_length=1, max_length=20)
+
+
+# ---------------------------------------------------------------- result shapes
+# Every tool result is checked against one of these. If a service changes its format (a field is
+# renamed or missing), the check fails and the error is visible in the trace instead of a silent None.
+
+class Hit(BaseModel):
+    """One search result: where it is from and its text."""
+
+    ref: str
+    doc_id: str
+    title: str
+    version: str
+    status: str
+    effective: str
+    where: str
+    text: str
+
+
+class SearchResult(BaseModel):
+    """What search_docs returns."""
+
+    results: list[Hit]
+
+
+class DocResult(BaseModel):
+    """What get_document returns."""
+
+    doc_id: str
+    title: str
+    publisher: str
+    doc_type: str
+    version: str
+    effective: str
+    status: str
+    series: str
+    url: str
+    other_versions: list[dict]
+
+
+class CalcResult(BaseModel):
+    """What calculate returns."""
+
+    expression: str
+    result: float
+
+
+class ReportResult(BaseModel):
+    """What save_report returns: saved now, or already saved earlier in this conversation."""
+
+    status: Literal["saved", "already_saved"]
+    file: str
+
+
+# ---------------------------------------------------------------- search_docs and get_document
+
+def load_catalog(path=MANIFEST):
+    """Read data/manifest.csv into {document id: row}. The catalogue lists every document,
+    also those that are not indexed or not allowed (their licence)."""
+    with open(path, encoding="utf-8") as f:
+        return {row["id"]: row for row in csv.DictReader(f)}
+
+
+def readable(chunk, groups=CLIENT_GROUPS):
+    """True if the chunk's access groups include one of the client's groups."""
+    return bool(set(chunk.get("access", [])) & set(groups))
+
+
+def hit(chunk):
+    """Turn a chunk from the HW2 index into the short result the model reads."""
+    page = f"p. {chunk['page_start']}" if chunk.get("page_start") else ""
+    where = " | ".join(x for x in (chunk["section"], chunk["label"], page) if x)
+    return {"ref": chunk["chunk_id"], "doc_id": chunk["doc_id"], "title": chunk["title"],
+            "version": chunk["version"], "status": chunk["status"], "effective": chunk["effective"] or "",
+            "where": where, "text": chunk["text"][:TEXT_CHARS]}
+
+
+class Corpus:
+    """search_docs and get_document over the HW2 chunks, limited to what the client may read.
+
+    Everything heavy is loaded on first use: the chunks (data/processed/chunks*.jsonl), and the
+    search with its index and reranker (retrieval/search.py). Tests pass a fake search and a few
+    chunks instead, so they need no network and no model."""
+
+    def __init__(self, search=None, chunks=None, catalog=None, groups=CLIENT_GROUPS):
+        """search: function(query, filters) -> chunks; chunks: list of chunk dicts; catalog: from
+        load_catalog(); groups: the client's access groups. Missing ones are loaded later."""
+        self._search, self._chunks, self.groups = search, chunks, groups
+        self.catalog = catalog if catalog is not None else load_catalog()
+
+    @property
+    def chunks(self):
+        """All chunks of the corpus, loaded from disk the first time they are needed."""
+        if self._chunks is None:
+            from ..retrieval.store import load_chunks
+            self._chunks = load_chunks()
+        return self._chunks
+
+    @property
+    def search(self):
+        """The best HW2 search (hybrid + rerank, Gemini vectors), built the first time it is needed.
+        Building it loads the index and the reranker, which takes several seconds."""
+        if self._search is None:
+            from ..answering.answer import CONFIG
+            from ..retrieval.search import make_configs
+            self._search = make_configs(self.chunks, [CONFIG.split("[")[1].rstrip("]")])[CONFIG]
+        return self._search
+
+    def search_docs(self, args: SearchArgs) -> dict:
+        """The search_docs tool: versions in force by default, older ones on request, only chunks
+        the client may read, at most k results."""
+        filters = {} if args.include_superseded else {"status": ["current", "upcoming"]}
+        if args.doc_type:
+            filters["doc_type"] = [args.doc_type]
+        found = [c for c in self.search(args.query, filters or None) if readable(c, self.groups)]
+        return {"results": [hit(c) for c in found[:args.k]]}
+
+    def get_document(self, args: DocArgs) -> dict:
+        """The get_document tool: the catalogue record and the other versions of the same series.
+        Raises NotFound (not in the catalogue or not indexed) or AccessDenied (licence or group)."""
+        row = self.catalog.get(args.doc_id)
+        if row is None:
+            raise NotFound(f"{args.doc_id} is not in the corpus catalogue")
+        if row["license_status"] in CLOSED_LICENCES:
+            raise AccessDenied(f"{args.doc_id} ({row['publisher']}): its licence does not allow serving it")
+        mine = [c for c in self.chunks if c["doc_id"] == args.doc_id]
+        if not mine:
+            raise NotFound(f"{args.doc_id} is listed in the catalogue but not indexed, so its text is not available")
+        if not any(readable(c, self.groups) for c in mine):
+            raise AccessDenied(f"{args.doc_id} belongs to a group this client is not in")
+        series = row["series"]
+        others = [{"doc_id": r["id"], "version": r["period_or_version"], "effective": r["effective"]}
+                  for r in self.catalog.values() if r["series"] == series and r["id"] != args.doc_id]
+        return {"doc_id": args.doc_id, "title": row["title"], "publisher": row["publisher"],
+                "doc_type": row["doc_type"], "version": row["period_or_version"], "effective": row["effective"],
+                "status": mine[0]["status"], "series": series, "url": row["url"], "other_versions": others}
+
+
+# ---------------------------------------------------------------- calculate
+
+_OPS = {ast.Add: operator.add, ast.Sub: operator.sub, ast.Mult: operator.mul, ast.Div: operator.truediv,
+        ast.USub: operator.neg, ast.UAdd: operator.pos}
+_FUNCS = {"min": min, "max": max, "round": round, "abs": abs}
+
+
+def _eval(node):
+    """Compute one node of the parsed expression. Only numbers, + - * /, signs and
+    min/max/round/abs are allowed; anything else (names, attributes, imports) raises ValueError."""
+    if isinstance(node, ast.Expression):
+        return _eval(node.body)
+    if isinstance(node, ast.Constant) and type(node.value) in (int, float):
+        return node.value
+    if isinstance(node, ast.BinOp) and type(node.op) in _OPS:
+        return _OPS[type(node.op)](_eval(node.left), _eval(node.right))
+    if isinstance(node, ast.UnaryOp) and type(node.op) in _OPS:
+        return _OPS[type(node.op)](_eval(node.operand))
+    if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id in _FUNCS \
+            and not node.keywords:
+        return _FUNCS[node.func.id](*[_eval(a) for a in node.args])
+    raise ValueError(f"not allowed in an expression: {ast.unparse(node)!r}")
+
+
+def calculate(args: CalcArgs) -> dict:
+    """The calculate tool. The expression is parsed into a syntax tree and computed by _eval;
+    it is never run as code."""
+    return {"expression": args.expression, "result": round(_eval(ast.parse(args.expression, mode="eval")), 6)}
+
+
+# ---------------------------------------------------------------- save_report (a side effect)
+
+def slug(text):
+    """A safe file name part from a title: lower case latin letters, digits and dashes."""
+    text = re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")
+    return text[:60] or "report"
+
+
+class Reports:
+    """The save_report tool and its idempotency index (reports/index.json).
+
+    The idempotency key is the conversation id plus the title. A call retried after an error or a
+    dropped connection finds its key in the index and returns the file written before, so there
+    is never a duplicate. The confirmation by a person is not here: tool_runner's guard asks before
+    this code runs."""
+
+    def __init__(self, folder=REPORTS, conversation="cli"):
+        """folder: where reports go (tests use a temporary folder); conversation: the id that scopes
+        the idempotency key."""
+        self.folder, self.conversation = Path(folder), conversation
+
+    def key(self, title):
+        """The idempotency key: a hash of the conversation and the title (case and spaces ignored)."""
+        return hashlib.sha256(f"{self.conversation}\n{' '.join(title.lower().split())}".encode()).hexdigest()[:16]
+
+    def save_report(self, args: ReportArgs) -> dict:
+        """Write reports/<date>-<title>-<key>.md, or return the file already written for this key."""
+        self.folder.mkdir(parents=True, exist_ok=True)
+        index_path = self.folder / "index.json"
+        index = json.loads(index_path.read_text(encoding="utf-8")) if index_path.exists() else {}
+        key = self.key(args.title)
+        if key in index:
+            return {"status": "already_saved", "file": index[key]}
+        name = f"{date.today().isoformat()}-{slug(args.title)}-{key[:6]}.md"
+        sources = "\n".join(f"- {s}" for s in args.sources)
+        text = f"# {args.title}\n\n{args.body.strip()}\n\n## Sources\n\n{sources}\n"
+        (self.folder / name).write_text(text, encoding="utf-8")
+        index[key] = name
+        index_path.write_text(json.dumps(index, indent=1), encoding="utf-8")
+        return {"status": "saved", "file": name}
+
+
+# ---------------------------------------------------------------- the registry
+
+ARGS = {"search_docs": SearchArgs, "get_document": DocArgs, "calculate": CalcArgs, "save_report": ReportArgs}
+RESULTS = {"search_docs": SearchResult, "get_document": DocResult, "calculate": CalcResult,
+           "save_report": ReportResult}
+SIDE_EFFECTS = {"save_report"}  # change something outside the conversation: confirmation in code, no retries
+
+
+def make_tools(corpus=None, reports=None):
+    """The table {tool name: function} that tool_runner.execute() calls by name.
+
+    Pass corpus and reports to control them (tests pass fakes and a temporary folder);
+    without them the real corpus and the reports/ folder are used."""
+    corpus = corpus or Corpus()
+    reports = reports or Reports()
+    return {"search_docs": corpus.search_docs, "get_document": corpus.get_document,
+            "calculate": calculate, "save_report": reports.save_report}

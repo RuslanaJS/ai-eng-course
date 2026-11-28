@@ -15,10 +15,10 @@
 | агентний цикл з лімітом кроків | + бюджет токенів/$, таймаут на інструмент і на запит, причина зупинки в trace | беремо цикл і `check_limits` із заняття 11, переносимо на Anthropic tool use |
 | `query_table`: SQL по DuckDB (лише читання) | «жодного довільного SQL» на MCP-сервері | замість SQL вузький інструмент `price_stats(city, quarter, metric)` з білим списком міст і метрик; SQL збирається в коді з параметрів |
 | таблиця DuckDB з даних dane.gov.pl | не вимагається | **відкрите питання 1** нижче |
-| `search_docs`, `query_table`, `cost_calculator` в MCP | ≥ 1 інструмент через власний MCP + пояснення «чому MCP» | MCP-сервер (stdio, офіційний `mcp` SDK): `search_docs` і `get_document` (метадані); `cost_calculator` лишається локальним function calling, щоб мати порівняння «MCP vs звичайний tool» |
+| `search_docs`, `query_table`, `cost_calculator` в MCP | ≥ 1 інструмент через власний MCP + пояснення «чому MCP» | MCP-сервер (stdio, офіційний `mcp` SDK): `search_docs` і `get_document` (метадані); `calculate` і `save_report` лишаються локальним function calling, щоб мати порівняння «MCP vs звичайний tool». Замість `cost_calculator` безпечна арифметика `calculate`: у корпусі немає законів про PCC і нотаріальні ставки, тож калькулятор витрат не мав би джерела ставок (рішення 2026-11-18, калькулятор витрат лишається ідеєю для етапу 4) |
 | захист від промпт-ін'єкцій (NFR-8) | документ з ін'єкцією в корпусі + задача | додаємо синтетичний документ з ін'єкцією, помічений у маніфесті як `synthetic` |
 | «стара версія» вже в корпусі ДЗ2 | дві версії правила, агент обирає актуальну і каже про конфлікт | використовуємо реальні версії закону про іноземців (2017 і зміна 2026) і закону про девелоперів (2024 і 2026) |
-| — | дія з побічним ефектом з підтвердженням у коді, ідемпотентність | `save_report(title, body, sources)`: зберігає відповідь з цитатами у `reports/<slug>.md` (тека в `.gitignore`, назва без шляхів, лише в межах `reports/`); guard у коді, ключ ідемпотентності = хеш (title, body) + id розмови, повтор повертає вже збережений файл. На етапі 4 стає ендпоінтом API. Рішення 2026-11-18: `save_report`, не `save_alert` (підписку без таблиці цін нікому перевіряти) |
+| — | дія з побічним ефектом з підтвердженням у коді, ідемпотентність | `save_report(title, body, sources)`: зберігає відповідь з цитатами у `reports/<slug>.md` (тека в `.gitignore`, назва без шляхів, лише в межах `reports/`); guard у коді, ключ ідемпотентності = хеш (id розмови, назва звіту), повтор повертає вже збережений файл, навіть якщо модель переписала текст. На етапі 4 стає ендпоінтом API. Рішення 2026-11-18: `save_report`, не `save_alert` (підписку без таблиці цін нікому перевіряти) |
 | — | права на MCP-сервері, відмова 403 | ролі за ліцензією: клієнт `public` бачить лише документи з відкритою ліцензією (закони, частина NBP), документи tabelaofert і CBRE (`license_status=restricted`) повертають 403; агент не шукає обхід |
 | — | пам'ять + user feedback | див. крок 3 |
 | сценарії (10), NFR-5 «7 з 10» | ≥ 15 задач з детермінованими перевірками, зокрема на кожен збій | `evals/agent_tasks.json`, ~25 задач; NFR-5 у плані проєкту переписати як «частка пройдених задач» |
@@ -31,7 +31,7 @@
 ## Структура
 
 ```
-src/propdoc/agent/{loop,limits,guard,faults,memory,feedback,tools,run}.py
+src/propdoc/agent/{cli,agent_loop,llm,prompts,tool_runner,faults,tools}.py  (+ memory, feedback на кроці 3; схема зв'язків в ARCHITECTURE.md)
 src/propdoc/mcp_server/{server,access}.py     # не "mcp", щоб не плутати з пакетом SDK
 prompts/agent_system_v1.md  prompts/agent_tools_v1.json  (+ CHANGELOG)
 evals/agent_tasks.json  evals/runs/agent_*.jsonl (trace)
@@ -44,7 +44,7 @@ REPORT_HW3.md  REFLECTION.md  README.md (розділ HW3)
 ### Крок 1. Агент і tool calling (до чекпоінту 22.11)
 
 1. Описи інструментів у `prompts/agent_tools_v1.json` (коли викликати, коли ні, формат аргументів, що повертає), схеми аргументів у Pydantic. Лінт довжини описів, як у занятті.
-2. Інструменти: `search_docs(query, k, filters)`, `get_document(doc_id)`, `cost_calculator(price_pln, buyer_type, market)` (ставки PCC і нотаріуса передаються з документів, не з коду), `save_report(title, body, sources)` (побічний ефект).
+2. Інструменти: `search_docs(query, k, filters)`, `get_document(doc_id)`, `calculate(expression)` (лише арифметика через AST, без `eval`), `save_report(title, body, sources)` (побічний ефект).
 3. Цикл: модель → інструменти → модель, ліміти `max_steps`, `max_tokens`, `max_usd`, `tool_timeout_s`, `request_timeout_s`, детектор повторів; причина зупинки в trace; на «перевір усі документи» повертає частковий результат.
 4. Валідація аргументів і помилки: невалідні аргументи, виняток, таймаут повертаються моделі текстом.
 5. Обгортка збоїв `FAULTS=timeout,429,503,schema,403`: retry з backoff лише для read-only інструментів, після ліміту чесне «сервіс недоступний»; відповідь інструмента валідується Pydantic-схемою, помилка схеми видна в trace.

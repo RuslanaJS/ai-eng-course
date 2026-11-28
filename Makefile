@@ -1,4 +1,4 @@
-.PHONY: setup run run-hw1 run-all smoke metrics check-labels test lint clean clean-results fetch ingest check-ingest embed eval-retrieval search ask eval-answers check-testset eval-gate judge calibrate
+.PHONY: setup ask-agent run run-hw1 run-all smoke metrics check-labels test lint clean clean-results fetch ingest check-ingest embed eval-retrieval search ask eval-answers check-testset eval-gate judge calibrate
 
 # Like `npm install`: creates .venv and installs dependencies from pyproject.toml
 setup:
@@ -77,6 +77,11 @@ judge: setup
 
 calibrate: setup
 	uv run python -m propdoc.evaluation.judge --calibrate evals/labels.json
+
+# HW3: one question to the agent, it asks you before saving a report (needs ANTHROPIC_API_KEY and GEMINI_API_KEY)
+# make ask-agent Q="Czy obywatel Ukrainy potrzebuje zezwolenia na zakup mieszkania?"   FAULTS=503@search_docs to break a tool
+ask-agent: setup
+	uv run python -m propdoc.agent.cli "$(Q)" $(ARGS)
 
 test: setup
 	uv run pytest
