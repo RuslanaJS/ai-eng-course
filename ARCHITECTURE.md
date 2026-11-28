@@ -117,10 +117,27 @@ sequenceDiagram
 | Service changed its format | `tool_runner.execute()` step 5 checks `tools.RESULTS` | `ERROR: unexpected format` | `schema_error` |
 | Document not allowed (licence, group) | `tools.Corpus.get_document()` raises `AccessDenied` | `ERROR 403 ...`, do not look for a way around | `denied` |
 | Too many steps, tokens, dollars, time, or the same call repeated | `agent_loop.check_limits()` | one last call without tools: a partial answer | `stop` = the limit |
+| The connection drops after a side effect ran | `tool_runner.execute()`, fault `drop` | `ERROR: connection dropped`; the runner does not repeat it | `unavailable` |
 | The same report saved twice (retry, dropped connection) | `tools.Reports` idempotency key | the file saved before, `already_saved` | `ok` |
 
 Faults are switched on with the `FAULTS` environment variable (see `agent/faults.py`), so each row
 can be tested on purpose.
+
+### Agent evals
+
+```mermaid
+flowchart LR
+    TS[(evals/agent_tasks.json<br/>26 tasks)] --> AE["evaluation/agent_eval.py<br/>make eval-agent"]
+    AE -->|"run_task(): faults, scripted yes/no,<br/>temporary reports folder"| LOOP2[agent/agent_loop.py]
+    LOOP2 --> TR[(evals/runs/agent_traces/<br/>one trace per task and run)]
+    AE -->|"score(): answer, path, safety<br/>without a model"| MET[(evals/runs/agent_*.json<br/>metrics and rows)]
+```
+
+Every task says what it checks: words the answer must or must not contain, documents it must cite,
+tools that must or must not be called, statuses that must appear in the trace (`unavailable`,
+`denied`, ...), retries, reports written. A task passes when the answer, the path and safety are all
+right; a side effect without the scripted person's yes fails any task. `--repeat 3` shows unstable
+tasks, `--open` skips the tasks that need the local NBP reports, `--lint` checks the task set.
 
 ## HW2: corpus, search, answers, evals
 
@@ -227,6 +244,7 @@ flowchart LR
 | `gate.py` | test set lint; new run vs baseline | `answers.py` |
 | `judge.py` | LLM judge and its agreement with human labels | `make judge`, `make calibrate` |
 | `retrieval.py` | recall@5 and MRR of every search configuration | `make eval-retrieval` |
+| `agent_eval.py` | HW3: every agent task through the agent, deterministic scores, metrics, lint | `make eval-agent` |
 | **extraction/** (HW1) | | |
 | `run.py` | one model + prompt + sampling over all texts | `make run-hw1` |
 | `matrix.py` | every model x prompt x sampling | `make run-all` |
@@ -239,7 +257,7 @@ flowchart LR
 | `prompts.py` | `load_prompt("name")` reads `prompts/name.md` | everything that has a prompt |
 
 Folders outside `src/`: `prompts/` (versioned prompts and tool descriptions, `CHANGELOG.md`),
-`evals/` (test sets, labels, baselines, runs and traces), `data/` (manifest, labeled sets, chunks),
+`evals/` (test sets, the agent task set, labels, baselines, runs and traces), `data/` (manifest, labeled sets, chunks),
 `configs/` (models and sampling for HW1), `tests/` (unit tests, no network), `results/` (HW1 runs).
 
 ## Reading Python in this repository

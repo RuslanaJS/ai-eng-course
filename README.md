@@ -141,6 +141,7 @@ or answer without tools. It saves a report only after you confirm in the termina
 ```bash
 make ask-agent Q="Czy obywatel Ukrainy potrzebuje zezwolenia na zakup mieszkania?"
 FAULTS=503@search_docs make ask-agent Q="..."     # the search service is down: the agent must say so
+make eval-agent                                   # the 26 tasks of evals/agent_tasks.json, scored (~0.3 USD)
 ```
 
 | Tool | What it does | Notes |

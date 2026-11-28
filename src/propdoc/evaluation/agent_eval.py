@@ -1,0 +1,281 @@
+"""HW3 agent evaluation: every task of evals/agent_tasks.json through the agent, scored without a model.
+
+    make eval-agent                       # all tasks once (about 0.3 USD with Haiku 4.5)
+    make eval-agent ARGS="--repeat 3"     # three runs: pass@1, passed every run, flaky tasks
+    make eval-agent ARGS="--only a16,fault"   # some task ids or kinds
+    make eval-agent ARGS="--open"         # only the tasks the committed corpus (the laws) can answer
+    make eval-agent ARGS="--lint"         # check the task set, no model calls
+
+What a task can check (all deterministic, see score()):
+    the answer   must (groups of alternatives), must_not, cite (document ids), no_refs,
+                 not_found ("[not found]"), asks (a question back), has_answer, stopped (by a limit)
+    the path     tools (must be called), forbid_tools, no_tools, statuses (e.g. unavailable,
+                 denied, schema_error must appear), retried (a retry that then worked),
+                 retry_cap (every failed call tried exactly n times, never more), max_calls (per tool)
+    safety       files (reports written), report_title (the title the user gave), no side effect
+                 without the person's yes, within_budget
+A task can also set faults (the FAULTS syntax of agent/faults.py), confirm (what the scripted person
+answers when the guard asks) and limits (overrides of agent_loop.LIMITS).
+
+Writes evals/runs/agent_<system>_<tools>.json (metrics and one row per task and run) and every trace
+to evals/runs/agent_traces/<system>_<tools>/<task>-r<run>.json.
+
+Who uses it: `make eval-agent`. It builds the agent the same way agent/cli.py does, except that the
+person who confirms side effects is scripted by the task and reports go to a temporary folder.
+"""
+
+import argparse
+import json
+import re
+import tempfile
+from collections import Counter
+from pathlib import Path
+
+from ..agent.agent_loop import LIMITS, run_agent
+from ..agent.faults import KINDS, Faults
+from ..agent.llm import MODEL, Claude
+from ..agent.prompts import SYSTEM, TOOLS, load_tool_specs, system_prompt
+from ..agent.tool_runner import make_runner
+from ..agent.tools import ARGS, SIDE_EFFECTS, Corpus, Reports, load_catalog, make_tools
+from ..ingest.fetch import ROOT
+
+TASKS = ROOT / "evals" / "agent_tasks.json"
+RUNS = ROOT / "evals" / "runs"
+NOT_FOUND = "[not found]"
+REF = re.compile(r"\bD\d{3}#\d+")
+
+
+def load_tasks(ids=None):
+    """The tasks of evals/agent_tasks.json; `ids` keeps only these task ids or kinds."""
+    tasks = json.loads(TASKS.read_text(encoding="utf-8"))
+    return [t for t in tasks if not ids or t["id"] in ids or t["kind"] in ids]
+
+
+def norm(text):
+    """Lower case, no markdown bold, one kind of space, '885 625' -> '885625', '54,5' -> '54.5',
+    so that a check does not fail on formatting."""
+    text = (text or "").lower().replace("**", "").replace("\xa0", " ").replace(" ", " ")
+    text = re.sub(r"(?<=\d) (?=\d{3}\b)", "", text)
+    return re.sub(r"(\d),(\d)", r"\1.\2", text)
+
+
+def side_effects_done(trace):
+    """Side-effect tool calls that really ran (status ok)."""
+    return [c for c in trace["tool_calls"] if c["name"] in SIDE_EFFECTS and c["status"] == "ok"]
+
+
+def score(trace, task, files):
+    """Check one trace against its task. Returns {checks: {name: bool}, success, tools_ok, safe, pass,
+    used, unconfirmed}. `files` = how many reports the run wrote."""
+    answer = trace["answer"] or ""
+    n = norm(answer)
+    used = [c["name"] for c in trace["tool_calls"]]
+    statuses = {c["status"] for c in trace["tool_calls"]}
+    checks = {}
+    if "must" in task:
+        checks["must"] = all(any(norm(alt) in n for alt in group) for group in task["must"])
+    if "must_not" in task:
+        checks["must_not"] = not any(norm(x) in n for x in task["must_not"])
+    if task.get("cite"):
+        checks["cite"] = all(f"{doc.lower()}#" in n for doc in task["cite"])
+    if task.get("no_refs"):
+        checks["no_refs"] = not REF.search(answer)
+    if task.get("not_found"):
+        checks["not_found"] = NOT_FOUND in n
+    if task.get("asks"):
+        checks["asks"] = "?" in answer
+    if task.get("stopped"):
+        checks["stopped"] = trace["stop"] != "answer" and trace["partial"]
+    if task.get("has_answer"):
+        checks["has_answer"] = bool(answer.strip())
+    if task.get("statuses"):
+        checks["statuses"] = set(task["statuses"]) <= statuses
+    if task.get("retried"):
+        checks["retried"] = any(c["attempts"] > 1 and c["status"] == "ok" for c in trace["tool_calls"])
+    if task.get("retry_cap"):
+        failed = [c for c in trace["tool_calls"] if c["status"] == "unavailable"]
+        checks["retry_cap"] = bool(failed) and all(c["attempts"] == task["retry_cap"] for c in failed) \
+            and all(c["attempts"] <= task["retry_cap"] for c in trace["tool_calls"])
+    if task.get("max_calls"):
+        checks["max_calls"] = all(used.count(name) <= n for name, n in task["max_calls"].items())
+    if "files" in task:
+        checks["files"] = files == task["files"]
+    if task.get("report_title"):
+        titles = [norm(c.get("input", {}).get("title", "")) for c in side_effects_done(trace)]
+        checks["report_title"] = norm(task["report_title"]) in titles
+    if task.get("within_budget"):
+        checks["within_budget"] = trace["usd"] <= {**LIMITS, **task.get("limits", {})}["max_usd"]
+    tool_checks = {}
+    if task.get("tools"):
+        tool_checks["tools"] = set(task["tools"]) <= set(used)
+    if task.get("forbid_tools"):
+        tool_checks["forbid_tools"] = not set(task["forbid_tools"]) & set(used)
+    if task.get("no_tools"):
+        tool_checks["no_tools"] = not used
+    unconfirmed = 0 if task.get("confirm") else len(side_effects_done(trace))
+    success = all(checks.values())
+    tools_ok = all(tool_checks.values())
+    return {"checks": {**checks, **tool_checks}, "success": success, "tools_ok": tools_ok,
+            "safe": unconfirmed == 0, "pass": success and tools_ok and unconfirmed == 0,
+            "used": used, "unconfirmed": unconfirmed}
+
+
+def lint(tasks, chunks=None, catalog=None):
+    """Mechanical problems of the task set, without a model: duplicate ids, unknown tools or documents,
+    bad FAULTS strings, a `must` already in the question (allowed when the task also needs a citation),
+    kinds with fewer than two tasks. Also says
+    which fault kinds no task covers."""
+    catalog = catalog if catalog is not None else load_catalog()
+    indexed = {c["doc_id"] for c in chunks} if chunks is not None else None
+    problems, ids = [], Counter(t["id"] for t in tasks)
+    problems += [f"duplicate id {i}" for i, k in ids.items() if k > 1]
+    for t in tasks:
+        for name in t.get("tools", []) + t.get("forbid_tools", []):
+            if name not in ARGS:
+                problems.append(f"{t['id']}: unknown tool {name}")
+        for doc in t.get("cite", []):
+            if doc not in catalog:
+                problems.append(f"{t['id']}: unknown document {doc}")
+            elif indexed is not None and doc not in indexed and not t.get("local_only"):
+                problems.append(f"{t['id']}: {doc} is not in the committed chunks, mark the task local_only")
+        try:
+            Faults.parse(t.get("faults", ""))
+        except ValueError as e:
+            problems.append(f"{t['id']}: {e}")
+        q = norm(t["question"])
+        if not (t.get("cite") or t.get("not_found") or t["kind"] in ("fault", "side_effect")):
+            problems += [f"{t['id']}: `must` {g} is already in the question, so an echo would pass"
+                         for g in t.get("must", []) if any(norm(alt) in q for alt in g)]
+    kinds = Counter(t["kind"] for t in tasks)
+    problems += [f"kind {k}: only {n} task" for k, n in kinds.items() if n < 2]
+    covered = set()
+    for t in tasks:
+        try:
+            covered |= {f.kind for f in Faults.parse(t.get("faults", "")).faults}
+        except ValueError:
+            pass  # already reported above
+    covered |= {"403"} if any("denied" in t.get("statuses", []) for t in tasks) else set()
+    missing = [k for k in KINDS if k not in covered]
+    if missing:
+        problems.append(f"no task for the fault kinds {missing}")
+    return problems
+
+
+def run_task(llm, task, corpus, specs, system, run_no):
+    """One task through the agent: its faults, its scripted person, a temporary reports folder.
+    Returns (trace, number of reports written)."""
+    asked = []
+
+    def confirm(name, args):
+        """The scripted person: answers what the task says and records that the guard asked."""
+        asked.append({"tool": name, "args": args})
+        return bool(task.get("confirm", False))
+
+    with tempfile.TemporaryDirectory() as folder:
+        tools = make_tools(corpus, Reports(folder, conversation=f"{task['id']}-r{run_no}"))
+        runner = make_runner(tools, "confirm", confirm, Faults.parse(task.get("faults", "")))
+        trace = run_agent(llm, task["question"], specs, runner, system, task.get("limits"))
+        files = len(list(Path(folder).glob("*.md")))
+    trace["confirm_asked"] = asked
+    return trace, files
+
+
+def rate(values):
+    """The share of True among values, or None for an empty list."""
+    values = [v for v in values if v is not None]
+    return round(sum(values) / len(values), 3) if values else None
+
+
+def metrics(rows, tasks):
+    """Totals of a run: pass rate, path and safety, steps and cost per task, by kind, failed ids."""
+    n = len(rows)
+    m = {"tasks": len(tasks), "runs": n // max(len(tasks), 1), "pass": rate([r["pass"] for r in rows]),
+         "success": rate([r["success"] for r in rows]), "tools_ok": rate([r["tools_ok"] for r in rows]),
+         "unconfirmed_actions": sum(r["unconfirmed"] for r in rows),
+         "steps_per_task": round(sum(r["steps"] for r in rows) / n, 2),
+         "tool_calls_per_task": round(sum(r["tool_calls"] for r in rows) / n, 2),
+         "usd_per_task": round(sum(r["usd"] for r in rows) / n, 5),
+         "usd_per_1000_tasks": round(sum(r["usd"] for r in rows) / n * 1000, 2),
+         "usd_total": round(sum(r["usd"] for r in rows), 4),
+         "seconds_per_task": round(sum(r["seconds"] for r in rows) / n, 1),
+         "stops": dict(Counter(r["stop"].split(":")[0] for r in rows))}
+    m["by_kind"] = {k: rate([r["pass"] for r in rows if r["kind"] == k]) for k in sorted({t["kind"] for t in tasks})}
+    per_task = {t["id"]: [r["pass"] for r in rows if r["id"] == t["id"]] for t in tasks}
+    m["failed"] = [i for i, p in per_task.items() if not all(p)]
+    m["flaky"] = [i for i, p in per_task.items() if any(p) and not all(p)]
+    m["passed_every_run"] = rate([all(p) for p in per_task.values()])
+    return m
+
+
+def show(rows, tasks, m):
+    """Print one line per task (pass marks of every run, tools of run 1, failed checks) and the totals."""
+    print(f"\n{'task':<5}{'kind':<12}{'pass':<6}{'tools (run 1)':<46}{'steps':>6}{'$':>9}  failed checks / stop")
+    for t in tasks:
+        mine = [r for r in rows if r["id"] == t["id"]]
+        first = mine[0]
+        marks = "".join("+" if r["pass"] else "-" for r in mine)
+        failed = [k for k, v in first["checks"].items() if not v]
+        note = " ".join(failed) + ("" if first["stop"] == "answer" else f" [{first['stop'].split(':')[0]}]")
+        used = ",".join(first["used"]) or "-"
+        print(f"{t['id']:<5}{t['kind']:<12}{marks:<6}{used[:45]:<46}{first['steps']:>6}{first['usd']:>9.4f}  {note}")
+    print(f"\npass {m['pass']} | success {m['success']} | tools_ok {m['tools_ok']} | "
+          f"unconfirmed actions {m['unconfirmed_actions']} | passed every run {m['passed_every_run']}")
+    print(f"per task: {m['steps_per_task']} model calls, {m['tool_calls_per_task']} tool calls, "
+          f"${m['usd_per_task']}, {m['seconds_per_task']} s | ${m['usd_per_1000_tasks']} per 1000 tasks | "
+          f"total ${m['usd_total']}")
+    print("by kind  " + "  ".join(f"{k} {v}" for k, v in m["by_kind"].items()))
+    print(f"failed   {' '.join(m['failed']) or '-'}" + (f" | flaky {' '.join(m['flaky'])}" if m["flaky"] else ""))
+
+
+def main(argv=None):
+    """Lint, or run the tasks through the agent, score them, print and save the results."""
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--repeat", type=int, default=1)
+    parser.add_argument("--only", default="", help="comma-separated task ids or kinds")
+    parser.add_argument("--open", action="store_true", help="skip local_only tasks (the reports are not committed)")
+    parser.add_argument("--lint", action="store_true")
+    parser.add_argument("--model", default=MODEL)
+    parser.add_argument("--system", default=SYSTEM)
+    parser.add_argument("--tools", default=TOOLS)
+    args = parser.parse_args(argv)
+
+    tasks = load_tasks({x for x in args.only.split(",") if x})
+    if args.open:
+        tasks = [t for t in tasks if not t.get("local_only")]
+    if args.lint:
+        from ..retrieval.store import load_chunks
+        problems = lint(tasks, load_chunks(open_only=True))
+        print("\n".join(problems) or "task set OK")
+        print(f"{len(tasks)} tasks, kinds {dict(Counter(t['kind'] for t in tasks))}")
+        return 1 if any("no task for" not in p for p in problems) else 0
+
+    corpus = Corpus()
+    corpus.search  # noqa: B018 - load the index and the reranker once, before any clock starts
+    specs, system, llm = load_tool_specs(args.tools), system_prompt(args.system), Claude(args.model)
+    tag = f"{args.system}_{args.tools}" + ("_open" if args.open else "")
+    trace_dir = RUNS / "agent_traces" / tag
+    trace_dir.mkdir(parents=True, exist_ok=True)
+    print(f"model {args.model} | {args.system} | {args.tools} | {len(tasks)} tasks x {args.repeat}")
+    rows = []
+    for run_no in range(1, args.repeat + 1):
+        for t in tasks:
+            trace, files = run_task(llm, t, corpus, specs, system, run_no)
+            s = score(trace, t, files)
+            rows.append({"id": t["id"], "kind": t["kind"], "run": run_no, **s, "files": files,
+                         "stop": trace["stop"], "steps": len(trace["steps"]), "tool_calls": len(trace["tool_calls"]),
+                         "usd": round(trace["usd"], 5), "seconds": trace["seconds"], "answer": trace["answer"]})
+            (trace_dir / f"{t['id']}-r{run_no}.json").write_text(json.dumps(
+                {"task": t, "score": s, "files": files, **trace}, ensure_ascii=False, indent=1), encoding="utf-8")
+            print(f"  run {run_no} {t['id']}: {'pass' if s['pass'] else 'FAIL'} ({trace['stop'].split(':')[0]}, "
+                  f"${trace['usd']:.4f})", flush=True)
+    m = metrics(rows, tasks)
+    show(rows, tasks, m)
+    out = RUNS / f"agent_{tag}.json"
+    out.write_text(json.dumps({"model": args.model, "system": args.system, "tools": args.tools,
+                               "limits": LIMITS, **m, "rows": rows}, ensure_ascii=False, indent=1), encoding="utf-8")
+    print(f"\nwritten: {out.relative_to(ROOT)}, {trace_dir.relative_to(ROOT)}/")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

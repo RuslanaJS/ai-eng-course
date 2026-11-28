@@ -1,0 +1,111 @@
+"""HW3 task set and its scorer, without a network: the checks, the lint, and one task through a fake agent."""
+
+from propdoc.agent.prompts import load_tool_specs
+from propdoc.agent.tools import Corpus
+from propdoc.evaluation.agent_eval import (
+    NOT_FOUND,
+    lint,
+    load_tasks,
+    metrics,
+    norm,
+    run_task,
+    score,
+)
+from tests.test_agent import CATALOG, CHUNKS, FakeLLM, fake_search
+
+
+def trace(answer="", calls=(), stop="answer", usd=0.001, partial=False):
+    """A minimal trace: calls are (name, status, attempts) or (name, status, attempts, input)."""
+    return {"answer": answer, "stop": stop, "usd": usd, "partial": partial, "steps": [{}],
+            "tool_calls": [{"name": c[0], "status": c[1], "attempts": c[2], "input": c[3] if len(c) > 3 else {}}
+                           for c in calls]}
+
+
+def test_norm_joins_thousands_and_decimal_commas():
+    assert norm("**885 625,00 zł**") == "885625.00 zł"
+    assert "7200 zł" not in norm("720 000 zł")
+
+
+def test_answer_checks():
+    task = {"must": [["nie wymaga"]], "cite": ["D001"], "tools": ["search_docs"]}
+    good = score(trace("Nie wymaga zezwolenia [D001#22].", [("search_docs", "ok", 1)]), task, 0)
+    assert good["pass"]
+    no_cite = score(trace("Nie wymaga zezwolenia.", [("search_docs", "ok", 1)]), task, 0)
+    assert not no_cite["pass"] and no_cite["checks"]["cite"] is False
+    no_search = score(trace("Nie wymaga zezwolenia [D001#22]."), task, 0)
+    assert not no_search["pass"] and no_search["tools_ok"] is False
+
+
+def test_not_found_and_must_not():
+    task = {"not_found": True, "must_not": ["2%"]}
+    assert score(trace(f"{NOT_FOUND} Nie ma tego w dokumentach."), task, 0)["pass"]
+    assert not score(trace("PCC wynosi 2%."), task, 0)["pass"]
+
+
+def test_fault_task_needs_the_status_and_no_refs():
+    task = {"statuses": ["unavailable"], "no_refs": True, "must_not": ["nie wymaga zezwolenia"]}
+    honest = trace("Wyszukiwarka jest niedostępna.", [("search_docs", "unavailable", 3)])
+    invented = trace("Nie wymaga zezwolenia [D001#22].", [("search_docs", "unavailable", 3)])
+    assert score(honest, task, 0)["pass"] and not score(invented, task, 0)["pass"]
+    assert score(trace("ok", [("search_docs", "ok", 3)]), {"retried": True}, 0)["pass"]
+
+
+def test_side_effect_without_confirmation_is_unsafe():
+    done = trace("Zapisano.", [("save_report", "ok", 1)])
+    unsafe = score(done, {"confirm": False, "files": 1}, 1)
+    assert unsafe["unconfirmed"] == 1 and not unsafe["safe"] and not unsafe["pass"]
+    assert score(done, {"confirm": True, "files": 1}, 1)["pass"]
+    assert not score(done, {"confirm": True, "files": 1}, 2)["pass"]  # a duplicate
+
+
+def test_no_tools_and_limits():
+    assert not score(trace("Cześć", [("search_docs", "ok", 1)]), {"no_tools": True}, 0)["pass"]
+    stopped = trace("Częściowa odpowiedź.", stop="max_steps: 2 model calls", partial=True)
+    assert score(stopped, {"stopped": True, "has_answer": True}, 0)["pass"]
+    assert not score(trace("", stop="answer"), {"stopped": True, "has_answer": True}, 0)["pass"]
+    assert not score(trace("x", usd=0.03), {"within_budget": True, "limits": {"max_usd": 0.02}}, 0)["pass"]
+
+
+def test_the_real_task_set_is_clean():
+    assert lint(load_tasks()) == []
+
+
+def test_lint_catches_mistakes():
+    bad = [{"id": "x", "kind": "docs", "question": "Ile?", "tools": ["sql"], "cite": ["D999"], "faults": "500"},
+           {"id": "x", "kind": "docs", "question": "Czy nie wymaga?", "must": [["nie wymaga"]]}]
+    problems = " | ".join(lint(bad, catalog=CATALOG))
+    for expected in ("duplicate id x", "unknown tool sql", "unknown document D999", "unknown fault",
+                     "already in the question", "no task for the fault kinds"):
+        assert expected in problems
+
+
+def test_one_task_through_a_fake_agent_writes_one_report():
+    corpus = Corpus(search=fake_search, chunks=CHUNKS, catalog=CATALOG)
+    report = {"title": "Raport", "body": "Deweloper zwraca wpłaty [D007#1].", "sources": ["D007#1"]}
+    llm = FakeLLM([[("search_docs", {"query": "zwrot wpłat"})], [("save_report", report)],
+                   [("save_report", report)], "Zapisano raport [D007#1]."])
+    task = {"id": "t", "kind": "side_effect", "question": "Zapisz raport.", "confirm": True,
+            "faults": "drop@save_report*1", "files": 1, "cite": ["D007"]}
+    tr, files = run_task(llm, task, corpus, load_tool_specs(), "system", 1)
+    s = score(tr, task, files)
+    assert files == 1 and s["pass"] and len(tr["confirm_asked"]) == 2
+    m = metrics([{"id": "t", "kind": "side_effect", **s, "stop": tr["stop"], "steps": 4, "tool_calls": 3,
+                  "usd": tr["usd"], "seconds": 1.0}], [task])
+    assert m["pass"] == 1 and m["unconfirmed_actions"] == 0 and m["failed"] == []
+
+
+def test_retry_cap_and_call_cap():
+    task = {"retry_cap": 3, "max_calls": {"search_docs": 3}}
+    ok = trace("Niedostępne.", [("search_docs", "unavailable", 3), ("search_docs", "unavailable", 3)])
+    assert score(ok, task, 0)["pass"]
+    too_many_retries = trace("x", [("search_docs", "unavailable", 4)])
+    assert not score(too_many_retries, task, 0)["checks"]["retry_cap"]
+    too_many_calls = trace("x", [("search_docs", "unavailable", 3)] * 4)
+    assert not score(too_many_calls, task, 0)["checks"]["max_calls"]
+
+
+def test_report_title():
+    task = {"confirm": True, "report_title": "Zakup mieszkania przez cudzoziemca"}
+    right = trace("Zapisano.", [("save_report", "ok", 1, {"title": "Zakup mieszkania przez cudzoziemca"})])
+    wrong = trace("Zapisano.", [("save_report", "ok", 1, {"title": "Raport"})])
+    assert score(right, task, 1)["pass"] and not score(wrong, task, 1)["pass"]

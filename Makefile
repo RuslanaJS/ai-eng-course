@@ -1,4 +1,4 @@
-.PHONY: setup ask-agent run run-hw1 run-all smoke metrics check-labels test lint clean clean-results fetch ingest check-ingest embed eval-retrieval search ask eval-answers check-testset eval-gate judge calibrate
+.PHONY: setup ask-agent eval-agent run run-hw1 run-all smoke metrics check-labels test lint clean clean-results fetch ingest check-ingest embed eval-retrieval search ask eval-answers check-testset eval-gate judge calibrate
 
 # Like `npm install`: creates .venv and installs dependencies from pyproject.toml
 setup:
@@ -82,6 +82,11 @@ calibrate: setup
 # make ask-agent Q="Czy obywatel Ukrainy potrzebuje zezwolenia na zakup mieszkania?"   FAULTS=503@search_docs to break a tool
 ask-agent: setup
 	uv run python -m propdoc.agent.cli "$(Q)" $(ARGS)
+
+# HW3: every task of evals/agent_tasks.json through the agent, scored without a model (about 0.3 USD).
+# ARGS="--repeat 3" for stability, "--open" for the committed corpus only, "--lint" to check the task set
+eval-agent: setup
+	uv run python -m propdoc.evaluation.agent_eval $(ARGS)
 
 test: setup
 	uv run pytest
