@@ -273,6 +273,8 @@ def main(argv=None):
     parser.add_argument("--system", default=SYSTEM)
     parser.add_argument("--tools", default=TOOLS)
     parser.add_argument("--no-mcp", action="store_true", help="search in this process instead of the MCP server")
+    parser.add_argument("--max-usd", type=float, default=LIMITS["max_usd"],
+                        help="budget of one request; scale it with the model's price (Sonnet costs 3x Haiku)")
     args = parser.parse_args(argv)
 
     tasks = load_tasks({x for x in args.only.split(",") if x})
@@ -294,7 +296,8 @@ def main(argv=None):
     else:  # one MCP server for the whole run; search_docs and get_document are called on it
         mcp = stack.enter_context(McpTools())
         specs, remote = merge(specs, {"search_docs": None, "get_document": None}, mcp)
-    tag = f"{args.system}_{args.tools}" + ("" if args.no_mcp else "_mcp") + ("_open" if args.open else "") + \
+    tag = f"{args.system}_{args.tools}" + ("" if args.model == MODEL else f"_{args.model}") + \
+        ("" if args.no_mcp else "_mcp") + ("" if args.max_usd == LIMITS["max_usd"] else f"_usd{args.max_usd}") + ("_open" if args.open else "") + \
         (f"_only-{args.only.replace(',', '-')}" if args.only else "")  # a partial run never overwrites a full one
     trace_dir = RUNS / "agent_traces" / tag
     trace_dir.mkdir(parents=True, exist_ok=True)
@@ -302,7 +305,8 @@ def main(argv=None):
     rows = []
     for run_no in range(1, args.repeat + 1):
         for t in tasks:
-            trace, files = run_task(llm, t, corpus, specs, system, run_no, remote)
+            task = {**t, "limits": {"max_usd": args.max_usd, **t.get("limits", {})}}
+            trace, files = run_task(llm, task, corpus, specs, system, run_no, remote)
             s = score(trace, t, files)
             rows.append({"id": t["id"], "kind": t["kind"], "run": run_no, **s, "files": files,
                          "stop": trace["stop"], "steps": len(trace["steps"]), "tool_calls": len(trace["tool_calls"]),

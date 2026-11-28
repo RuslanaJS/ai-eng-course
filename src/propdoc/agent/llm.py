@@ -10,7 +10,8 @@ import anthropic
 from dotenv import load_dotenv
 
 MODEL = "claude-haiku-4-5"  # 5.5 rejects a non-default temperature, and we run at 0
-PRICE = {"claude-haiku-4-5": (1.0, 5.0)}  # USD per million input and output tokens
+PRICE = {"claude-haiku-4-5": (1.0, 5.0),  # USD per million input and output tokens
+         "claude-sonnet-4-6": (3.0, 15.0)}  # the newest Sonnet that still accepts temperature 0
 MAX_TOKENS = 1500  # output tokens per model call
 FINAL_TOKENS = 1000  # output tokens of the last call after a limit; agent_loop keeps this much in reserve
 
