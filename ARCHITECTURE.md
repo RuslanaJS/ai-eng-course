@@ -1,0 +1,258 @@
+# PropDoc architecture
+
+How the code is organised, which file calls which, and when. The project grows one homework at a time,
+and each homework reuses the previous one:
+
+| Stage | What it adds | Code | Entry point |
+|---|---|---|---|
+| HW1 | extract one apartment record from a dirty text | `src/propdoc/extraction/` | `make run-hw1` |
+| HW2 | a corpus of laws and reports, search, cited answers, evals | `ingest/`, `retrieval/`, `answering/`, `evaluation/` | `make run`, `make ask` |
+| HW3 | an agent that decides when to search, with tools, limits and a guard | `agent/` (MCP server, memory: next steps) | `make ask-agent` |
+
+Everything is one Python package, `src/propdoc/`. A command such as `make ask` runs
+`uv run python -m propdoc.answering.ask "..."`, which starts the `main()` function at the bottom of
+`src/propdoc/answering/ask.py`. Every file that can be started this way ends with
+`if __name__ == "__main__":`.
+
+## The big picture
+
+```mermaid
+flowchart LR
+    subgraph HW2_data["HW2: build the corpus (once)"]
+        M[data/manifest.csv<br/>list of documents] --> F[ingest/fetch.py<br/>download]
+        F --> R[data/raw/<br/>HTML and PDF]
+        R --> B[ingest/build.py<br/>load, clean, chunk, versions]
+        B --> C[(data/processed/<br/>chunks.jsonl)]
+        C --> E[retrieval/embed.py<br/>vectors, cached]
+    end
+    subgraph Search["HW2: search"]
+        S[retrieval/search.py<br/>BM25 + vectors + reranker]
+    end
+    C --> S
+    E --> S
+    S --> A[answering/answer.py<br/>one cited answer]
+    S --> T[agent/tools.py<br/>search_docs tool]
+    A --> EV[evaluation/<br/>scorers, judge, CI gate]
+    T --> AG[agent/agent_loop.py<br/>HW3 agent]
+    X[extraction/<br/>HW1, separate] -.-> RES[(results/*.jsonl)]
+```
+
+HW1 is separate: it reads short apartment texts and writes records; HW2 and HW3 share the corpus and
+the search.
+
+## HW3: the agent
+
+### Which file calls which
+
+```mermaid
+flowchart TD
+    CLI["cli.py<br/>main(): builds everything, prints the answer, saves the trace"]
+    LOOP["agent_loop.py<br/>run_agent(): model -> tools -> model, check_limits()"]
+    LLM["llm.py<br/>Claude.chat(): one API request"]
+    PR["prompts.py<br/>system_prompt(), load_tool_specs()"]
+    RUN["tool_runner.py<br/>execute(): validate, guard, timeout, retry, check result"]
+    FA["faults.py<br/>FAULTS: break tools on purpose"]
+    TO["tools.py<br/>search_docs, get_document, calculate, save_report"]
+    SE["retrieval/search.py<br/>HW2 search"]
+    FILES[("prompts/agent_system_v1.md<br/>prompts/agent_tools_v1.json")]
+    REP[("reports/*.md")]
+
+    CLI --> PR
+    CLI --> LOOP
+    CLI -->|"make_runner()"| RUN
+    CLI -->|"make_tools()"| TO
+    PR --> FILES
+    PR -->|"argument schemas"| TO
+    LOOP -->|"every step"| LLM
+    LOOP -->|"every tool call: run_tool()"| RUN
+    RUN --> FA
+    RUN -->|"tools[name](args)"| TO
+    TO -->|"search_docs"| SE
+    TO -->|"save_report, after a yes"| REP
+```
+
+`agent_loop.py` does not know which tools exist or how they are protected: it only gets a
+`run_tool(name, args)` function. `tool_runner.py` does not know about the model: it runs one call.
+`tools.py` does not know about guards or faults: each tool just does its job.
+
+### One question, step by step
+
+```mermaid
+sequenceDiagram
+    actor U as You (terminal)
+    participant CLI as cli.py
+    participant L as agent_loop.py
+    participant M as llm.py (Claude)
+    participant R as tool_runner.py
+    participant T as tools.py
+
+    U->>CLI: make ask-agent Q="..."
+    CLI->>CLI: load search index, tools, prompts
+    CLI->>L: run_agent(question)
+    loop until the model answers or a limit is hit
+        L->>L: check_limits(): steps, tokens, $, time, repeats
+        L->>M: chat(system, messages, tool specs)
+        M-->>L: text and/or tool calls
+        L->>R: run_tool(name, args) for each call
+        R->>R: valid arguments? guard? fault?
+        alt save_report
+            R->>U: Allow? [y/N]
+        end
+        R->>T: tools[name](args), with timeout and retries
+        T-->>R: result
+        R->>R: result has the expected format?
+        R-->>L: record: status + text for the model
+    end
+    L-->>CLI: trace (answer, steps, tool calls, cost, stop reason)
+    CLI-->>U: answer, steps, cost; trace saved to evals/runs/agent_traces/
+```
+
+### What happens when something goes wrong
+
+| Situation | Where it is handled | What the model gets | Status in the trace |
+|---|---|---|---|
+| Unknown tool, broken JSON, invalid arguments | `tool_runner.execute()` steps 1-2 | `ERROR: ...` with the reason, to fix the call | `error` |
+| `save_report` without a person's yes | `tool_runner.make_guard()` | `NOT DONE: ...` | `blocked` |
+| Service answers 429 or 503, or is too slow | `tool_runner.execute()` step 4: 2 retries, 1 s then 2 s | `ERROR: ... unavailable`, do not answer from memory | `unavailable` |
+| Service changed its format | `tool_runner.execute()` step 5 checks `tools.RESULTS` | `ERROR: unexpected format` | `schema_error` |
+| Document not allowed (licence, group) | `tools.Corpus.get_document()` raises `AccessDenied` | `ERROR 403 ...`, do not look for a way around | `denied` |
+| Too many steps, tokens, dollars, time, or the same call repeated | `agent_loop.check_limits()` | one last call without tools: a partial answer | `stop` = the limit |
+| The same report saved twice (retry, dropped connection) | `tools.Reports` idempotency key | the file saved before, `already_saved` | `ok` |
+
+Faults are switched on with the `FAULTS` environment variable (see `agent/faults.py`), so each row
+can be tested on purpose.
+
+## HW2: corpus, search, answers, evals
+
+### Building the corpus (run once, results are files)
+
+```mermaid
+flowchart LR
+    MAN[data/manifest.csv] -->|"make fetch"| FE[ingest/fetch.py]
+    FE --> RAW[(data/raw/)]
+    RAW -->|"make ingest"| BU[ingest/build.py]
+    BU --> LO[ingest/loaders.py<br/>HTML or PDF to blocks]
+    LO --> CL[ingest/clean.py<br/>noise, headers, joined lines]
+    BU --> CH[ingest/chunk.py<br/>structural chunks]
+    BU --> DE[ingest/dedup.py<br/>duplicates, versions]
+    BU --> OUT[(data/processed/<br/>chunks.jsonl, chunks_local.jsonl)]
+    OUT -->|"make check-ingest"| CK[ingest/check.py<br/>rules the chunks must satisfy]
+    OUT -->|"make embed"| EM[retrieval/embed.py]
+    EM --> CACHE[(data/cache/embeddings)]
+```
+
+`chunks.jsonl` (the laws, open licence) is committed; `chunks_local.jsonl` (NBP reports) stays local.
+
+### Answering one question
+
+```mermaid
+flowchart LR
+    Q[question] --> AS["answering/ask.py<br/>make ask"]
+    AS --> AN["answering/answer.py<br/>Answerer.ask()"]
+    AN --> SE["retrieval/search.py<br/>hybrid: BM25 + Gemini vectors, RRF, reranker"]
+    SE --> ST["retrieval/store.py<br/>load_chunks()"]
+    AN --> CO["answering/context.py<br/>top chunks within 2500 tokens"]
+    AN --> H["Haiku 4.5<br/>prompts/rag_answer_v1.md"]
+    H --> CI["check_citations()<br/>every [n] must exist"]
+    CI --> OUTA[answer with citations, or I don't know]
+```
+
+The difference from HW3: here the code always searches once and then asks the model; in HW3 the
+model decides whether to search, with which query, and whether to search again.
+
+### Evals
+
+```mermaid
+flowchart LR
+    QS[(evals/questions.json)] --> EA["evaluation/answers.py<br/>make run, make eval-answers"]
+    EA -->|"each question"| AN2[answering/answer.py]
+    EA --> SC["evaluation/scorers.py<br/>key facts, citations, abstain"]
+    EA --> GA["evaluation/gate.py<br/>lint the test set; compare with baseline"]
+    EA --> RUNS[(evals/runs/*.jsonl)]
+    RUNS -->|"make judge"| JU["evaluation/judge.py<br/>LLM judge + calibration"]
+    RQ[(evals/retrieval_questions.json)] -->|"make eval-retrieval"| ER["evaluation/retrieval.py<br/>recall@5, MRR"]
+```
+
+CI (`.github/workflows/`): `ci.yml` runs ruff, pytest and `answers --lint` on every pull request;
+`evals.yml` runs `answers --open --gate` when the prompt, search or test set changes.
+
+## HW1: extraction
+
+```mermaid
+flowchart LR
+    TX[(data/texts/<br/>local only)] --> RU["extraction/run.py<br/>make run-hw1"]
+    CFG[(configs/models.yaml<br/>configs/sampling.yaml)] --> RU
+    P1[(prompts/extract_vN.md)] --> RU
+    RU --> RP["extraction/repair.py<br/>validate, one correction"]
+    RP --> PV["providers/anthropic_provider.py<br/>providers/ollama_provider.py"]
+    RP --> SCH["extraction/schema.py<br/>OfferRecord"]
+    RU --> RES[(results/*.jsonl)]
+    RES --> ME["extraction/metrics.py<br/>accuracy vs data/golden*"]
+    MX["extraction/matrix.py<br/>make run-all"] --> RU
+```
+
+## Every file in one table
+
+| File | What it does | Started by / called from |
+|---|---|---|
+| **agent/** (HW3) | | |
+| `cli.py` | builds the agent, asks one question, prints and saves the trace | `make ask-agent` |
+| `agent_loop.py` | the loop model -> tools -> model, limits, trace | `cli.py` |
+| `llm.py` | one Claude API request, token counts and price | `agent_loop.py` |
+| `prompts.py` | system prompt and tool specs from `prompts/` | `cli.py` |
+| `tool_runner.py` | one tool call: validation, guard, timeout, retries, result check | `agent_loop.py` through `run_tool` |
+| `faults.py` | the `FAULTS` variable: make tools fail on purpose | `tool_runner.py` |
+| `tools.py` | the four tools and their argument and result shapes | `tool_runner.py` |
+| **ingest/** (HW2) | | |
+| `fetch.py` | download documents from the manifest, record checksums | `make fetch` |
+| `build.py` | the whole ingestion: load, clean, chunk, deduplicate, mark versions | `make ingest` |
+| `loaders.py` | a law (HTML, PDF) or a report (PDF) into blocks of text | `build.py` |
+| `clean.py` | normalise text, drop headers, footers and chart noise | `loaders.py`, `chunk.py` |
+| `chunk.py` | structural chunks, and fixed-size ones for comparison | `build.py` |
+| `dedup.py` | duplicate files and chunks; current, superseded, upcoming | `build.py` |
+| `model.py` | data shapes: Block, Document, Chunk | ingest files |
+| `check.py` | rules the built chunks must satisfy | `make check-ingest` |
+| `compare.py` | structural vs fixed-size chunking numbers for the report | by hand |
+| **retrieval/** (HW2) | | |
+| `store.py` | load the chunk files | search, eval, agent |
+| `embed.py` | vectors from Gemini or a local model, cached by text hash | `make embed`, `search.py` |
+| `search.py` | BM25, vector, hybrid and reranked search; every configuration | `make search`, answering, agent |
+| **answering/** (HW2) | | |
+| `answer.py` | one cited answer: search, context, model, citation check | `ask.py`, `evaluation/answers.py` |
+| `context.py` | pick chunks within the token budget, format them as sources | `answer.py` |
+| `ask.py` | one question from the terminal | `make ask` |
+| **evaluation/** (HW2) | | |
+| `answers.py` | every test question through the bot, scores, metrics, gate | `make run`, `make eval-answers`, CI |
+| `scorers.py` | deterministic scores of one answer and of a run | `answers.py` |
+| `gate.py` | test set lint; new run vs baseline | `answers.py` |
+| `judge.py` | LLM judge and its agreement with human labels | `make judge`, `make calibrate` |
+| `retrieval.py` | recall@5 and MRR of every search configuration | `make eval-retrieval` |
+| **extraction/** (HW1) | | |
+| `run.py` | one model + prompt + sampling over all texts | `make run-hw1` |
+| `matrix.py` | every model x prompt x sampling | `make run-all` |
+| `repair.py` | validate the model's record, one correction attempt | `run.py` |
+| `schema.py` | the OfferRecord shape | providers, `repair.py` |
+| `providers/` | Anthropic and Ollama behind one interface | `run.py` |
+| `metrics.py` | accuracy against the labeled sets, latency, cost | `make metrics` |
+| `check_labels.py` | every labeled value must be in its source text | `make check-labels` |
+| `smoke.py` | one text through one provider | `make smoke` |
+| `prompts.py` | `load_prompt("name")` reads `prompts/name.md` | everything that has a prompt |
+
+Folders outside `src/`: `prompts/` (versioned prompts and tool descriptions, `CHANGELOG.md`),
+`evals/` (test sets, labels, baselines, runs and traces), `data/` (manifest, labeled sets, chunks),
+`configs/` (models and sampling for HW1), `tests/` (unit tests, no network), `results/` (HW1 runs).
+
+## Reading Python in this repository
+
+| You see | It means |
+|---|---|
+| `uv run python -m propdoc.agent.cli` | run `src/propdoc/agent/cli.py` as a program (like `npx tsx src/...`) |
+| `from .tools import ARGS`, `from ..ingest.fetch import ROOT` | import from the same folder (`.`) or the parent package (`..`) |
+| `__init__.py` | marks a folder as a package; usually only a docstring here |
+| `class SearchArgs(BaseModel)` with `Field(...)` | a Pydantic model: a schema that validates data (like Zod) |
+| `@dataclass` | a class that is mostly fields; the constructor is generated |
+| `@property` | a method read like a field: `reply.text`, not `reply.text()` |
+| `def f(x, y=2, **kwargs)` | `y` has a default; `**kwargs` collects any other named arguments |
+| `{**a, "k": 1}` | a copy of dict `a` with `k` set (like `{...a, k: 1}`) |
+| `[f(x) for x in xs if ok(x)]` | a list built in one line (like `xs.filter(ok).map(f)`) |
+| `"""..."""` under a `def` | the docstring: what the function does |

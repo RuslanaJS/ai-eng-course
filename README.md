@@ -2,23 +2,53 @@
 
 PropDoc answers a buyer's questions (can a foreigner buy, how payments to a developer are protected, what
 prices do) from Polish laws and NBP reports. Every claim cites a document and its part; when the documents
-do not say, it answers "I don't know". Part of the AI Engineering course project:
+do not say, it answers "I don't know". It is the course project of AI Engineering, built in stages,
+one per homework; each stage reuses the previous one, and this README follows them in order:
 
-- **HW2 (this stage): RAG over own data, with evals.** Results in [`REPORT_HW2.md`](REPORT_HW2.md).
-- **HW1: structured extraction** of one apartment record from dirty texts. Results in
-  [`REPORT_HW1.md`](REPORT_HW1.md), how to run it [below](#hw1-structured-extraction).
+| Stage | What it is | Status | Details |
+|---|---|---|---|
+| [HW1](#hw1-structured-extraction) | structured extraction of one apartment record from dirty texts | done, tag `v0.1` | [`REPORT_HW1.md`](REPORT_HW1.md) |
+| [HW2](#hw2-rag-over-own-data-with-evals) | RAG over laws and NBP reports: search, cited answers, evals in CI | done, tag `v0.2` | [`REPORT_HW2.md`](REPORT_HW2.md) |
+| [HW3](#hw3-an-agent-with-tools) | an agent that decides when to search, with tools, limits, a guard for side effects | in progress (step 1 of 4) | [`HW3_PLAN.md`](HW3_PLAN.md) |
 
-## Run
+**How the code fits together** (which file calls which, diagrams for every stage, every file in one
+table): [`ARCHITECTURE.md`](ARCHITECTURE.md). The plan of the whole project: [`PROJECT_PLAN.md`](PROJECT_PLAN.md).
+
+## Setup
 
 ```bash
 cp .env.example .env     # add ANTHROPIC_API_KEY and GEMINI_API_KEY
-make run                 # the bot on the 23 test questions the committed corpus can answer, then metrics
-                         # (~3 min the first time, ~0.1 USD)
-make ask Q="Czy cudzoziemiec potrzebuje zezwolenia na zakup mieszkania?"   # one question
+make setup               # installs the dependencies with uv (https://docs.astral.sh/uv/)
 make test                # unit tests, no network
 ```
 
-Needs [uv](https://docs.astral.sh/uv/). The first run downloads the reranker model (about 0.6 GB) and
+## HW1: structured extraction
+
+Extracts one apartment record from dirty Polish real-estate texts with Haiku 4.5 or the local
+`qwen2.5:3b-instruct` (Ollama). The source texts are not in the repository (their terms do not allow
+redistribution); the labeled sets in `data/golden*` and the URLs in `data/sources.csv` are.
+
+```bash
+make run-hw1             # Haiku, prompt v2, T=0 on all texts, then metrics (~2 min, ~0.2 USD, needs data/texts/)
+make run-all             # every model x prompt x sampling, skips results that already exist
+make metrics             # metrics table from results/
+make check-labels        # every labeled value must be findable in its source text
+```
+
+Best configuration: Haiku 4.5 with prompt v2 at T=0, 100% field accuracy on both labeled sets, 5.44 USD
+per 1000 documents. The full comparison is in [`REPORT_HW1.md`](REPORT_HW1.md).
+
+## HW2: RAG over own data, with evals
+
+### Run
+
+```bash
+make run                 # the bot on the 23 test questions the committed corpus can answer, then metrics
+                         # (~3 min the first time, ~0.1 USD)
+make ask Q="Czy cudzoziemiec potrzebuje zezwolenia na zakup mieszkania?"   # one question
+```
+
+The first run downloads the reranker model (about 0.6 GB) and
 embeds the 522 law chunks with Gemini; both are cached in `data/cache/`, later runs reuse them.
 
 **What is and is not in the repository.** The laws (8 documents, open: Polish law excludes legal acts
@@ -39,7 +69,7 @@ Other commands:
 | `make search Q="..."` | the top chunks for a query |
 | `make fetch`, `make ingest`, `make check-ingest`, `make embed` | build the corpus from `data/manifest.csv` |
 
-## How it works
+### How it works
 
 ```
 data/manifest.csv --fetch--> data/raw/ --ingest (clean, chunk, versions)--> data/processed/chunks*.jsonl
@@ -56,12 +86,15 @@ All code is one package, `src/propdoc/`, one folder per component:
   search, reranking, metadata filters.
 - `answering/`: context within the token budget, the answer with citations, `make ask`.
 - `evaluation/`: retrieval metrics, deterministic scorers for answers, the LLM judge, the CI gate.
+- `agent/`: the HW3 agent.
 - `extraction/`: the HW1 record extractor.
+
+Diagrams and a table of every file: [`ARCHITECTURE.md`](ARCHITECTURE.md).
 
 Prompts are in `prompts/` (append-only versions, changes in `prompts/CHANGELOG.md`); the test sets,
 manual labels, baselines and measured runs in `evals/`.
 
-### Chunking
+#### Chunking
 
 Structure-aware: a chunk never crosses a section heading; a law article, a table or a figure stays whole
 unless it is longer than 700 tokens (then it is split at sentence boundaries); paragraphs are packed up to
@@ -78,7 +111,7 @@ Versions: older consolidated texts of a law are `superseded`, a law that enters 
 `upcoming`, an annual report more than a year older than the newest one is `outdated`. Search uses
 `current` and `upcoming` only, unless a question asks about an older period.
 
-### Evals and CI
+#### Evals and CI
 
 - Test set: `evals/questions.json`, 29 reviewed questions including 4 without an answer and traps (similar
   documents, older versions, cross-language, two documents).
@@ -91,7 +124,7 @@ Versions: older consolidated texts of a law are `superseded`, a law that enters 
   fails when it falls below `evals/baseline_open.json` by more than 0.05 or a passing question regresses.
   It needs the repository secrets `ANTHROPIC_API_KEY` and `GEMINI_API_KEY` and skips without them.
 
-## Results
+### Results
 
 | | recall@5 | MRR | pass@1 | False abstain | Judge: correct | $ / 1000 questions | p50 |
 |---|---|---|---|---|---|---|---|
@@ -99,21 +132,30 @@ Versions: older consolidated texts of a law are `superseded`, a law that enters 
 
 Error analysis, judge calibration and limits are in [`REPORT_HW2.md`](REPORT_HW2.md).
 
-## HW1: structured extraction
+## HW3: an agent with tools
 
-Extracts one apartment record from dirty Polish real-estate texts with Haiku 4.5 or the local
-`qwen2.5:3b-instruct` (Ollama). The source texts are not in the repository (their terms do not allow
-redistribution); the labeled sets in `data/golden*` and the URLs in `data/sources.csv` are.
+The HW2 bot always searches once and answers. The HW3 agent gets tools and decides itself: search the
+corpus (and with which query, and whether to search again), look up a document's versions, calculate,
+or answer without tools. It saves a report only after you confirm in the terminal.
 
 ```bash
-make run-hw1             # Haiku, prompt v2, T=0 on all texts, then metrics (~2 min, ~0.2 USD, needs data/texts/)
-make run-all             # every model x prompt x sampling, skips results that already exist
-make metrics             # metrics table from results/
-make check-labels        # every labeled value must be findable in its source text
+make ask-agent Q="Czy obywatel Ukrainy potrzebuje zezwolenia na zakup mieszkania?"
+FAULTS=503@search_docs make ask-agent Q="..."     # the search service is down: the agent must say so
 ```
 
-Best configuration: Haiku 4.5 with prompt v2 at T=0, 100% field accuracy on both labeled sets, 5.44 USD
-per 1000 documents. The full comparison is in [`REPORT_HW1.md`](REPORT_HW1.md).
+| Tool | What it does | Notes |
+|---|---|---|
+| `search_docs` | fragments of laws and NBP reports, versions in force by default | the HW2 hybrid search with reranking |
+| `get_document` | a document's date, status and other versions | 403 for documents whose licence does not allow it |
+| `calculate` | exact arithmetic | parsed, never run as code |
+| `save_report` | writes the answer to `reports/` | needs your yes (checked in code); no duplicates on a retry |
+
+Every request has limits (8 model calls, 60k tokens, 0.05 USD, 120 s, the same call at most twice);
+when one is hit the agent stops and gives a partial answer. Tool failures (timeouts, 429, 503, a changed
+format, 403) are retried where safe and otherwise reported, never filled in from memory; `FAULTS`
+switches each of them on for testing. The prompts are `prompts/agent_system_v1.md` and
+`prompts/agent_tools_v1.json`. Next: the task set and report, the MCP server, memory and user feedback
+(see [`HW3_PLAN.md`](HW3_PLAN.md)).
 
 ## Working with Claude Code
 
