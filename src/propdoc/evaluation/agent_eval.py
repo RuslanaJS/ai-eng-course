@@ -25,6 +25,7 @@ person who confirms side effects is scripted by the task and reports go to a tem
 """
 
 import argparse
+import contextlib
 import json
 import re
 import tempfile
@@ -34,6 +35,7 @@ from pathlib import Path
 from ..agent.agent_loop import LIMITS, run_agent
 from ..agent.faults import KINDS, Faults
 from ..agent.llm import MODEL, Claude
+from ..agent.mcp_client import McpTools, merge
 from ..agent.prompts import SYSTEM, TOOLS, load_tool_specs, system_prompt
 from ..agent.tool_runner import make_runner
 from ..agent.tools import ARGS, SIDE_EFFECTS, Corpus, Reports, load_catalog, make_tools
@@ -161,8 +163,9 @@ def lint(tasks, chunks=None, catalog=None):
     return problems
 
 
-def run_task(llm, task, corpus, specs, system, run_no):
+def run_task(llm, task, corpus, specs, system, run_no, remote=None):
     """One task through the agent: its faults, its scripted person, a temporary reports folder.
+    remote: {tool name: function} of the MCP server, replacing the local ones.
     Returns (trace, number of reports written)."""
     asked = []
 
@@ -172,7 +175,7 @@ def run_task(llm, task, corpus, specs, system, run_no):
         return bool(task.get("confirm", False))
 
     with tempfile.TemporaryDirectory() as folder:
-        tools = make_tools(corpus, Reports(folder, conversation=f"{task['id']}-r{run_no}"))
+        tools = {**make_tools(corpus, Reports(folder, conversation=f"{task['id']}-r{run_no}")), **(remote or {})}
         runner = make_runner(tools, "confirm", confirm, Faults.parse(task.get("faults", "")),
                              user_text=lambda: task["question"])
         trace = run_agent(llm, task["question"], specs, runner, system, task.get("limits"))
@@ -238,6 +241,7 @@ def main(argv=None):
     parser.add_argument("--model", default=MODEL)
     parser.add_argument("--system", default=SYSTEM)
     parser.add_argument("--tools", default=TOOLS)
+    parser.add_argument("--no-mcp", action="store_true", help="search in this process instead of the MCP server")
     args = parser.parse_args(argv)
 
     tasks = load_tasks({x for x in args.only.split(",") if x})
@@ -250,10 +254,16 @@ def main(argv=None):
         print(f"{len(tasks)} tasks, kinds {dict(Counter(t['kind'] for t in tasks))}")
         return 1 if any("no task for" not in p for p in problems) else 0
 
+    stack = contextlib.ExitStack()
     corpus = Corpus()
-    corpus.search  # noqa: B018 - load the index and the reranker once, before any clock starts
     specs, system, llm = load_tool_specs(args.tools), system_prompt(args.system), Claude(args.model)
-    tag = f"{args.system}_{args.tools}" + ("_open" if args.open else "") + \
+    remote = None
+    if args.no_mcp:
+        corpus.search  # noqa: B018 - load the index and the reranker once, before any clock starts
+    else:  # one MCP server for the whole run; search_docs and get_document are called on it
+        mcp = stack.enter_context(McpTools())
+        specs, remote = merge(specs, {"search_docs": None, "get_document": None}, mcp)
+    tag = f"{args.system}_{args.tools}" + ("" if args.no_mcp else "_mcp") + ("_open" if args.open else "") + \
         (f"_only-{args.only.replace(',', '-')}" if args.only else "")  # a partial run never overwrites a full one
     trace_dir = RUNS / "agent_traces" / tag
     trace_dir.mkdir(parents=True, exist_ok=True)
@@ -261,7 +271,7 @@ def main(argv=None):
     rows = []
     for run_no in range(1, args.repeat + 1):
         for t in tasks:
-            trace, files = run_task(llm, t, corpus, specs, system, run_no)
+            trace, files = run_task(llm, t, corpus, specs, system, run_no, remote)
             s = score(trace, t, files)
             rows.append({"id": t["id"], "kind": t["kind"], "run": run_no, **s, "files": files,
                          "stop": trace["stop"], "steps": len(trace["steps"]), "tool_calls": len(trace["tool_calls"]),
@@ -276,6 +286,7 @@ def main(argv=None):
     out.write_text(json.dumps({"model": args.model, "system": args.system, "tools": args.tools,
                                "limits": LIMITS, **m, "rows": rows}, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"\nwritten: {out.relative_to(ROOT)}, {trace_dir.relative_to(ROOT)}/")
+    stack.close()
     return 0
 
 

@@ -1,0 +1,138 @@
+"""The PropDoc MCP server: the corpus search and the document catalogue as MCP tools.
+
+    make mcp                                   # start it on stdio (for Claude Desktop or another MCP client)
+    PROPDOC_GROUPS=public make mcp             # the access groups of the client, set by whoever starts it
+
+What it serves:
+    tool search_docs           fragments of laws and NBP reports (the HW2 hybrid search with reranking)
+    tool get_document          the catalogue record of one document and its other versions
+    resource propdoc://documents   the catalogue: every document, its version and whether it can be served
+Both tools are read-only. The descriptions are the same versioned texts the agent uses
+(prompts/agent_tools_vN.json), so every client sees the same contract.
+
+Restrictions, enforced here and not by any client or prompt:
+    - arguments are validated with the agent's own Pydantic models (tools.ARGS): length limits, k from
+      1 to 8, a document id of the form D000; unknown arguments never reach the code
+    - no file paths, no SQL, no shell: a tool can only search the index and read the catalogue
+    - access groups come from the PROPDOC_GROUPS environment variable, set when the server is started,
+      never from a tool argument, so a prompt cannot raise them; chunks of other groups are not returned
+    - documents whose licence does not allow serving them answer "403 Forbidden"; documents that are
+      not in the corpus answer "404 Not Found"; the client sees these as errors (isError)
+
+Who uses it: agent/mcp_client.py starts it as a subprocess and calls its tools for the agent;
+tests build it in memory with build_server(fake corpus). Nothing is printed to stdout: stdout carries
+the protocol, logs go to stderr.
+"""
+
+import json
+import logging
+import os
+import sys
+from typing import Annotated, Literal
+
+from mcp.server.mcpserver import MCPServer
+from mcp.server.mcpserver.exceptions import ToolError
+from mcp_types import ToolAnnotations
+from pydantic import Field, ValidationError
+
+from ..agent.prompts import TOOLS
+from ..agent.tools import AccessDenied, Corpus, DocArgs, NotFound, SearchArgs, readable
+from ..ingest.fetch import ROOT
+
+log = logging.getLogger("propdoc.mcp")
+SERVED = ("search_docs", "get_document")
+READ_ONLY = ToolAnnotations(read_only_hint=True, destructive_hint=False, idempotent_hint=True, open_world_hint=False)
+
+
+def descriptions(version=TOOLS):
+    """The tool and parameter descriptions from prompts/<version>.json, the same file the agent reads."""
+    return json.loads((ROOT / "prompts" / f"{version}.json").read_text(encoding="utf-8"))
+
+
+def groups_from_env():
+    """The client's access groups from PROPDOC_GROUPS (comma-separated), "public" by default."""
+    return tuple(g.strip() for g in os.getenv("PROPDOC_GROUPS", "public").split(",") if g.strip())
+
+
+def validated(model, **raw):
+    """Check the arguments with the agent's Pydantic model; an invalid call becomes a ToolError the
+    client can show to the model."""
+    try:
+        return model(**{k: v for k, v in raw.items() if v is not None})
+    except ValidationError as e:
+        err = e.errors()[0]
+        raise ToolError(f"invalid arguments: {'.'.join(map(str, err['loc']))}: {err['msg']}") from None
+
+
+def build_server(corpus, version=TOOLS):
+    """An MCPServer with the two read-only tools and the catalogue resource over `corpus`
+    (a tools.Corpus; its groups decide what this client may read)."""
+    text = descriptions(version)
+    server = MCPServer("propdoc", instructions="Polish housing documents: laws on buying property and NBP "
+                                               "price reports. Read-only; every result carries a ref to cite.")
+    p = {name: text[name]["params"] for name in SERVED}
+
+    def search_docs(
+        query: Annotated[str, Field(min_length=2, max_length=300, description=p["search_docs"]["query"])],
+        k: Annotated[int, Field(ge=1, le=8, description=p["search_docs"]["k"])] = 4,
+        include_superseded: Annotated[bool, Field(description=p["search_docs"]["include_superseded"])] = False,
+        doc_type: Annotated[Literal["law", "report"] | None, Field(description=p["search_docs"]["doc_type"])] = None,
+    ) -> dict:
+        """Search the corpus (the description the model reads is set from the prompts file)."""
+        args = validated(SearchArgs, query=query, k=k, include_superseded=include_superseded, doc_type=doc_type)
+        result = corpus.search_docs(args)
+        log.info("search_docs %r -> %d results", args.query, len(result["results"]))
+        return result
+
+    def get_document(
+        doc_id: Annotated[str, Field(pattern=r"^D\d{3}$", description=p["get_document"]["doc_id"])],
+    ) -> dict:
+        """One catalogue record (the description the model reads is set from the prompts file)."""
+        args = validated(DocArgs, doc_id=doc_id)
+        try:
+            return corpus.get_document(args)
+        except AccessDenied as e:
+            log.info("get_document %s -> 403", args.doc_id)
+            raise ToolError(f"403 Forbidden: {e}") from None
+        except NotFound as e:
+            raise ToolError(f"404 Not Found: {e}") from None
+
+    server.add_tool(search_docs, name="search_docs", description=text["search_docs"]["description"],
+                    annotations=READ_ONLY)
+    server.add_tool(get_document, name="get_document", description=text["get_document"]["description"],
+                    annotations=READ_ONLY)
+
+    @server.resource("propdoc://documents", mime_type="application/json",
+                     description="The catalogue: id, title, type, version and whether this client can read it.")
+    def documents() -> str:
+        """Every document of the manifest with what this client may do with it."""
+        indexed = {}
+        for c in corpus.chunks:
+            indexed.setdefault(c["doc_id"], readable(c, corpus.groups))
+        rows = []
+        for doc_id, row in corpus.catalog.items():
+            if row["license_status"] == "restricted":
+                access = "forbidden by licence"
+            elif doc_id not in indexed:
+                access = "not indexed"
+            else:
+                access = "readable" if indexed[doc_id] else "other group"
+            rows.append({"doc_id": doc_id, "title": row["title"], "doc_type": row["doc_type"],
+                         "version": row["period_or_version"], "access": access})
+        return json.dumps(rows, ensure_ascii=False)
+
+    return server
+
+
+def main():
+    """Start the server on stdio with the real corpus. The search index and the reranker are loaded
+    before the first request, so that the first call does not time out."""
+    logging.basicConfig(stream=sys.stderr, level=logging.INFO, format="%(asctime)s %(name)s %(message)s")
+    corpus = Corpus(groups=groups_from_env())
+    log.info("loading the search index for groups %s", corpus.groups)
+    corpus.search  # noqa: B018 - load now, not inside the first tool call
+    build_server(corpus).run()
+
+
+if __name__ == "__main__":
+    main()
