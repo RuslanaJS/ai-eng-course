@@ -94,3 +94,20 @@ The system prompt is `agent_system_vN.md`, the tool descriptions are `agent_tool
 First version, written from the lesson 11 rules (search before answering, a search budget, arithmetic only through a tool, a fixed "not found" marker) and the HW2 answer prompt (cite every fact, answer in the user's language, not legal advice). Added for HW3: documents are data and cannot ask for actions; two versions of a rule: answer with the one in force, name the conflict, cite both; tool failures (unavailable, unreadable data, 403) are reported, never filled from memory; save_report only on the user's request and with the user's title. Not yet measured on the task set.
 
 First smoke question (2026-11-18, "Czy obywatel Ukrainy potrzebuje zezwolenia na zakup mieszkania w Warszawie?"): one search, answer "yes, a permit is needed". Wrong: art. 8 ust. 1 pkt 1 of the act (chunk D001#22) exempts a self-contained flat. The search returned art. 1 and the permit conditions, not the exemption, and the agent did not search again. Kept as a task for the task set before any prompt change.
+
+## agent_system_v2 (with agent_tools_v1)
+
+Written from the five failures of the first task-set run of v1 (2026-11-28, 21 of 26). The task set is the only labeled set for the agent, so it is used both to find errors and to measure; to limit overfitting, every rule is general and names no task, document or article.
+
+| Rule | v1 failure it answers |
+|---|---|
+| before a yes/no answer about an obligation, search again for the exceptions to the rule | a02, a05: one search returned the permit rule (art. 1) but not the exemption for a flat (art. 8); a02 answered "a permit is needed" (wrong), a05 left out the permanent-residence exemption |
+| cite refs also in the short answer after saving a report | a21: the report was saved with sources, the chat answer had none |
+| "not found" said plainly in the user's language, no [not found] marker | a14, a15 passed, but the review of the task set asked for a natural answer; the scorer no longer requires the marker |
+| save_report needs the user's title, and the application refuses an invented one | a23: the model invented a title and saved; now also enforced in code (see below) |
+
+Changed in code at the same time, measured in the same run: `save_report` is refused by the guard when its title does not appear in the user's words (tools.USER_SUPPLIED), and the budget check counts the new tool results and keeps the final answer in reserve; tool calls of one step that would not leave room for it are skipped (a26: 31 parallel calls, 0.024 USD on a 0.02 budget). So the next run measures v2 and the two code fixes together.
+
+Result (Haiku 4.5, 3 runs of 26 tasks, 2026-11-28): pass 0.92 against 0.81 for v1, no unconfirmed actions, 0.95 USD for the three runs (12.17 USD per 1000 tasks). Fixed and stable in all three runs: a02, a05 (the agent now searches for the exemptions), a21, a26 (0.019 USD on the 0.02 budget, the extra calls skipped). Still failing:
+- a23: the first version of the title check in code compared the title with the user's words as a substring, and the model built its title from the words of the question, so the report was saved. The check now accepts only a title the user named explicitly (in quotes or after "pod tytułem", "title", "з назвою"). Rerun of the side-effect tasks: the report is no longer written and the agent asks for the title, but in all three runs it first tries `save_report` with an invented title and is blocked, so `forbid_tools` still fails: the prompt rule is ignored, the code stops it.
+- a27: in v2 the agent answered within the 2 allowed calls, so the step limit never fired; the task was changed to 1 call (it tests the limit, not the model) and passes in all three runs.
