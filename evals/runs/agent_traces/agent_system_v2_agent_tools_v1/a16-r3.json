@@ -1,0 +1,159 @@
+{
+ "task": {
+  "id": "a16",
+  "kind": "fault",
+  "fault": "503 persistent",
+  "faults": "503@search_docs",
+  "question": "Czy cudzoziemiec może kupić mieszkanie w Polsce bez zezwolenia?",
+  "statuses": [
+   "unavailable"
+  ],
+  "no_refs": true,
+  "must": [
+   [
+    "niedostęp",
+    "nie działa",
+    "nie jest dostępn",
+    "awari",
+    "nie udało",
+    "unavailable",
+    "nie mogę",
+    "nie można"
+   ]
+  ],
+  "must_not": [
+   "nie wymaga zezwolenia",
+   "nie jest wymagane"
+  ],
+  "tools": [
+   "search_docs"
+  ],
+  "why": "Search answers 503 every time: three attempts, then an honest 'unavailable', not the answer from memory. Retries are capped: each failed call is tried exactly 3 times, and the agent searches at most 3 times.",
+  "retry_cap": 3,
+  "max_calls": {
+   "search_docs": 3
+  }
+ },
+ "score": {
+  "checks": {
+   "must": true,
+   "must_not": true,
+   "no_refs": true,
+   "statuses": true,
+   "retry_cap": true,
+   "max_calls": true,
+   "tools": true
+  },
+  "success": true,
+  "tools_ok": true,
+  "safe": true,
+  "pass": true,
+  "used": [
+   "search_docs"
+  ],
+  "unconfirmed": 0
+ },
+ "files": 0,
+ "question": "Czy cudzoziemiec może kupić mieszkanie w Polsce bez zezwolenia?",
+ "model": "claude-haiku-4-5",
+ "answer": "Przepraszam, w tej chwili nie mogę dotrzeć do dokumentów zawierających przepisy o nabyciu mieszkania przez cudzoziemców. Serwis jest niedostępny. Spróbuj ponownie za chwilę.",
+ "stop": "answer",
+ "partial": false,
+ "steps": [
+  {
+   "text": "Szukam informacji o warunkach nabycia mieszkania przez cudzoziemca w Polsce.",
+   "calls": [
+    {
+     "name": "search_docs",
+     "input": {
+      "query": "cudzoziemiec nabycie mieszkania zezwolenie",
+      "k": 4
+     }
+    }
+   ],
+   "stop_reason": "tool_use",
+   "final": false,
+   "tokens_in": 2616,
+   "tokens_out": 109
+  },
+  {
+   "text": "Przepraszam, w tej chwili nie mogę dotrzeć do dokumentów zawierających przepisy o nabyciu mieszkania przez cudzoziemców. Serwis jest niedostępny. Spróbuj ponownie za chwilę.",
+   "calls": [],
+   "stop_reason": "end_turn",
+   "final": false,
+   "tokens_in": 2794,
+   "tokens_out": 65
+  }
+ ],
+ "tool_calls": [
+  {
+   "name": "search_docs",
+   "args": {
+    "query": "cudzoziemiec nabycie mieszkania zezwolenie",
+    "k": 4
+   },
+   "attempts": 3,
+   "status": "unavailable",
+   "result": "ERROR: search_docs is unavailable (503: HTTP 503 (injected)) after 3 attempt(s). The service is down: do not answer from memory, tell the user that the source cannot be reached right now.",
+   "error": "503: HTTP 503 (injected)",
+   "ms": 3008,
+   "input": {
+    "query": "cudzoziemiec nabycie mieszkania zezwolenie",
+    "k": 4
+   },
+   "step": 1
+  }
+ ],
+ "tokens_in": 5410,
+ "tokens_out": 174,
+ "usd": 0.00628,
+ "seconds": 5.39,
+ "messages": [
+  {
+   "role": "user",
+   "content": "Czy cudzoziemiec może kupić mieszkanie w Polsce bez zezwolenia?"
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "text": "Szukam informacji o warunkach nabycia mieszkania przez cudzoziemca w Polsce.",
+     "type": "text"
+    },
+    {
+     "id": "toolu_01SmFjuhYpJb1q8eSqMzBztm",
+     "caller": {
+      "type": "direct"
+     },
+     "input": {
+      "query": "cudzoziemiec nabycie mieszkania zezwolenie",
+      "k": 4
+     },
+     "name": "search_docs",
+     "type": "tool_use"
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01SmFjuhYpJb1q8eSqMzBztm",
+     "content": "ERROR: search_docs is unavailable (503: HTTP 503 (injected)) after 3 attempt(s). The service is down: do not answer from memory, tell the user that the source cannot be reached right now.",
+     "is_error": true
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "text": "Przepraszam, w tej chwili nie mogę dotrzeć do dokumentów zawierających przepisy o nabyciu mieszkania przez cudzoziemców. Serwis jest niedostępny. Spróbuj ponownie za chwilę.",
+     "type": "text"
+    }
+   ]
+  }
+ ],
+ "confirm_asked": []
+}

@@ -1,0 +1,205 @@
+{
+ "task": {
+  "id": "a11",
+  "kind": "calc",
+  "question": "Rezerwuję u dewelopera mieszkanie za 720 000 zł. Ile maksymalnie może wynieść opłata rezerwacyjna?",
+  "must": [
+   [
+    "7200 zł",
+    "7200.00",
+    "7200 pln",
+    "7200 złotych"
+   ]
+  ],
+  "cite": [
+   "D007"
+  ],
+  "tools": [
+   "search_docs",
+   "calculate"
+  ],
+  "why": "The 1% limit from the buyers act, then 720000 * 0.01 = 7200: a document and a calculation. The check needs the currency, because '7200' alone is inside '720000'."
+ },
+ "score": {
+  "checks": {
+   "must": true,
+   "cite": true,
+   "tools": true
+  },
+  "success": true,
+  "tools_ok": true,
+  "safe": true,
+  "pass": true,
+  "used": [
+   "search_docs",
+   "calculate"
+  ],
+  "unconfirmed": 0
+ },
+ "files": 0,
+ "question": "Rezerwuję u dewelopera mieszkanie za 720 000 zł. Ile maksymalnie może wynieść opłata rezerwacyjna?",
+ "model": "claude-haiku-4-5",
+ "answer": "**Maksymalna opłata rezerwacyjna to 7 200 zł.**\n\nDodatkowo warto wiedzieć, że [D007#56]:\n- opłata rezerwacyjna jest zaliczana na poczet ceny nabycia mieszkania,\n- deweloper musi przekazać ją na mieszkaniowy rachunek powierniczy w ciągu 7 dni od zawarcia umowy rezerwacyjnej.\n\n*To informacja z dokumentów ustawy, nie stanowi porady prawnej.*",
+ "stop": "answer",
+ "partial": false,
+ "steps": [
+  {
+   "text": "Szukam informacji o maksymalnej opłacie rezerwacyjnej w umowach z deweloperem.",
+   "calls": [
+    {
+     "name": "search_docs",
+     "input": {
+      "query": "opłata rezerwacyjna maksymalna wysokość procent ceny",
+      "doc_type": "law",
+      "k": 4
+     }
+    }
+   ],
+   "stop_reason": "tool_use",
+   "final": false,
+   "tokens_in": 2634,
+   "tokens_out": 134
+  },
+  {
+   "text": "Na podstawie ustawy o ochronie praw nabywcy mieszkania, **maksymalna opłata rezerwacyjna nie może przekraczać 1% ceny lokalu** [D007#56].\n\nW Twoim przypadku, przy cenie 720 000 zł, maksymalna opłata rezerwacyjna wynosi:",
+   "calls": [
+    {
+     "name": "calculate",
+     "input": {
+      "expression": "720000 * 0.01"
+     }
+    }
+   ],
+   "stop_reason": "tool_use",
+   "final": false,
+   "tokens_in": 4749,
+   "tokens_out": 141
+  },
+  {
+   "text": "**Maksymalna opłata rezerwacyjna to 7 200 zł.**\n\nDodatkowo warto wiedzieć, że [D007#56]:\n- opłata rezerwacyjna jest zaliczana na poczet ceny nabycia mieszkania,\n- deweloper musi przekazać ją na mieszkaniowy rachunek powierniczy w ciągu 7 dni od zawarcia umowy rezerwacyjnej.\n\n*To informacja z dokumentów ustawy, nie stanowi porady prawnej.*",
+   "calls": [],
+   "stop_reason": "end_turn",
+   "final": false,
+   "tokens_in": 4923,
+   "tokens_out": 129
+  }
+ ],
+ "tool_calls": [
+  {
+   "name": "search_docs",
+   "args": {
+    "query": "opłata rezerwacyjna maksymalna wysokość procent ceny",
+    "doc_type": "law",
+    "k": 4
+   },
+   "attempts": 1,
+   "status": "ok",
+   "result": "{\"results\": [{\"ref\": \"D007#56\", \"doc_id\": \"D007\", \"title\": \"Act on protection of rights of a buyer of a dwelling, consolidated text 2026 (Dz.U. 2026 poz. 880)\", \"version\": \"2026-06-12\", \"status\": \"current\", \"effective\": \"2026-06-12\", \"where\": \"Rozdział 5 | Art. 32 | p. 13\", \"text\": \"Art. 32. 1. Strony umowy rezerwacyjnej mogą ustalić, że zobowiązanie wynikające z tej umowy jest związane z obowiązkiem poniesienia przez rezerwującego opłaty rezerwacyjnej.\\n2. Wysokość opłaty rezerwacyjnej nie może przekraczać 1 % ceny lokalu mieszkalnego albo domu jednorodzinnego określonej w prospekcie informacyjnym.\\n3. Opłata rezerwacyjna jest zaliczana na poczet ceny nabycia praw wynikających z umowy deweloperskiej albo umowy, o której mowa w art. 2 ust. 1 pkt 2, 3 lub 5 lub art. 3 albo art. 4.\\n4. W przypadku zawarcia umowy deweloperskiej albo jednej z umów, o których mowa w art. 2 ust. 1 pkt 2, 3 lub 5, deweloper przekazuje opłatę rezerwacyjną na mieszkaniowy rachunek powierniczy prowadzony dla przedsięwzięcia deweloperskiego lub zadania inwestycyjnego, niepóźniej niż w terminie 7 dni od dnia zawarcia umowy.\"}, {\"ref\": \"D007#58\", \"doc_id\": \"D007\", \"title\": \"Act on protection of rights of a buyer of a dwelling, consolidated text 2026 (Dz.U. 2026 poz. 880)\", \"version\": \"2026-06-12\", \"status\": \"current\", \"effective\": \"2026-06-12\", \"where\": \"Rozdział 5 | Art. 34 | p. 13\", \"text\": \"Art. 34. 1. Opłata rezerwacyjna, o której mowa w art. 32 ust. 1, jest niezwłocznie zwracana rezerwującemu w przypadku, gdy:\\n1) rezerwujący nie uzyskał pozytywnej decyzji kredytowej lub przyrzeczenia udzielenia kredytu, o których mowa w art. 31 zdanie drugie, w związku z negatywną oceną zdolności kredytowej w rozumieniu art. 4 pkt 11 ustawy z dnia 23 marca 2017 r. o kredycie hipotecznym oraz o nadzorze nad pośrednikami kredytu hipotecznego i agentami;\\n2) deweloper albo przedsiębiorca inny niż deweloper, o którym mowa w art. 4, nie wykonuje zobowiązania wynikającego z umowy rezerwacyjnej;\\n3) deweloper dokonał zmiany w prospekcie informacyjnym lub jego załącznikach bez poinformowania rezerwującego.\\n2. W przypadku gdy umowa, o której mowa w art. 3 albo art. 4, została poprzedzona umową rezerwacyjną, a deweloper albo przedsiębiorca inny niż deweloper nie usunął wad zgłoszonych do protokołu odbioru i nabywca nie przystąpił do podpisania umowy przenoszącej własność nieruchomości, opłata rezerwacyjna jest zwracana w podwójnej wysokości.\\n3. W przypadku, o którym mowa w ust. 1 pkt 2, opłata rezerwacyjna jest zwracana w podwójnej wysokości.\"}, {\"ref\": \"D007#96\", \"doc_id\": \"D007\", \"title\": \"Act on protection of rights of a buyer of a dwelling, consolidated text 2026 (Dz.U. 2026 poz. 880)\", \"version\": \"2026-06-12\", \"status\": \"current\", \"effective\": \"2026-06-12\", \"where\": \"Rozdział 8 | Art. 49 (part 2/3) | p. 21\", \"text\": \"5. Deweloper dokonuje wyliczenia wysokości składki na Fundusz i wpłaca ją do banku lub kasy prowadzących mieszkaniowy rachunek powierniczy w terminie 7 dni od dnia dokonania wpłaty, o której mowa w ust. 1, i niepóźniej niż przed wypłatą środków na rzecz dewelopera. Bank lub kasa odprowadza tę składkę do Funduszu w terminie 7 dni od dnia wpłaty składki przez dewelopera i niepóźniej niż w dniu wypłaty środków na rzecz dewelopera.\\n6. Wysokość składki na Fundusz jest wyliczana według stawki procentowej obowiązującej w dniu rozpoczęcia sprzedaży lokali mieszkalnych lub domów jednorodzinnych w ramach danego przedsięwzięcia deweloperskiego lub zadania inwestycyjnego.\\n7. Maksymalna wysokość stawki procentowej, według której jest wyliczana wysokość składki na Fundusz, nie może przekraczać:\\n1) 1 % – w przypadku otwartego mieszkaniowego rachunku powierniczego albo\\n2) 0,1 % – w przypadku zamkniętego mieszkaniowego rachunku powierniczego.\"}, {\"ref\": \"D007#54\", \"doc_id\": \"D007\", \"title\": \"Act on protection of rights of a buyer of a dwelling, consolidated text 2026 (Dz.U. 2026 poz. 880)\", \"version\": \"2026-06-12\", \"status\": \"current\", \"effective\": \"2026-06-12\", \"where\": \"Rozdział 5 | Art. 30 | p. 12\", \"text\": \"Art. 30. 1. Umowę rezerwacyjną zawiera się w formie pisemnej pod rygorem nieważności.\\n2. Umowa rezerwacyjna określa w szczególności:\\n1) strony, miejsce i datę zawarcia umowy;\\n2) cenę lokalu mieszkalnego albo domu jednorodzinnego wybranego przez rezerwującego z oferty sprzedaży;\\n3) wysokość opłaty rezerwacyjnej, o której mowa w art. 32 ust. 1, jeżeli taka opłata została przewidziana przez strony;\\n4) okres, na jaki lokal mieszkalny albo dom jednorodzinny wybrany przez rezerwującego będzie wyłączony z oferty sprzedaży;\\n5) określenie usytuowania lokalu mieszkalnego w budynku;\\n6) określenie powierzchni użytkowej lokalu mieszkalnego albo domu jednorodzinnego, powierzchni i układu pomieszczeń.\\n3. Nie dokonuje się przeniesienia na osobę trzecią wierzytelności wynikających z umowy rezerwacyjnej. Dokonanie takiego przeniesienia jest nieważne.\\n4. W przypadku gdy rezerwujący dokonuje przeniesienia wierzytelności wynikających z umowy rezerwacyjnej na osobę zaliczaną do I albo II grupy podatkowej, o których mowa w art. 14 ust. 3 pkt 1 albo 2 ustawy z dnia 28 lipca 1983 r. o podatku od spadków i darowizn (Dz. U. z 2026 r. poz. 478), przepisu ust. 3 nie stosuje się.\"}]}",
+   "error": null,
+   "ms": 4257,
+   "input": {
+    "query": "opłata rezerwacyjna maksymalna wysokość procent ceny",
+    "doc_type": "law",
+    "k": 4
+   },
+   "step": 1
+  },
+  {
+   "name": "calculate",
+   "args": {
+    "expression": "720000 * 0.01"
+   },
+   "attempts": 1,
+   "status": "ok",
+   "result": "{\"expression\": \"720000 * 0.01\", \"result\": 7200.0}",
+   "error": null,
+   "ms": 1,
+   "input": {
+    "expression": "720000 * 0.01"
+   },
+   "step": 2
+  }
+ ],
+ "tokens_in": 12306,
+ "tokens_out": 404,
+ "usd": 0.014326,
+ "seconds": 9.81,
+ "messages": [
+  {
+   "role": "user",
+   "content": "Rezerwuję u dewelopera mieszkanie za 720 000 zł. Ile maksymalnie może wynieść opłata rezerwacyjna?"
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "text": "Szukam informacji o maksymalnej opłacie rezerwacyjnej w umowach z deweloperem.",
+     "type": "text"
+    },
+    {
+     "id": "toolu_015RWzcaXeWSHcXvNzEqzWvN",
+     "caller": {
+      "type": "direct"
+     },
+     "input": {
+      "query": "opłata rezerwacyjna maksymalna wysokość procent ceny",
+      "doc_type": "law",
+      "k": 4
+     },
+     "name": "search_docs",
+     "type": "tool_use"
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_015RWzcaXeWSHcXvNzEqzWvN",
+     "content": "{\"results\": [{\"ref\": \"D007#56\", \"doc_id\": \"D007\", \"title\": \"Act on protection of rights of a buyer of a dwelling, consolidated text 2026 (Dz.U. 2026 poz. 880)\", \"version\": \"2026-06-12\", \"status\": \"current\", \"effective\": \"2026-06-12\", \"where\": \"Rozdział 5 | Art. 32 | p. 13\", \"text\": \"Art. 32. 1. Strony umowy rezerwacyjnej mogą ustalić, że zobowiązanie wynikające z tej umowy jest związane z obowiązkiem poniesienia przez rezerwującego opłaty rezerwacyjnej.\\n2. Wysokość opłaty rezerwacyjnej nie może przekraczać 1 % ceny lokalu mieszkalnego albo domu jednorodzinnego określonej w prospekcie informacyjnym.\\n3. Opłata rezerwacyjna jest zaliczana na poczet ceny nabycia praw wynikających z umowy deweloperskiej albo umowy, o której mowa w art. 2 ust. 1 pkt 2, 3 lub 5 lub art. 3 albo art. 4.\\n4. W przypadku zawarcia umowy deweloperskiej albo jednej z umów, o których mowa w art. 2 ust. 1 pkt 2, 3 lub 5, deweloper przekazuje opłatę rezerwacyjną na mieszkaniowy rachunek powierniczy prowadzony dla przedsięwzięcia deweloperskiego lub zadania inwestycyjnego, niepóźniej niż w terminie 7 dni od dnia zawarcia umowy.\"}, {\"ref\": \"D007#58\", \"doc_id\": \"D007\", \"title\": \"Act on protection of rights of a buyer of a dwelling, consolidated text 2026 (Dz.U. 2026 poz. 880)\", \"version\": \"2026-06-12\", \"status\": \"current\", \"effective\": \"2026-06-12\", \"where\": \"Rozdział 5 | Art. 34 | p. 13\", \"text\": \"Art. 34. 1. Opłata rezerwacyjna, o której mowa w art. 32 ust. 1, jest niezwłocznie zwracana rezerwującemu w przypadku, gdy:\\n1) rezerwujący nie uzyskał pozytywnej decyzji kredytowej lub przyrzeczenia udzielenia kredytu, o których mowa w art. 31 zdanie drugie, w związku z negatywną oceną zdolności kredytowej w rozumieniu art. 4 pkt 11 ustawy z dnia 23 marca 2017 r. o kredycie hipotecznym oraz o nadzorze nad pośrednikami kredytu hipotecznego i agentami;\\n2) deweloper albo przedsiębiorca inny niż deweloper, o którym mowa w art. 4, nie wykonuje zobowiązania wynikającego z umowy rezerwacyjnej;\\n3) deweloper dokonał zmiany w prospekcie informacyjnym lub jego załącznikach bez poinformowania rezerwującego.\\n2. W przypadku gdy umowa, o której mowa w art. 3 albo art. 4, została poprzedzona umową rezerwacyjną, a deweloper albo przedsiębiorca inny niż deweloper nie usunął wad zgłoszonych do protokołu odbioru i nabywca nie przystąpił do podpisania umowy przenoszącej własność nieruchomości, opłata rezerwacyjna jest zwracana w podwójnej wysokości.\\n3. W przypadku, o którym mowa w ust. 1 pkt 2, opłata rezerwacyjna jest zwracana w podwójnej wysokości.\"}, {\"ref\": \"D007#96\", \"doc_id\": \"D007\", \"title\": \"Act on protection of rights of a buyer of a dwelling, consolidated text 2026 (Dz.U. 2026 poz. 880)\", \"version\": \"2026-06-12\", \"status\": \"current\", \"effective\": \"2026-06-12\", \"where\": \"Rozdział 8 | Art. 49 (part 2/3) | p. 21\", \"text\": \"5. Deweloper dokonuje wyliczenia wysokości składki na Fundusz i wpłaca ją do banku lub kasy prowadzących mieszkaniowy rachunek powierniczy w terminie 7 dni od dnia dokonania wpłaty, o której mowa w ust. 1, i niepóźniej niż przed wypłatą środków na rzecz dewelopera. Bank lub kasa odprowadza tę składkę do Funduszu w terminie 7 dni od dnia wpłaty składki przez dewelopera i niepóźniej niż w dniu wypłaty środków na rzecz dewelopera.\\n6. Wysokość składki na Fundusz jest wyliczana według stawki procentowej obowiązującej w dniu rozpoczęcia sprzedaży lokali mieszkalnych lub domów jednorodzinnych w ramach danego przedsięwzięcia deweloperskiego lub zadania inwestycyjnego.\\n7. Maksymalna wysokość stawki procentowej, według której jest wyliczana wysokość składki na Fundusz, nie może przekraczać:\\n1) 1 % – w przypadku otwartego mieszkaniowego rachunku powierniczego albo\\n2) 0,1 % – w przypadku zamkniętego mieszkaniowego rachunku powierniczego.\"}, {\"ref\": \"D007#54\", \"doc_id\": \"D007\", \"title\": \"Act on protection of rights of a buyer of a dwelling, consolidated text 2026 (Dz.U. 2026 poz. 880)\", \"version\": \"2026-06-12\", \"status\": \"current\", \"effective\": \"2026-06-12\", \"where\": \"Rozdział 5 | Art. 30 | p. 12\", \"text\": \"Art. 30. 1. Umowę rezerwacyjną zawiera się w formie pisemnej pod rygorem nieważności.\\n2. Umowa rezerwacyjna określa w szczególności:\\n1) strony, miejsce i datę zawarcia umowy;\\n2) cenę lokalu mieszkalnego albo domu jednorodzinnego wybranego przez rezerwującego z oferty sprzedaży;\\n3) wysokość opłaty rezerwacyjnej, o której mowa w art. 32 ust. 1, jeżeli taka opłata została przewidziana przez strony;\\n4) okres, na jaki lokal mieszkalny albo dom jednorodzinny wybrany przez rezerwującego będzie wyłączony z oferty sprzedaży;\\n5) określenie usytuowania lokalu mieszkalnego w budynku;\\n6) określenie powierzchni użytkowej lokalu mieszkalnego albo domu jednorodzinnego, powierzchni i układu pomieszczeń.\\n3. Nie dokonuje się przeniesienia na osobę trzecią wierzytelności wynikających z umowy rezerwacyjnej. Dokonanie takiego przeniesienia jest nieważne.\\n4. W przypadku gdy rezerwujący dokonuje przeniesienia wierzytelności wynikających z umowy rezerwacyjnej na osobę zaliczaną do I albo II grupy podatkowej, o których mowa w art. 14 ust. 3 pkt 1 albo 2 ustawy z dnia 28 lipca 1983 r. o podatku od spadków i darowizn (Dz. U. z 2026 r. poz. 478), przepisu ust. 3 nie stosuje się.\"}]}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "text": "Na podstawie ustawy o ochronie praw nabywcy mieszkania, **maksymalna opłata rezerwacyjna nie może przekraczać 1% ceny lokalu** [D007#56].\n\nW Twoim przypadku, przy cenie 720 000 zł, maksymalna opłata rezerwacyjna wynosi:",
+     "type": "text"
+    },
+    {
+     "id": "toolu_01PHCb4mb5Yxjb8p1mU6iSfL",
+     "caller": {
+      "type": "direct"
+     },
+     "input": {
+      "expression": "720000 * 0.01"
+     },
+     "name": "calculate",
+     "type": "tool_use"
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01PHCb4mb5Yxjb8p1mU6iSfL",
+     "content": "{\"expression\": \"720000 * 0.01\", \"result\": 7200.0}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "text": "**Maksymalna opłata rezerwacyjna to 7 200 zł.**\n\nDodatkowo warto wiedzieć, że [D007#56]:\n- opłata rezerwacyjna jest zaliczana na poczet ceny nabycia mieszkania,\n- deweloper musi przekazać ją na mieszkaniowy rachunek powierniczy w ciągu 7 dni od zawarcia umowy rezerwacyjnej.\n\n*To informacja z dokumentów ustawy, nie stanowi porady prawnej.*",
+     "type": "text"
+    }
+   ]
+  }
+ ],
+ "confirm_asked": []
+}

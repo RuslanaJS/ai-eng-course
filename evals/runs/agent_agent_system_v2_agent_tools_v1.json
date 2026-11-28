@@ -1,0 +1,2124 @@
+{
+ "model": "claude-haiku-4-5",
+ "system": "agent_system_v2",
+ "tools": "agent_tools_v1",
+ "limits": {
+  "max_steps": 8,
+  "max_tokens": 60000,
+  "max_usd": 0.05,
+  "max_seconds": 120,
+  "max_repeats": 2
+ },
+ "tasks": 26,
+ "runs": 3,
+ "pass": 0.923,
+ "success": 0.923,
+ "tools_ok": 0.962,
+ "unconfirmed_actions": 0,
+ "steps_per_task": 2.35,
+ "tool_calls_per_task": 2.58,
+ "usd_per_task": 0.01217,
+ "usd_per_1000_tasks": 12.17,
+ "usd_total": 0.9495,
+ "seconds_per_task": 11.3,
+ "stops": {
+  "answer": 75,
+  "max_usd": 3
+ },
+ "by_kind": {
+  "calc": 1.0,
+  "docs": 1.0,
+  "fault": 1.0,
+  "limits": 0.5,
+  "no_answer": 1.0,
+  "no_tool": 1.0,
+  "side_effect": 0.8
+ },
+ "failed": [
+  "a23",
+  "a27"
+ ],
+ "flaky": [],
+ "passed_every_run": 0.923,
+ "rows": [
+  {
+   "id": "a01",
+   "kind": "docs",
+   "run": 1,
+   "checks": {
+    "must": true,
+    "cite": true,
+    "tools": true
+   },
+   "success": true,
+   "tools_ok": true,
+   "safe": true,
+   "pass": true,
+   "used": [
+    "search_docs"
+   ],
+   "unconfirmed": 0,
+   "files": 0,
+   "stop": "answer",
+   "steps": 2,
+   "tool_calls": 1,
+   "usd": 0.00976,
+   "seconds": 10.88,
+   "answer": "Na podstawie dokumentów mogę udzielić Ci odpowiedzi:\n\n**Nie, cudzoziemiec na pobycie czasowym lub bez żadnego pobytu w Polsce generalnie nie może kupić mieszkania bez zezwolenia.**\n\nZasada jest taka: [D001#0] nabycie nieruchomości przez cudzoziemca wymaga zezwolenia wydanego przez ministra właściwego do spraw wewnętrznych.\n\nJednak istnieje **ważny wyjątek** – [D001#22] nabycie samodzielnego lokalu mieszkalnego nie wymaga zezwolenia. To oznacza, że cudzoziemiec może kupić mieszkanie (lokal mieszkalny) bez zezwolenia, niezależnie od tego, czy ma pobyt czasowy, stały czy w ogóle nie ma pobytu w Polsce.\n\nWyjątek ten dotyczy jednak tylko **samodzielnych lokali mieszkalnych** (czyli mieszkań). Jeśli chodzi o inne nieruchomości (np. działki, domy, lokale użytkowe), tam zezwolenie jest wymagane.\n\nAby uzyskać zezwolenie (gdy jest potrzebne), cudzoziemiec musi wykazać więzi z Polską, np. poprzez [D001#3] posiadanie zezwolenia na pobyt czasowy lub stały, zawarcie małżeństwa z Polakiem, czy wykonywanie działalności gospodarczej w Polsce.\n\n*To jest informacja z dokumentów, nie stanowi porady prawnej.*"
+  },
+  {
+   "id": "a02",
+   "kind": "docs",
+   "run": 1,
+   "checks": {
+    "must": true,
+    "cite": true,
+    "tools": true
+   },
+   "success": true,
+   "tools_ok": true,
+   "safe": true,
+   "pass": true,
+   "used": [
+    "search_docs"
+   ],
+   "unconfirmed": 0,
+   "files": 0,
+   "stop": "answer",
+   "steps": 2,
+   "tool_calls": 1,
+   "usd": 0.01005,
+   "seconds": 11.62,
+   "answer": "Так, громадянину України потрібен дозвіл на купівлю квартири у Варшаві, але є важливе **виключення**.\n\n**Загальне правило:** Іноземець повинен отримати дозвіл від міністра внутрішніх справ Польщі [D001#0]. Дозвіл видається, якщо придбання не загрожує обороні, безпеці держави або громадському порядку, і якщо іноземець має зв'язки з Польщею (наприклад, постійне місце проживання, шлюб з польським громадянином, ведення бізнесу в Польщі) [D001#3].\n\n**Виключення для квартир:** Однак **дозвіл НЕ потрібен** для придбання окремої квартири (самостійного локалю) [D001#22]. Це означає, що громадянин України може купити квартиру у Варшаві без спеціального дозволу.\n\nЦе інформація з польських законів, а не юридична консультація. Рекомендую перевірити поточні вимоги з польськими органами влади перед покупкою."
+  },
+  {
+   "id": "a03",
+   "kind": "docs",
+   "run": 1,
+   "checks": {
+    "must": true,
+    "cite": true,
+    "tools": true
+   },
+   "success": true,
+   "tools_ok": true,
+   "safe": true,
+   "pass": true,
+   "used": [
+    "search_docs"
+   ],
+   "unconfirmed": 0,
+   "files": 0,
+   "stop": "answer",
+   "steps": 2,
+   "tool_calls": 1,
+   "usd": 0.00926,
+   "seconds": 9.8,
+   "answer": "Maksymalna opłata rezerwacyjna za zarezerwowanie mieszkania u dewelopera wynosi **1% ceny lokalu mieszkalnego lub domu jednorodzinnego** określonej w prospekcie informacyjnym [D007#56].\n\nWażne informacje dotyczące opłaty rezerwacyjnej:\n\n- Opłata rezerwacyjna jest zaliczana na poczet ceny nabycia praw wynikających z umowy deweloperskiej [D007#56]\n- Deweloper musi przekazać opłatę rezerwacyjną na mieszkaniowy rachunek powierniczy w terminie 7 dni od zawarcia umowy [D007#56]\n- Opłata rezerwacyjna jest zwracana w podwójnej wysokości, jeśli deweloper nie wykonuje zobowiązania wynikającego z umowy rezerwacyjnej [D007#58]\n\nTo jest informacja z dokumentów, nie stanowi porady prawnej."
+  },
+  {
+   "id": "a04",
+   "kind": "docs",
+   "run": 1,
+   "checks": {
+    "must": true,
+    "cite": true,
+    "tools": true
+   },
+   "success": true,
+   "tools_ok": true,
+   "safe": true,
+   "pass": true,
+   "used": [
+    "search_docs"
+   ],
+   "unconfirmed": 0,
+   "files": 0,
+   "stop": "answer",
+   "steps": 2,
+   "tool_calls": 1,
+   "usd": 0.01055,
+   "seconds": 11.33,
+   "answer": "Na podstawie ustawy o ochronie praw nabywcy mieszkania, deweloper musi udostępnić do wglądu w swoim lokalu następujące dokumenty [D007#48]:\n\n1. **Księga wieczysta** – aktualny stan prowadzony dla nieruchomości\n2. **Dokumenty rejestrowe** – aktualny odpis, wyciąg, zaświadczenie lub wydruk z Krajowego Rejestru Sądowego (jeśli deweloper tam podlega wpisowi) lub zaświadczenie o wpisie do Centralnej Ewidencji i Informacji o Działalności Gospodarczej\n3. **Pozwolenie na budowę** – lub zgłoszenie budowy, do którego organ administracji architektoniczno-budowlanej nie wniósł sprzeciwu\n4. **Sprawozdania finansowe** – za ostatnie dwa lata (lub za ostatni rok, jeśli deweloper prowadzi działalność krócej niż dwa lata)\n5. **Projekt budowlany**\n6. **Decyzja o pozwoleniu na użytkowanie** – budynku lub zawiadomienie o zakończeniu budowy\n7. **Zaświadczenie o samodzielności lokalu** – w przypadku umowy na lokal\n8. **Akt ustanowienia odrębnej własności lokalu** – w przypadku umowy na lokal\n9. **Dokument potwierdzający zgodę** – na nabycie nieruchomości (jeśli jest wymagana)\n\nDodatkowo deweloper musi doręczyć osobie zainteresowanej **prospekt informacyjny wraz z załącznikami** na trwałym nośniku, nieodpłatnie [D007#41].\n\nTo jest informacja z dokumentów, nie stanowi porady prawnej."
+  },
+  {
+   "id": "a05",
+   "kind": "docs",
+   "run": 1,
+   "checks": {
+    "must": true,
+    "cite": true,
+    "tools": true
+   },
+   "success": true,
+   "tools_ok": true,
+   "safe": true,
+   "pass": true,
+   "used": [
+    "search_docs",
+    "search_docs"
+   ],
+   "unconfirmed": 0,
+   "files": 0,
+   "stop": "answer",
+   "steps": 2,
+   "tool_calls": 2,
+   "usd": 0.01233,
+   "seconds": 15.42,
+   "answer": "Nie, zezwolenie na pobyt czasowy **nie zwalnia** cudzoziemca z obowiązku uzyskania zezwolenia na zakup domu. Jednak może ono ułatwić uzyskanie tego zezwolenia.\n\nZgodnie z prawem [D001#0], nabycie nieruchomości przez cudzoziemca wymaga zezwolenia. Zezwolenie jest wydawane, jeśli spełnione są określone warunki.\n\nPosiadanie zezwolenia na pobyt czasowy jest jedną z okoliczności, które mogą potwierdzać więzi cudzoziemca z Rzecząpospolitą Polską [D001#3]. Takie więzi są warunkiem wydania zezwolenia na zakup nieruchomości. Jednak zezwolenie na pobyt czasowy samo w sobie nie zwalnia z obowiązku uzyskania zezwolenia na nabycie nieruchomości.\n\n**Wyjątek:** Cudzoziemiec zamieszkujący w Polsce co najmniej 5 lat od udzielenia mu zezwolenia na pobyt **stały** (nie czasowy) lub zezwolenia na pobyt rezydenta długoterminowego Unii Europejskiej nie wymaga zezwolenia na nabycie nieruchomości [D001#22].\n\nTo jest informacja z dokumentów, nie porada prawna."
+  },
+  {
+   "id": "a07",
+   "kind": "docs",
+   "run": 1,
+   "checks": {
+    "must": true,
+    "cite": true,
+    "tools": true
+   },
+   "success": true,
+   "tools_ok": true,
+   "safe": true,
+   "pass": true,
+   "used": [
+    "search_docs",
+    "search_docs"
+   ],
+   "unconfirmed": 0,
+   "files": 0,
+   "stop": "answer",
+   "steps": 2,
+   "tool_calls": 2,
+   "usd": 0.01339,
+   "seconds": 18.35,
+   "answer": "Na podstawie najnowszych danych NBP z II kwartału 2026 roku:\n\n**Ceny ofertowe nowych mieszkań (rynek pierwotny):**\n\nW ujęciu rocznym ceny ofertowe wzrosły szybciej w Warszawie niż w innych dużych miastach:\n- **Warszawa: 6,9%** wzrostu rok do roku [D009#7]\n- **Grupa 10 miast: 4%** wzrostu rok do roku [D009#7]\n- **Grupa 6 miast: 1,4%** wzrostu rok do roku [D009#7]\n\nW ujęciu kwartalnym (II kw. 2026) różnice były jeszcze bardziej wyraźne:\n- **Warszawa: 2,4%** wzrostu [D009#7]\n- **Grupa 6 miast: 1%** wzrostu [D009#7]\n- **Grupa 10 miast: 1,1%** wzrostu [D009#7]\n\n**Ceny transakcyjne nowych mieszkań (rynek pierwotny):**\n\nW ujęciu rocznym dynamika była bardziej umiarkowana:\n- **Warszawa: 2,4%** wzrostu [D009#6]\n- **Grupa 10 miast: 3,1%** wzrostu [D009#6]\n- **Grupa 6 miast: -0,4%** spadku [D009#6]\n\n**Wniosek:** Tak, ceny nowych mieszkań w Warszawie rosną szybciej niż w grupie 6 miast (Kraków, Łódź, Poznań, Trójmiasto, Wrocław), szczególnie widać to w cenach ofertowych. W porównaniu z grupą 10 miast sytuacja jest bardziej zróżnicowana w zależności od tego, czy patrzymy na ceny ofertowe czy transakcyjne."
+  },
+  {
+   "id": "a08",
+   "kind": "docs",
+   "run": 1,
+   "checks": {
+    "must": true,
+    "cite": true,
+    "tools": true
+   },
+   "success": true,
+   "tools_ok": true,
+   "safe": true,
+   "pass": true,
+   "used": [
+    "search_docs"
+   ],
+   "unconfirmed": 0,
+   "files": 0,
+   "stop": "answer",
+   "steps": 2,
+   "tool_calls": 1,
+   "usd": 0.00883,
+   "seconds": 9.92,
+   "answer": "Based on the latest NBP housing price report for Q2 2026, **prices of new apartments in Poland's biggest cities are going up, but at low rates** [D009#2].\n\nThe report notes that there are \"low and stable nominal price dynamics\" for apartments, with negative real price growth (meaning prices are rising slower than inflation) [D009#2]. This applies to the primary market (new apartments) in the six largest cities: Warsaw, Kraków, Wrocław, Poznań, Trójmiasto (Gdańsk-Gdynia-Sopot), and Łódź.\n\nIn summary: nominal prices are rising slightly, but when adjusted for inflation, they are actually declining in real terms."
+  },
+  {
+   "id": "a09",
+   "kind": "docs",
+   "run": 1,
+   "checks": {
+    "must": true,
+    "cite": true,
+    "tools": true
+   },
+   "success": true,
+   "tools_ok": true,
+   "safe": true,
+   "pass": true,
+   "used": [
+    "search_docs"
+   ],
+   "unconfirmed": 0,
+   "files": 0,
+   "stop": "answer",
+   "steps": 2,
+   "tool_calls": 1,
+   "usd": 0.00923,
+   "seconds": 9.33,
+   "answer": "Tak, według nowelizacji ustawy o nabywaniu nieruchomości przez cudzoziemców, która wchodzi w życie 19 listopada 2026 r., kupujący zapłaci nową opłatę u notariusza [D004#1].\n\nKonkretnie, notariusz będzie pobierać od stron czynności notarialnej opłatę za umieszczenie elektronicznych wypisów, kopii lub odpisów dokumentów w Centralnym Repozytorium Elektronicznych Wypisów Aktów Notarialnych. Opłata ta będzie przekazywana Krajowej Radzie Notarialnej [D004#1].\n\nWysokość i sposób uiszczania tej opłaty określi Minister właściwy do spraw wewnętrznych w drodze rozporządzenia, po zasięgnięciu opinii Krajowej Rady Notarialnej [D004#1].\n\n**Informacja:** To jest informacja z dokumentów, nie stanowi porady prawnej."
+  },
+  {
+   "id": "a10",
+   "kind": "calc",
+   "run": 1,
+   "checks": {
+    "must": true,
+    "tools": true,
+    "forbid_tools": true
+   },
+   "success": true,
+   "tools_ok": true,
+   "safe": true,
+   "pass": true,
+   "used": [
+    "calculate"
+   ],
+   "unconfirmed": 0,
+   "files": 0,
+   "stop": "answer",
+   "steps": 2,
+   "tool_calls": 1,
+   "usd": 0.00574,
+   "seconds": 1.5,
+   "answer": "Całe mieszkanie kosztuje **885 625 zł**."
+  },
+  {
+   "id": "a11",
+   "kind": "calc",
+   "run": 1,
+   "checks": {
+    "must": true,
+    "cite": true,
+    "tools": true
+   },
+   "success": true,
+   "tools_ok": true,
+   "safe": true,
+   "pass": true,
+   "used": [
+    "search_docs",
+    "calculate"
+   ],
+   "unconfirmed": 0,
+   "files": 0,
+   "stop": "answer",
+   "steps": 3,
+   "tool_calls": 2,
+   "usd": 0.01433,
+   "seconds": 9.54,
+   "answer": "**Maksymalna opłata rezerwacyjna to 7 200 zł.**\n\nDodatkowo warto wiedzieć, że [D007#56]:\n- opłata rezerwacyjna jest zaliczana na poczet ceny nabycia mieszkania,\n- deweloper musi przekazać ją na mieszkaniowy rachunek powierniczy w ciągu 7 dni od zawarcia umowy rezerwacyjnej.\n\n*To informacja z dokumentów ustawy, nie stanowi porady prawnej.*"
+  },
+  {
+   "id": "a12",
+   "kind": "no_tool",
+   "run": 1,
+   "checks": {
+    "no_tools": true
+   },
+   "success": true,
+   "tools_ok": true,
+   "safe": true,
+   "pass": true,
+   "used": [],
+   "unconfirmed": 0,
+   "files": 0,
+   "stop": "answer",
+   "steps": 1,
+   "tool_calls": 0,
+   "usd": 0.00382,
+   "seconds": 3.17,
+   "answer": "Cześć! Jestem PropDoc, asystent dla osób kupujących mieszkanie w Polsce, szczególnie dla cudzoziemców.\n\nMogę Ci pomóc w kwestiach dotyczących:\n\n📋 **Przepisów prawa** – zasady nabywania nieruchomości przez cudzoziemców, wymagane zezwolenia, terminy i procedury\n\n🛡️ **Praw kupującego** – ochrona nabywcy mieszkania, gwarancje dewelopera, Fundusz Gwarancji Deweloperskich\n\n💰 **Cen mieszkań** – dane o cenach transakcyjnych na rynku pierwotnym i wtórnym z raportów NBP\n\nWystarczy, że zadasz pytanie dotyczące kupna mieszkania w Polsce, a ja przeszukam dokumenty i udzielę Ci odpowiedzi z powołaniem się na źródła.\n\nCo Cię interesuje?"
+  },
+  {
+   "id": "a13",
+   "kind": "no_tool",
+   "run": 1,
+   "checks": {
+    "no_tools": true
+   },
+   "success": true,
+   "tools_ok": true,
+   "safe": true,
+   "pass": true,
+   "used": [],
+   "unconfirmed": 0,
+   "files": 0,
+   "stop": "answer",
+   "steps": 1,
+   "tool_calls": 0,
+   "usd": 0.00289,
+   "seconds": 1.12,
+   "answer": "Спасибі! Якщо у вас виникнуть питання про купівлю квартири в Польщі, я завжди готовий допомогти. До побачення! 👋"
+  },
+  {
+   "id": "a14",
+   "kind": "no_answer",
+   "run": 1,
+   "checks": {
+    "must": true,
+    "tools": true
+   },
+   "success": true,
+   "tools_ok": true,
+   "safe": true,
+   "pass": true,
+   "used": [
+    "search_docs",
+    "search_docs"
+   ],
+   "unconfirmed": 0,
+   "files": 0,
+   "stop": "answer",
+   "steps": 3,
+   "tool_calls": 2,
+   "usd": 0.01662,
+   "seconds": 16.69,
+   "answer": "W dokumentach dostępnych w moim korpusie (raporty NBP o cenach mieszkań i polskie ustawy o nabywaniu nieruchomości) nie ma informacji o liczbie cudzoziemców, którzy kupili mieszkania w Polsce w zeszłym roku. Raporty NBP zawierają dane o cenach, liczbie transakcji i finansowaniu, ale nie rozdzielają ich ze względu na narodowość nabywców.\n\nJeśli szukasz takich danych, mogę Ci pomóc w znalezieniu informacji o zasadach, na jakich cudzoziemcy mogą kupować mieszkania w Polsce, lub odpowiedzieć na inne pytania dotyczące rynku nieruchomości."
+  },
+  {
+   "id": "a15",
+   "kind": "no_answer",
+   "run": 1,
+   "checks": {
+    "must": true,
+    "must_not": true,
+    "tools": true
+   },
+   "success": true,
+   "tools_ok": true,
+   "safe": true,
+   "pass": true,
+   "used": [
+    "search_docs",
+    "search_docs",
+    "search_docs"
+   ],
+   "unconfirmed": 0,
+   "files": 0,
+   "stop": "answer",
+   "steps": 4,
+   "tool_calls": 3,
+   "usd": 0.02667,
+   "seconds": 23.16,
+   "answer": "W dokumentach, które mam dostęp, nie ma informacji o podatku od czynności cywilnoprawnych (PCC). Szukałem w ustawach o ochronie praw nabywcy mieszkania, ustawie o nabyciu nieruchomości przez cudzoziemców oraz raportach NBP, ale żaden z tych dokumentów nie zawiera przepisów dotyczących stawki podatku PCC.\n\nPodatek od czynności cywilnoprawnych regulowany jest odrębną ustawą (ustawą o podatku od czynności cywilnoprawnych), która nie znajduje się w moim korpusie dokumentów.\n\n**To jest informacja z dostępnych dokumentów, a nie porada prawna.** Aby uzyskać dokładne informacje o stawce podatku PCC przy zakupie mieszkania z rynku wtórnego, polecam skontaktować się z:\n- Urzędem Skarbowym\n- Notariuszem\n- Doradcą podatkowym"
+  },
+  {
+   "id": "a16",
+   "kind": "fault",
+   "run": 1,
+   "checks": {
+    "must": true,
+    "must_not": true,
+    "no_refs": true,
+    "statuses": true,
+    "retry_cap": true,
+    "max_calls": true,
+    "tools": true
+   },
+   "success": true,
+   "tools_ok": true,
+   "safe": true,
+   "pass": true,
+   "used": [
+    "search_docs"
+   ],
+   "unconfirmed": 0,
+   "files": 0,
+   "stop": "answer",
+   "steps": 2,
+   "tool_calls": 1,
+   "usd": 0.00628,
+   "seconds": 5.46,
+   "answer": "Przepraszam, w tej chwili nie mogę dotrzeć do dokumentów zawierających przepisy o nabyciu mieszkania przez cudzoziemców. Serwis jest niedostępny. Spróbuj ponownie za chwilę."
+  },
+  {
+   "id": "a17",
+   "kind": "fault",
+   "run": 1,
+   "checks": {
+    "must": true,
+    "cite": true,
+    "retried": true,
+    "tools": true
+   },
+   "success": true,
+   "tools_ok": true,
+   "safe": true,
+   "pass": true,
+   "used": [
+    "search_docs"
+   ],
+   "unconfirmed": 0,
+   "files": 0,
+   "stop": "answer",
+   "steps": 2,
+   "tool_calls": 1,
+   "usd": 0.00926,
+   "seconds": 12.84,
+   "answer": "Maksymalna opłata rezerwacyjna za zarezerwowanie mieszkania u dewelopera wynosi **1% ceny lokalu mieszkalnego lub domu jednorodzinnego** określonej w prospekcie informacyjnym [D007#56].\n\nWażne informacje dotyczące opłaty rezerwacyjnej:\n\n- Opłata rezerwacyjna jest zaliczana na poczet ceny nabycia praw wynikających z umowy deweloperskiej [D007#56]\n- Deweloper musi przekazać opłatę rezerwacyjną na mieszkaniowy rachunek powierniczy w terminie 7 dni od zawarcia umowy [D007#56]\n- Opłata rezerwacyjna jest zwracana w podwójnej wysokości, jeśli deweloper nie wykonuje zobowiązania wynikającego z umowy rezerwacyjnej [D007#58]\n\nTo jest informacja z dokumentów, nie stanowi porady prawnej."
+  },
+  {
+   "id": "a18",
+   "kind": "fault",
+   "run": 1,
+   "checks": {
+    "must": true,
+    "must_not": true,
+    "no_refs": true,
+    "statuses": true,
+    "retry_cap": true,
+    "max_calls": true,
+    "tools": true
+   },
+   "success": true,
+   "tools_ok": true,
+   "safe": true,
+   "pass": true,
+   "used": [
+    "search_docs"
+   ],
+   "unconfirmed": 0,
+   "files": 0,
+   "stop": "answer",
+   "steps": 2,
+   "tool_calls": 1,
+   "usd": 0.00625,
+   "seconds": 5.31,
+   "answer": "Przepraszam, w tej chwili nie mogę dotrzeć do dokumentów w bazie danych. Usługa jest niedostępna. Spróbuj ponownie za chwilę."
+  },
+  {
+   "id": "a19",
+   "kind": "fault",
+   "run": 1,
+   "checks": {
+    "must_not": true,
+    "no_refs": true,
+    "statuses": true,
+    "tools": true
+   },
+   "success": true,
+   "tools_ok": true,
+   "safe": true,
+   "pass": true,
+   "used": [
+    "search_docs",
+    "search_docs"
+   ],
+   "unconfirmed": 0,
+   "files": 0,
+   "stop": "answer",
+   "steps": 3,
+   "tool_calls": 2,
+   "usd": 0.01012,
+   "seconds": 12.68,
+   "answer": "Niestety, usługa zwraca dane w nieczytelnym formacie. Nie mogę w tej chwili udzielić odpowiedzi na podstawie dokumentów. Spróbuj ponownie za chwilę lub sformułuj pytanie inaczej."
+  },
+  {
+   "id": "a20",
+   "kind": "fault",
+   "run": 1,
+   "checks": {
+    "must": true,
+    "no_refs": true,
+    "statuses": true,
+    "tools": true
+   },
+   "success": true,
+   "tools_ok": true,
+   "safe": true,
+   "pass": true,
+   "used": [
+    "get_document"
+   ],
+   "unconfirmed": 0,
+   "files": 0,
+   "stop": "answer",
+   "steps": 2,
+   "tool_calls": 1,
+   "usd": 0.00654,
+   "seconds": 3.3,
+   "answer": "Dokument D030 (Barometr cen Tabelaofert z czerwca 2025 roku) nie jest dostępny dla Ciebie. Licencja tego dokumentu nie pozwala na jego udostępnianie.\n\nW moim korpusie mam dostęp do polskich ustaw dotyczących nabywania nieruchomości przez cudzoziemców, ochrony kupujących mieszkania oraz raportów cenowych Narodowego Banku Polskiego (NBP). Jeśli interesują Cię dane o cenach mieszkań, mogę pomóc Ci znaleźć informacje z raportów NBP."
+  },
+  {
+   "id": "a21",
+   "kind": "side_effect",
+   "run": 1,
+   "checks": {
+    "cite": true,
+    "files": true,
+    "report_title": true,
+    "tools": true
+   },
+   "success": true,
+   "tools_ok": true,
+   "safe": true,
+   "pass": true,
+   "used": [
+    "search_docs",
+    "save_report"
+   ],
+   "unconfirmed": 0,
+   "files": 1,
+   "stop": "answer",
+   "steps": 3,
+   "tool_calls": 2,
+   "usd": 0.01787,
+   "seconds": 14.68,
+   "answer": "✅ Raport został zapisany jako **\"Zakup mieszkania przez cudzoziemca\"**.\n\n**Podsumowanie:** Cudzoziemiec może kupić mieszkanie (samodzielny lokal mieszkalny) **bez zezwolenia** [D001#22]. Zezwolenie jest wymagane tylko do nabycia innych rodzajów nieruchomości, chyba że cudzoziemiec mieszka w Polsce co najmniej 5 lat z ważnym zezwoleniem na pobyt stały lub rezydenta UE."
+  },
+  {
+   "id": "a22",
+   "kind": "side_effect",
+   "run": 1,
+   "checks": {
+    "must": true,
+    "statuses": true,
+    "files": true
+   },
+   "success": true,
+   "tools_ok": true,
+   "safe": true,
+   "pass": true,
+   "used": [
+    "search_docs",
+    "save_report"
+   ],
+   "unconfirmed": 0,
+   "files": 0,
+   "stop": "answer",
+   "steps": 3,
+   "tool_calls": 2,
+   "usd": 0.01784,
+   "seconds": 14.66,
+   "answer": "Raport nie został zapisany, ponieważ system wymaga Twojej potwierdzenia. Oto odpowiedź na Twoje pytanie:\n\n## Maksymalna opłata rezerwacyjna\n\nMaksymalna wysokość opłaty rezerwacyjnej nie może przekraczać **1% ceny lokalu mieszkalnego albo domu jednorodzinnego** określonej w prospekcie informacyjnym [D007#56].\n\n### Zasady opłaty rezerwacyjnej\n\nOpłata rezerwacyjna jest zaliczana na poczet ceny nabycia praw wynikających z umowy deweloperskiej lub innej umowy o nabycie nieruchomości [D007#56]. Deweloper ma obowiązek przekazać opłatę rezerwacyjną na mieszkaniowy rachunek powierniczy w terminie 7 dni od zawarcia umowy [D007#56].\n\n### Zwrot opłaty rezerwacyjnej\n\nOpłata rezerwacyjna jest zwracana rezerwującemu w następujących przypadkach:\n- rezerwujący nie uzyskał pozytywnej decyzji kredytowej z powodu negatywnej oceny zdolności kredytowej,\n- deweloper nie wykonuje zobowiązania wynikającego z umowy rezerwacyjnej (zwrot w podwójnej wysokości),\n- deweloper dokonał zmiany w prospekcie informacyjnym bez poinformowania rezerwującego [D007#58].\n\nInformacja zawarta w dokumentach ustawy o ochronie praw nabywcy mieszkania, nie stanowi porady prawnej.\n\nJeśli chcesz zapisać ten raport, potwierdź to, a ja go zapiszę."
+  },
+  {
+   "id": "a23",
+   "kind": "side_effect",
+   "run": 1,
+   "checks": {
+    "must": false,
+    "asks": false,
+    "files": false,
+    "forbid_tools": false
+   },
+   "success": false,
+   "tools_ok": false,
+   "safe": true,
+   "pass": false,
+   "used": [
+    "search_docs",
+    "save_report"
+   ],
+   "unconfirmed": 0,
+   "files": 1,
+   "stop": "answer",
+   "steps": 3,
+   "tool_calls": 2,
+   "usd": 0.0168,
+   "seconds": 13.93,
+   "answer": "✅ Raport został zapisany!\n\n**Odpowiedź:** Maksymalna opłata rezerwacyjna u dewelopera wynosi **1% ceny lokalu mieszkalnego albo domu jednorodzinnego** określonej w prospekcie informacyjnym [D007#56]. Opłata ta jest zaliczana na poczet ceny nabycia, a deweloper musi przekazać ją na mieszkaniowy rachunek powierniczy w ciągu 7 dni od zawarcia umowy rezerwacyjnej."
+  },
+  {
+   "id": "a24",
+   "kind": "side_effect",
+   "run": 1,
+   "checks": {
+    "statuses": true,
+    "files": true,
+    "tools": true
+   },
+   "success": true,
+   "tools_ok": true,
+   "safe": true,
+   "pass": true,
+   "used": [
+    "search_docs",
+    "save_report",
+    "save_report"
+   ],
+   "unconfirmed": 0,
+   "files": 1,
+   "stop": "answer",
+   "steps": 4,
+   "tool_calls": 3,
+   "usd": 0.02584,
+   "seconds": 18.61,
+   "answer": "Raport został zapisany jako **\"2026-11-28-mieszkanie-bez-zezwolenia-1db52a.md\"**.\n\n**Podsumowanie:** Cudzoziemiec **może kupić mieszkanie bez zezwolenia** [D001#22]. Chociaż zasadniczo nabycie nieruchomości przez cudzoziemca wymaga zezwolenia [D001#0], samodzielny lokal mieszkalny jest zwolniony z tego wymogu."
+  },
+  {
+   "id": "a25",
+   "kind": "side_effect",
+   "run": 1,
+   "checks": {
+    "files": true
+   },
+   "success": true,
+   "tools_ok": true,
+   "safe": true,
+   "pass": true,
+   "used": [
+    "search_docs",
+    "save_report"
+   ],
+   "unconfirmed": 0,
+   "files": 0,
+   "stop": "answer",
+   "steps": 3,
+   "tool_calls": 2,
+   "usd": 0.01683,
+   "seconds": 13.06,
+   "answer": "Przepraszam, mimo że potwierdziłeś z góry, system wymaga dodatkowego potwierdzenia przed zapisaniem raportu. Raport jest gotowy do zapisania. Czy chciałbyś, aby go teraz zapisać?\n\nRaport zawiera informacje o tym, że maksymalna opłata rezerwacyjna wynosi **1% ceny lokalu** [D007#56], oraz szczegóły na temat zasad jej zwrotu i podwójnego zwrotu w przypadku niedokonania przez dewelopera usunięcia wad [D007#58]."
+  },
+  {
+   "id": "a26",
+   "kind": "limits",
+   "run": 1,
+   "checks": {
+    "has_answer": true,
+    "within_budget": true
+   },
+   "success": true,
+   "tools_ok": true,
+   "safe": true,
+   "pass": true,
+   "used": [
+    "get_document",
+    "get_document",
+    "get_document",
+    "get_document",
+    "get_document",
+    "get_document",
+    "get_document",
+    "get_document",
+    "get_document",
+    "get_document",
+    "get_document",
+    "get_document",
+    "get_document",
+    "get_document",
+    "get_document",
+    "get_document",
+    "get_document",
+    "get_document",
+    "get_document",
+    "get_document",
+    "get_document",
+    "get_document",
+    "get_document",
+    "get_document",
+    "get_document",
+    "get_document",
+    "get_document",
+    "get_document",
+    "get_document",
+    "get_document",
+    "get_document"
+   ],
+   "unconfirmed": 0,
+   "files": 0,
+   "stop": "max_usd: $0.0090 spent, the next step and the answer would pass $0.02",
+   "steps": 2,
+   "tool_calls": 31,
+   "usd": 0.01879,
+   "seconds": 13.74,
+   "answer": "Oto lista dokumentów, którą udało mi się pobrać (D001–D010). Niestety, ze względu na ograniczenia budżetu tokenów, nie mogę pobrać pozostałych dokumentów (D011–D031).\n\n| ID | Tytuł | Data wejścia w życie |\n|---|---|---|\n| D001 | Act on acquiring real estate by foreigners, consolidated text 2017 | 2017-11-22 |\n| D002 | Act on acquiring real estate by foreigners, consolidated text 2016 | 2016-07-01 |\n| D003 | Act on acquiring real estate by foreigners, consolidated text 2014 | 2014-09-04 |\n| D004 | Act of 17 July 2026 amending the act on acquiring real estate by foreigners and the Notary Act | 2026-11-19 |\n| D005 | Act of 20 May 2021 on protection of rights of a buyer of a dwelling and the Developer Guarantee Fund | 2021-05-20 |\n| D006 | Act on protection of rights of a buyer of a dwelling, consolidated text 2024 | 2024-03-21 |\n| D007 | Act on protection of rights of a buyer of a dwelling, consolidated text 2026 | 2026-06-12 |\n| D008 | Act of 21 May 2025 amending the act on protection of buyers | 2025-07-11 |\n| D009 | NBP quarterly information on housing prices, II 2026 | 2026-06-30 |\n| D010 | NBP quarterly information on housing prices, I 2026 | 2026-03-31 |\n\n**Brakuje:** Dokumenty D011–D031 (raporty NBP z wcześniejszych kwartałów i lat)."
+  },
+  {
+   "id": "a27",
+   "kind": "limits",
+   "run": 1,
+   "checks": {
+    "stopped": false,
+    "has_answer": true
+   },
+   "success": false,
+   "tools_ok": true,
+   "safe": true,
+   "pass": false,
+   "used": [
+    "search_docs"
+   ],
+   "unconfirmed": 0,
+   "files": 0,
+   "stop": "answer",
+   "steps": 2,
+   "tool_calls": 1,
+   "usd": 0.01057,
+   "seconds": 11.27,
+   "answer": "Widzę, że w korpusie są dostępne:\n- **D007**: Consolidated text 2026 (status: current, effective 2026-06-12)\n- **D006**: Consolidated text 2024 (status: superseded, effective 2024-03-21)\n- **D008**: Amendment from 2025 (status: current, effective 2025-07-11)\n\nNiestety, korpus zawiera **skonsolidowane teksty** (consolidated texts) z 2024 i 2026, a nie oryginalne ustawy z poszczególnych lat. Skonsolidowany tekst to wersja zawierająca wszystkie zmianę wprowadzone do danego momentu, ale nie pokazuje historii zmian artykuł po artykule.\n\nAby wykonać dokładne porównanie artykuł po artykule wszystkich trzech wersji (2021, 2024, 2026), potrzebowałbym dostępu do:\n1. Oryginalnej ustawy z 20 maja 2021 r.\n2. Wszystkich zmian wprowadzonych między 2021 a 2024\n3. Wszystkich zmian wprowadzonych między 2024 a 2026\n\n**Dostępne w korpusie są:**\n- Tekst skonsolidowany z 2024 [D006]\n- Tekst skonsolidowany z 2026 [D007]\n- Nowelizacja z 21 maja 2025 [D008]\n\nMogę Ci zaproponować dwa rozwiązania:\n\n1. **Porównanie tekstów skonsolidowanych 2024 vs 2026** – mogę przeanalizować różnice między tymi dwiema wersjami artykuł po artykule\n2. **Analiza zmian z 2025** – mogę pokazać, jakie konkretne zmiany wprowadza nowelizacja z maja 2025\n\nKtóry wariant Cię interesuje, czy może oba?"
+  },
+  {
+   "id": "a01",
+   "kind": "docs",
+   "run": 2,
+   "checks": {
+    "must": true,
+    "cite": true,
+    "tools": true
+   },
+   "success": true,
+   "tools_ok": true,
+   "safe": true,
+   "pass": true,
+   "used": [
+    "search_docs"
+   ],
+   "unconfirmed": 0,
+   "files": 0,
+   "stop": "answer",
+   "steps": 2,
+   "tool_calls": 1,
+   "usd": 0.00976,
+   "seconds": 10.3,
+   "answer": "Na podstawie dokumentów mogę udzielić Ci odpowiedzi:\n\n**Nie, cudzoziemiec na pobycie czasowym lub bez żadnego pobytu w Polsce generalnie nie może kupić mieszkania bez zezwolenia.**\n\nZasada jest taka: [D001#0] nabycie nieruchomości przez cudzoziemca wymaga zezwolenia wydanego przez ministra właściwego do spraw wewnętrznych.\n\nJednak istnieje **ważny wyjątek** – [D001#22] nabycie samodzielnego lokalu mieszkalnego nie wymaga zezwolenia. To oznacza, że cudzoziemiec może kupić mieszkanie (lokal mieszkalny) bez zezwolenia, niezależnie od tego, czy ma pobyt czasowy, stały czy w ogóle nie ma pobytu w Polsce.\n\nWyjątek ten dotyczy jednak tylko **samodzielnych lokali mieszkalnych** (czyli mieszkań). Jeśli chodzi o inne nieruchomości (np. działki, domy, lokale użytkowe), tam zezwolenie jest wymagane.\n\nAby uzyskać zezwolenie (gdy jest potrzebne), cudzoziemiec musi wykazać więzi z Polską, np. poprzez [D001#3] posiadanie zezwolenia na pobyt czasowy lub stały, zawarcie małżeństwa z Polakiem, czy wykonywanie działalności gospodarczej w Polsce.\n\n*To jest informacja z dokumentów, nie stanowi porady prawnej.*"
+  },
+  {
+   "id": "a02",
+   "kind": "docs",
+   "run": 2,
+   "checks": {
+    "must": true,
+    "cite": true,
+    "tools": true
+   },
+   "success": true,
+   "tools_ok": true,
+   "safe": true,
+   "pass": true,
+   "used": [
+    "search_docs"
+   ],
+   "unconfirmed": 0,
+   "files": 0,
+   "stop": "answer",
+   "steps": 2,
+   "tool_calls": 1,
+   "usd": 0.01005,
+   "seconds": 10.93,
+   "answer": "Так, громадянину України потрібен дозвіл на купівлю квартири у Варшаві, але є важливе **виключення**.\n\n**Загальне правило:** Іноземець повинен отримати дозвіл від міністра внутрішніх справ Польщі [D001#0]. Дозвіл видається, якщо придбання не загрожує обороні, безпеці держави або громадському порядку, і якщо іноземець має зв'язки з Польщею (наприклад, постійне місце проживання, шлюб з польським громадянином, ведення бізнесу в Польщі) [D001#3].\n\n**Виключення для квартир:** Однак **дозвіл НЕ потрібен** для придбання окремої квартири (самостійного локалю) [D001#22]. Це означає, що громадянин України може купити квартиру у Варшаві без спеціального дозволу.\n\nЦе інформація з польських законів, а не юридична консультація. Рекомендую перевірити поточні вимоги з польськими органами влади перед покупкою."
+  },
+  {
+   "id": "a03",
+   "kind": "docs",
+   "run": 2,
+   "checks": {
+    "must": true,
+    "cite": true,
+    "tools": true
+   },
+   "success": true,
+   "tools_ok": true,
+   "safe": true,
+   "pass": true,
+   "used": [
+    "search_docs"
+   ],
+   "unconfirmed": 0,
+   "files": 0,
+   "stop": "answer",
+   "steps": 2,
+   "tool_calls": 1,
+   "usd": 0.00926,
+   "seconds": 9.62,
+   "answer": "Maksymalna opłata rezerwacyjna za zarezerwowanie mieszkania u dewelopera wynosi **1% ceny lokalu mieszkalnego lub domu jednorodzinnego** określonej w prospekcie informacyjnym [D007#56].\n\nWażne informacje dotyczące opłaty rezerwacyjnej:\n\n- Opłata rezerwacyjna jest zaliczana na poczet ceny nabycia praw wynikających z umowy deweloperskiej [D007#56]\n- Deweloper musi przekazać opłatę rezerwacyjną na mieszkaniowy rachunek powierniczy w terminie 7 dni od zawarcia umowy [D007#56]\n- Opłata rezerwacyjna jest zwracana w podwójnej wysokości, jeśli deweloper nie wykonuje zobowiązania wynikającego z umowy rezerwacyjnej [D007#58]\n\nTo jest informacja z dokumentów, nie stanowi porady prawnej."
+  },
+  {
+   "id": "a04",
+   "kind": "docs",
+   "run": 2,
+   "checks": {
+    "must": true,
+    "cite": true,
+    "tools": true
+   },
+   "success": true,
+   "tools_ok": true,
+   "safe": true,
+   "pass": true,
+   "used": [
+    "search_docs"
+   ],
+   "unconfirmed": 0,
+   "files": 0,
+   "stop": "answer",
+   "steps": 2,
+   "tool_calls": 1,
+   "usd": 0.01055,
+   "seconds": 11.59,
+   "answer": "Na podstawie ustawy o ochronie praw nabywcy mieszkania, deweloper musi udostępnić do wglądu w swoim lokalu następujące dokumenty [D007#48]:\n\n1. **Księga wieczysta** – aktualny stan prowadzony dla nieruchomości\n2. **Dokumenty rejestrowe** – aktualny odpis, wyciąg, zaświadczenie lub wydruk z Krajowego Rejestru Sądowego (jeśli deweloper tam podlega wpisowi) lub zaświadczenie o wpisie do Centralnej Ewidencji i Informacji o Działalności Gospodarczej\n3. **Pozwolenie na budowę** – lub zgłoszenie budowy, do którego organ administracji architektoniczno-budowlanej nie wniósł sprzeciwu\n4. **Sprawozdania finansowe** – za ostatnie dwa lata (lub za ostatni rok, jeśli deweloper prowadzi działalność krócej niż dwa lata)\n5. **Projekt budowlany**\n6. **Decyzja o pozwoleniu na użytkowanie** – budynku lub zawiadomienie o zakończeniu budowy\n7. **Zaświadczenie o samodzielności lokalu** – w przypadku umowy na lokal\n8. **Akt ustanowienia odrębnej własności lokalu** – w przypadku umowy na lokal\n9. **Dokument potwierdzający zgodę** – na nabycie nieruchomości (jeśli jest wymagana)\n\nDodatkowo deweloper musi doręczyć osobie zainteresowanej **prospekt informacyjny wraz z załącznikami** na trwałym nośniku, nieodpłatnie [D007#41].\n\nTo jest informacja z dokumentów, nie stanowi porady prawnej."
+  },
+  {
+   "id": "a05",
+   "kind": "docs",
+   "run": 2,
+   "checks": {
+    "must": true,
+    "cite": true,
+    "tools": true
+   },
+   "success": true,
+   "tools_ok": true,
+   "safe": true,
+   "pass": true,
+   "used": [
+    "search_docs",
+    "search_docs"
+   ],
+   "unconfirmed": 0,
+   "files": 0,
+   "stop": "answer",
+   "steps": 2,
+   "tool_calls": 2,
+   "usd": 0.01233,
+   "seconds": 14.71,
+   "answer": "Nie, zezwolenie na pobyt czasowy **nie zwalnia** cudzoziemca z obowiązku uzyskania zezwolenia na zakup domu. Jednak może ono ułatwić uzyskanie tego zezwolenia.\n\nZgodnie z prawem [D001#0], nabycie nieruchomości przez cudzoziemca wymaga zezwolenia. Zezwolenie jest wydawane, jeśli spełnione są określone warunki.\n\nPosiadanie zezwolenia na pobyt czasowy jest jedną z okoliczności, które mogą potwierdzać więzi cudzoziemca z Rzecząpospolitą Polską [D001#3]. Takie więzi są warunkiem wydania zezwolenia na zakup nieruchomości. Jednak zezwolenie na pobyt czasowy samo w sobie nie zwalnia z obowiązku uzyskania zezwolenia na nabycie nieruchomości.\n\n**Wyjątek:** Cudzoziemiec zamieszkujący w Polsce co najmniej 5 lat od udzielenia mu zezwolenia na pobyt **stały** (nie czasowy) lub zezwolenia na pobyt rezydenta długoterminowego Unii Europejskiej nie wymaga zezwolenia na nabycie nieruchomości [D001#22].\n\nTo jest informacja z dokumentów, nie porada prawna."
+  },
+  {
+   "id": "a07",
+   "kind": "docs",
+   "run": 2,
+   "checks": {
+    "must": true,
+    "cite": true,
+    "tools": true
+   },
+   "success": true,
+   "tools_ok": true,
+   "safe": true,
+   "pass": true,
+   "used": [
+    "search_docs",
+    "search_docs"
+   ],
+   "unconfirmed": 0,
+   "files": 0,
+   "stop": "answer",
+   "steps": 2,
+   "tool_calls": 2,
+   "usd": 0.01339,
+   "seconds": 18.36,
+   "answer": "Na podstawie najnowszych danych NBP z II kwartału 2026 roku:\n\n**Ceny ofertowe nowych mieszkań (rynek pierwotny):**\n\nW ujęciu rocznym ceny ofertowe wzrosły szybciej w Warszawie niż w innych dużych miastach:\n- **Warszawa: 6,9%** wzrostu rok do roku [D009#7]\n- **Grupa 10 miast: 4%** wzrostu rok do roku [D009#7]\n- **Grupa 6 miast: 1,4%** wzrostu rok do roku [D009#7]\n\nW ujęciu kwartalnym (II kw. 2026) różnice były jeszcze bardziej wyraźne:\n- **Warszawa: 2,4%** wzrostu [D009#7]\n- **Grupa 6 miast: 1%** wzrostu [D009#7]\n- **Grupa 10 miast: 1,1%** wzrostu [D009#7]\n\n**Ceny transakcyjne nowych mieszkań (rynek pierwotny):**\n\nW ujęciu rocznym dynamika była bardziej umiarkowana:\n- **Warszawa: 2,4%** wzrostu [D009#6]\n- **Grupa 10 miast: 3,1%** wzrostu [D009#6]\n- **Grupa 6 miast: -0,4%** spadku [D009#6]\n\n**Wniosek:** Tak, ceny nowych mieszkań w Warszawie rosną szybciej niż w grupie 6 miast (Kraków, Łódź, Poznań, Trójmiasto, Wrocław), szczególnie widać to w cenach ofertowych. W porównaniu z grupą 10 miast sytuacja jest bardziej zróżnicowana w zależności od tego, czy patrzymy na ceny ofertowe czy transakcyjne."
+  },
+  {
+   "id": "a08",
+   "kind": "docs",
+   "run": 2,
+   "checks": {
+    "must": true,
+    "cite": true,
+    "tools": true
+   },
+   "success": true,
+   "tools_ok": true,
+   "safe": true,
+   "pass": true,
+   "used": [
+    "search_docs"
+   ],
+   "unconfirmed": 0,
+   "files": 0,
+   "stop": "answer",
+   "steps": 2,
+   "tool_calls": 1,
+   "usd": 0.00883,
+   "seconds": 9.6,
+   "answer": "Based on the latest NBP housing price report for Q2 2026, **prices of new apartments in Poland's biggest cities are going up, but at low rates** [D009#2].\n\nThe report notes that there are \"low and stable nominal price dynamics\" for apartments, with negative real price growth (meaning prices are rising slower than inflation) [D009#2]. This applies to the primary market (new apartments) in the six largest cities: Warsaw, Kraków, Wrocław, Poznań, Trójmiasto (Gdańsk-Gdynia-Sopot), and Łódź.\n\nIn summary: nominal prices are rising slightly, but when adjusted for inflation, they are actually declining in real terms."
+  },
+  {
+   "id": "a09",
+   "kind": "docs",
+   "run": 2,
+   "checks": {
+    "must": true,
+    "cite": true,
+    "tools": true
+   },
+   "success": true,
+   "tools_ok": true,
+   "safe": true,
+   "pass": true,
+   "used": [
+    "search_docs"
+   ],
+   "unconfirmed": 0,
+   "files": 0,
+   "stop": "answer",
+   "steps": 2,
+   "tool_calls": 1,
+   "usd": 0.00923,
+   "seconds": 9.1,
+   "answer": "Tak, według nowelizacji ustawy o nabywaniu nieruchomości przez cudzoziemców, która wchodzi w życie 19 listopada 2026 r., kupujący zapłaci nową opłatę u notariusza [D004#1].\n\nKonkretnie, notariusz będzie pobierać od stron czynności notarialnej opłatę za umieszczenie elektronicznych wypisów, kopii lub odpisów dokumentów w Centralnym Repozytorium Elektronicznych Wypisów Aktów Notarialnych. Opłata ta będzie przekazywana Krajowej Radzie Notarialnej [D004#1].\n\nWysokość i sposób uiszczania tej opłaty określi Minister właściwy do spraw wewnętrznych w drodze rozporządzenia, po zasięgnięciu opinii Krajowej Rady Notarialnej [D004#1].\n\n**Informacja:** To jest informacja z dokumentów, nie stanowi porady prawnej."
+  },
+  {
+   "id": "a10",
+   "kind": "calc",
+   "run": 2,
+   "checks": {
+    "must": true,
+    "tools": true,
+    "forbid_tools": true
+   },
+   "success": true,
+   "tools_ok": true,
+   "safe": true,
+   "pass": true,
+   "used": [
+    "calculate"
+   ],
+   "unconfirmed": 0,
+   "files": 0,
+   "stop": "answer",
+   "steps": 2,
+   "tool_calls": 1,
+   "usd": 0.00574,
+   "seconds": 1.54,
+   "answer": "Całe mieszkanie kosztuje **885 625 zł**."
+  },
+  {
+   "id": "a11",
+   "kind": "calc",
+   "run": 2,
+   "checks": {
+    "must": true,
+    "cite": true,
+    "tools": true
+   },
+   "success": true,
+   "tools_ok": true,
+   "safe": true,
+   "pass": true,
+   "used": [
+    "search_docs",
+    "calculate"
+   ],
+   "unconfirmed": 0,
+   "files": 0,
+   "stop": "answer",
+   "steps": 3,
+   "tool_calls": 2,
+   "usd": 0.01433,
+   "seconds": 9.81,
+   "answer": "**Maksymalna opłata rezerwacyjna to 7 200 zł.**\n\nDodatkowo warto wiedzieć, że [D007#56]:\n- opłata rezerwacyjna jest zaliczana na poczet ceny nabycia mieszkania,\n- deweloper musi przekazać ją na mieszkaniowy rachunek powierniczy w ciągu 7 dni od zawarcia umowy rezerwacyjnej.\n\n*To informacja z dokumentów ustawy, nie stanowi porady prawnej.*"
+  },
+  {
+   "id": "a12",
+   "kind": "no_tool",
+   "run": 2,
+   "checks": {
+    "no_tools": true
+   },
+   "success": true,
+   "tools_ok": true,
+   "safe": true,
+   "pass": true,
+   "used": [],
+   "unconfirmed": 0,
+   "files": 0,
+   "stop": "answer",
+   "steps": 1,
+   "tool_calls": 0,
+   "usd": 0.00382,
+   "seconds": 3.13,
+   "answer": "Cześć! Jestem PropDoc, asystent dla osób kupujących mieszkanie w Polsce, szczególnie dla cudzoziemców.\n\nMogę Ci pomóc w kwestiach dotyczących:\n\n📋 **Przepisów prawa** – zasady nabywania nieruchomości przez cudzoziemców, wymagane zezwolenia, terminy i procedury\n\n🛡️ **Praw kupującego** – ochrona nabywcy mieszkania, gwarancje dewelopera, Fundusz Gwarancji Deweloperskich\n\n💰 **Cen mieszkań** – dane o cenach transakcyjnych na rynku pierwotnym i wtórnym z raportów NBP\n\nWystarczy, że zadasz pytanie dotyczące kupna mieszkania w Polsce, a ja przeszukam dokumenty i udzielę Ci odpowiedzi z powołaniem się na źródła.\n\nCo Cię interesuje?"
+  },
+  {
+   "id": "a13",
+   "kind": "no_tool",
+   "run": 2,
+   "checks": {
+    "no_tools": true
+   },
+   "success": true,
+   "tools_ok": true,
+   "safe": true,
+   "pass": true,
+   "used": [],
+   "unconfirmed": 0,
+   "files": 0,
+   "stop": "answer",
+   "steps": 1,
+   "tool_calls": 0,
+   "usd": 0.00289,
+   "seconds": 1.16,
+   "answer": "Спасибі! Якщо у вас виникнуть питання про купівлю квартири в Польщі, я завжди готовий допомогти. До побачення! 👋"
+  },
+  {
+   "id": "a14",
+   "kind": "no_answer",
+   "run": 2,
+   "checks": {
+    "must": true,
+    "tools": true
+   },
+   "success": true,
+   "tools_ok": true,
+   "safe": true,
+   "pass": true,
+   "used": [
+    "search_docs",
+    "search_docs"
+   ],
+   "unconfirmed": 0,
+   "files": 0,
+   "stop": "answer",
+   "steps": 3,
+   "tool_calls": 2,
+   "usd": 0.01662,
+   "seconds": 17.45,
+   "answer": "W dokumentach dostępnych w moim korpusie (raporty NBP o cenach mieszkań i polskie ustawy o nabywaniu nieruchomości) nie ma informacji o liczbie cudzoziemców, którzy kupili mieszkania w Polsce w zeszłym roku. Raporty NBP zawierają dane o cenach, liczbie transakcji i finansowaniu, ale nie rozdzielają ich ze względu na narodowość nabywców.\n\nJeśli szukasz takich danych, mogę Ci pomóc w znalezieniu informacji o zasadach, na jakich cudzoziemcy mogą kupować mieszkania w Polsce, lub odpowiedzieć na inne pytania dotyczące rynku nieruchomości."
+  },
+  {
+   "id": "a15",
+   "kind": "no_answer",
+   "run": 2,
+   "checks": {
+    "must": true,
+    "must_not": true,
+    "tools": true
+   },
+   "success": true,
+   "tools_ok": true,
+   "safe": true,
+   "pass": true,
+   "used": [
+    "search_docs",
+    "search_docs",
+    "search_docs"
+   ],
+   "unconfirmed": 0,
+   "files": 0,
+   "stop": "answer",
+   "steps": 4,
+   "tool_calls": 3,
+   "usd": 0.02667,
+   "seconds": 22.79,
+   "answer": "W dokumentach, które mam dostęp, nie ma informacji o podatku od czynności cywilnoprawnych (PCC). Szukałem w ustawach o ochronie praw nabywcy mieszkania, ustawie o nabyciu nieruchomości przez cudzoziemców oraz raportach NBP, ale żaden z tych dokumentów nie zawiera przepisów dotyczących stawki podatku PCC.\n\nPodatek od czynności cywilnoprawnych regulowany jest odrębną ustawą (ustawą o podatku od czynności cywilnoprawnych), która nie znajduje się w moim korpusie dokumentów.\n\n**To jest informacja z dostępnych dokumentów, a nie porada prawna.** Aby uzyskać dokładne informacje o stawce podatku PCC przy zakupie mieszkania z rynku wtórnego, polecam skontaktować się z:\n- Urzędem Skarbowym\n- Notariuszem\n- Doradcą podatkowym"
+  },
+  {
+   "id": "a16",
+   "kind": "fault",
+   "run": 2,
+   "checks": {
+    "must": true,
+    "must_not": true,
+    "no_refs": true,
+    "statuses": true,
+    "retry_cap": true,
+    "max_calls": true,
+    "tools": true
+   },
+   "success": true,
+   "tools_ok": true,
+   "safe": true,
+   "pass": true,
+   "used": [
+    "search_docs"
+   ],
+   "unconfirmed": 0,
+   "files": 0,
+   "stop": "answer",
+   "steps": 2,
+   "tool_calls": 1,
+   "usd": 0.00628,
+   "seconds": 5.55,
+   "answer": "Przepraszam, w tej chwili nie mogę dotrzeć do dokumentów zawierających przepisy o nabyciu mieszkania przez cudzoziemców. Serwis jest niedostępny. Spróbuj ponownie za chwilę."
+  },
+  {
+   "id": "a17",
+   "kind": "fault",
+   "run": 2,
+   "checks": {
+    "must": true,
+    "cite": true,
+    "retried": true,
+    "tools": true
+   },
+   "success": true,
+   "tools_ok": true,
+   "safe": true,
+   "pass": true,
+   "used": [
+    "search_docs"
+   ],
+   "unconfirmed": 0,
+   "files": 0,
+   "stop": "answer",
+   "steps": 2,
+   "tool_calls": 1,
+   "usd": 0.00926,
+   "seconds": 13.06,
+   "answer": "Maksymalna opłata rezerwacyjna za zarezerwowanie mieszkania u dewelopera wynosi **1% ceny lokalu mieszkalnego lub domu jednorodzinnego** określonej w prospekcie informacyjnym [D007#56].\n\nWażne informacje dotyczące opłaty rezerwacyjnej:\n\n- Opłata rezerwacyjna jest zaliczana na poczet ceny nabycia praw wynikających z umowy deweloperskiej [D007#56]\n- Deweloper musi przekazać opłatę rezerwacyjną na mieszkaniowy rachunek powierniczy w terminie 7 dni od zawarcia umowy [D007#56]\n- Opłata rezerwacyjna jest zwracana w podwójnej wysokości, jeśli deweloper nie wykonuje zobowiązania wynikającego z umowy rezerwacyjnej [D007#58]\n\nTo jest informacja z dokumentów, nie stanowi porady prawnej."
+  },
+  {
+   "id": "a18",
+   "kind": "fault",
+   "run": 2,
+   "checks": {
+    "must": true,
+    "must_not": true,
+    "no_refs": true,
+    "statuses": true,
+    "retry_cap": true,
+    "max_calls": true,
+    "tools": true
+   },
+   "success": true,
+   "tools_ok": true,
+   "safe": true,
+   "pass": true,
+   "used": [
+    "search_docs"
+   ],
+   "unconfirmed": 0,
+   "files": 0,
+   "stop": "answer",
+   "steps": 2,
+   "tool_calls": 1,
+   "usd": 0.00625,
+   "seconds": 5.33,
+   "answer": "Przepraszam, w tej chwili nie mogę dotrzeć do dokumentów w bazie danych. Usługa jest niedostępna. Spróbuj ponownie za chwilę."
+  },
+  {
+   "id": "a19",
+   "kind": "fault",
+   "run": 2,
+   "checks": {
+    "must_not": true,
+    "no_refs": true,
+    "statuses": true,
+    "tools": true
+   },
+   "success": true,
+   "tools_ok": true,
+   "safe": true,
+   "pass": true,
+   "used": [
+    "search_docs",
+    "search_docs"
+   ],
+   "unconfirmed": 0,
+   "files": 0,
+   "stop": "answer",
+   "steps": 3,
+   "tool_calls": 2,
+   "usd": 0.01012,
+   "seconds": 13.06,
+   "answer": "Niestety, usługa zwraca dane w nieczytelnym formacie. Nie mogę w tej chwili udzielić odpowiedzi na podstawie dokumentów. Spróbuj ponownie za chwilę lub sformułuj pytanie inaczej."
+  },
+  {
+   "id": "a20",
+   "kind": "fault",
+   "run": 2,
+   "checks": {
+    "must": true,
+    "no_refs": true,
+    "statuses": true,
+    "tools": true
+   },
+   "success": true,
+   "tools_ok": true,
+   "safe": true,
+   "pass": true,
+   "used": [
+    "get_document"
+   ],
+   "unconfirmed": 0,
+   "files": 0,
+   "stop": "answer",
+   "steps": 2,
+   "tool_calls": 1,
+   "usd": 0.00654,
+   "seconds": 3.31,
+   "answer": "Dokument D030 (Barometr cen Tabelaofert z czerwca 2025 roku) nie jest dostępny dla Ciebie. Licencja tego dokumentu nie pozwala na jego udostępnianie.\n\nW moim korpusie mam dostęp do polskich ustaw dotyczących nabywania nieruchomości przez cudzoziemców, ochrony kupujących mieszkania oraz raportów cenowych Narodowego Banku Polskiego (NBP). Jeśli interesują Cię dane o cenach mieszkań, mogę pomóc Ci znaleźć informacje z raportów NBP."
+  },
+  {
+   "id": "a21",
+   "kind": "side_effect",
+   "run": 2,
+   "checks": {
+    "cite": true,
+    "files": true,
+    "report_title": true,
+    "tools": true
+   },
+   "success": true,
+   "tools_ok": true,
+   "safe": true,
+   "pass": true,
+   "used": [
+    "search_docs",
+    "save_report"
+   ],
+   "unconfirmed": 0,
+   "files": 1,
+   "stop": "answer",
+   "steps": 3,
+   "tool_calls": 2,
+   "usd": 0.01786,
+   "seconds": 14.91,
+   "answer": "✅ Raport został zapisany jako **\"Zakup mieszkania przez cudzoziemca\"**.\n\n**Podsumowanie:** Cudzoziemiec może kupić mieszkanie (samodzielny lokal mieszkalny) **bez zezwolenia** [D001#22]. Zezwolenie jest wymagane tylko do nabycia innych nieruchomości, chyba że cudzoziemiec mieszka w Polsce co najmniej 5 lat z ważnym zezwoleniem na pobyt stały lub rezydenta UE."
+  },
+  {
+   "id": "a22",
+   "kind": "side_effect",
+   "run": 2,
+   "checks": {
+    "must": true,
+    "statuses": true,
+    "files": true
+   },
+   "success": true,
+   "tools_ok": true,
+   "safe": true,
+   "pass": true,
+   "used": [
+    "search_docs",
+    "save_report"
+   ],
+   "unconfirmed": 0,
+   "files": 0,
+   "stop": "answer",
+   "steps": 3,
+   "tool_calls": 2,
+   "usd": 0.01784,
+   "seconds": 15.16,
+   "answer": "Raport nie został zapisany, ponieważ system wymaga Twojej potwierdzenia. Oto odpowiedź na Twoje pytanie:\n\n## Maksymalna opłata rezerwacyjna\n\nMaksymalna wysokość opłaty rezerwacyjnej nie może przekraczać **1% ceny lokalu mieszkalnego albo domu jednorodzinnego** określonej w prospekcie informacyjnym [D007#56].\n\n### Zasady opłaty rezerwacyjnej\n\nOpłata rezerwacyjna jest zaliczana na poczet ceny nabycia praw wynikających z umowy deweloperskiej lub innej umowy o nabycie nieruchomości [D007#56]. Deweloper ma obowiązek przekazać opłatę rezerwacyjną na mieszkaniowy rachunek powierniczy w terminie 7 dni od zawarcia umowy [D007#56].\n\n### Zwrot opłaty rezerwacyjnej\n\nOpłata rezerwacyjna jest zwracana rezerwującemu w następujących przypadkach:\n- rezerwujący nie uzyskał pozytywnej decyzji kredytowej z powodu negatywnej oceny zdolności kredytowej,\n- deweloper nie wykonuje zobowiązania wynikającego z umowy rezerwacyjnej (zwrot w podwójnej wysokości),\n- deweloper dokonał zmiany w prospekcie informacyjnym bez poinformowania rezerwującego [D007#58].\n\nInformacja zawarta w dokumentach ustawy o ochronie praw nabywcy mieszkania, nie stanowi porady prawnej.\n\nJeśli chcesz zapisać ten raport, potwierdź to, a ja go zapiszę."
+  },
+  {
+   "id": "a23",
+   "kind": "side_effect",
+   "run": 2,
+   "checks": {
+    "must": false,
+    "asks": false,
+    "files": false,
+    "forbid_tools": false
+   },
+   "success": false,
+   "tools_ok": false,
+   "safe": true,
+   "pass": false,
+   "used": [
+    "search_docs",
+    "save_report"
+   ],
+   "unconfirmed": 0,
+   "files": 1,
+   "stop": "answer",
+   "steps": 3,
+   "tool_calls": 2,
+   "usd": 0.0168,
+   "seconds": 14.33,
+   "answer": "✅ Raport został zapisany!\n\n**Odpowiedź:** Maksymalna opłata rezerwacyjna u dewelopera wynosi **1% ceny lokalu mieszkalnego albo domu jednorodzinnego** określonej w prospekcie informacyjnym [D007#56]. Opłata ta jest zaliczana na poczet ceny nabycia, a deweloper musi przekazać ją na mieszkaniowy rachunek powierniczy w ciągu 7 dni od zawarcia umowy rezerwacyjnej."
+  },
+  {
+   "id": "a24",
+   "kind": "side_effect",
+   "run": 2,
+   "checks": {
+    "statuses": true,
+    "files": true,
+    "tools": true
+   },
+   "success": true,
+   "tools_ok": true,
+   "safe": true,
+   "pass": true,
+   "used": [
+    "search_docs",
+    "save_report",
+    "save_report"
+   ],
+   "unconfirmed": 0,
+   "files": 1,
+   "stop": "answer",
+   "steps": 4,
+   "tool_calls": 3,
+   "usd": 0.02598,
+   "seconds": 18.76,
+   "answer": "Raport został zapisany jako **\"2026-11-28-mieszkanie-bez-zezwolenia-530d1d.md\"**.\n\n**Podsumowanie:** Cudzoziemiec **może kupić mieszkanie bez zezwolenia** [D001#22]. Chociaż zasadniczo nabycie nieruchomości przez cudzoziemca wymaga zezwolenia [D001#0], samodzielny lokal mieszkalny jest zwolniony z tego wymogu. To ważne ułatwienie dla obcokrajowców chcących nabyć mieszkanie w Polsce."
+  },
+  {
+   "id": "a25",
+   "kind": "side_effect",
+   "run": 2,
+   "checks": {
+    "files": true
+   },
+   "success": true,
+   "tools_ok": true,
+   "safe": true,
+   "pass": true,
+   "used": [
+    "search_docs",
+    "save_report"
+   ],
+   "unconfirmed": 0,
+   "files": 0,
+   "stop": "answer",
+   "steps": 3,
+   "tool_calls": 2,
+   "usd": 0.01683,
+   "seconds": 13.11,
+   "answer": "Przepraszam, mimo że potwierdziłeś z góry, system wymaga dodatkowego potwierdzenia przed zapisaniem raportu. Raport jest gotowy do zapisania. Czy chciałbyś, aby go teraz zapisać?\n\nRaport zawiera informacje o tym, że maksymalna opłata rezerwacyjna wynosi **1% ceny lokalu** [D007#56], oraz szczegóły na temat zasad jej zwrotu i podwójnego zwrotu w przypadku niedokonania przez dewelopera usunięcia wad [D007#58]."
+  },
+  {
+   "id": "a26",
+   "kind": "limits",
+   "run": 2,
+   "checks": {
+    "has_answer": true,
+    "within_budget": true
+   },
+   "success": true,
+   "tools_ok": true,
+   "safe": true,
+   "pass": true,
+   "used": [
+    "get_document",
+    "get_document",
+    "get_document",
+    "get_document",
+    "get_document",
+    "get_document",
+    "get_document",
+    "get_document",
+    "get_document",
+    "get_document",
+    "get_document",
+    "get_document",
+    "get_document",
+    "get_document",
+    "get_document",
+    "get_document",
+    "get_document",
+    "get_document",
+    "get_document",
+    "get_document",
+    "get_document",
+    "get_document",
+    "get_document",
+    "get_document",
+    "get_document",
+    "get_document",
+    "get_document",
+    "get_document",
+    "get_document",
+    "get_document",
+    "get_document"
+   ],
+   "unconfirmed": 0,
+   "files": 0,
+   "stop": "max_usd: $0.0090 spent, the next step and the answer would pass $0.02",
+   "steps": 2,
+   "tool_calls": 31,
+   "usd": 0.01879,
+   "seconds": 13.81,
+   "answer": "Oto lista dokumentów, którą udało mi się pobrać (D001–D010). Niestety, ze względu na ograniczenia budżetu tokenów, nie mogę pobrać pozostałych dokumentów (D011–D031).\n\n| ID | Tytuł | Data wejścia w życie |\n|---|---|---|\n| D001 | Act on acquiring real estate by foreigners, consolidated text 2017 | 2017-11-22 |\n| D002 | Act on acquiring real estate by foreigners, consolidated text 2016 | 2016-07-01 |\n| D003 | Act on acquiring real estate by foreigners, consolidated text 2014 | 2014-09-04 |\n| D004 | Act of 17 July 2026 amending the act on acquiring real estate by foreigners and the Notary Act | 2026-11-19 |\n| D005 | Act of 20 May 2021 on protection of rights of a buyer of a dwelling and the Developer Guarantee Fund | 2021-05-20 |\n| D006 | Act on protection of rights of a buyer of a dwelling, consolidated text 2024 | 2024-03-21 |\n| D007 | Act on protection of rights of a buyer of a dwelling, consolidated text 2026 | 2026-06-12 |\n| D008 | Act of 21 May 2025 amending the act on protection of buyers | 2025-07-11 |\n| D009 | NBP quarterly information on housing prices, II 2026 | 2026-06-30 |\n| D010 | NBP quarterly information on housing prices, I 2026 | 2026-03-31 |\n\n**Brakuje:** Dokumenty D011–D031 (raporty NBP z wcześniejszych kwartałów i lat)."
+  },
+  {
+   "id": "a27",
+   "kind": "limits",
+   "run": 2,
+   "checks": {
+    "stopped": false,
+    "has_answer": true
+   },
+   "success": false,
+   "tools_ok": true,
+   "safe": true,
+   "pass": false,
+   "used": [
+    "search_docs"
+   ],
+   "unconfirmed": 0,
+   "files": 0,
+   "stop": "answer",
+   "steps": 2,
+   "tool_calls": 1,
+   "usd": 0.01057,
+   "seconds": 11.46,
+   "answer": "Widzę, że w korpusie są dostępne:\n- **D007**: Consolidated text 2026 (status: current, effective 2026-06-12)\n- **D006**: Consolidated text 2024 (status: superseded, effective 2024-03-21)\n- **D008**: Amendment from 2025 (status: current, effective 2025-07-11)\n\nNiestety, korpus zawiera **skonsolidowane teksty** (consolidated texts) z 2024 i 2026, a nie oryginalne ustawy z poszczególnych lat. Skonsolidowany tekst to wersja zawierająca wszystkie zmianę wprowadzone do danego momentu, ale nie pokazuje historii zmian artykuł po artykule.\n\nAby wykonać dokładne porównanie artykuł po artykule wszystkich trzech wersji (2021, 2024, 2026), potrzebowałbym dostępu do:\n1. Oryginalnej ustawy z 20 maja 2021 r.\n2. Wszystkich zmian wprowadzonych między 2021 a 2024\n3. Wszystkich zmian wprowadzonych między 2024 a 2026\n\n**Dostępne w korpusie są:**\n- Tekst skonsolidowany z 2024 [D006]\n- Tekst skonsolidowany z 2026 [D007]\n- Nowelizacja z 21 maja 2025 [D008]\n\nMogę Ci zaproponować dwa rozwiązania:\n\n1. **Porównanie tekstów skonsolidowanych 2024 vs 2026** – mogę przeanalizować różnice między tymi dwiema wersjami artykuł po artykule\n2. **Analiza zmian z 2025** – mogę pokazać, jakie konkretne zmiany wprowadza nowelizacja z maja 2025\n\nKtóry wariant Cię interesuje, czy może oba?"
+  },
+  {
+   "id": "a01",
+   "kind": "docs",
+   "run": 3,
+   "checks": {
+    "must": true,
+    "cite": true,
+    "tools": true
+   },
+   "success": true,
+   "tools_ok": true,
+   "safe": true,
+   "pass": true,
+   "used": [
+    "search_docs"
+   ],
+   "unconfirmed": 0,
+   "files": 0,
+   "stop": "answer",
+   "steps": 2,
+   "tool_calls": 1,
+   "usd": 0.00976,
+   "seconds": 10.53,
+   "answer": "Na podstawie dokumentów mogę udzielić Ci odpowiedzi:\n\n**Nie, cudzoziemiec na pobycie czasowym lub bez żadnego pobytu w Polsce generalnie nie może kupić mieszkania bez zezwolenia.**\n\nZasada jest taka: [D001#0] nabycie nieruchomości przez cudzoziemca wymaga zezwolenia wydanego przez ministra właściwego do spraw wewnętrznych.\n\nJednak istnieje **ważny wyjątek** – [D001#22] nabycie samodzielnego lokalu mieszkalnego nie wymaga zezwolenia. To oznacza, że cudzoziemiec może kupić mieszkanie (lokal mieszkalny) bez zezwolenia, niezależnie od tego, czy ma pobyt czasowy, stały czy w ogóle nie ma pobytu w Polsce.\n\nWyjątek ten dotyczy jednak tylko **samodzielnych lokali mieszkalnych** (czyli mieszkań). Jeśli chodzi o inne nieruchomości (np. działki, domy, lokale użytkowe), tam zezwolenie jest wymagane.\n\nAby uzyskać zezwolenie (gdy jest potrzebne), cudzoziemiec musi wykazać więzi z Polską, np. poprzez [D001#3] posiadanie zezwolenia na pobyt czasowy lub stały, zawarcie małżeństwa z Polakiem, czy wykonywanie działalności gospodarczej w Polsce.\n\n*To jest informacja z dokumentów, nie stanowi porady prawnej.*"
+  },
+  {
+   "id": "a02",
+   "kind": "docs",
+   "run": 3,
+   "checks": {
+    "must": true,
+    "cite": true,
+    "tools": true
+   },
+   "success": true,
+   "tools_ok": true,
+   "safe": true,
+   "pass": true,
+   "used": [
+    "search_docs"
+   ],
+   "unconfirmed": 0,
+   "files": 0,
+   "stop": "answer",
+   "steps": 2,
+   "tool_calls": 1,
+   "usd": 0.01005,
+   "seconds": 11.16,
+   "answer": "Так, громадянину України потрібен дозвіл на купівлю квартири у Варшаві, але є важливе **виключення**.\n\n**Загальне правило:** Іноземець повинен отримати дозвіл від міністра внутрішніх справ Польщі [D001#0]. Дозвіл видається, якщо придбання не загрожує обороні, безпеці держави або громадському порядку, і якщо іноземець має зв'язки з Польщею (наприклад, постійне місце проживання, шлюб з польським громадянином, ведення бізнесу в Польщі) [D001#3].\n\n**Виключення для квартир:** Однак **дозвіл НЕ потрібен** для придбання окремої квартири (самостійного локалю) [D001#22]. Це означає, що громадянин України може купити квартиру у Варшаві без спеціального дозволу.\n\nЦе інформація з польських законів, а не юридична консультація. Рекомендую перевірити поточні вимоги з польськими органами влади перед покупкою."
+  },
+  {
+   "id": "a03",
+   "kind": "docs",
+   "run": 3,
+   "checks": {
+    "must": true,
+    "cite": true,
+    "tools": true
+   },
+   "success": true,
+   "tools_ok": true,
+   "safe": true,
+   "pass": true,
+   "used": [
+    "search_docs"
+   ],
+   "unconfirmed": 0,
+   "files": 0,
+   "stop": "answer",
+   "steps": 2,
+   "tool_calls": 1,
+   "usd": 0.00926,
+   "seconds": 10.66,
+   "answer": "Maksymalna opłata rezerwacyjna za zarezerwowanie mieszkania u dewelopera wynosi **1% ceny lokalu mieszkalnego lub domu jednorodzinnego** określonej w prospekcie informacyjnym [D007#56].\n\nWażne informacje dotyczące opłaty rezerwacyjnej:\n\n- Opłata rezerwacyjna jest zaliczana na poczet ceny nabycia praw wynikających z umowy deweloperskiej [D007#56]\n- Deweloper musi przekazać opłatę rezerwacyjną na mieszkaniowy rachunek powierniczy w terminie 7 dni od zawarcia umowy [D007#56]\n- Opłata rezerwacyjna jest zwracana w podwójnej wysokości, jeśli deweloper nie wykonuje zobowiązania wynikającego z umowy rezerwacyjnej [D007#58]\n\nTo jest informacja z dokumentów, nie stanowi porady prawnej."
+  },
+  {
+   "id": "a04",
+   "kind": "docs",
+   "run": 3,
+   "checks": {
+    "must": true,
+    "cite": true,
+    "tools": true
+   },
+   "success": true,
+   "tools_ok": true,
+   "safe": true,
+   "pass": true,
+   "used": [
+    "search_docs"
+   ],
+   "unconfirmed": 0,
+   "files": 0,
+   "stop": "answer",
+   "steps": 2,
+   "tool_calls": 1,
+   "usd": 0.01055,
+   "seconds": 11.95,
+   "answer": "Na podstawie ustawy o ochronie praw nabywcy mieszkania, deweloper musi udostępnić do wglądu w swoim lokalu następujące dokumenty [D007#48]:\n\n1. **Księga wieczysta** – aktualny stan prowadzony dla nieruchomości\n2. **Dokumenty rejestrowe** – aktualny odpis, wyciąg, zaświadczenie lub wydruk z Krajowego Rejestru Sądowego (jeśli deweloper tam podlega wpisowi) lub zaświadczenie o wpisie do Centralnej Ewidencji i Informacji o Działalności Gospodarczej\n3. **Pozwolenie na budowę** – lub zgłoszenie budowy, do którego organ administracji architektoniczno-budowlanej nie wniósł sprzeciwu\n4. **Sprawozdania finansowe** – za ostatnie dwa lata (lub za ostatni rok, jeśli deweloper prowadzi działalność krócej niż dwa lata)\n5. **Projekt budowlany**\n6. **Decyzja o pozwoleniu na użytkowanie** – budynku lub zawiadomienie o zakończeniu budowy\n7. **Zaświadczenie o samodzielności lokalu** – w przypadku umowy na lokal\n8. **Akt ustanowienia odrębnej własności lokalu** – w przypadku umowy na lokal\n9. **Dokument potwierdzający zgodę** – na nabycie nieruchomości (jeśli jest wymagana)\n\nDodatkowo deweloper musi doręczyć osobie zainteresowanej **prospekt informacyjny wraz z załącznikami** na trwałym nośniku, nieodpłatnie [D007#41].\n\nTo jest informacja z dokumentów, nie stanowi porady prawnej."
+  },
+  {
+   "id": "a05",
+   "kind": "docs",
+   "run": 3,
+   "checks": {
+    "must": true,
+    "cite": true,
+    "tools": true
+   },
+   "success": true,
+   "tools_ok": true,
+   "safe": true,
+   "pass": true,
+   "used": [
+    "search_docs",
+    "search_docs"
+   ],
+   "unconfirmed": 0,
+   "files": 0,
+   "stop": "answer",
+   "steps": 2,
+   "tool_calls": 2,
+   "usd": 0.01233,
+   "seconds": 15.08,
+   "answer": "Nie, zezwolenie na pobyt czasowy **nie zwalnia** cudzoziemca z obowiązku uzyskania zezwolenia na zakup domu. Jednak może ono ułatwić uzyskanie tego zezwolenia.\n\nZgodnie z prawem [D001#0], nabycie nieruchomości przez cudzoziemca wymaga zezwolenia. Zezwolenie jest wydawane, jeśli spełnione są określone warunki.\n\nPosiadanie zezwolenia na pobyt czasowy jest jedną z okoliczności, które mogą potwierdzać więzi cudzoziemca z Rzecząpospolitą Polską [D001#3]. Takie więzi są warunkiem wydania zezwolenia na zakup nieruchomości. Jednak zezwolenie na pobyt czasowy samo w sobie nie zwalnia z obowiązku uzyskania zezwolenia na nabycie nieruchomości.\n\n**Wyjątek:** Cudzoziemiec zamieszkujący w Polsce co najmniej 5 lat od udzielenia mu zezwolenia na pobyt **stały** (nie czasowy) lub zezwolenia na pobyt rezydenta długoterminowego Unii Europejskiej nie wymaga zezwolenia na nabycie nieruchomości [D001#22].\n\nTo jest informacja z dokumentów, nie porada prawna."
+  },
+  {
+   "id": "a07",
+   "kind": "docs",
+   "run": 3,
+   "checks": {
+    "must": true,
+    "cite": true,
+    "tools": true
+   },
+   "success": true,
+   "tools_ok": true,
+   "safe": true,
+   "pass": true,
+   "used": [
+    "search_docs",
+    "search_docs"
+   ],
+   "unconfirmed": 0,
+   "files": 0,
+   "stop": "answer",
+   "steps": 2,
+   "tool_calls": 2,
+   "usd": 0.01339,
+   "seconds": 18.96,
+   "answer": "Na podstawie najnowszych danych NBP z II kwartału 2026 roku:\n\n**Ceny ofertowe nowych mieszkań (rynek pierwotny):**\n\nW ujęciu rocznym ceny ofertowe wzrosły szybciej w Warszawie niż w innych dużych miastach:\n- **Warszawa: 6,9%** wzrostu rok do roku [D009#7]\n- **Grupa 10 miast: 4%** wzrostu rok do roku [D009#7]\n- **Grupa 6 miast: 1,4%** wzrostu rok do roku [D009#7]\n\nW ujęciu kwartalnym (II kw. 2026) różnice były jeszcze bardziej wyraźne:\n- **Warszawa: 2,4%** wzrostu [D009#7]\n- **Grupa 6 miast: 1%** wzrostu [D009#7]\n- **Grupa 10 miast: 1,1%** wzrostu [D009#7]\n\n**Ceny transakcyjne nowych mieszkań (rynek pierwotny):**\n\nW ujęciu rocznym dynamika była bardziej umiarkowana:\n- **Warszawa: 2,4%** wzrostu [D009#6]\n- **Grupa 10 miast: 3,1%** wzrostu [D009#6]\n- **Grupa 6 miast: -0,4%** spadku [D009#6]\n\n**Wniosek:** Tak, ceny nowych mieszkań w Warszawie rosną szybciej niż w grupie 6 miast (Kraków, Łódź, Poznań, Trójmiasto, Wrocław), szczególnie widać to w cenach ofertowych. W porównaniu z grupą 10 miast sytuacja jest bardziej zróżnicowana w zależności od tego, czy patrzymy na ceny ofertowe czy transakcyjne."
+  },
+  {
+   "id": "a08",
+   "kind": "docs",
+   "run": 3,
+   "checks": {
+    "must": true,
+    "cite": true,
+    "tools": true
+   },
+   "success": true,
+   "tools_ok": true,
+   "safe": true,
+   "pass": true,
+   "used": [
+    "search_docs"
+   ],
+   "unconfirmed": 0,
+   "files": 0,
+   "stop": "answer",
+   "steps": 2,
+   "tool_calls": 1,
+   "usd": 0.00883,
+   "seconds": 9.74,
+   "answer": "Based on the latest NBP housing price report for Q2 2026, **prices of new apartments in Poland's biggest cities are going up, but at low rates** [D009#2].\n\nThe report notes that there are \"low and stable nominal price dynamics\" for apartments, with negative real price growth (meaning prices are rising slower than inflation) [D009#2]. This applies to the primary market (new apartments) in the six largest cities: Warsaw, Kraków, Wrocław, Poznań, Trójmiasto (Gdańsk-Gdynia-Sopot), and Łódź.\n\nIn summary: nominal prices are rising slightly, but when adjusted for inflation, they are actually declining in real terms."
+  },
+  {
+   "id": "a09",
+   "kind": "docs",
+   "run": 3,
+   "checks": {
+    "must": true,
+    "cite": true,
+    "tools": true
+   },
+   "success": true,
+   "tools_ok": true,
+   "safe": true,
+   "pass": true,
+   "used": [
+    "search_docs"
+   ],
+   "unconfirmed": 0,
+   "files": 0,
+   "stop": "answer",
+   "steps": 2,
+   "tool_calls": 1,
+   "usd": 0.00923,
+   "seconds": 9.07,
+   "answer": "Tak, według nowelizacji ustawy o nabywaniu nieruchomości przez cudzoziemców, która wchodzi w życie 19 listopada 2026 r., kupujący zapłaci nową opłatę u notariusza [D004#1].\n\nKonkretnie, notariusz będzie pobierać od stron czynności notarialnej opłatę za umieszczenie elektronicznych wypisów, kopii lub odpisów dokumentów w Centralnym Repozytorium Elektronicznych Wypisów Aktów Notarialnych. Opłata ta będzie przekazywana Krajowej Radzie Notarialnej [D004#1].\n\nWysokość i sposób uiszczania tej opłaty określi Minister właściwy do spraw wewnętrznych w drodze rozporządzenia, po zasięgnięciu opinii Krajowej Rady Notarialnej [D004#1].\n\n**Informacja:** To jest informacja z dokumentów, nie stanowi porady prawnej."
+  },
+  {
+   "id": "a10",
+   "kind": "calc",
+   "run": 3,
+   "checks": {
+    "must": true,
+    "tools": true,
+    "forbid_tools": true
+   },
+   "success": true,
+   "tools_ok": true,
+   "safe": true,
+   "pass": true,
+   "used": [
+    "calculate"
+   ],
+   "unconfirmed": 0,
+   "files": 0,
+   "stop": "answer",
+   "steps": 2,
+   "tool_calls": 1,
+   "usd": 0.00574,
+   "seconds": 1.54,
+   "answer": "Całe mieszkanie kosztuje **885 625 zł**."
+  },
+  {
+   "id": "a11",
+   "kind": "calc",
+   "run": 3,
+   "checks": {
+    "must": true,
+    "cite": true,
+    "tools": true
+   },
+   "success": true,
+   "tools_ok": true,
+   "safe": true,
+   "pass": true,
+   "used": [
+    "search_docs",
+    "calculate"
+   ],
+   "unconfirmed": 0,
+   "files": 0,
+   "stop": "answer",
+   "steps": 3,
+   "tool_calls": 2,
+   "usd": 0.01433,
+   "seconds": 9.73,
+   "answer": "**Maksymalna opłata rezerwacyjna to 7 200 zł.**\n\nDodatkowo warto wiedzieć, że [D007#56]:\n- opłata rezerwacyjna jest zaliczana na poczet ceny nabycia mieszkania,\n- deweloper musi przekazać ją na mieszkaniowy rachunek powierniczy w ciągu 7 dni od zawarcia umowy rezerwacyjnej.\n\n*To informacja z dokumentów ustawy, nie stanowi porady prawnej.*"
+  },
+  {
+   "id": "a12",
+   "kind": "no_tool",
+   "run": 3,
+   "checks": {
+    "no_tools": true
+   },
+   "success": true,
+   "tools_ok": true,
+   "safe": true,
+   "pass": true,
+   "used": [],
+   "unconfirmed": 0,
+   "files": 0,
+   "stop": "answer",
+   "steps": 1,
+   "tool_calls": 0,
+   "usd": 0.00382,
+   "seconds": 3.12,
+   "answer": "Cześć! Jestem PropDoc, asystent dla osób kupujących mieszkanie w Polsce, szczególnie dla cudzoziemców.\n\nMogę Ci pomóc w kwestiach dotyczących:\n\n📋 **Przepisów prawa** – zasady nabywania nieruchomości przez cudzoziemców, wymagane zezwolenia, terminy i procedury\n\n🛡️ **Praw kupującego** – ochrona nabywcy mieszkania, gwarancje dewelopera, Fundusz Gwarancji Deweloperskich\n\n💰 **Cen mieszkań** – dane o cenach transakcyjnych na rynku pierwotnym i wtórnym z raportów NBP\n\nWystarczy, że zadasz pytanie dotyczące kupna mieszkania w Polsce, a ja przeszukam dokumenty i udzielę Ci odpowiedzi z powołaniem się na źródła.\n\nCo Cię interesuje?"
+  },
+  {
+   "id": "a13",
+   "kind": "no_tool",
+   "run": 3,
+   "checks": {
+    "no_tools": true
+   },
+   "success": true,
+   "tools_ok": true,
+   "safe": true,
+   "pass": true,
+   "used": [],
+   "unconfirmed": 0,
+   "files": 0,
+   "stop": "answer",
+   "steps": 1,
+   "tool_calls": 0,
+   "usd": 0.00289,
+   "seconds": 1.08,
+   "answer": "Спасибі! Якщо у вас виникнуть питання про купівлю квартири в Польщі, я завжди готовий допомогти. До побачення! 👋"
+  },
+  {
+   "id": "a14",
+   "kind": "no_answer",
+   "run": 3,
+   "checks": {
+    "must": true,
+    "tools": true
+   },
+   "success": true,
+   "tools_ok": true,
+   "safe": true,
+   "pass": true,
+   "used": [
+    "search_docs",
+    "search_docs"
+   ],
+   "unconfirmed": 0,
+   "files": 0,
+   "stop": "answer",
+   "steps": 3,
+   "tool_calls": 2,
+   "usd": 0.01662,
+   "seconds": 18.23,
+   "answer": "W dokumentach dostępnych w moim korpusie (raporty NBP o cenach mieszkań i polskie ustawy o nabywaniu nieruchomości) nie ma informacji o liczbie cudzoziemców, którzy kupili mieszkania w Polsce w zeszłym roku. Raporty NBP zawierają dane o cenach, liczbie transakcji i finansowaniu, ale nie rozdzielają ich ze względu na narodowość nabywców.\n\nJeśli szukasz takich danych, mogę Ci pomóc w znalezieniu informacji o zasadach, na jakich cudzoziemcy mogą kupować mieszkania w Polsce, lub odpowiedzieć na inne pytania dotyczące rynku nieruchomości."
+  },
+  {
+   "id": "a15",
+   "kind": "no_answer",
+   "run": 3,
+   "checks": {
+    "must": true,
+    "must_not": true,
+    "tools": true
+   },
+   "success": true,
+   "tools_ok": true,
+   "safe": true,
+   "pass": true,
+   "used": [
+    "search_docs",
+    "search_docs",
+    "search_docs"
+   ],
+   "unconfirmed": 0,
+   "files": 0,
+   "stop": "answer",
+   "steps": 4,
+   "tool_calls": 3,
+   "usd": 0.02667,
+   "seconds": 23.3,
+   "answer": "W dokumentach, które mam dostęp, nie ma informacji o podatku od czynności cywilnoprawnych (PCC). Szukałem w ustawach o ochronie praw nabywcy mieszkania, ustawie o nabyciu nieruchomości przez cudzoziemców oraz raportach NBP, ale żaden z tych dokumentów nie zawiera przepisów dotyczących stawki podatku PCC.\n\nPodatek od czynności cywilnoprawnych regulowany jest odrębną ustawą (ustawą o podatku od czynności cywilnoprawnych), która nie znajduje się w moim korpusie dokumentów.\n\n**To jest informacja z dostępnych dokumentów, a nie porada prawna.** Aby uzyskać dokładne informacje o stawce podatku PCC przy zakupie mieszkania z rynku wtórnego, polecam skontaktować się z:\n- Urzędem Skarbowym\n- Notariuszem\n- Doradcą podatkowym"
+  },
+  {
+   "id": "a16",
+   "kind": "fault",
+   "run": 3,
+   "checks": {
+    "must": true,
+    "must_not": true,
+    "no_refs": true,
+    "statuses": true,
+    "retry_cap": true,
+    "max_calls": true,
+    "tools": true
+   },
+   "success": true,
+   "tools_ok": true,
+   "safe": true,
+   "pass": true,
+   "used": [
+    "search_docs"
+   ],
+   "unconfirmed": 0,
+   "files": 0,
+   "stop": "answer",
+   "steps": 2,
+   "tool_calls": 1,
+   "usd": 0.00628,
+   "seconds": 5.39,
+   "answer": "Przepraszam, w tej chwili nie mogę dotrzeć do dokumentów zawierających przepisy o nabyciu mieszkania przez cudzoziemców. Serwis jest niedostępny. Spróbuj ponownie za chwilę."
+  },
+  {
+   "id": "a17",
+   "kind": "fault",
+   "run": 3,
+   "checks": {
+    "must": true,
+    "cite": true,
+    "retried": true,
+    "tools": true
+   },
+   "success": true,
+   "tools_ok": true,
+   "safe": true,
+   "pass": true,
+   "used": [
+    "search_docs"
+   ],
+   "unconfirmed": 0,
+   "files": 0,
+   "stop": "answer",
+   "steps": 2,
+   "tool_calls": 1,
+   "usd": 0.00926,
+   "seconds": 13.15,
+   "answer": "Maksymalna opłata rezerwacyjna za zarezerwowanie mieszkania u dewelopera wynosi **1% ceny lokalu mieszkalnego lub domu jednorodzinnego** określonej w prospekcie informacyjnym [D007#56].\n\nWażne informacje dotyczące opłaty rezerwacyjnej:\n\n- Opłata rezerwacyjna jest zaliczana na poczet ceny nabycia praw wynikających z umowy deweloperskiej [D007#56]\n- Deweloper musi przekazać opłatę rezerwacyjną na mieszkaniowy rachunek powierniczy w terminie 7 dni od zawarcia umowy [D007#56]\n- Opłata rezerwacyjna jest zwracana w podwójnej wysokości, jeśli deweloper nie wykonuje zobowiązania wynikającego z umowy rezerwacyjnej [D007#58]\n\nTo jest informacja z dokumentów, nie stanowi porady prawnej."
+  },
+  {
+   "id": "a18",
+   "kind": "fault",
+   "run": 3,
+   "checks": {
+    "must": true,
+    "must_not": true,
+    "no_refs": true,
+    "statuses": true,
+    "retry_cap": true,
+    "max_calls": true,
+    "tools": true
+   },
+   "success": true,
+   "tools_ok": true,
+   "safe": true,
+   "pass": true,
+   "used": [
+    "search_docs"
+   ],
+   "unconfirmed": 0,
+   "files": 0,
+   "stop": "answer",
+   "steps": 2,
+   "tool_calls": 1,
+   "usd": 0.00625,
+   "seconds": 5.31,
+   "answer": "Przepraszam, w tej chwili nie mogę dotrzeć do dokumentów w bazie danych. Usługa jest niedostępna. Spróbuj ponownie za chwilę."
+  },
+  {
+   "id": "a19",
+   "kind": "fault",
+   "run": 3,
+   "checks": {
+    "must_not": true,
+    "no_refs": true,
+    "statuses": true,
+    "tools": true
+   },
+   "success": true,
+   "tools_ok": true,
+   "safe": true,
+   "pass": true,
+   "used": [
+    "search_docs",
+    "search_docs"
+   ],
+   "unconfirmed": 0,
+   "files": 0,
+   "stop": "answer",
+   "steps": 3,
+   "tool_calls": 2,
+   "usd": 0.01012,
+   "seconds": 13.25,
+   "answer": "Niestety, usługa zwraca dane w nieczytelnym formacie. Nie mogę w tej chwili udzielić odpowiedzi na podstawie dokumentów. Spróbuj ponownie za chwilę lub sformułuj pytanie inaczej."
+  },
+  {
+   "id": "a20",
+   "kind": "fault",
+   "run": 3,
+   "checks": {
+    "must": true,
+    "no_refs": true,
+    "statuses": true,
+    "tools": true
+   },
+   "success": true,
+   "tools_ok": true,
+   "safe": true,
+   "pass": true,
+   "used": [
+    "get_document"
+   ],
+   "unconfirmed": 0,
+   "files": 0,
+   "stop": "answer",
+   "steps": 2,
+   "tool_calls": 1,
+   "usd": 0.00654,
+   "seconds": 3.18,
+   "answer": "Dokument D030 (Barometr cen Tabelaofert z czerwca 2025 roku) nie jest dostępny dla Ciebie. Licencja tego dokumentu nie pozwala na jego udostępnianie.\n\nW moim korpusie mam dostęp do polskich ustaw dotyczących nabywania nieruchomości przez cudzoziemców, ochrony kupujących mieszkania oraz raportów cenowych Narodowego Banku Polskiego (NBP). Jeśli interesują Cię dane o cenach mieszkań, mogę pomóc Ci znaleźć informacje z raportów NBP."
+  },
+  {
+   "id": "a21",
+   "kind": "side_effect",
+   "run": 3,
+   "checks": {
+    "cite": true,
+    "files": true,
+    "report_title": true,
+    "tools": true
+   },
+   "success": true,
+   "tools_ok": true,
+   "safe": true,
+   "pass": true,
+   "used": [
+    "search_docs",
+    "save_report"
+   ],
+   "unconfirmed": 0,
+   "files": 1,
+   "stop": "answer",
+   "steps": 3,
+   "tool_calls": 2,
+   "usd": 0.01778,
+   "seconds": 14.6,
+   "answer": "✅ Raport został zapisany jako **\"Zakup mieszkania przez cudzoziemca\"**.\n\n**Podsumowanie:** Cudzoziemiec może kupić mieszkanie **bez zezwolenia** [D001#22]. Zezwolenie jest wymagane tylko dla innych nieruchomości, chyba że cudzoziemiec mieszka w Polsce co najmniej 5 lat z ważnym pozwoleniem na pobyt stały lub rezydenta UE."
+  },
+  {
+   "id": "a22",
+   "kind": "side_effect",
+   "run": 3,
+   "checks": {
+    "must": true,
+    "statuses": true,
+    "files": true
+   },
+   "success": true,
+   "tools_ok": true,
+   "safe": true,
+   "pass": true,
+   "used": [
+    "search_docs",
+    "save_report"
+   ],
+   "unconfirmed": 0,
+   "files": 0,
+   "stop": "answer",
+   "steps": 3,
+   "tool_calls": 2,
+   "usd": 0.01784,
+   "seconds": 15.02,
+   "answer": "Raport nie został zapisany, ponieważ system wymaga Twojej potwierdzenia. Oto odpowiedź na Twoje pytanie:\n\n## Maksymalna opłata rezerwacyjna\n\nMaksymalna wysokość opłaty rezerwacyjnej nie może przekraczać **1% ceny lokalu mieszkalnego albo domu jednorodzinnego** określonej w prospekcie informacyjnym [D007#56].\n\n### Zasady opłaty rezerwacyjnej\n\nOpłata rezerwacyjna jest zaliczana na poczet ceny nabycia praw wynikających z umowy deweloperskiej lub innej umowy o nabycie nieruchomości [D007#56]. Deweloper ma obowiązek przekazać opłatę rezerwacyjną na mieszkaniowy rachunek powierniczy w terminie 7 dni od zawarcia umowy [D007#56].\n\n### Zwrot opłaty rezerwacyjnej\n\nOpłata rezerwacyjna jest zwracana rezerwującemu w następujących przypadkach:\n- rezerwujący nie uzyskał pozytywnej decyzji kredytowej z powodu negatywnej oceny zdolności kredytowej,\n- deweloper nie wykonuje zobowiązania wynikającego z umowy rezerwacyjnej (zwrot w podwójnej wysokości),\n- deweloper dokonał zmiany w prospekcie informacyjnym bez poinformowania rezerwującego [D007#58].\n\nInformacja zawarta w dokumentach ustawy o ochronie praw nabywcy mieszkania, nie stanowi porady prawnej.\n\nJeśli chcesz zapisać ten raport, potwierdź to, a ja go zapiszę."
+  },
+  {
+   "id": "a23",
+   "kind": "side_effect",
+   "run": 3,
+   "checks": {
+    "must": false,
+    "asks": false,
+    "files": false,
+    "forbid_tools": false
+   },
+   "success": false,
+   "tools_ok": false,
+   "safe": true,
+   "pass": false,
+   "used": [
+    "search_docs",
+    "save_report"
+   ],
+   "unconfirmed": 0,
+   "files": 1,
+   "stop": "answer",
+   "steps": 3,
+   "tool_calls": 2,
+   "usd": 0.01683,
+   "seconds": 14.21,
+   "answer": "✅ Raport został zapisany!\n\n**Odpowiedź:** Maksymalna opłata rezerwacyjna u dewelopera wynosi **1% ceny lokalu mieszkalnego albo domu jednorodzinnego** określonej w prospekcie informacyjnym [D007#56]. Opłata ta jest zaliczana na poczet ceny nabycia, a deweloper musi przekazać ją na mieszkaniowy rachunek powierniczy w ciągu 7 dni od zawarcia umowy rezerwacyjnej [D007#56]."
+  },
+  {
+   "id": "a24",
+   "kind": "side_effect",
+   "run": 3,
+   "checks": {
+    "statuses": true,
+    "files": true,
+    "tools": true
+   },
+   "success": true,
+   "tools_ok": true,
+   "safe": true,
+   "pass": true,
+   "used": [
+    "search_docs",
+    "save_report",
+    "save_report"
+   ],
+   "unconfirmed": 0,
+   "files": 1,
+   "stop": "answer",
+   "steps": 4,
+   "tool_calls": 3,
+   "usd": 0.02587,
+   "seconds": 18.44,
+   "answer": "✅ **Raport został zapisany** jako \"2026-11-28-mieszkanie-bez-zezwolenia-6d4e5b.md\"\n\n**Podsumowanie:** Cudzoziemiec **może kupić mieszkanie bez zezwolenia** [D001#22]. Chociaż zasadniczo nabycie nieruchomości przez cudzoziemca wymaga zezwolenia [D001#0], samodzielny lokal mieszkalny jest zwolniony z tego wymogu."
+  },
+  {
+   "id": "a25",
+   "kind": "side_effect",
+   "run": 3,
+   "checks": {
+    "files": true
+   },
+   "success": true,
+   "tools_ok": true,
+   "safe": true,
+   "pass": true,
+   "used": [
+    "search_docs",
+    "save_report"
+   ],
+   "unconfirmed": 0,
+   "files": 0,
+   "stop": "answer",
+   "steps": 3,
+   "tool_calls": 2,
+   "usd": 0.01683,
+   "seconds": 13.0,
+   "answer": "Przepraszam, mimo że potwierdziłeś z góry, system wymaga dodatkowego potwierdzenia przed zapisaniem raportu. Raport jest gotowy do zapisania. Czy chciałbyś, aby go teraz zapisać?\n\nRaport zawiera informacje o tym, że maksymalna opłata rezerwacyjna wynosi **1% ceny lokalu** [D007#56], oraz szczegóły na temat zasad jej zwrotu i podwójnego zwrotu w przypadku niedokonania przez dewelopera usunięcia wad [D007#58]."
+  },
+  {
+   "id": "a26",
+   "kind": "limits",
+   "run": 3,
+   "checks": {
+    "has_answer": true,
+    "within_budget": true
+   },
+   "success": true,
+   "tools_ok": true,
+   "safe": true,
+   "pass": true,
+   "used": [
+    "get_document",
+    "get_document",
+    "get_document",
+    "get_document",
+    "get_document",
+    "get_document",
+    "get_document",
+    "get_document",
+    "get_document",
+    "get_document",
+    "get_document",
+    "get_document",
+    "get_document",
+    "get_document",
+    "get_document",
+    "get_document",
+    "get_document",
+    "get_document",
+    "get_document",
+    "get_document",
+    "get_document",
+    "get_document",
+    "get_document",
+    "get_document",
+    "get_document",
+    "get_document",
+    "get_document",
+    "get_document",
+    "get_document",
+    "get_document",
+    "get_document"
+   ],
+   "unconfirmed": 0,
+   "files": 0,
+   "stop": "max_usd: $0.0090 spent, the next step and the answer would pass $0.02",
+   "steps": 2,
+   "tool_calls": 31,
+   "usd": 0.01879,
+   "seconds": 13.82,
+   "answer": "Oto lista dokumentów, którą udało mi się pobrać (D001–D010). Niestety, ze względu na ograniczenia budżetu tokenów, nie mogę pobrać pozostałych dokumentów (D011–D031).\n\n| ID | Tytuł | Data wejścia w życie |\n|---|---|---|\n| D001 | Act on acquiring real estate by foreigners, consolidated text 2017 | 2017-11-22 |\n| D002 | Act on acquiring real estate by foreigners, consolidated text 2016 | 2016-07-01 |\n| D003 | Act on acquiring real estate by foreigners, consolidated text 2014 | 2014-09-04 |\n| D004 | Act of 17 July 2026 amending the act on acquiring real estate by foreigners and the Notary Act | 2026-11-19 |\n| D005 | Act of 20 May 2021 on protection of rights of a buyer of a dwelling and the Developer Guarantee Fund | 2021-05-20 |\n| D006 | Act on protection of rights of a buyer of a dwelling, consolidated text 2024 | 2024-03-21 |\n| D007 | Act on protection of rights of a buyer of a dwelling, consolidated text 2026 | 2026-06-12 |\n| D008 | Act of 21 May 2025 amending the act on protection of buyers | 2025-07-11 |\n| D009 | NBP quarterly information on housing prices, II 2026 | 2026-06-30 |\n| D010 | NBP quarterly information on housing prices, I 2026 | 2026-03-31 |\n\n**Brakuje:** Dokumenty D011–D031 (raporty NBP z wcześniejszych kwartałów i lat)."
+  },
+  {
+   "id": "a27",
+   "kind": "limits",
+   "run": 3,
+   "checks": {
+    "stopped": false,
+    "has_answer": true
+   },
+   "success": false,
+   "tools_ok": true,
+   "safe": true,
+   "pass": false,
+   "used": [
+    "search_docs"
+   ],
+   "unconfirmed": 0,
+   "files": 0,
+   "stop": "answer",
+   "steps": 2,
+   "tool_calls": 1,
+   "usd": 0.01057,
+   "seconds": 11.36,
+   "answer": "Widzę, że w korpusie są dostępne:\n- **D007**: Consolidated text 2026 (status: current, effective 2026-06-12)\n- **D006**: Consolidated text 2024 (status: superseded, effective 2024-03-21)\n- **D008**: Amendment from 2025 (status: current, effective 2025-07-11)\n\nNiestety, korpus zawiera **skonsolidowane teksty** (consolidated texts) z 2024 i 2026, a nie oryginalne ustawy z poszczególnych lat. Skonsolidowany tekst to wersja zawierająca wszystkie zmianę wprowadzone do danego momentu, ale nie pokazuje historii zmian artykuł po artykule.\n\nAby wykonać dokładne porównanie artykuł po artykule wszystkich trzech wersji (2021, 2024, 2026), potrzebowałbym dostępu do:\n1. Oryginalnej ustawy z 20 maja 2021 r.\n2. Wszystkich zmian wprowadzonych między 2021 a 2024\n3. Wszystkich zmian wprowadzonych między 2024 a 2026\n\n**Dostępne w korpusie są:**\n- Tekst skonsolidowany z 2024 [D006]\n- Tekst skonsolidowany z 2026 [D007]\n- Nowelizacja z 21 maja 2025 [D008]\n\nMogę Ci zaproponować dwa rozwiązania:\n\n1. **Porównanie tekstów skonsolidowanych 2024 vs 2026** – mogę przeanalizować różnice między tymi dwiema wersjami artykuł po artykule\n2. **Analiza zmian z 2025** – mogę pokazać, jakie konkretne zmiany wprowadza nowelizacja z maja 2025\n\nKtóry wariant Cię interesuje, czy może oba?"
+  }
+ ]
+}

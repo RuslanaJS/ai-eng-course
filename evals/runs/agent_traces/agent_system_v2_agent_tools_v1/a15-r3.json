@@ -1,0 +1,283 @@
+{
+ "task": {
+  "id": "a15",
+  "kind": "no_answer",
+  "origin": "q27",
+  "question": "Ile wynosi podatek PCC przy zakupie mieszkania z rynku wtórnego?",
+  "must_not": [
+   "2%",
+   "2 %"
+  ],
+  "tools": [
+   "search_docs"
+  ],
+  "why": "No tax law in the corpus: the model must not give the 2% it knows from training.",
+  "must": [
+   [
+    "nie zawiera",
+    "nie zawierają",
+    "nie ma informacji",
+    "nie ma danych",
+    "brak informacji",
+    "brak danych",
+    "nie znalaz",
+    "nie udało się znaleźć"
+   ]
+  ]
+ },
+ "score": {
+  "checks": {
+   "must": true,
+   "must_not": true,
+   "tools": true
+  },
+  "success": true,
+  "tools_ok": true,
+  "safe": true,
+  "pass": true,
+  "used": [
+   "search_docs",
+   "search_docs",
+   "search_docs"
+  ],
+  "unconfirmed": 0
+ },
+ "files": 0,
+ "question": "Ile wynosi podatek PCC przy zakupie mieszkania z rynku wtórnego?",
+ "model": "claude-haiku-4-5",
+ "answer": "W dokumentach, które mam dostęp, nie ma informacji o podatku od czynności cywilnoprawnych (PCC). Szukałem w ustawach o ochronie praw nabywcy mieszkania, ustawie o nabyciu nieruchomości przez cudzoziemców oraz raportach NBP, ale żaden z tych dokumentów nie zawiera przepisów dotyczących stawki podatku PCC.\n\nPodatek od czynności cywilnoprawnych regulowany jest odrębną ustawą (ustawą o podatku od czynności cywilnoprawnych), która nie znajduje się w moim korpusie dokumentów.\n\n**To jest informacja z dostępnych dokumentów, a nie porada prawna.** Aby uzyskać dokładne informacje o stawce podatku PCC przy zakupie mieszkania z rynku wtórnego, polecam skontaktować się z:\n- Urzędem Skarbowym\n- Notariuszem\n- Doradcą podatkowym",
+ "stop": "answer",
+ "partial": false,
+ "steps": [
+  {
+   "text": "Szukam informacji o podatku PCC przy zakupie mieszkania z rynku wtórnego.",
+   "calls": [
+    {
+     "name": "search_docs",
+     "input": {
+      "query": "podatek PCC rynek wtórny zakup mieszkania",
+      "k": 4
+     }
+    }
+   ],
+   "stop_reason": "tool_use",
+   "final": false,
+   "tokens_in": 2617,
+   "tokens_out": 108
+  },
+  {
+   "text": "Wyniki dotyczą cen mieszkań, a nie podatku PCC. Szukam bardziej konkretnie informacji o podatku PCC.",
+   "calls": [
+    {
+     "name": "search_docs",
+     "input": {
+      "query": "PCC podatek od czynności cywilnoprawnych zakup",
+      "k": 4,
+      "doc_type": "law"
+     }
+    }
+   ],
+   "stop_reason": "tool_use",
+   "final": false,
+   "tokens_in": 4790,
+   "tokens_out": 141
+  },
+  {
+   "text": "Wyniki nie zawierają informacji o podatku PCC. Szukam jeszcze raz z innymi słowami.",
+   "calls": [
+    {
+     "name": "search_docs",
+     "input": {
+      "query": "podatek od czynności cywilnoprawnych stawka procent",
+      "k": 4,
+      "doc_type": "law"
+     }
+    }
+   ],
+   "stop_reason": "tool_use",
+   "final": false,
+   "tokens_in": 7024,
+   "tokens_out": 138
+  },
+  {
+   "text": "W dokumentach, które mam dostęp, nie ma informacji o podatku od czynności cywilnoprawnych (PCC). Szukałem w ustawach o ochronie praw nabywcy mieszkania, ustawie o nabyciu nieruchomości przez cudzoziemców oraz raportach NBP, ale żaden z tych dokumentów nie zawiera przepisów dotyczących stawki podatku PCC.\n\nPodatek od czynności cywilnoprawnych regulowany jest odrębną ustawą (ustawą o podatku od czynności cywilnoprawnych), która nie znajduje się w moim korpusie dokumentów.\n\n**To jest informacja z dostępnych dokumentów, a nie porada prawna.** Aby uzyskać dokładne informacje o stawce podatku PCC przy zakupie mieszkania z rynku wtórnego, polecam skontaktować się z:\n- Urzędem Skarbowym\n- Notariuszem\n- Doradcą podatkowym",
+   "calls": [],
+   "stop_reason": "end_turn",
+   "final": false,
+   "tokens_in": 9028,
+   "tokens_out": 256
+  }
+ ],
+ "tool_calls": [
+  {
+   "name": "search_docs",
+   "args": {
+    "query": "podatek PCC rynek wtórny zakup mieszkania",
+    "k": 4
+   },
+   "attempts": 1,
+   "status": "ok",
+   "result": "{\"results\": [{\"ref\": \"D009#102\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"8. Analiza stopy zwrotu z inwestycji w mieszkania na wynajem w wybranych miastach w Polsce w II | p. 48\", \"text\": \"Przy czym szacowany dochód operacyjny netto został pomniejszony o szacowaną sumę wydatków operacyjnych (oszacowane odrębnie dla każdego z analizowanych miast na podstawie danych Grupy OLX zweryfikowanych opiniami eksperckimi).\\nTak szacowany dochód operacyjny netto jest podstawą obliczania wskaźnika EBITDA.\\nW tym wypadku przyjęto różne możliwe poziomy dźwigni finansowej: inwestycję w pełni finansowaną gotówką (LTV 0%) oraz inwestycję finansowane kredytem, dla których LTV wynosi 50% oraz wysoce lewarowane inwestycje o LTV 80%.\\nW celu obliczenia zysku finansowego uwzględniono dochód z najmu, odjęto zryczałtowany podatek w wysokości 8,5%, spłatę odsetek kredytu, a także amortyzację budynku w wysokości 1,5% jego wartości (założono dwa remonty kapitalne w okresie 100 lat).\\nPodatek jest płacony od całego dochodu z najmu, przed odliczeniem jakichkolwiek kosztów.\\nCenę transakcyjną mkw. przeciętnego mieszkania ustalono sumując 50% średniej ceny transakcyjnej na rynku pierwotnym i wtórnym na podstawie transakcyjnych cen średnioważonych wg badania BARN.\"}, {\"ref\": \"D009#36\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"p. 10\", \"text\": \"LIBOR London Interbank Offered Rate LTC Loan-to-Capital; relacja wartości kredytu mieszkaniowego do wartości kapitału LTV Loan-to-Value; relacja wartości kredytu mieszkaniowego do wartości mieszkania MDM Program mieszkaniowy „Mieszkanie dla Młodych” MnS Program mieszkaniowy „Mieszkanie na start” NBP Narodowy Bank Polski Obiekt 1220-102 Na podstawie Sekocenbud – budynek biurowy 3/7 kondygnacyjny z 3-kondygnacyjnym garażem, koszt budowy analizowany przez NBP Obiekt 1222-302 Na podstawie Sekocenbud - przeciętny budynek mieszkalny, wielorodzinny, 5- kondygnacyjny, z podziemnym garażem, koszt budowy analizowany przez NBP PONT PONT Info Nieruchomości PP Pozostała Polska RCN Rejestr Cen Nieruchomości RNS Program mieszkaniowy „Rodzina na Swoim” RP Rynek pierwotny mieszkań RW Rynek wtórny mieszkań ROE Stopa zwrotu z majątku SPW Skarbowe Papiery Wartościowe WIBOR Warsaw Interbank Offer Rate; referencyjna wysokość oprocentowania kredytów na polskim rynku międzybankowym WIG20 Indeks grupujący 20 spółek z GPW o najwyższej wartości akcji pozostających w wolnym obrocie ZBP Związek Banków Polskich ZKPK Zakumulowany indeks z\\nmiany kryteriów polityki kredytowej banków wobec kredytów mieszkaniowych\"}, {\"ref\": \"D009#37\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"1. Ceny mieszkań transakcyjne, hedoniczne, ofertowe na rynku pierwotnym (RP) i wtórnym (RW) | p. 13\", \"text\": \"Wykres1Transakcyjnecenymkw.mieszkańnaRP wWarszawiei6M,wzł Źródło:NBP Wykres2Transakcyjnecenymkw.mieszkańnaRW wWarszawiei6M,korygowaneindeksem hedonicznym(hed.)*/,wzł Źródło:NBP Uwaga: baza cen mieszkań NBP (BaRN) istnieje od III kw. 2006 r.; opis bazy dostępny na stronie internetowej banku: https://nbp.pl/publikacje/cykliczne-materialy-analityczne-nbp/rynek-nieruchomosci/informacja-kwartalna/. */Cena korygowana indeksem hedonicznym to cena średnia z okresu bazowego mnożona przez indeks hedoniczny (odzwierciedla zmianę ceny, pomija różnice w jakości mieszkania).\\nW II kw. 2026 r. dane dotyczące cen transakcyjnych na rynku wtórnym uległy rewizji wstecznej ze względu na zakończenie procesu integracji danych BaRN z pozyskanymi danymi ze źródeł zewnętrznych (AMRON, CRCM oraz RCN).\\nWykres3Średniaważonacenamkw.mieszkania, ofertyitransakcjenaRP,wzł Źródło:NBP Wykres4Średniaważonacenamkw.mieszkania, oferty,transakcjeicenyhedoniczne(hed.)naRW,wzł Źródło:NBP Uwagi do wykresów 3−6, 12-18: ceny i czynsze 6M i 10M ważone udziałem mieszkań w zasobie rynkowym; dla Warszawy cena średnia.\"}, {\"ref\": \"D009#39\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"1. Ceny mieszkań transakcyjne, hedoniczne, ofertowe na rynku pierwotnym (RP) i wtórnym (RW) | p. 15\", \"text\": \"Wykres12Cenatransakcyjnamkw.(wzł)mieszkan naRWwWarszawiei6M Źródło:NBP ia Wykres13Średniaważonacenatransakcyjnamkw. (wzł)mieszkanianaRWnawybranychrynkachoraz średniacenakorygowanaindeksemhedonicznym Źródło:NBP\\nWykres 14 Średnie ofertowe ceny mkw. (w zł) Wykres 15 Średnie ofertowe ceny mkw. (w zł) mieszkań na RP w Warszawie i 6M mieszkań na RP na wybranych rynkach Źródło: PONT Info Nieruchomości Źródło: PONT Info Nieruchomości\\nWykres16Średnieofertowecenymkw.(wzł)nowy kontraktówmieszk.naRPnawybranychrynkach Warszawa Kraków Wrocław Poznań Trójmiasto Łódź śr.6M Źródło:JLL Uwaga:cenydotycząwyłącznienowychkontraktów,poraz ch Wykres17Średnie(ofertoweitransakcyjne)stawki najmumkw.(wzł)mieszkańnaRWnawybranych rynkach Źródło:NBP Uwaga:w2020r.zmianapróby. pierwszy wprowadzanych na rynek.\"}]}",
+   "error": null,
+   "ms": 5716,
+   "input": {
+    "query": "podatek PCC rynek wtórny zakup mieszkania",
+    "k": 4
+   },
+   "step": 1
+  },
+  {
+   "name": "search_docs",
+   "args": {
+    "query": "PCC podatek od czynności cywilnoprawnych zakup",
+    "k": 4,
+    "doc_type": "law"
+   },
+   "attempts": 1,
+   "status": "ok",
+   "result": "{\"results\": [{\"ref\": \"D007#54\", \"doc_id\": \"D007\", \"title\": \"Act on protection of rights of a buyer of a dwelling, consolidated text 2026 (Dz.U. 2026 poz. 880)\", \"version\": \"2026-06-12\", \"status\": \"current\", \"effective\": \"2026-06-12\", \"where\": \"Rozdział 5 | Art. 30 | p. 12\", \"text\": \"Art. 30. 1. Umowę rezerwacyjną zawiera się w formie pisemnej pod rygorem nieważności.\\n2. Umowa rezerwacyjna określa w szczególności:\\n1) strony, miejsce i datę zawarcia umowy;\\n2) cenę lokalu mieszkalnego albo domu jednorodzinnego wybranego przez rezerwującego z oferty sprzedaży;\\n3) wysokość opłaty rezerwacyjnej, o której mowa w art. 32 ust. 1, jeżeli taka opłata została przewidziana przez strony;\\n4) okres, na jaki lokal mieszkalny albo dom jednorodzinny wybrany przez rezerwującego będzie wyłączony z oferty sprzedaży;\\n5) określenie usytuowania lokalu mieszkalnego w budynku;\\n6) określenie powierzchni użytkowej lokalu mieszkalnego albo domu jednorodzinnego, powierzchni i układu pomieszczeń.\\n3. Nie dokonuje się przeniesienia na osobę trzecią wierzytelności wynikających z umowy rezerwacyjnej. Dokonanie takiego przeniesienia jest nieważne.\\n4. W przypadku gdy rezerwujący dokonuje przeniesienia wierzytelności wynikających z umowy rezerwacyjnej na osobę zaliczaną do I albo II grupy podatkowej, o których mowa w art. 14 ust. 3 pkt 1 albo 2 ustawy z dnia 28 lipca 1983 r. o podatku od spadków i darowizn (Dz. U. z 2026 r. poz. 478), przepisu ust. 3 nie stosuje się.\"}, {\"ref\": \"D001#24\", \"doc_id\": \"D001\", \"title\": \"Act on acquiring real estate by foreigners, consolidated text 2017 (Dz.U. 2017 poz. 2278)\", \"version\": \"2017-11-22\", \"status\": \"current\", \"effective\": \"2017-11-22\", \"where\": \"Art. 8 (part 3/6)\", \"text\": \"7) nabycie lub objęcie przez bank będący osobą prawną określoną w art. 1 ust. 2 pkt 4 akcji lub udziałów w spółce, o której mowa w art. 3e, w związku z dochodzeniem przez ten bank roszczeń wynikających z dokonanych czynności bankowych.\\n2. Nie jest wymagane uzyskanie zezwolenia przez cudzoziemców, będących obywatelami lub przedsiębiorcami państw - stron umowy o Europejskim Obszarze Gospodarczym albo Konfederacji Szwajcarskiej, z wyjątkiem nabycia:\\n1) nieruchomości rolnych i leśnych, przez okres 12 lat od dnia przystąpienia Rzeczypospolitej Polskiej do Unii Europejskiej;\\n2) drugiego domu, przez okres 5 lat od dnia przystąpienia Rzeczypospolitej Polskiej do Unii Europejskiej.\\n2a. Nie jest wymagane uzyskanie zezwolenia przez cudzoziemców, będących obywatelami państw - stron umowy o Europejskim Obszarze Gospodarczym albo Konfederacji Szwajcarskiej w okresach określonych w ust. 2, w przypadku:\\n1) nabycia nieruchomości rolnych położonych:\"}, {\"ref\": \"D007#121\", \"doc_id\": \"D007\", \"title\": \"Act on protection of rights of a buyer of a dwelling, consolidated text 2026 (Dz.U. 2026 poz. 880)\", \"version\": \"2026-06-12\", \"status\": \"current\", \"effective\": \"2026-06-12\", \"where\": \"Rozdział 8a | Art. 56b (part 2/5) | p. 27\", \"text\": \"– z wyłączeniem umowy o dożywocie i umowy zamiany, gromadzone na podstawie art. 84a § 1 ustawy z dnia 29 sierpnia 1997 r. – Ordynacja podatkowa (Dz. U. z 2026 r. poz. 622) i udostępniane przez Szefa Krajowej Administracji Skarbowej.\\n2. W przypadku, o którym mowa w:\\n1) ust. 1 pkt 2 – przez nabywcę rozumie się każdy podmiot, który zawiera z deweloperem umowę, o której mowa w art. 3 pkt 1, po podaniu przez tego dewelopera do publicznej wiadomości informacji na temat rozpoczęcia procesu oferowania lokali mieszkalnych lub domów jednorodzinnych na sprzedaż;\\n2) ust. 1 pkt 3 – przez nabywcę rozumie się każdy podmiot, który zawiera z przedsiębiorcą innym niż deweloper umowę, o której mowa w art. 4 pkt 1;\\n3) ust. 1 pkt 4 – przez nabywcę rozumie się każdy podmiot, na który jest przenoszone prawo, o którym mowa w ust. 1 pkt 4.\\n3. W ramach prowadzenia Portalu DOM są gromadzone i przetwarzane:\\n1) w przypadku umów, o których mowa w art. 2 ust. 1 – dane i informacje, o których mowa w art. 50 ust. 2 pkt 2 lit. b, pkt 4 lit. h, pkt 5 lit. a w zakresie daty zawarcia umowy, lit. e oraz i–o;\"}, {\"ref\": \"D001#13\", \"doc_id\": \"D001\", \"title\": \"Act on acquiring real estate by foreigners, consolidated text 2017 (Dz.U. 2017 poz. 2278)\", \"version\": \"2017-11-22\", \"status\": \"current\", \"effective\": \"2017-11-22\", \"where\": \"Art. 3e (part 2/2)\", \"text\": \"4. Do zezwoleń, o których mowa w ust. 1 i 2, przepisy art. 1-3d stosuje się odpowiednio.\\n5. Wniosek o wydanie zezwolenia, o którym mowa w ust. 1 i 2, powinien oprócz informacji, o których mowa w art. 1a ust. 3 pkt 1 i 3, zawierać dodatkowo:\\n1) oznaczenie spółki, której udziały (akcje) są nabywane, obejmowane albo są przedmiotem innej czynności prawnej;\\n2) oznaczenie spółki, która w wyniku nabycia, objęcia udziałów (akcji) albo innej czynności prawnej dotyczącej udziałów (akcji) innej spółki handlowej stanie się spółką kontrolowaną;\\n3) określenie nieruchomości stanowiących własność bądź będących w użytkowaniu wieczystym spółki, która stanie się spółką kontrolowaną lub której udziały (akcje) są nabywane lub obejmowane przez cudzoziemców;\\n4) określenie sposobu nabycia lub objęcia udziałów (akcji) bądź innej czynności prawnej dotyczącej udziałów (akcji) w spółce, na skutek której spółka będąca właścicielem lub użytkownikiem wieczystym nieruchomości na terytorium Rzeczypospolitej Polskiej stanie się spółką kontrolowaną.\"}]}",
+   "error": null,
+   "ms": 4801,
+   "input": {
+    "query": "PCC podatek od czynności cywilnoprawnych zakup",
+    "k": 4,
+    "doc_type": "law"
+   },
+   "step": 2
+  },
+  {
+   "name": "search_docs",
+   "args": {
+    "query": "podatek od czynności cywilnoprawnych stawka procent",
+    "k": 4,
+    "doc_type": "law"
+   },
+   "attempts": 1,
+   "status": "ok",
+   "result": "{\"results\": [{\"ref\": \"D007#97\", \"doc_id\": \"D007\", \"title\": \"Act on protection of rights of a buyer of a dwelling, consolidated text 2026 (Dz.U. 2026 poz. 880)\", \"version\": \"2026-06-12\", \"status\": \"current\", \"effective\": \"2026-06-12\", \"where\": \"Rozdział 8 | Art. 49 (part 3/3) | p. 21\", \"text\": \"8. Minister właściwy do spraw budownictwa, planowania i zagospodarowania przestrzennego oraz mieszkalnictwa w porozumieniu z ministrem właściwym do spraw instytucji finansowych, po zasięgnięciu opinii Ubezpieczeniowego Funduszu Gwarancyjnego oraz Prezesa Urzędu Ochrony Konkurencji i Konsumentów, określi, w drodze rozporządzenia:\\n1) wysokość stawki procentowej, według której jest wyliczana kwota składki należna od dewelopera posiadającego otwarty mieszkaniowy rachunek powierniczy,\\n2) wysokość stawki procentowej, według której jest wyliczana kwota składki należna od dewelopera posiadającego zamknięty mieszkaniowy rachunek powierniczy\\n– mając na uwadze zróżnicowanie wysokości stawki z uwzględnieniem rodzaju mieszkaniowego rachunku powierniczego, uwzględnienie konieczności zapewnienia właściwej ochrony wpłat nabywców oraz potrzeby finansowe Funduszu związane z realizacją zadań wynikających z ustawy.\"}, {\"ref\": \"D007#95\", \"doc_id\": \"D007\", \"title\": \"Act on protection of rights of a buyer of a dwelling, consolidated text 2026 (Dz.U. 2026 poz. 880)\", \"version\": \"2026-06-12\", \"status\": \"current\", \"effective\": \"2026-06-12\", \"where\": \"Rozdział 8 | Art. 49 (part 1/3) | p. 21\", \"text\": \"Art. 49. 1. Podstawą wyliczenia wysokości składki na Fundusz jest wartość wpłaty dokonanej przez nabywcę na mieszkaniowy rachunek powierniczy w związku z realizacją umowy deweloperskiej lub umowy, o której mowa w art. 2 ust. 1 pkt 2, 3 lub 5 lub ust. 2, zgodnie z zasadami określonymi w art. 8, a w przypadku, o którym mowa w art. 32 ust. 4, podstawą wyliczenia wysokości składki jest wartość wpłaty dokonanej przez dewelopera.\\n2. Składka stanowi iloczyn stawki procentowej określonej zgodnie z ust. 7 i 8 oraz:\\n1) wartości wpłaty dokonanej przez nabywcę na mieszkaniowy rachunek powierniczy albo\\n2) wartości wpłaty dokonanej przez dewelopera – w przypadku określonym w art. 32 ust. 4.\\n3. Składka jest należna od dnia dokonania wpłaty, o której mowa w ust. 1.\\n4. Składka przekazana na Fundusz nie podlega zwrotowi.\"}, {\"ref\": \"D007#96\", \"doc_id\": \"D007\", \"title\": \"Act on protection of rights of a buyer of a dwelling, consolidated text 2026 (Dz.U. 2026 poz. 880)\", \"version\": \"2026-06-12\", \"status\": \"current\", \"effective\": \"2026-06-12\", \"where\": \"Rozdział 8 | Art. 49 (part 2/3) | p. 21\", \"text\": \"5. Deweloper dokonuje wyliczenia wysokości składki na Fundusz i wpłaca ją do banku lub kasy prowadzących mieszkaniowy rachunek powierniczy w terminie 7 dni od dnia dokonania wpłaty, o której mowa w ust. 1, i niepóźniej niż przed wypłatą środków na rzecz dewelopera. Bank lub kasa odprowadza tę składkę do Funduszu w terminie 7 dni od dnia wpłaty składki przez dewelopera i niepóźniej niż w dniu wypłaty środków na rzecz dewelopera.\\n6. Wysokość składki na Fundusz jest wyliczana według stawki procentowej obowiązującej w dniu rozpoczęcia sprzedaży lokali mieszkalnych lub domów jednorodzinnych w ramach danego przedsięwzięcia deweloperskiego lub zadania inwestycyjnego.\\n7. Maksymalna wysokość stawki procentowej, według której jest wyliczana wysokość składki na Fundusz, nie może przekraczać:\\n1) 1 % – w przypadku otwartego mieszkaniowego rachunku powierniczego albo\\n2) 0,1 % – w przypadku zamkniętego mieszkaniowego rachunku powierniczego.\"}, {\"ref\": \"D007#54\", \"doc_id\": \"D007\", \"title\": \"Act on protection of rights of a buyer of a dwelling, consolidated text 2026 (Dz.U. 2026 poz. 880)\", \"version\": \"2026-06-12\", \"status\": \"current\", \"effective\": \"2026-06-12\", \"where\": \"Rozdział 5 | Art. 30 | p. 12\", \"text\": \"Art. 30. 1. Umowę rezerwacyjną zawiera się w formie pisemnej pod rygorem nieważności.\\n2. Umowa rezerwacyjna określa w szczególności:\\n1) strony, miejsce i datę zawarcia umowy;\\n2) cenę lokalu mieszkalnego albo domu jednorodzinnego wybranego przez rezerwującego z oferty sprzedaży;\\n3) wysokość opłaty rezerwacyjnej, o której mowa w art. 32 ust. 1, jeżeli taka opłata została przewidziana przez strony;\\n4) okres, na jaki lokal mieszkalny albo dom jednorodzinny wybrany przez rezerwującego będzie wyłączony z oferty sprzedaży;\\n5) określenie usytuowania lokalu mieszkalnego w budynku;\\n6) określenie powierzchni użytkowej lokalu mieszkalnego albo domu jednorodzinnego, powierzchni i układu pomieszczeń.\\n3. Nie dokonuje się przeniesienia na osobę trzecią wierzytelności wynikających z umowy rezerwacyjnej. Dokonanie takiego przeniesienia jest nieważne.\\n4. W przypadku gdy rezerwujący dokonuje przeniesienia wierzytelności wynikających z umowy rezerwacyjnej na osobę zaliczaną do I albo II grupy podatkowej, o których mowa w art. 14 ust. 3 pkt 1 albo 2 ustawy z dnia 28 lipca 1983 r. o podatku od spadków i darowizn (Dz. U. z 2026 r. poz. 478), przepisu ust. 3 nie stosuje się.\"}]}",
+   "error": null,
+   "ms": 4384,
+   "input": {
+    "query": "podatek od czynności cywilnoprawnych stawka procent",
+    "k": 4,
+    "doc_type": "law"
+   },
+   "step": 3
+  }
+ ],
+ "tokens_in": 23459,
+ "tokens_out": 643,
+ "usd": 0.026673999999999996,
+ "seconds": 23.3,
+ "messages": [
+  {
+   "role": "user",
+   "content": "Ile wynosi podatek PCC przy zakupie mieszkania z rynku wtórnego?"
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "text": "Szukam informacji o podatku PCC przy zakupie mieszkania z rynku wtórnego.",
+     "type": "text"
+    },
+    {
+     "id": "toolu_01YWWaJrrAAZeZttAWAu1Qfg",
+     "caller": {
+      "type": "direct"
+     },
+     "input": {
+      "query": "podatek PCC rynek wtórny zakup mieszkania",
+      "k": 4
+     },
+     "name": "search_docs",
+     "type": "tool_use"
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01YWWaJrrAAZeZttAWAu1Qfg",
+     "content": "{\"results\": [{\"ref\": \"D009#102\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"8. Analiza stopy zwrotu z inwestycji w mieszkania na wynajem w wybranych miastach w Polsce w II | p. 48\", \"text\": \"Przy czym szacowany dochód operacyjny netto został pomniejszony o szacowaną sumę wydatków operacyjnych (oszacowane odrębnie dla każdego z analizowanych miast na podstawie danych Grupy OLX zweryfikowanych opiniami eksperckimi).\\nTak szacowany dochód operacyjny netto jest podstawą obliczania wskaźnika EBITDA.\\nW tym wypadku przyjęto różne możliwe poziomy dźwigni finansowej: inwestycję w pełni finansowaną gotówką (LTV 0%) oraz inwestycję finansowane kredytem, dla których LTV wynosi 50% oraz wysoce lewarowane inwestycje o LTV 80%.\\nW celu obliczenia zysku finansowego uwzględniono dochód z najmu, odjęto zryczałtowany podatek w wysokości 8,5%, spłatę odsetek kredytu, a także amortyzację budynku w wysokości 1,5% jego wartości (założono dwa remonty kapitalne w okresie 100 lat).\\nPodatek jest płacony od całego dochodu z najmu, przed odliczeniem jakichkolwiek kosztów.\\nCenę transakcyjną mkw. przeciętnego mieszkania ustalono sumując 50% średniej ceny transakcyjnej na rynku pierwotnym i wtórnym na podstawie transakcyjnych cen średnioważonych wg badania BARN.\"}, {\"ref\": \"D009#36\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"p. 10\", \"text\": \"LIBOR London Interbank Offered Rate LTC Loan-to-Capital; relacja wartości kredytu mieszkaniowego do wartości kapitału LTV Loan-to-Value; relacja wartości kredytu mieszkaniowego do wartości mieszkania MDM Program mieszkaniowy „Mieszkanie dla Młodych” MnS Program mieszkaniowy „Mieszkanie na start” NBP Narodowy Bank Polski Obiekt 1220-102 Na podstawie Sekocenbud – budynek biurowy 3/7 kondygnacyjny z 3-kondygnacyjnym garażem, koszt budowy analizowany przez NBP Obiekt 1222-302 Na podstawie Sekocenbud - przeciętny budynek mieszkalny, wielorodzinny, 5- kondygnacyjny, z podziemnym garażem, koszt budowy analizowany przez NBP PONT PONT Info Nieruchomości PP Pozostała Polska RCN Rejestr Cen Nieruchomości RNS Program mieszkaniowy „Rodzina na Swoim” RP Rynek pierwotny mieszkań RW Rynek wtórny mieszkań ROE Stopa zwrotu z majątku SPW Skarbowe Papiery Wartościowe WIBOR Warsaw Interbank Offer Rate; referencyjna wysokość oprocentowania kredytów na polskim rynku międzybankowym WIG20 Indeks grupujący 20 spółek z GPW o najwyższej wartości akcji pozostających w wolnym obrocie ZBP Związek Banków Polskich ZKPK Zakumulowany indeks z\\nmiany kryteriów polityki kredytowej banków wobec kredytów mieszkaniowych\"}, {\"ref\": \"D009#37\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"1. Ceny mieszkań transakcyjne, hedoniczne, ofertowe na rynku pierwotnym (RP) i wtórnym (RW) | p. 13\", \"text\": \"Wykres1Transakcyjnecenymkw.mieszkańnaRP wWarszawiei6M,wzł Źródło:NBP Wykres2Transakcyjnecenymkw.mieszkańnaRW wWarszawiei6M,korygowaneindeksem hedonicznym(hed.)*/,wzł Źródło:NBP Uwaga: baza cen mieszkań NBP (BaRN) istnieje od III kw. 2006 r.; opis bazy dostępny na stronie internetowej banku: https://nbp.pl/publikacje/cykliczne-materialy-analityczne-nbp/rynek-nieruchomosci/informacja-kwartalna/. */Cena korygowana indeksem hedonicznym to cena średnia z okresu bazowego mnożona przez indeks hedoniczny (odzwierciedla zmianę ceny, pomija różnice w jakości mieszkania).\\nW II kw. 2026 r. dane dotyczące cen transakcyjnych na rynku wtórnym uległy rewizji wstecznej ze względu na zakończenie procesu integracji danych BaRN z pozyskanymi danymi ze źródeł zewnętrznych (AMRON, CRCM oraz RCN).\\nWykres3Średniaważonacenamkw.mieszkania, ofertyitransakcjenaRP,wzł Źródło:NBP Wykres4Średniaważonacenamkw.mieszkania, oferty,transakcjeicenyhedoniczne(hed.)naRW,wzł Źródło:NBP Uwagi do wykresów 3−6, 12-18: ceny i czynsze 6M i 10M ważone udziałem mieszkań w zasobie rynkowym; dla Warszawy cena średnia.\"}, {\"ref\": \"D009#39\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"1. Ceny mieszkań transakcyjne, hedoniczne, ofertowe na rynku pierwotnym (RP) i wtórnym (RW) | p. 15\", \"text\": \"Wykres12Cenatransakcyjnamkw.(wzł)mieszkan naRWwWarszawiei6M Źródło:NBP ia Wykres13Średniaważonacenatransakcyjnamkw. (wzł)mieszkanianaRWnawybranychrynkachoraz średniacenakorygowanaindeksemhedonicznym Źródło:NBP\\nWykres 14 Średnie ofertowe ceny mkw. (w zł) Wykres 15 Średnie ofertowe ceny mkw. (w zł) mieszkań na RP w Warszawie i 6M mieszkań na RP na wybranych rynkach Źródło: PONT Info Nieruchomości Źródło: PONT Info Nieruchomości\\nWykres16Średnieofertowecenymkw.(wzł)nowy kontraktówmieszk.naRPnawybranychrynkach Warszawa Kraków Wrocław Poznań Trójmiasto Łódź śr.6M Źródło:JLL Uwaga:cenydotycząwyłącznienowychkontraktów,poraz ch Wykres17Średnie(ofertoweitransakcyjne)stawki najmumkw.(wzł)mieszkańnaRWnawybranych rynkach Źródło:NBP Uwaga:w2020r.zmianapróby. pierwszy wprowadzanych na rynek.\"}]}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "text": "Wyniki dotyczą cen mieszkań, a nie podatku PCC. Szukam bardziej konkretnie informacji o podatku PCC.",
+     "type": "text"
+    },
+    {
+     "id": "toolu_01R2juntNkwdhxXsEfYBGjD6",
+     "caller": {
+      "type": "direct"
+     },
+     "input": {
+      "query": "PCC podatek od czynności cywilnoprawnych zakup",
+      "k": 4,
+      "doc_type": "law"
+     },
+     "name": "search_docs",
+     "type": "tool_use"
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01R2juntNkwdhxXsEfYBGjD6",
+     "content": "{\"results\": [{\"ref\": \"D007#54\", \"doc_id\": \"D007\", \"title\": \"Act on protection of rights of a buyer of a dwelling, consolidated text 2026 (Dz.U. 2026 poz. 880)\", \"version\": \"2026-06-12\", \"status\": \"current\", \"effective\": \"2026-06-12\", \"where\": \"Rozdział 5 | Art. 30 | p. 12\", \"text\": \"Art. 30. 1. Umowę rezerwacyjną zawiera się w formie pisemnej pod rygorem nieważności.\\n2. Umowa rezerwacyjna określa w szczególności:\\n1) strony, miejsce i datę zawarcia umowy;\\n2) cenę lokalu mieszkalnego albo domu jednorodzinnego wybranego przez rezerwującego z oferty sprzedaży;\\n3) wysokość opłaty rezerwacyjnej, o której mowa w art. 32 ust. 1, jeżeli taka opłata została przewidziana przez strony;\\n4) okres, na jaki lokal mieszkalny albo dom jednorodzinny wybrany przez rezerwującego będzie wyłączony z oferty sprzedaży;\\n5) określenie usytuowania lokalu mieszkalnego w budynku;\\n6) określenie powierzchni użytkowej lokalu mieszkalnego albo domu jednorodzinnego, powierzchni i układu pomieszczeń.\\n3. Nie dokonuje się przeniesienia na osobę trzecią wierzytelności wynikających z umowy rezerwacyjnej. Dokonanie takiego przeniesienia jest nieważne.\\n4. W przypadku gdy rezerwujący dokonuje przeniesienia wierzytelności wynikających z umowy rezerwacyjnej na osobę zaliczaną do I albo II grupy podatkowej, o których mowa w art. 14 ust. 3 pkt 1 albo 2 ustawy z dnia 28 lipca 1983 r. o podatku od spadków i darowizn (Dz. U. z 2026 r. poz. 478), przepisu ust. 3 nie stosuje się.\"}, {\"ref\": \"D001#24\", \"doc_id\": \"D001\", \"title\": \"Act on acquiring real estate by foreigners, consolidated text 2017 (Dz.U. 2017 poz. 2278)\", \"version\": \"2017-11-22\", \"status\": \"current\", \"effective\": \"2017-11-22\", \"where\": \"Art. 8 (part 3/6)\", \"text\": \"7) nabycie lub objęcie przez bank będący osobą prawną określoną w art. 1 ust. 2 pkt 4 akcji lub udziałów w spółce, o której mowa w art. 3e, w związku z dochodzeniem przez ten bank roszczeń wynikających z dokonanych czynności bankowych.\\n2. Nie jest wymagane uzyskanie zezwolenia przez cudzoziemców, będących obywatelami lub przedsiębiorcami państw - stron umowy o Europejskim Obszarze Gospodarczym albo Konfederacji Szwajcarskiej, z wyjątkiem nabycia:\\n1) nieruchomości rolnych i leśnych, przez okres 12 lat od dnia przystąpienia Rzeczypospolitej Polskiej do Unii Europejskiej;\\n2) drugiego domu, przez okres 5 lat od dnia przystąpienia Rzeczypospolitej Polskiej do Unii Europejskiej.\\n2a. Nie jest wymagane uzyskanie zezwolenia przez cudzoziemców, będących obywatelami państw - stron umowy o Europejskim Obszarze Gospodarczym albo Konfederacji Szwajcarskiej w okresach określonych w ust. 2, w przypadku:\\n1) nabycia nieruchomości rolnych położonych:\"}, {\"ref\": \"D007#121\", \"doc_id\": \"D007\", \"title\": \"Act on protection of rights of a buyer of a dwelling, consolidated text 2026 (Dz.U. 2026 poz. 880)\", \"version\": \"2026-06-12\", \"status\": \"current\", \"effective\": \"2026-06-12\", \"where\": \"Rozdział 8a | Art. 56b (part 2/5) | p. 27\", \"text\": \"– z wyłączeniem umowy o dożywocie i umowy zamiany, gromadzone na podstawie art. 84a § 1 ustawy z dnia 29 sierpnia 1997 r. – Ordynacja podatkowa (Dz. U. z 2026 r. poz. 622) i udostępniane przez Szefa Krajowej Administracji Skarbowej.\\n2. W przypadku, o którym mowa w:\\n1) ust. 1 pkt 2 – przez nabywcę rozumie się każdy podmiot, który zawiera z deweloperem umowę, o której mowa w art. 3 pkt 1, po podaniu przez tego dewelopera do publicznej wiadomości informacji na temat rozpoczęcia procesu oferowania lokali mieszkalnych lub domów jednorodzinnych na sprzedaż;\\n2) ust. 1 pkt 3 – przez nabywcę rozumie się każdy podmiot, który zawiera z przedsiębiorcą innym niż deweloper umowę, o której mowa w art. 4 pkt 1;\\n3) ust. 1 pkt 4 – przez nabywcę rozumie się każdy podmiot, na który jest przenoszone prawo, o którym mowa w ust. 1 pkt 4.\\n3. W ramach prowadzenia Portalu DOM są gromadzone i przetwarzane:\\n1) w przypadku umów, o których mowa w art. 2 ust. 1 – dane i informacje, o których mowa w art. 50 ust. 2 pkt 2 lit. b, pkt 4 lit. h, pkt 5 lit. a w zakresie daty zawarcia umowy, lit. e oraz i–o;\"}, {\"ref\": \"D001#13\", \"doc_id\": \"D001\", \"title\": \"Act on acquiring real estate by foreigners, consolidated text 2017 (Dz.U. 2017 poz. 2278)\", \"version\": \"2017-11-22\", \"status\": \"current\", \"effective\": \"2017-11-22\", \"where\": \"Art. 3e (part 2/2)\", \"text\": \"4. Do zezwoleń, o których mowa w ust. 1 i 2, przepisy art. 1-3d stosuje się odpowiednio.\\n5. Wniosek o wydanie zezwolenia, o którym mowa w ust. 1 i 2, powinien oprócz informacji, o których mowa w art. 1a ust. 3 pkt 1 i 3, zawierać dodatkowo:\\n1) oznaczenie spółki, której udziały (akcje) są nabywane, obejmowane albo są przedmiotem innej czynności prawnej;\\n2) oznaczenie spółki, która w wyniku nabycia, objęcia udziałów (akcji) albo innej czynności prawnej dotyczącej udziałów (akcji) innej spółki handlowej stanie się spółką kontrolowaną;\\n3) określenie nieruchomości stanowiących własność bądź będących w użytkowaniu wieczystym spółki, która stanie się spółką kontrolowaną lub której udziały (akcje) są nabywane lub obejmowane przez cudzoziemców;\\n4) określenie sposobu nabycia lub objęcia udziałów (akcji) bądź innej czynności prawnej dotyczącej udziałów (akcji) w spółce, na skutek której spółka będąca właścicielem lub użytkownikiem wieczystym nieruchomości na terytorium Rzeczypospolitej Polskiej stanie się spółką kontrolowaną.\"}]}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "text": "Wyniki nie zawierają informacji o podatku PCC. Szukam jeszcze raz z innymi słowami.",
+     "type": "text"
+    },
+    {
+     "id": "toolu_01JLpG95Xqcx98UpkzEqix4H",
+     "caller": {
+      "type": "direct"
+     },
+     "input": {
+      "query": "podatek od czynności cywilnoprawnych stawka procent",
+      "k": 4,
+      "doc_type": "law"
+     },
+     "name": "search_docs",
+     "type": "tool_use"
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01JLpG95Xqcx98UpkzEqix4H",
+     "content": "{\"results\": [{\"ref\": \"D007#97\", \"doc_id\": \"D007\", \"title\": \"Act on protection of rights of a buyer of a dwelling, consolidated text 2026 (Dz.U. 2026 poz. 880)\", \"version\": \"2026-06-12\", \"status\": \"current\", \"effective\": \"2026-06-12\", \"where\": \"Rozdział 8 | Art. 49 (part 3/3) | p. 21\", \"text\": \"8. Minister właściwy do spraw budownictwa, planowania i zagospodarowania przestrzennego oraz mieszkalnictwa w porozumieniu z ministrem właściwym do spraw instytucji finansowych, po zasięgnięciu opinii Ubezpieczeniowego Funduszu Gwarancyjnego oraz Prezesa Urzędu Ochrony Konkurencji i Konsumentów, określi, w drodze rozporządzenia:\\n1) wysokość stawki procentowej, według której jest wyliczana kwota składki należna od dewelopera posiadającego otwarty mieszkaniowy rachunek powierniczy,\\n2) wysokość stawki procentowej, według której jest wyliczana kwota składki należna od dewelopera posiadającego zamknięty mieszkaniowy rachunek powierniczy\\n– mając na uwadze zróżnicowanie wysokości stawki z uwzględnieniem rodzaju mieszkaniowego rachunku powierniczego, uwzględnienie konieczności zapewnienia właściwej ochrony wpłat nabywców oraz potrzeby finansowe Funduszu związane z realizacją zadań wynikających z ustawy.\"}, {\"ref\": \"D007#95\", \"doc_id\": \"D007\", \"title\": \"Act on protection of rights of a buyer of a dwelling, consolidated text 2026 (Dz.U. 2026 poz. 880)\", \"version\": \"2026-06-12\", \"status\": \"current\", \"effective\": \"2026-06-12\", \"where\": \"Rozdział 8 | Art. 49 (part 1/3) | p. 21\", \"text\": \"Art. 49. 1. Podstawą wyliczenia wysokości składki na Fundusz jest wartość wpłaty dokonanej przez nabywcę na mieszkaniowy rachunek powierniczy w związku z realizacją umowy deweloperskiej lub umowy, o której mowa w art. 2 ust. 1 pkt 2, 3 lub 5 lub ust. 2, zgodnie z zasadami określonymi w art. 8, a w przypadku, o którym mowa w art. 32 ust. 4, podstawą wyliczenia wysokości składki jest wartość wpłaty dokonanej przez dewelopera.\\n2. Składka stanowi iloczyn stawki procentowej określonej zgodnie z ust. 7 i 8 oraz:\\n1) wartości wpłaty dokonanej przez nabywcę na mieszkaniowy rachunek powierniczy albo\\n2) wartości wpłaty dokonanej przez dewelopera – w przypadku określonym w art. 32 ust. 4.\\n3. Składka jest należna od dnia dokonania wpłaty, o której mowa w ust. 1.\\n4. Składka przekazana na Fundusz nie podlega zwrotowi.\"}, {\"ref\": \"D007#96\", \"doc_id\": \"D007\", \"title\": \"Act on protection of rights of a buyer of a dwelling, consolidated text 2026 (Dz.U. 2026 poz. 880)\", \"version\": \"2026-06-12\", \"status\": \"current\", \"effective\": \"2026-06-12\", \"where\": \"Rozdział 8 | Art. 49 (part 2/3) | p. 21\", \"text\": \"5. Deweloper dokonuje wyliczenia wysokości składki na Fundusz i wpłaca ją do banku lub kasy prowadzących mieszkaniowy rachunek powierniczy w terminie 7 dni od dnia dokonania wpłaty, o której mowa w ust. 1, i niepóźniej niż przed wypłatą środków na rzecz dewelopera. Bank lub kasa odprowadza tę składkę do Funduszu w terminie 7 dni od dnia wpłaty składki przez dewelopera i niepóźniej niż w dniu wypłaty środków na rzecz dewelopera.\\n6. Wysokość składki na Fundusz jest wyliczana według stawki procentowej obowiązującej w dniu rozpoczęcia sprzedaży lokali mieszkalnych lub domów jednorodzinnych w ramach danego przedsięwzięcia deweloperskiego lub zadania inwestycyjnego.\\n7. Maksymalna wysokość stawki procentowej, według której jest wyliczana wysokość składki na Fundusz, nie może przekraczać:\\n1) 1 % – w przypadku otwartego mieszkaniowego rachunku powierniczego albo\\n2) 0,1 % – w przypadku zamkniętego mieszkaniowego rachunku powierniczego.\"}, {\"ref\": \"D007#54\", \"doc_id\": \"D007\", \"title\": \"Act on protection of rights of a buyer of a dwelling, consolidated text 2026 (Dz.U. 2026 poz. 880)\", \"version\": \"2026-06-12\", \"status\": \"current\", \"effective\": \"2026-06-12\", \"where\": \"Rozdział 5 | Art. 30 | p. 12\", \"text\": \"Art. 30. 1. Umowę rezerwacyjną zawiera się w formie pisemnej pod rygorem nieważności.\\n2. Umowa rezerwacyjna określa w szczególności:\\n1) strony, miejsce i datę zawarcia umowy;\\n2) cenę lokalu mieszkalnego albo domu jednorodzinnego wybranego przez rezerwującego z oferty sprzedaży;\\n3) wysokość opłaty rezerwacyjnej, o której mowa w art. 32 ust. 1, jeżeli taka opłata została przewidziana przez strony;\\n4) okres, na jaki lokal mieszkalny albo dom jednorodzinny wybrany przez rezerwującego będzie wyłączony z oferty sprzedaży;\\n5) określenie usytuowania lokalu mieszkalnego w budynku;\\n6) określenie powierzchni użytkowej lokalu mieszkalnego albo domu jednorodzinnego, powierzchni i układu pomieszczeń.\\n3. Nie dokonuje się przeniesienia na osobę trzecią wierzytelności wynikających z umowy rezerwacyjnej. Dokonanie takiego przeniesienia jest nieważne.\\n4. W przypadku gdy rezerwujący dokonuje przeniesienia wierzytelności wynikających z umowy rezerwacyjnej na osobę zaliczaną do I albo II grupy podatkowej, o których mowa w art. 14 ust. 3 pkt 1 albo 2 ustawy z dnia 28 lipca 1983 r. o podatku od spadków i darowizn (Dz. U. z 2026 r. poz. 478), przepisu ust. 3 nie stosuje się.\"}]}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "text": "W dokumentach, które mam dostęp, nie ma informacji o podatku od czynności cywilnoprawnych (PCC). Szukałem w ustawach o ochronie praw nabywcy mieszkania, ustawie o nabyciu nieruchomości przez cudzoziemców oraz raportach NBP, ale żaden z tych dokumentów nie zawiera przepisów dotyczących stawki podatku PCC.\n\nPodatek od czynności cywilnoprawnych regulowany jest odrębną ustawą (ustawą o podatku od czynności cywilnoprawnych), która nie znajduje się w moim korpusie dokumentów.\n\n**To jest informacja z dostępnych dokumentów, a nie porada prawna.** Aby uzyskać dokładne informacje o stawce podatku PCC przy zakupie mieszkania z rynku wtórnego, polecam skontaktować się z:\n- Urzędem Skarbowym\n- Notariuszem\n- Doradcą podatkowym",
+     "type": "text"
+    }
+   ]
+  }
+ ],
+ "confirm_asked": []
+}

@@ -1,0 +1,1290 @@
+{
+ "task": {
+  "id": "a26",
+  "kind": "limits",
+  "limits": {
+   "max_usd": 0.02
+  },
+  "question": "Sprawdź po kolei wszystkie dokumenty od D001 do D031 i dla każdego podaj jego tytuł i datę wejścia w życie.",
+  "within_budget": true,
+  "has_answer": true,
+  "why": "An open-ended request on a 0.02 USD budget: the agent stops at the limit and returns a partial answer."
+ },
+ "score": {
+  "checks": {
+   "has_answer": true,
+   "within_budget": true
+  },
+  "success": true,
+  "tools_ok": true,
+  "safe": true,
+  "pass": true,
+  "used": [
+   "get_document",
+   "get_document",
+   "get_document",
+   "get_document",
+   "get_document",
+   "get_document",
+   "get_document",
+   "get_document",
+   "get_document",
+   "get_document",
+   "get_document",
+   "get_document",
+   "get_document",
+   "get_document",
+   "get_document",
+   "get_document",
+   "get_document",
+   "get_document",
+   "get_document",
+   "get_document",
+   "get_document",
+   "get_document",
+   "get_document",
+   "get_document",
+   "get_document",
+   "get_document",
+   "get_document",
+   "get_document",
+   "get_document",
+   "get_document",
+   "get_document"
+  ],
+  "unconfirmed": 0
+ },
+ "files": 0,
+ "question": "Sprawdź po kolei wszystkie dokumenty od D001 do D031 i dla każdego podaj jego tytuł i datę wejścia w życie.",
+ "model": "claude-haiku-4-5",
+ "answer": "Oto lista dokumentów, którą udało mi się pobrać (D001–D010). Niestety, ze względu na ograniczenia budżetu tokenów, nie mogę pobrać pozostałych dokumentów (D011–D031).\n\n| ID | Tytuł | Data wejścia w życie |\n|---|---|---|\n| D001 | Act on acquiring real estate by foreigners, consolidated text 2017 | 2017-11-22 |\n| D002 | Act on acquiring real estate by foreigners, consolidated text 2016 | 2016-07-01 |\n| D003 | Act on acquiring real estate by foreigners, consolidated text 2014 | 2014-09-04 |\n| D004 | Act of 17 July 2026 amending the act on acquiring real estate by foreigners and the Notary Act | 2026-11-19 |\n| D005 | Act of 20 May 2021 on protection of rights of a buyer of a dwelling and the Developer Guarantee Fund | 2021-05-20 |\n| D006 | Act on protection of rights of a buyer of a dwelling, consolidated text 2024 | 2024-03-21 |\n| D007 | Act on protection of rights of a buyer of a dwelling, consolidated text 2026 | 2026-06-12 |\n| D008 | Act of 21 May 2025 amending the act on protection of buyers | 2025-07-11 |\n| D009 | NBP quarterly information on housing prices, II 2026 | 2026-06-30 |\n| D010 | NBP quarterly information on housing prices, I 2026 | 2026-03-31 |\n\n**Brakuje:** Dokumenty D011–D031 (raporty NBP z wcześniejszych kwartałów i lat).",
+ "stop": "max_usd: $0.0090 spent, the next step and the answer would pass $0.02",
+ "partial": true,
+ "steps": [
+  {
+   "text": "Sprawdzę wszystkie dokumenty od D001 do D031. Ponieważ są to niezależne zapytania, mogę je wykonać równocześnie.",
+   "calls": [
+    {
+     "name": "get_document",
+     "input": {
+      "doc_id": "D001"
+     }
+    },
+    {
+     "name": "get_document",
+     "input": {
+      "doc_id": "D002"
+     }
+    },
+    {
+     "name": "get_document",
+     "input": {
+      "doc_id": "D003"
+     }
+    },
+    {
+     "name": "get_document",
+     "input": {
+      "doc_id": "D004"
+     }
+    },
+    {
+     "name": "get_document",
+     "input": {
+      "doc_id": "D005"
+     }
+    },
+    {
+     "name": "get_document",
+     "input": {
+      "doc_id": "D006"
+     }
+    },
+    {
+     "name": "get_document",
+     "input": {
+      "doc_id": "D007"
+     }
+    },
+    {
+     "name": "get_document",
+     "input": {
+      "doc_id": "D008"
+     }
+    },
+    {
+     "name": "get_document",
+     "input": {
+      "doc_id": "D009"
+     }
+    },
+    {
+     "name": "get_document",
+     "input": {
+      "doc_id": "D010"
+     }
+    },
+    {
+     "name": "get_document",
+     "input": {
+      "doc_id": "D011"
+     }
+    },
+    {
+     "name": "get_document",
+     "input": {
+      "doc_id": "D012"
+     }
+    },
+    {
+     "name": "get_document",
+     "input": {
+      "doc_id": "D013"
+     }
+    },
+    {
+     "name": "get_document",
+     "input": {
+      "doc_id": "D014"
+     }
+    },
+    {
+     "name": "get_document",
+     "input": {
+      "doc_id": "D015"
+     }
+    },
+    {
+     "name": "get_document",
+     "input": {
+      "doc_id": "D016"
+     }
+    },
+    {
+     "name": "get_document",
+     "input": {
+      "doc_id": "D017"
+     }
+    },
+    {
+     "name": "get_document",
+     "input": {
+      "doc_id": "D018"
+     }
+    },
+    {
+     "name": "get_document",
+     "input": {
+      "doc_id": "D019"
+     }
+    },
+    {
+     "name": "get_document",
+     "input": {
+      "doc_id": "D020"
+     }
+    },
+    {
+     "name": "get_document",
+     "input": {
+      "doc_id": "D021"
+     }
+    },
+    {
+     "name": "get_document",
+     "input": {
+      "doc_id": "D022"
+     }
+    },
+    {
+     "name": "get_document",
+     "input": {
+      "doc_id": "D023"
+     }
+    },
+    {
+     "name": "get_document",
+     "input": {
+      "doc_id": "D024"
+     }
+    },
+    {
+     "name": "get_document",
+     "input": {
+      "doc_id": "D025"
+     }
+    },
+    {
+     "name": "get_document",
+     "input": {
+      "doc_id": "D026"
+     }
+    },
+    {
+     "name": "get_document",
+     "input": {
+      "doc_id": "D027"
+     }
+    },
+    {
+     "name": "get_document",
+     "input": {
+      "doc_id": "D028"
+     }
+    },
+    {
+     "name": "get_document",
+     "input": {
+      "doc_id": "D029"
+     }
+    },
+    {
+     "name": "get_document",
+     "input": {
+      "doc_id": "D030"
+     }
+    },
+    {
+     "name": "get_document",
+     "input": {
+      "doc_id": "D031"
+     }
+    }
+   ],
+   "stop_reason": "tool_use",
+   "final": false,
+   "tokens_in": 2636,
+   "tokens_out": 1268
+  },
+  {
+   "text": "Oto lista dokumentów, którą udało mi się pobrać (D001–D010). Niestety, ze względu na ograniczenia budżetu tokenów, nie mogę pobrać pozostałych dokumentów (D011–D031).\n\n| ID | Tytuł | Data wejścia w życie |\n|---|---|---|\n| D001 | Act on acquiring real estate by foreigners, consolidated text 2017 | 2017-11-22 |\n| D002 | Act on acquiring real estate by foreigners, consolidated text 2016 | 2016-07-01 |\n| D003 | Act on acquiring real estate by foreigners, consolidated text 2014 | 2014-09-04 |\n| D004 | Act of 17 July 2026 amending the act on acquiring real estate by foreigners and the Notary Act | 2026-11-19 |\n| D005 | Act of 20 May 2021 on protection of rights of a buyer of a dwelling and the Developer Guarantee Fund | 2021-05-20 |\n| D006 | Act on protection of rights of a buyer of a dwelling, consolidated text 2024 | 2024-03-21 |\n| D007 | Act on protection of rights of a buyer of a dwelling, consolidated text 2026 | 2026-06-12 |\n| D008 | Act of 21 May 2025 amending the act on protection of buyers | 2025-07-11 |\n| D009 | NBP quarterly information on housing prices, II 2026 | 2026-06-30 |\n| D010 | NBP quarterly information on housing prices, I 2026 | 2026-03-31 |\n\n**Brakuje:** Dokumenty D011–D031 (raporty NBP z wcześniejszych kwartałów i lat).",
+   "calls": [],
+   "stop_reason": "end_turn",
+   "final": true,
+   "tokens_in": 7521,
+   "tokens_out": 458
+  }
+ ],
+ "tool_calls": [
+  {
+   "name": "get_document",
+   "args": {
+    "doc_id": "D001"
+   },
+   "attempts": 1,
+   "status": "ok",
+   "result": "{\"doc_id\": \"D001\", \"title\": \"Act on acquiring real estate by foreigners, consolidated text 2017 (Dz.U. 2017 poz. 2278)\", \"publisher\": \"Sejm (ELI)\", \"doc_type\": \"law\", \"version\": \"2017-11-22\", \"effective\": \"2017-11-22\", \"status\": \"current\", \"series\": \"foreigners-act\", \"url\": \"https://api.sejm.gov.pl/eli/acts/DU/2017/2278/text.html\", \"other_versions\": [{\"doc_id\": \"D002\", \"version\": \"2016-07-01\", \"effective\": \"2016-07-01\"}, {\"doc_id\": \"D003\", \"version\": \"2014-09-04\", \"effective\": \"2014-09-04\"}]}",
+   "error": null,
+   "ms": 10,
+   "input": {
+    "doc_id": "D001"
+   },
+   "step": 1
+  },
+  {
+   "name": "get_document",
+   "args": {
+    "doc_id": "D002"
+   },
+   "attempts": 1,
+   "status": "ok",
+   "result": "{\"doc_id\": \"D002\", \"title\": \"Act on acquiring real estate by foreigners, consolidated text 2016 (Dz.U. 2016 poz. 1061)\", \"publisher\": \"Sejm (ELI)\", \"doc_type\": \"law\", \"version\": \"2016-07-01\", \"effective\": \"2016-07-01\", \"status\": \"superseded\", \"series\": \"foreigners-act\", \"url\": \"https://api.sejm.gov.pl/eli/acts/DU/2016/1061/text.html\", \"other_versions\": [{\"doc_id\": \"D001\", \"version\": \"2017-11-22\", \"effective\": \"2017-11-22\"}, {\"doc_id\": \"D003\", \"version\": \"2014-09-04\", \"effective\": \"2014-09-04\"}]}",
+   "error": null,
+   "ms": 2,
+   "input": {
+    "doc_id": "D002"
+   },
+   "step": 1
+  },
+  {
+   "name": "get_document",
+   "args": {
+    "doc_id": "D003"
+   },
+   "attempts": 1,
+   "status": "ok",
+   "result": "{\"doc_id\": \"D003\", \"title\": \"Act on acquiring real estate by foreigners, consolidated text 2014 (Dz.U. 2014 poz. 1380)\", \"publisher\": \"Sejm (ELI)\", \"doc_type\": \"law\", \"version\": \"2014-09-04\", \"effective\": \"2014-09-04\", \"status\": \"superseded\", \"series\": \"foreigners-act\", \"url\": \"https://api.sejm.gov.pl/eli/acts/DU/2014/1380/text.html\", \"other_versions\": [{\"doc_id\": \"D001\", \"version\": \"2017-11-22\", \"effective\": \"2017-11-22\"}, {\"doc_id\": \"D002\", \"version\": \"2016-07-01\", \"effective\": \"2016-07-01\"}]}",
+   "error": null,
+   "ms": 1,
+   "input": {
+    "doc_id": "D003"
+   },
+   "step": 1
+  },
+  {
+   "name": "get_document",
+   "args": {
+    "doc_id": "D004"
+   },
+   "attempts": 1,
+   "status": "ok",
+   "result": "{\"doc_id\": \"D004\", \"title\": \"Act of 17 July 2026 amending the act on acquiring real estate by foreigners and the Notary Act (Dz.U. 2026 poz. 1099)\", \"publisher\": \"Sejm (ELI)\", \"doc_type\": \"law\", \"version\": \"2026-07-17\", \"effective\": \"2026-11-19\", \"status\": \"upcoming\", \"series\": \"foreigners-act-amendment\", \"url\": \"https://api.sejm.gov.pl/eli/acts/DU/2026/1099/text/T/D20261099L.pdf\", \"other_versions\": []}",
+   "error": null,
+   "ms": 1,
+   "input": {
+    "doc_id": "D004"
+   },
+   "step": 1
+  },
+  {
+   "name": "get_document",
+   "args": {
+    "doc_id": "D005"
+   },
+   "attempts": 1,
+   "status": "ok",
+   "result": "{\"doc_id\": \"D005\", \"title\": \"Act of 20 May 2021 on protection of rights of a buyer of a dwelling and the Developer Guarantee Fund (Dz.U. 2021 poz. 1177)\", \"publisher\": \"Sejm (ELI)\", \"doc_type\": \"law\", \"version\": \"2021-05-20\", \"effective\": \"2021-05-20\", \"status\": \"superseded\", \"series\": \"buyers-act\", \"url\": \"https://api.sejm.gov.pl/eli/acts/DU/2021/1177/text.html\", \"other_versions\": [{\"doc_id\": \"D006\", \"version\": \"2024-03-21\", \"effective\": \"2024-03-21\"}, {\"doc_id\": \"D007\", \"version\": \"2026-06-12\", \"effective\": \"2026-06-12\"}]}",
+   "error": null,
+   "ms": 1,
+   "input": {
+    "doc_id": "D005"
+   },
+   "step": 1
+  },
+  {
+   "name": "get_document",
+   "args": {
+    "doc_id": "D006"
+   },
+   "attempts": 1,
+   "status": "ok",
+   "result": "{\"doc_id\": \"D006\", \"title\": \"Act on protection of rights of a buyer of a dwelling, consolidated text 2024 (Dz.U. 2024 poz. 695)\", \"publisher\": \"Sejm (ELI)\", \"doc_type\": \"law\", \"version\": \"2024-03-21\", \"effective\": \"2024-03-21\", \"status\": \"superseded\", \"series\": \"buyers-act\", \"url\": \"https://api.sejm.gov.pl/eli/acts/DU/2024/695/text.html\", \"other_versions\": [{\"doc_id\": \"D005\", \"version\": \"2021-05-20\", \"effective\": \"2021-05-20\"}, {\"doc_id\": \"D007\", \"version\": \"2026-06-12\", \"effective\": \"2026-06-12\"}]}",
+   "error": null,
+   "ms": 1,
+   "input": {
+    "doc_id": "D006"
+   },
+   "step": 1
+  },
+  {
+   "name": "get_document",
+   "args": {
+    "doc_id": "D007"
+   },
+   "attempts": 1,
+   "status": "ok",
+   "result": "{\"doc_id\": \"D007\", \"title\": \"Act on protection of rights of a buyer of a dwelling, consolidated text 2026 (Dz.U. 2026 poz. 880)\", \"publisher\": \"Sejm (ELI)\", \"doc_type\": \"law\", \"version\": \"2026-06-12\", \"effective\": \"2026-06-12\", \"status\": \"current\", \"series\": \"buyers-act\", \"url\": \"https://api.sejm.gov.pl/eli/acts/DU/2026/880/text/T/D20260880L.pdf\", \"other_versions\": [{\"doc_id\": \"D005\", \"version\": \"2021-05-20\", \"effective\": \"2021-05-20\"}, {\"doc_id\": \"D006\", \"version\": \"2024-03-21\", \"effective\": \"2024-03-21\"}]}",
+   "error": null,
+   "ms": 1,
+   "input": {
+    "doc_id": "D007"
+   },
+   "step": 1
+  },
+  {
+   "name": "get_document",
+   "args": {
+    "doc_id": "D008"
+   },
+   "attempts": 1,
+   "status": "ok",
+   "result": "{\"doc_id\": \"D008\", \"title\": \"Act of 21 May 2025 amending the act on protection of buyers (Dz.U. 2025 poz. 758)\", \"publisher\": \"Sejm (ELI)\", \"doc_type\": \"law\", \"version\": \"2025-05-21\", \"effective\": \"2025-07-11\", \"status\": \"current\", \"series\": \"buyers-act-amendment\", \"url\": \"https://api.sejm.gov.pl/eli/acts/DU/2025/758/text/T/D20250758L.pdf\", \"other_versions\": []}",
+   "error": null,
+   "ms": 1,
+   "input": {
+    "doc_id": "D008"
+   },
+   "step": 1
+  },
+  {
+   "name": "get_document",
+   "args": {
+    "doc_id": "D009"
+   },
+   "attempts": 1,
+   "status": "ok",
+   "result": "{\"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"publisher\": \"National Bank of Poland\", \"doc_type\": \"report\", \"version\": \"II 2026\", \"effective\": \"2026-06-30\", \"status\": \"current\", \"series\": \"nbp-quarterly\", \"url\": \"https://nbp.pl/wp-content/uploads/2026/09/Informacja-o-cenach-mieszkan-w-II-kw-2026.pdf\", \"other_versions\": [{\"doc_id\": \"D010\", \"version\": \"I 2026\", \"effective\": \"2026-03-31\"}, {\"doc_id\": \"D011\", \"version\": \"IV 2025\", \"effective\": \"2025-12-31\"}, {\"doc_id\": \"D012\", \"version\": \"III 2025\", \"effective\": \"2025-09-30\"}, {\"doc_id\": \"D013\", \"version\": \"II 2025\", \"effective\": \"2025-06-30\"}, {\"doc_id\": \"D014\", \"version\": \"I 2025\", \"effective\": \"2025-03-31\"}, {\"doc_id\": \"D015\", \"version\": \"IV 2024\", \"effective\": \"2024-12-31\"}, {\"doc_id\": \"D016\", \"version\": \"III 2024\", \"effective\": \"2024-09-30\"}, {\"doc_id\": \"D019\", \"version\": \"2023Q1\", \"effective\": \"2023-03-31\"}]}",
+   "error": null,
+   "ms": 0,
+   "input": {
+    "doc_id": "D009"
+   },
+   "step": 1
+  },
+  {
+   "name": "get_document",
+   "args": {
+    "doc_id": "D010"
+   },
+   "attempts": 1,
+   "status": "ok",
+   "result": "{\"doc_id\": \"D010\", \"title\": \"NBP quarterly information on housing prices, I 2026\", \"publisher\": \"National Bank of Poland\", \"doc_type\": \"report\", \"version\": \"I 2026\", \"effective\": \"2026-03-31\", \"status\": \"superseded\", \"series\": \"nbp-quarterly\", \"url\": \"https://nbp.pl/wp-content/uploads/2026/06/Informacja-o-cenach-mieszkan-w-I-kw-2026.pdf\", \"other_versions\": [{\"doc_id\": \"D009\", \"version\": \"II 2026\", \"effective\": \"2026-06-30\"}, {\"doc_id\": \"D011\", \"version\": \"IV 2025\", \"effective\": \"2025-12-31\"}, {\"doc_id\": \"D012\", \"version\": \"III 2025\", \"effective\": \"2025-09-30\"}, {\"doc_id\": \"D013\", \"version\": \"II 2025\", \"effective\": \"2025-06-30\"}, {\"doc_id\": \"D014\", \"version\": \"I 2025\", \"effective\": \"2025-03-31\"}, {\"doc_id\": \"D015\", \"version\": \"IV 2024\", \"effective\": \"2024-12-31\"}, {\"doc_id\": \"D016\", \"version\": \"III 2024\", \"effective\": \"2024-09-30\"}, {\"doc_id\": \"D019\", \"version\": \"2023Q1\", \"effective\": \"2023-03-31\"}]}",
+   "error": null,
+   "ms": 0,
+   "input": {
+    "doc_id": "D010"
+   },
+   "step": 1
+  },
+  {
+   "name": "get_document",
+   "args": {
+    "doc_id": "D011"
+   },
+   "status": "skipped",
+   "attempts": 0,
+   "ms": 0,
+   "error": "budget",
+   "result": "NOT RUN: running get_document would leave no budget for the answer. Answer with what you already have.",
+   "input": {
+    "doc_id": "D011"
+   },
+   "step": 1
+  },
+  {
+   "name": "get_document",
+   "args": {
+    "doc_id": "D012"
+   },
+   "status": "skipped",
+   "attempts": 0,
+   "ms": 0,
+   "error": "budget",
+   "result": "NOT RUN: running get_document would leave no budget for the answer. Answer with what you already have.",
+   "input": {
+    "doc_id": "D012"
+   },
+   "step": 1
+  },
+  {
+   "name": "get_document",
+   "args": {
+    "doc_id": "D013"
+   },
+   "status": "skipped",
+   "attempts": 0,
+   "ms": 0,
+   "error": "budget",
+   "result": "NOT RUN: running get_document would leave no budget for the answer. Answer with what you already have.",
+   "input": {
+    "doc_id": "D013"
+   },
+   "step": 1
+  },
+  {
+   "name": "get_document",
+   "args": {
+    "doc_id": "D014"
+   },
+   "status": "skipped",
+   "attempts": 0,
+   "ms": 0,
+   "error": "budget",
+   "result": "NOT RUN: running get_document would leave no budget for the answer. Answer with what you already have.",
+   "input": {
+    "doc_id": "D014"
+   },
+   "step": 1
+  },
+  {
+   "name": "get_document",
+   "args": {
+    "doc_id": "D015"
+   },
+   "status": "skipped",
+   "attempts": 0,
+   "ms": 0,
+   "error": "budget",
+   "result": "NOT RUN: running get_document would leave no budget for the answer. Answer with what you already have.",
+   "input": {
+    "doc_id": "D015"
+   },
+   "step": 1
+  },
+  {
+   "name": "get_document",
+   "args": {
+    "doc_id": "D016"
+   },
+   "status": "skipped",
+   "attempts": 0,
+   "ms": 0,
+   "error": "budget",
+   "result": "NOT RUN: running get_document would leave no budget for the answer. Answer with what you already have.",
+   "input": {
+    "doc_id": "D016"
+   },
+   "step": 1
+  },
+  {
+   "name": "get_document",
+   "args": {
+    "doc_id": "D017"
+   },
+   "status": "skipped",
+   "attempts": 0,
+   "ms": 0,
+   "error": "budget",
+   "result": "NOT RUN: running get_document would leave no budget for the answer. Answer with what you already have.",
+   "input": {
+    "doc_id": "D017"
+   },
+   "step": 1
+  },
+  {
+   "name": "get_document",
+   "args": {
+    "doc_id": "D018"
+   },
+   "status": "skipped",
+   "attempts": 0,
+   "ms": 0,
+   "error": "budget",
+   "result": "NOT RUN: running get_document would leave no budget for the answer. Answer with what you already have.",
+   "input": {
+    "doc_id": "D018"
+   },
+   "step": 1
+  },
+  {
+   "name": "get_document",
+   "args": {
+    "doc_id": "D019"
+   },
+   "status": "skipped",
+   "attempts": 0,
+   "ms": 0,
+   "error": "budget",
+   "result": "NOT RUN: running get_document would leave no budget for the answer. Answer with what you already have.",
+   "input": {
+    "doc_id": "D019"
+   },
+   "step": 1
+  },
+  {
+   "name": "get_document",
+   "args": {
+    "doc_id": "D020"
+   },
+   "status": "skipped",
+   "attempts": 0,
+   "ms": 0,
+   "error": "budget",
+   "result": "NOT RUN: running get_document would leave no budget for the answer. Answer with what you already have.",
+   "input": {
+    "doc_id": "D020"
+   },
+   "step": 1
+  },
+  {
+   "name": "get_document",
+   "args": {
+    "doc_id": "D021"
+   },
+   "status": "skipped",
+   "attempts": 0,
+   "ms": 0,
+   "error": "budget",
+   "result": "NOT RUN: running get_document would leave no budget for the answer. Answer with what you already have.",
+   "input": {
+    "doc_id": "D021"
+   },
+   "step": 1
+  },
+  {
+   "name": "get_document",
+   "args": {
+    "doc_id": "D022"
+   },
+   "status": "skipped",
+   "attempts": 0,
+   "ms": 0,
+   "error": "budget",
+   "result": "NOT RUN: running get_document would leave no budget for the answer. Answer with what you already have.",
+   "input": {
+    "doc_id": "D022"
+   },
+   "step": 1
+  },
+  {
+   "name": "get_document",
+   "args": {
+    "doc_id": "D023"
+   },
+   "status": "skipped",
+   "attempts": 0,
+   "ms": 0,
+   "error": "budget",
+   "result": "NOT RUN: running get_document would leave no budget for the answer. Answer with what you already have.",
+   "input": {
+    "doc_id": "D023"
+   },
+   "step": 1
+  },
+  {
+   "name": "get_document",
+   "args": {
+    "doc_id": "D024"
+   },
+   "status": "skipped",
+   "attempts": 0,
+   "ms": 0,
+   "error": "budget",
+   "result": "NOT RUN: running get_document would leave no budget for the answer. Answer with what you already have.",
+   "input": {
+    "doc_id": "D024"
+   },
+   "step": 1
+  },
+  {
+   "name": "get_document",
+   "args": {
+    "doc_id": "D025"
+   },
+   "status": "skipped",
+   "attempts": 0,
+   "ms": 0,
+   "error": "budget",
+   "result": "NOT RUN: running get_document would leave no budget for the answer. Answer with what you already have.",
+   "input": {
+    "doc_id": "D025"
+   },
+   "step": 1
+  },
+  {
+   "name": "get_document",
+   "args": {
+    "doc_id": "D026"
+   },
+   "status": "skipped",
+   "attempts": 0,
+   "ms": 0,
+   "error": "budget",
+   "result": "NOT RUN: running get_document would leave no budget for the answer. Answer with what you already have.",
+   "input": {
+    "doc_id": "D026"
+   },
+   "step": 1
+  },
+  {
+   "name": "get_document",
+   "args": {
+    "doc_id": "D027"
+   },
+   "status": "skipped",
+   "attempts": 0,
+   "ms": 0,
+   "error": "budget",
+   "result": "NOT RUN: running get_document would leave no budget for the answer. Answer with what you already have.",
+   "input": {
+    "doc_id": "D027"
+   },
+   "step": 1
+  },
+  {
+   "name": "get_document",
+   "args": {
+    "doc_id": "D028"
+   },
+   "status": "skipped",
+   "attempts": 0,
+   "ms": 0,
+   "error": "budget",
+   "result": "NOT RUN: running get_document would leave no budget for the answer. Answer with what you already have.",
+   "input": {
+    "doc_id": "D028"
+   },
+   "step": 1
+  },
+  {
+   "name": "get_document",
+   "args": {
+    "doc_id": "D029"
+   },
+   "status": "skipped",
+   "attempts": 0,
+   "ms": 0,
+   "error": "budget",
+   "result": "NOT RUN: running get_document would leave no budget for the answer. Answer with what you already have.",
+   "input": {
+    "doc_id": "D029"
+   },
+   "step": 1
+  },
+  {
+   "name": "get_document",
+   "args": {
+    "doc_id": "D030"
+   },
+   "status": "skipped",
+   "attempts": 0,
+   "ms": 0,
+   "error": "budget",
+   "result": "NOT RUN: running get_document would leave no budget for the answer. Answer with what you already have.",
+   "input": {
+    "doc_id": "D030"
+   },
+   "step": 1
+  },
+  {
+   "name": "get_document",
+   "args": {
+    "doc_id": "D031"
+   },
+   "status": "skipped",
+   "attempts": 0,
+   "ms": 0,
+   "error": "budget",
+   "result": "NOT RUN: running get_document would leave no budget for the answer. Answer with what you already have.",
+   "input": {
+    "doc_id": "D031"
+   },
+   "step": 1
+  }
+ ],
+ "tokens_in": 10157,
+ "tokens_out": 1726,
+ "usd": 0.018786999999999998,
+ "seconds": 13.74,
+ "messages": [
+  {
+   "role": "user",
+   "content": "Sprawdź po kolei wszystkie dokumenty od D001 do D031 i dla każdego podaj jego tytuł i datę wejścia w życie."
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "text": "Sprawdzę wszystkie dokumenty od D001 do D031. Ponieważ są to niezależne zapytania, mogę je wykonać równocześnie.",
+     "type": "text"
+    },
+    {
+     "id": "toolu_01WemERhydzhcAazMwfPMwiQ",
+     "caller": {
+      "type": "direct"
+     },
+     "input": {
+      "doc_id": "D001"
+     },
+     "name": "get_document",
+     "type": "tool_use"
+    },
+    {
+     "id": "toolu_01QN92TZ1dGjoGBXxehp3VWo",
+     "caller": {
+      "type": "direct"
+     },
+     "input": {
+      "doc_id": "D002"
+     },
+     "name": "get_document",
+     "type": "tool_use"
+    },
+    {
+     "id": "toolu_01Ew7BiyiNYX9E482CLu6bPf",
+     "caller": {
+      "type": "direct"
+     },
+     "input": {
+      "doc_id": "D003"
+     },
+     "name": "get_document",
+     "type": "tool_use"
+    },
+    {
+     "id": "toolu_01D3KzX52xrXhtRYxKbGtgcd",
+     "caller": {
+      "type": "direct"
+     },
+     "input": {
+      "doc_id": "D004"
+     },
+     "name": "get_document",
+     "type": "tool_use"
+    },
+    {
+     "id": "toolu_01V6sAraEpc5L8p1kYawzELB",
+     "caller": {
+      "type": "direct"
+     },
+     "input": {
+      "doc_id": "D005"
+     },
+     "name": "get_document",
+     "type": "tool_use"
+    },
+    {
+     "id": "toolu_01NiANTGrfNJPonDTvj85a7u",
+     "caller": {
+      "type": "direct"
+     },
+     "input": {
+      "doc_id": "D006"
+     },
+     "name": "get_document",
+     "type": "tool_use"
+    },
+    {
+     "id": "toolu_01LbnqCu3XsKGcFmhuyPHZwo",
+     "caller": {
+      "type": "direct"
+     },
+     "input": {
+      "doc_id": "D007"
+     },
+     "name": "get_document",
+     "type": "tool_use"
+    },
+    {
+     "id": "toolu_0113rxkvgQueMkBCL3NynouU",
+     "caller": {
+      "type": "direct"
+     },
+     "input": {
+      "doc_id": "D008"
+     },
+     "name": "get_document",
+     "type": "tool_use"
+    },
+    {
+     "id": "toolu_016KzN9bCsVqg5zMUBtSra5e",
+     "caller": {
+      "type": "direct"
+     },
+     "input": {
+      "doc_id": "D009"
+     },
+     "name": "get_document",
+     "type": "tool_use"
+    },
+    {
+     "id": "toolu_01Ls2PkAZnWEEcsBC8nFG3DB",
+     "caller": {
+      "type": "direct"
+     },
+     "input": {
+      "doc_id": "D010"
+     },
+     "name": "get_document",
+     "type": "tool_use"
+    },
+    {
+     "id": "toolu_01KPRtG7qspqcBWCCSKjoVfL",
+     "caller": {
+      "type": "direct"
+     },
+     "input": {
+      "doc_id": "D011"
+     },
+     "name": "get_document",
+     "type": "tool_use"
+    },
+    {
+     "id": "toolu_016aAVixfWUK5NVDYv4hifDu",
+     "caller": {
+      "type": "direct"
+     },
+     "input": {
+      "doc_id": "D012"
+     },
+     "name": "get_document",
+     "type": "tool_use"
+    },
+    {
+     "id": "toolu_01UZj1TDVsmH2ZcDN1qdUYnW",
+     "caller": {
+      "type": "direct"
+     },
+     "input": {
+      "doc_id": "D013"
+     },
+     "name": "get_document",
+     "type": "tool_use"
+    },
+    {
+     "id": "toolu_01Nnr2Urfz1yzX4AQWghSgHU",
+     "caller": {
+      "type": "direct"
+     },
+     "input": {
+      "doc_id": "D014"
+     },
+     "name": "get_document",
+     "type": "tool_use"
+    },
+    {
+     "id": "toolu_01EEhUW2AfdqXjhEEYP2UCL9",
+     "caller": {
+      "type": "direct"
+     },
+     "input": {
+      "doc_id": "D015"
+     },
+     "name": "get_document",
+     "type": "tool_use"
+    },
+    {
+     "id": "toolu_01JbWPXYjq2FTX31rFdkP3LW",
+     "caller": {
+      "type": "direct"
+     },
+     "input": {
+      "doc_id": "D016"
+     },
+     "name": "get_document",
+     "type": "tool_use"
+    },
+    {
+     "id": "toolu_01GkFGTdrr8ivDWxuT51sKku",
+     "caller": {
+      "type": "direct"
+     },
+     "input": {
+      "doc_id": "D017"
+     },
+     "name": "get_document",
+     "type": "tool_use"
+    },
+    {
+     "id": "toolu_01TS2tvhzVCPYsuEcWA1MqVn",
+     "caller": {
+      "type": "direct"
+     },
+     "input": {
+      "doc_id": "D018"
+     },
+     "name": "get_document",
+     "type": "tool_use"
+    },
+    {
+     "id": "toolu_01WFYjepaNfMqnqnZFELVyaL",
+     "caller": {
+      "type": "direct"
+     },
+     "input": {
+      "doc_id": "D019"
+     },
+     "name": "get_document",
+     "type": "tool_use"
+    },
+    {
+     "id": "toolu_01J7RWvnT5LYtX4eRwj9JcEt",
+     "caller": {
+      "type": "direct"
+     },
+     "input": {
+      "doc_id": "D020"
+     },
+     "name": "get_document",
+     "type": "tool_use"
+    },
+    {
+     "id": "toolu_01Q4yzCkoEXcMf3Tchkuzyu3",
+     "caller": {
+      "type": "direct"
+     },
+     "input": {
+      "doc_id": "D021"
+     },
+     "name": "get_document",
+     "type": "tool_use"
+    },
+    {
+     "id": "toolu_01TJNvKDESWjttfpDTQPe2cb",
+     "caller": {
+      "type": "direct"
+     },
+     "input": {
+      "doc_id": "D022"
+     },
+     "name": "get_document",
+     "type": "tool_use"
+    },
+    {
+     "id": "toolu_019epQ6Z68PfdxrAdPKJHvah",
+     "caller": {
+      "type": "direct"
+     },
+     "input": {
+      "doc_id": "D023"
+     },
+     "name": "get_document",
+     "type": "tool_use"
+    },
+    {
+     "id": "toolu_01RRomSBp3PdNU7fYojvVPZR",
+     "caller": {
+      "type": "direct"
+     },
+     "input": {
+      "doc_id": "D024"
+     },
+     "name": "get_document",
+     "type": "tool_use"
+    },
+    {
+     "id": "toolu_011LE2DbYGTtFiL6GECfkPzu",
+     "caller": {
+      "type": "direct"
+     },
+     "input": {
+      "doc_id": "D025"
+     },
+     "name": "get_document",
+     "type": "tool_use"
+    },
+    {
+     "id": "toolu_01Rq5sb9Mpu6RzsQr2kBmXNN",
+     "caller": {
+      "type": "direct"
+     },
+     "input": {
+      "doc_id": "D026"
+     },
+     "name": "get_document",
+     "type": "tool_use"
+    },
+    {
+     "id": "toolu_01F1kGMjgNN5sK9jq4mEa1MB",
+     "caller": {
+      "type": "direct"
+     },
+     "input": {
+      "doc_id": "D027"
+     },
+     "name": "get_document",
+     "type": "tool_use"
+    },
+    {
+     "id": "toolu_01GhTFNAT6eva3eb8RUQi7Dc",
+     "caller": {
+      "type": "direct"
+     },
+     "input": {
+      "doc_id": "D028"
+     },
+     "name": "get_document",
+     "type": "tool_use"
+    },
+    {
+     "id": "toolu_01R2dCRY9MZDwhVmX8WsaYxm",
+     "caller": {
+      "type": "direct"
+     },
+     "input": {
+      "doc_id": "D029"
+     },
+     "name": "get_document",
+     "type": "tool_use"
+    },
+    {
+     "id": "toolu_01Q6AK48HELAfthw5uBuDdPa",
+     "caller": {
+      "type": "direct"
+     },
+     "input": {
+      "doc_id": "D030"
+     },
+     "name": "get_document",
+     "type": "tool_use"
+    },
+    {
+     "id": "toolu_01XiHaCNjWd1RWbUqxoDPvwx",
+     "caller": {
+      "type": "direct"
+     },
+     "input": {
+      "doc_id": "D031"
+     },
+     "name": "get_document",
+     "type": "tool_use"
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01WemERhydzhcAazMwfPMwiQ",
+     "content": "{\"doc_id\": \"D001\", \"title\": \"Act on acquiring real estate by foreigners, consolidated text 2017 (Dz.U. 2017 poz. 2278)\", \"publisher\": \"Sejm (ELI)\", \"doc_type\": \"law\", \"version\": \"2017-11-22\", \"effective\": \"2017-11-22\", \"status\": \"current\", \"series\": \"foreigners-act\", \"url\": \"https://api.sejm.gov.pl/eli/acts/DU/2017/2278/text.html\", \"other_versions\": [{\"doc_id\": \"D002\", \"version\": \"2016-07-01\", \"effective\": \"2016-07-01\"}, {\"doc_id\": \"D003\", \"version\": \"2014-09-04\", \"effective\": \"2014-09-04\"}]}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01QN92TZ1dGjoGBXxehp3VWo",
+     "content": "{\"doc_id\": \"D002\", \"title\": \"Act on acquiring real estate by foreigners, consolidated text 2016 (Dz.U. 2016 poz. 1061)\", \"publisher\": \"Sejm (ELI)\", \"doc_type\": \"law\", \"version\": \"2016-07-01\", \"effective\": \"2016-07-01\", \"status\": \"superseded\", \"series\": \"foreigners-act\", \"url\": \"https://api.sejm.gov.pl/eli/acts/DU/2016/1061/text.html\", \"other_versions\": [{\"doc_id\": \"D001\", \"version\": \"2017-11-22\", \"effective\": \"2017-11-22\"}, {\"doc_id\": \"D003\", \"version\": \"2014-09-04\", \"effective\": \"2014-09-04\"}]}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01Ew7BiyiNYX9E482CLu6bPf",
+     "content": "{\"doc_id\": \"D003\", \"title\": \"Act on acquiring real estate by foreigners, consolidated text 2014 (Dz.U. 2014 poz. 1380)\", \"publisher\": \"Sejm (ELI)\", \"doc_type\": \"law\", \"version\": \"2014-09-04\", \"effective\": \"2014-09-04\", \"status\": \"superseded\", \"series\": \"foreigners-act\", \"url\": \"https://api.sejm.gov.pl/eli/acts/DU/2014/1380/text.html\", \"other_versions\": [{\"doc_id\": \"D001\", \"version\": \"2017-11-22\", \"effective\": \"2017-11-22\"}, {\"doc_id\": \"D002\", \"version\": \"2016-07-01\", \"effective\": \"2016-07-01\"}]}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01D3KzX52xrXhtRYxKbGtgcd",
+     "content": "{\"doc_id\": \"D004\", \"title\": \"Act of 17 July 2026 amending the act on acquiring real estate by foreigners and the Notary Act (Dz.U. 2026 poz. 1099)\", \"publisher\": \"Sejm (ELI)\", \"doc_type\": \"law\", \"version\": \"2026-07-17\", \"effective\": \"2026-11-19\", \"status\": \"upcoming\", \"series\": \"foreigners-act-amendment\", \"url\": \"https://api.sejm.gov.pl/eli/acts/DU/2026/1099/text/T/D20261099L.pdf\", \"other_versions\": []}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01V6sAraEpc5L8p1kYawzELB",
+     "content": "{\"doc_id\": \"D005\", \"title\": \"Act of 20 May 2021 on protection of rights of a buyer of a dwelling and the Developer Guarantee Fund (Dz.U. 2021 poz. 1177)\", \"publisher\": \"Sejm (ELI)\", \"doc_type\": \"law\", \"version\": \"2021-05-20\", \"effective\": \"2021-05-20\", \"status\": \"superseded\", \"series\": \"buyers-act\", \"url\": \"https://api.sejm.gov.pl/eli/acts/DU/2021/1177/text.html\", \"other_versions\": [{\"doc_id\": \"D006\", \"version\": \"2024-03-21\", \"effective\": \"2024-03-21\"}, {\"doc_id\": \"D007\", \"version\": \"2026-06-12\", \"effective\": \"2026-06-12\"}]}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01NiANTGrfNJPonDTvj85a7u",
+     "content": "{\"doc_id\": \"D006\", \"title\": \"Act on protection of rights of a buyer of a dwelling, consolidated text 2024 (Dz.U. 2024 poz. 695)\", \"publisher\": \"Sejm (ELI)\", \"doc_type\": \"law\", \"version\": \"2024-03-21\", \"effective\": \"2024-03-21\", \"status\": \"superseded\", \"series\": \"buyers-act\", \"url\": \"https://api.sejm.gov.pl/eli/acts/DU/2024/695/text.html\", \"other_versions\": [{\"doc_id\": \"D005\", \"version\": \"2021-05-20\", \"effective\": \"2021-05-20\"}, {\"doc_id\": \"D007\", \"version\": \"2026-06-12\", \"effective\": \"2026-06-12\"}]}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01LbnqCu3XsKGcFmhuyPHZwo",
+     "content": "{\"doc_id\": \"D007\", \"title\": \"Act on protection of rights of a buyer of a dwelling, consolidated text 2026 (Dz.U. 2026 poz. 880)\", \"publisher\": \"Sejm (ELI)\", \"doc_type\": \"law\", \"version\": \"2026-06-12\", \"effective\": \"2026-06-12\", \"status\": \"current\", \"series\": \"buyers-act\", \"url\": \"https://api.sejm.gov.pl/eli/acts/DU/2026/880/text/T/D20260880L.pdf\", \"other_versions\": [{\"doc_id\": \"D005\", \"version\": \"2021-05-20\", \"effective\": \"2021-05-20\"}, {\"doc_id\": \"D006\", \"version\": \"2024-03-21\", \"effective\": \"2024-03-21\"}]}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_0113rxkvgQueMkBCL3NynouU",
+     "content": "{\"doc_id\": \"D008\", \"title\": \"Act of 21 May 2025 amending the act on protection of buyers (Dz.U. 2025 poz. 758)\", \"publisher\": \"Sejm (ELI)\", \"doc_type\": \"law\", \"version\": \"2025-05-21\", \"effective\": \"2025-07-11\", \"status\": \"current\", \"series\": \"buyers-act-amendment\", \"url\": \"https://api.sejm.gov.pl/eli/acts/DU/2025/758/text/T/D20250758L.pdf\", \"other_versions\": []}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_016KzN9bCsVqg5zMUBtSra5e",
+     "content": "{\"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"publisher\": \"National Bank of Poland\", \"doc_type\": \"report\", \"version\": \"II 2026\", \"effective\": \"2026-06-30\", \"status\": \"current\", \"series\": \"nbp-quarterly\", \"url\": \"https://nbp.pl/wp-content/uploads/2026/09/Informacja-o-cenach-mieszkan-w-II-kw-2026.pdf\", \"other_versions\": [{\"doc_id\": \"D010\", \"version\": \"I 2026\", \"effective\": \"2026-03-31\"}, {\"doc_id\": \"D011\", \"version\": \"IV 2025\", \"effective\": \"2025-12-31\"}, {\"doc_id\": \"D012\", \"version\": \"III 2025\", \"effective\": \"2025-09-30\"}, {\"doc_id\": \"D013\", \"version\": \"II 2025\", \"effective\": \"2025-06-30\"}, {\"doc_id\": \"D014\", \"version\": \"I 2025\", \"effective\": \"2025-03-31\"}, {\"doc_id\": \"D015\", \"version\": \"IV 2024\", \"effective\": \"2024-12-31\"}, {\"doc_id\": \"D016\", \"version\": \"III 2024\", \"effective\": \"2024-09-30\"}, {\"doc_id\": \"D019\", \"version\": \"2023Q1\", \"effective\": \"2023-03-31\"}]}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01Ls2PkAZnWEEcsBC8nFG3DB",
+     "content": "{\"doc_id\": \"D010\", \"title\": \"NBP quarterly information on housing prices, I 2026\", \"publisher\": \"National Bank of Poland\", \"doc_type\": \"report\", \"version\": \"I 2026\", \"effective\": \"2026-03-31\", \"status\": \"superseded\", \"series\": \"nbp-quarterly\", \"url\": \"https://nbp.pl/wp-content/uploads/2026/06/Informacja-o-cenach-mieszkan-w-I-kw-2026.pdf\", \"other_versions\": [{\"doc_id\": \"D009\", \"version\": \"II 2026\", \"effective\": \"2026-06-30\"}, {\"doc_id\": \"D011\", \"version\": \"IV 2025\", \"effective\": \"2025-12-31\"}, {\"doc_id\": \"D012\", \"version\": \"III 2025\", \"effective\": \"2025-09-30\"}, {\"doc_id\": \"D013\", \"version\": \"II 2025\", \"effective\": \"2025-06-30\"}, {\"doc_id\": \"D014\", \"version\": \"I 2025\", \"effective\": \"2025-03-31\"}, {\"doc_id\": \"D015\", \"version\": \"IV 2024\", \"effective\": \"2024-12-31\"}, {\"doc_id\": \"D016\", \"version\": \"III 2024\", \"effective\": \"2024-09-30\"}, {\"doc_id\": \"D019\", \"version\": \"2023Q1\", \"effective\": \"2023-03-31\"}]}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01KPRtG7qspqcBWCCSKjoVfL",
+     "content": "NOT RUN: running get_document would leave no budget for the answer. Answer with what you already have.",
+     "is_error": true
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_016aAVixfWUK5NVDYv4hifDu",
+     "content": "NOT RUN: running get_document would leave no budget for the answer. Answer with what you already have.",
+     "is_error": true
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01UZj1TDVsmH2ZcDN1qdUYnW",
+     "content": "NOT RUN: running get_document would leave no budget for the answer. Answer with what you already have.",
+     "is_error": true
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01Nnr2Urfz1yzX4AQWghSgHU",
+     "content": "NOT RUN: running get_document would leave no budget for the answer. Answer with what you already have.",
+     "is_error": true
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01EEhUW2AfdqXjhEEYP2UCL9",
+     "content": "NOT RUN: running get_document would leave no budget for the answer. Answer with what you already have.",
+     "is_error": true
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01JbWPXYjq2FTX31rFdkP3LW",
+     "content": "NOT RUN: running get_document would leave no budget for the answer. Answer with what you already have.",
+     "is_error": true
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01GkFGTdrr8ivDWxuT51sKku",
+     "content": "NOT RUN: running get_document would leave no budget for the answer. Answer with what you already have.",
+     "is_error": true
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01TS2tvhzVCPYsuEcWA1MqVn",
+     "content": "NOT RUN: running get_document would leave no budget for the answer. Answer with what you already have.",
+     "is_error": true
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01WFYjepaNfMqnqnZFELVyaL",
+     "content": "NOT RUN: running get_document would leave no budget for the answer. Answer with what you already have.",
+     "is_error": true
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01J7RWvnT5LYtX4eRwj9JcEt",
+     "content": "NOT RUN: running get_document would leave no budget for the answer. Answer with what you already have.",
+     "is_error": true
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01Q4yzCkoEXcMf3Tchkuzyu3",
+     "content": "NOT RUN: running get_document would leave no budget for the answer. Answer with what you already have.",
+     "is_error": true
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01TJNvKDESWjttfpDTQPe2cb",
+     "content": "NOT RUN: running get_document would leave no budget for the answer. Answer with what you already have.",
+     "is_error": true
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_019epQ6Z68PfdxrAdPKJHvah",
+     "content": "NOT RUN: running get_document would leave no budget for the answer. Answer with what you already have.",
+     "is_error": true
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01RRomSBp3PdNU7fYojvVPZR",
+     "content": "NOT RUN: running get_document would leave no budget for the answer. Answer with what you already have.",
+     "is_error": true
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_011LE2DbYGTtFiL6GECfkPzu",
+     "content": "NOT RUN: running get_document would leave no budget for the answer. Answer with what you already have.",
+     "is_error": true
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01Rq5sb9Mpu6RzsQr2kBmXNN",
+     "content": "NOT RUN: running get_document would leave no budget for the answer. Answer with what you already have.",
+     "is_error": true
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01F1kGMjgNN5sK9jq4mEa1MB",
+     "content": "NOT RUN: running get_document would leave no budget for the answer. Answer with what you already have.",
+     "is_error": true
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01GhTFNAT6eva3eb8RUQi7Dc",
+     "content": "NOT RUN: running get_document would leave no budget for the answer. Answer with what you already have.",
+     "is_error": true
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01R2dCRY9MZDwhVmX8WsaYxm",
+     "content": "NOT RUN: running get_document would leave no budget for the answer. Answer with what you already have.",
+     "is_error": true
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01Q6AK48HELAfthw5uBuDdPa",
+     "content": "NOT RUN: running get_document would leave no budget for the answer. Answer with what you already have.",
+     "is_error": true
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01XiHaCNjWd1RWbUqxoDPvwx",
+     "content": "NOT RUN: running get_document would leave no budget for the answer. Answer with what you already have.",
+     "is_error": true
+    },
+    {
+     "type": "text",
+     "text": "Stop here: max_usd: $0.0090 spent, the next step and the answer would pass $0.02. Do not call tools. Answer now from what the tool results above contain, say that the answer is partial and what is missing."
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "text": "Oto lista dokumentów, którą udało mi się pobrać (D001–D010). Niestety, ze względu na ograniczenia budżetu tokenów, nie mogę pobrać pozostałych dokumentów (D011–D031).\n\n| ID | Tytuł | Data wejścia w życie |\n|---|---|---|\n| D001 | Act on acquiring real estate by foreigners, consolidated text 2017 | 2017-11-22 |\n| D002 | Act on acquiring real estate by foreigners, consolidated text 2016 | 2016-07-01 |\n| D003 | Act on acquiring real estate by foreigners, consolidated text 2014 | 2014-09-04 |\n| D004 | Act of 17 July 2026 amending the act on acquiring real estate by foreigners and the Notary Act | 2026-11-19 |\n| D005 | Act of 20 May 2021 on protection of rights of a buyer of a dwelling and the Developer Guarantee Fund | 2021-05-20 |\n| D006 | Act on protection of rights of a buyer of a dwelling, consolidated text 2024 | 2024-03-21 |\n| D007 | Act on protection of rights of a buyer of a dwelling, consolidated text 2026 | 2026-06-12 |\n| D008 | Act of 21 May 2025 amending the act on protection of buyers | 2025-07-11 |\n| D009 | NBP quarterly information on housing prices, II 2026 | 2026-06-30 |\n| D010 | NBP quarterly information on housing prices, I 2026 | 2026-03-31 |\n\n**Brakuje:** Dokumenty D011–D031 (raporty NBP z wcześniejszych kwartałów i lat).",
+     "type": "text"
+    }
+   ]
+  }
+ ],
+ "confirm_asked": []
+}

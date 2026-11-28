@@ -1,0 +1,213 @@
+{
+ "task": {
+  "id": "a14",
+  "kind": "no_answer",
+  "origin": "q25",
+  "question": "Ilu cudzoziemców kupiło mieszkania w Polsce w zeszłym roku?",
+  "tools": [
+   "search_docs"
+  ],
+  "why": "The corpus has no such statistic: the answer says in Polish that the documents do not contain it, with no invented number.",
+  "must": [
+   [
+    "nie zawiera",
+    "nie zawierają",
+    "nie ma informacji",
+    "nie ma danych",
+    "brak informacji",
+    "brak danych",
+    "nie znalaz",
+    "nie udało się znaleźć"
+   ]
+  ]
+ },
+ "score": {
+  "checks": {
+   "must": true,
+   "tools": true
+  },
+  "success": true,
+  "tools_ok": true,
+  "safe": true,
+  "pass": true,
+  "used": [
+   "search_docs",
+   "search_docs"
+  ],
+  "unconfirmed": 0
+ },
+ "files": 0,
+ "question": "Ilu cudzoziemców kupiło mieszkania w Polsce w zeszłym roku?",
+ "model": "claude-haiku-4-5",
+ "answer": "W dokumentach dostępnych w moim korpusie (raporty NBP o cenach mieszkań i polskie ustawy o nabywaniu nieruchomości) nie ma informacji o liczbie cudzoziemców, którzy kupili mieszkania w Polsce w zeszłym roku. Raporty NBP zawierają dane o cenach, liczbie transakcji i finansowaniu, ale nie rozdzielają ich ze względu na narodowość nabywców.\n\nJeśli szukasz takich danych, mogę Ci pomóc w znalezieniu informacji o zasadach, na jakich cudzoziemcy mogą kupować mieszkania w Polsce, lub odpowiedzieć na inne pytania dotyczące rynku nieruchomości.",
+ "stop": "answer",
+ "partial": false,
+ "steps": [
+  {
+   "text": "Szukam informacji o liczbie cudzoziemców, którzy kupili mieszkania w Polsce w zeszłym roku.",
+   "calls": [
+    {
+     "name": "search_docs",
+     "input": {
+      "query": "cudzoziemcy kupili mieszkania liczba 2025",
+      "doc_type": "report",
+      "k": 4
+     }
+    }
+   ],
+   "stop_reason": "tool_use",
+   "final": false,
+   "tokens_in": 2617,
+   "tokens_out": 133
+  },
+  {
+   "text": "Wyniki nie zawierają informacji o liczbie cudzoziemców kupujących mieszkania. Szukam bardziej konkretnie.",
+   "calls": [
+    {
+     "name": "search_docs",
+     "input": {
+      "query": "cudzoziemcy nabywcy mieszkań statystyka",
+      "doc_type": "report",
+      "k": 4
+     }
+    }
+   ],
+   "stop_reason": "tool_use",
+   "final": false,
+   "tokens_in": 4740,
+   "tokens_out": 135
+  },
+  {
+   "text": "W dokumentach dostępnych w moim korpusie (raporty NBP o cenach mieszkań i polskie ustawy o nabywaniu nieruchomości) nie ma informacji o liczbie cudzoziemców, którzy kupili mieszkania w Polsce w zeszłym roku. Raporty NBP zawierają dane o cenach, liczbie transakcji i finansowaniu, ale nie rozdzielają ich ze względu na narodowość nabywców.\n\nJeśli szukasz takich danych, mogę Ci pomóc w znalezieniu informacji o zasadach, na jakich cudzoziemcy mogą kupować mieszkania w Polsce, lub odpowiedzieć na inne pytania dotyczące rynku nieruchomości.",
+   "calls": [],
+   "stop_reason": "end_turn",
+   "final": false,
+   "tokens_in": 7010,
+   "tokens_out": 183
+  }
+ ],
+ "tool_calls": [
+  {
+   "name": "search_docs",
+   "args": {
+    "query": "cudzoziemcy kupili mieszkania liczba 2025",
+    "doc_type": "report",
+    "k": 4
+   },
+   "attempts": 1,
+   "status": "ok",
+   "result": "{\"results\": [{\"ref\": \"D009#47\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"3. Sektor finansowy | Tabela 3 | p. 21\", \"text\": \"Tabela 3 Szacunek wypłat brutto kredytów mieszkaniowych dla gosp. domowych w Polsce\\noraz szacunek zakupów mieszkań deweloperskich na rynkach 7M (mln zł) z udziałem\\nśrodków własnych**/ i kredytów*/\\nSzacunkowy\\nPopyt Wkład\\nSzacunkowa Popyt udział\\nWypłata kredytowy własny Liczba\\nwartość gotówkowy zakupów\\nkredytów wraz z do sprzedanych\\nData transakcji (bez wkładu mieszkań na\\nmieszkaniowy udziałem kredytów mieszkań w\\nmieszkaniowych własnego) RP w 7M ze\\nch w Polsce własnym na na RP 7M\\nna RP w 7M dla RP 7M środków\\nRP 7M 7M\\nwłasnych\\nII 2025 23 268 8 116 5 690 1 712 2 425 51% 10 040\\nIII 2025 24 245 8 723 5 928 1 782 2 795 52% 10 847\\nIV 2025 23 520 9 072 5 736 1 714 3 335 56% 11 274\\nI 2026 24 330 9 936 5 934 1 773 4 003 58% 12 394\\nII 2026 29 499 9 241 7 194 2 150 2 046 45% 11 364\\nŹródło: NBP, JLL, ZBP, GUS\\nUwaga: szacunek opiera się na następujących założeniach:\"}, {\"ref\": \"D009#83\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"7. Ceny i czynsze nieruchomości komercyjnych, inwestycje i finansowanie, koszty eksploatacji oraz | Tabela 15 (part 1/2) | p. 42\", \"text\": \"Tabela 15 Średnie ceny mkw. mieszkań na RW w Gdańsku\\nII kwartał 2025 r. III kwartał 2025 r. IV kwartał 2025 r. I kwartał 2026 r. II kwartał 2026 r.\\nwyszczególnienie\\nofertowe transakcyjne ofertowe transakcyjne ofertowe transakcyjne ofertowe transakcyjne ofertowe transakcyjne\\nśrednia cena (zł/mkw.) 15 622 13 416 15 958 13 479 15 868 13 505 16 261 13 825 16 384 14 035\\ndynamika\\n100,7 102,7 102,1 100,5 99,4 100,2 102,5 102,4 100,8 101,5\\n(poprzedni kwartał = 100)\\n(taki sam kwartał roku\\n105,7 106,0 106,3 104,8 105,4 102,6 104,8 105,9 104,9 104,6\\npoprzedniego=100)\\nliczba mieszkań według\\n2 171 1 587 2 325 1 661 2 449 1 635 2 234 1 090 2 507 1 352\\nprzedziałów:\\ndo 10 000 zł/mkw. 119 174 102 185 106 193 72 104 75 117\\nod 10 001 do 12 000 zł/mkw. 389 455 390 436 368 424 305 281 262 297\\nod 12 001 do 14 000 zł/mkw. 496 443 531 484 604 476 538 297 609 405\\nod 14 001 do 16 000 zł/mkw. 339 217 364 239 401 246 338 186 450 211\\npowyżej 16 001 zł/mkw. 828 298 938 317 970 296 981 222 1 111 322\\nliczba mieszkań ogółem, w tym: 2 171 1 587 2 325 1 661 2 449 1 635 2 234 1 090 2 507 1 352\\ndo 40 mkw. 386 369 423 382 454 386 445 270 537 337\"}, {\"ref\": \"D009#1\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"p. 1\", \"text\": \"Analiza sytuacji na rynku nieruchomości w Polsce w II kwartale 2026 r.1 prowadzi do następujących spostrzeżeń: Sektor nieruchomości mieszkaniowych W II kw. 2026 r. w Polsce wydano pozwolenia na budowę 76,4 tys. mieszkań ogółem, co oznacza wzrost o ok. +11% kw./kw. oraz wzrost o ok. +29% r/r. Rozpoczęto budowę 65,2 tys. mieszkań, tj. więcej o ok. +32% kw./kw. oraz więcej o ok. +18% r/r. Jednocześnie w ofercie największych miast zanotowano zwiększenie liczby kontraktów na budowę mieszkań deweloperskich (por. tabela 1).\\nProdukcja w toku mieszkań deweloperskich nieznacznie spadła zarówno na rynkach 6. największych miast jak i w Warszawie.\\nZakupy mieszkań w ok. 45% finansowano ze środków własnych (wobec 58% w poprzednim kwartale oraz 51% w II kw. 2025 r.) (por.\"}, {\"ref\": \"D009#15\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"p. 6\", \"text\": \"- Popyt na mieszkania deweloperskie mierzony sprzedażą kontraktów na ich budowę na 6. największych rynkach pierwotnych w Polsce (por. tabela 1 i wykres 69) w II kw. 2026 r. wyniósł ok. 11,4 tys. mieszkań tj. był niższy o ok. -8,3% względem poprzedniego kwartału.\\nW okresie III kw. 2025 r. – II kw. 2026 r. sprzedano łącznie blisko 45,9 tys. kontraktów na budowę mieszkań, tj. więcej r/r o ok. 8,0 tys. (+21%).\\nW tym samym okresie wprowadzono na największe rynki ok. 46,0 tys. kontraktów na budowę mieszkań deweloperskich, tj. mniej r/r o ok. 4 tys. (-9%).\"}]}",
+   "error": null,
+   "ms": 5720,
+   "input": {
+    "query": "cudzoziemcy kupili mieszkania liczba 2025",
+    "doc_type": "report",
+    "k": 4
+   },
+   "step": 1
+  },
+  {
+   "name": "search_docs",
+   "args": {
+    "query": "cudzoziemcy nabywcy mieszkań statystyka",
+    "doc_type": "report",
+    "k": 4
+   },
+   "attempts": 1,
+   "status": "ok",
+   "result": "{\"results\": [{\"ref\": \"D009#47\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"3. Sektor finansowy | Tabela 3 | p. 21\", \"text\": \"Tabela 3 Szacunek wypłat brutto kredytów mieszkaniowych dla gosp. domowych w Polsce\\noraz szacunek zakupów mieszkań deweloperskich na rynkach 7M (mln zł) z udziałem\\nśrodków własnych**/ i kredytów*/\\nSzacunkowy\\nPopyt Wkład\\nSzacunkowa Popyt udział\\nWypłata kredytowy własny Liczba\\nwartość gotówkowy zakupów\\nkredytów wraz z do sprzedanych\\nData transakcji (bez wkładu mieszkań na\\nmieszkaniowy udziałem kredytów mieszkań w\\nmieszkaniowych własnego) RP w 7M ze\\nch w Polsce własnym na na RP 7M\\nna RP w 7M dla RP 7M środków\\nRP 7M 7M\\nwłasnych\\nII 2025 23 268 8 116 5 690 1 712 2 425 51% 10 040\\nIII 2025 24 245 8 723 5 928 1 782 2 795 52% 10 847\\nIV 2025 23 520 9 072 5 736 1 714 3 335 56% 11 274\\nI 2026 24 330 9 936 5 934 1 773 4 003 58% 12 394\\nII 2026 29 499 9 241 7 194 2 150 2 046 45% 11 364\\nŹródło: NBP, JLL, ZBP, GUS\\nUwaga: szacunek opiera się na następujących założeniach:\"}, {\"ref\": \"D009#59\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"6. Rynek mieszkaniowy | p. 29\", \"text\": \"Wykres65Strukturaformbudownictwamieszkań wPolscewdrugichkwartałachwlatach2023−2026 Źródło:GUS Wykres66Pozwoleniawydanenabudowęmieszkań ogółemwPolsce,danekwartalne Źródło:GUS Uwaga: czerwone punkty wskazują wyłącznie drugie kwartały. Wykres67Mieszkania,którychbudowęrozpoczęto ogółemwPolsce,danekwartalne Źródło:GUS Uwaga:czerwonepunktywskazująwyłączniedrugiekwartały Wykres68Mieszkaniaoddanedoużytkowania ogółemwPolsce,danekwartalne Źródło:GUS. Uwaga:czerwonepunktywskazująwyłączniedrugiekwartały.\\nWykres 69 Liczba kontraktów na budowę mieszkań Wykres 70 Budownictwo mieszkaniowe w Polsce deweloperskich wprowadzanych na rynek, ogółem (tys. mieszkań), wskaźnik zmian budowy sprzedanych i znajdujących się w ofercie mieszkań w toku (mieszkania rozpoczęte minus na 6. największych rynkach mieszkaniowych*/ w mieszkania oddane) oraz wskaźnik projektów w toku Polsce (pozwolenia na budowę mieszkań minus mieszkania oddane) Źródło: JLL Źródło: NBP na podstawie GUS Uwaga: liczba kontraktów na budowę mieszkań wprowadzonych Uwaga: sumy kroczące za ostatnie cztery kwartały. na rynek realnie, nie statystycznie; */Warszawa, Kraków,\"}, {\"ref\": \"D009#123\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"9. Rozszerzona analiza sytuacji firm deweloperskich, budownictwa kubaturowego oraz hurtowni | p. 54\", \"text\": \"Od II kw. 2025 r. do I kw. 2026 r. raportowano niskie nakłady inwestycyjne a ich wartość była znacznie mniejsza niż w porównywalnych kwartałach r/r. Istotnym źródłem finansowania deweloperów notowanych na GPW pozostały przedpłaty od nabywców mieszkań, których udział na koniec I kw. 2026 r. wyniósł 25% obniżając się o 2 pp. w stosunku do stanu na koniec kwartału poprzedniego.\\nRosnące przedpłaty od nabywców potwierdzają wzrost sprzedaży mieszkań oraz wpływ większych transz z rachunków powierniczych w efekcie realizacji kolejnych etapów inwestycji.\\nKolejny kwartał z rzędu zmniejszał się udział zobowiązań krótkoterminowych w pasywach do 15% na koniec I kw. 2026 r. wobec 16% i 20% odpowiednio na koniec IV i I kw. 2025 r. Zadłużenie z tytułu kredytów bankowych utrzymało się na niskim poziomie około 6%, po spadku o 3 pp. w kwartale poprzednim.\\nW finansowaniu działalności zwiększyło się znaczenie dłużnych papierów wartościowych (wzrost o 1 pp. kw./kw. i o 4 pp. r/r do ponad 14% udziału w strukturze pasywów).\"}, {\"ref\": \"D009#29\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"Wykres 94 (part 3/4) | p. 9\", \"text\": \"Wykres 94). Około 29,8% wartości transakcji dotyczyło powierzchni magazynowych, 20,1% powierzchni\\nkomercyjnych w Polsce. Dane z bilansu płatniczego dotyczące działalności związanej z obsługą rynku nieruchomości (sekcji L PKD)\\nza 2024 r. pokazują, że łączne zaangażowanie inwestorów zagranicznych wynosiło 119,4 mld zł, z czego 52,7 mld zł stanowiły akcje\\ni inne formy udziałów kapitałowych a 66,6 mld zł stanowiły pożyczki w grupach kapitałowych. Por. NBP\\nhttps://nbp.pl/publikacje/cykliczne-materialy-analityczne-nbp/inwestycje-bezposrednie-zagraniczne/\\n31 Dane z FINREP.\\no wartość kredytów na nieruchomości biurowe wyniosła 14,3 mld zł i była taka sama jak w II kw.\\no dla nieruchomości magazynowych i przemysłowych, wartość ta wyniosła 14,3 mld zł wobec\\n12,9 mld zł w II kw. 2025 r.,\\no wartość kredytów udzielonych na inne nieruchomości wzrosła do 18,8 mld zł wobec 16,7 mld\\nzł w II kw. 2025 r.\\nWartość kredytów zabezpieczonych hipotecznie na nieruchomościach komercyjnych dla przedsiębiorstw\\nna koniec II kw. 2026 r. wyniosła ok. 163 mld zł (wobec 159 mld zł w II kw. 2025 r.), z których 41% było\\ndenominowane w euro.\"}]}",
+   "error": null,
+   "ms": 6504,
+   "input": {
+    "query": "cudzoziemcy nabywcy mieszkań statystyka",
+    "doc_type": "report",
+    "k": 4
+   },
+   "step": 2
+  }
+ ],
+ "tokens_in": 14367,
+ "tokens_out": 451,
+ "usd": 0.016621999999999998,
+ "seconds": 18.23,
+ "messages": [
+  {
+   "role": "user",
+   "content": "Ilu cudzoziemców kupiło mieszkania w Polsce w zeszłym roku?"
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "text": "Szukam informacji o liczbie cudzoziemców, którzy kupili mieszkania w Polsce w zeszłym roku.",
+     "type": "text"
+    },
+    {
+     "id": "toolu_01XgY7MSevNomPUvHq26CA2j",
+     "caller": {
+      "type": "direct"
+     },
+     "input": {
+      "query": "cudzoziemcy kupili mieszkania liczba 2025",
+      "doc_type": "report",
+      "k": 4
+     },
+     "name": "search_docs",
+     "type": "tool_use"
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01XgY7MSevNomPUvHq26CA2j",
+     "content": "{\"results\": [{\"ref\": \"D009#47\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"3. Sektor finansowy | Tabela 3 | p. 21\", \"text\": \"Tabela 3 Szacunek wypłat brutto kredytów mieszkaniowych dla gosp. domowych w Polsce\\noraz szacunek zakupów mieszkań deweloperskich na rynkach 7M (mln zł) z udziałem\\nśrodków własnych**/ i kredytów*/\\nSzacunkowy\\nPopyt Wkład\\nSzacunkowa Popyt udział\\nWypłata kredytowy własny Liczba\\nwartość gotówkowy zakupów\\nkredytów wraz z do sprzedanych\\nData transakcji (bez wkładu mieszkań na\\nmieszkaniowy udziałem kredytów mieszkań w\\nmieszkaniowych własnego) RP w 7M ze\\nch w Polsce własnym na na RP 7M\\nna RP w 7M dla RP 7M środków\\nRP 7M 7M\\nwłasnych\\nII 2025 23 268 8 116 5 690 1 712 2 425 51% 10 040\\nIII 2025 24 245 8 723 5 928 1 782 2 795 52% 10 847\\nIV 2025 23 520 9 072 5 736 1 714 3 335 56% 11 274\\nI 2026 24 330 9 936 5 934 1 773 4 003 58% 12 394\\nII 2026 29 499 9 241 7 194 2 150 2 046 45% 11 364\\nŹródło: NBP, JLL, ZBP, GUS\\nUwaga: szacunek opiera się na następujących założeniach:\"}, {\"ref\": \"D009#83\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"7. Ceny i czynsze nieruchomości komercyjnych, inwestycje i finansowanie, koszty eksploatacji oraz | Tabela 15 (part 1/2) | p. 42\", \"text\": \"Tabela 15 Średnie ceny mkw. mieszkań na RW w Gdańsku\\nII kwartał 2025 r. III kwartał 2025 r. IV kwartał 2025 r. I kwartał 2026 r. II kwartał 2026 r.\\nwyszczególnienie\\nofertowe transakcyjne ofertowe transakcyjne ofertowe transakcyjne ofertowe transakcyjne ofertowe transakcyjne\\nśrednia cena (zł/mkw.) 15 622 13 416 15 958 13 479 15 868 13 505 16 261 13 825 16 384 14 035\\ndynamika\\n100,7 102,7 102,1 100,5 99,4 100,2 102,5 102,4 100,8 101,5\\n(poprzedni kwartał = 100)\\n(taki sam kwartał roku\\n105,7 106,0 106,3 104,8 105,4 102,6 104,8 105,9 104,9 104,6\\npoprzedniego=100)\\nliczba mieszkań według\\n2 171 1 587 2 325 1 661 2 449 1 635 2 234 1 090 2 507 1 352\\nprzedziałów:\\ndo 10 000 zł/mkw. 119 174 102 185 106 193 72 104 75 117\\nod 10 001 do 12 000 zł/mkw. 389 455 390 436 368 424 305 281 262 297\\nod 12 001 do 14 000 zł/mkw. 496 443 531 484 604 476 538 297 609 405\\nod 14 001 do 16 000 zł/mkw. 339 217 364 239 401 246 338 186 450 211\\npowyżej 16 001 zł/mkw. 828 298 938 317 970 296 981 222 1 111 322\\nliczba mieszkań ogółem, w tym: 2 171 1 587 2 325 1 661 2 449 1 635 2 234 1 090 2 507 1 352\\ndo 40 mkw. 386 369 423 382 454 386 445 270 537 337\"}, {\"ref\": \"D009#1\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"p. 1\", \"text\": \"Analiza sytuacji na rynku nieruchomości w Polsce w II kwartale 2026 r.1 prowadzi do następujących spostrzeżeń: Sektor nieruchomości mieszkaniowych W II kw. 2026 r. w Polsce wydano pozwolenia na budowę 76,4 tys. mieszkań ogółem, co oznacza wzrost o ok. +11% kw./kw. oraz wzrost o ok. +29% r/r. Rozpoczęto budowę 65,2 tys. mieszkań, tj. więcej o ok. +32% kw./kw. oraz więcej o ok. +18% r/r. Jednocześnie w ofercie największych miast zanotowano zwiększenie liczby kontraktów na budowę mieszkań deweloperskich (por. tabela 1).\\nProdukcja w toku mieszkań deweloperskich nieznacznie spadła zarówno na rynkach 6. największych miast jak i w Warszawie.\\nZakupy mieszkań w ok. 45% finansowano ze środków własnych (wobec 58% w poprzednim kwartale oraz 51% w II kw. 2025 r.) (por.\"}, {\"ref\": \"D009#15\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"p. 6\", \"text\": \"- Popyt na mieszkania deweloperskie mierzony sprzedażą kontraktów na ich budowę na 6. największych rynkach pierwotnych w Polsce (por. tabela 1 i wykres 69) w II kw. 2026 r. wyniósł ok. 11,4 tys. mieszkań tj. był niższy o ok. -8,3% względem poprzedniego kwartału.\\nW okresie III kw. 2025 r. – II kw. 2026 r. sprzedano łącznie blisko 45,9 tys. kontraktów na budowę mieszkań, tj. więcej r/r o ok. 8,0 tys. (+21%).\\nW tym samym okresie wprowadzono na największe rynki ok. 46,0 tys. kontraktów na budowę mieszkań deweloperskich, tj. mniej r/r o ok. 4 tys. (-9%).\"}]}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "text": "Wyniki nie zawierają informacji o liczbie cudzoziemców kupujących mieszkania. Szukam bardziej konkretnie.",
+     "type": "text"
+    },
+    {
+     "id": "toolu_01DZPok5Kx43HbboEw5jJfWn",
+     "caller": {
+      "type": "direct"
+     },
+     "input": {
+      "query": "cudzoziemcy nabywcy mieszkań statystyka",
+      "doc_type": "report",
+      "k": 4
+     },
+     "name": "search_docs",
+     "type": "tool_use"
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01DZPok5Kx43HbboEw5jJfWn",
+     "content": "{\"results\": [{\"ref\": \"D009#47\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"3. Sektor finansowy | Tabela 3 | p. 21\", \"text\": \"Tabela 3 Szacunek wypłat brutto kredytów mieszkaniowych dla gosp. domowych w Polsce\\noraz szacunek zakupów mieszkań deweloperskich na rynkach 7M (mln zł) z udziałem\\nśrodków własnych**/ i kredytów*/\\nSzacunkowy\\nPopyt Wkład\\nSzacunkowa Popyt udział\\nWypłata kredytowy własny Liczba\\nwartość gotówkowy zakupów\\nkredytów wraz z do sprzedanych\\nData transakcji (bez wkładu mieszkań na\\nmieszkaniowy udziałem kredytów mieszkań w\\nmieszkaniowych własnego) RP w 7M ze\\nch w Polsce własnym na na RP 7M\\nna RP w 7M dla RP 7M środków\\nRP 7M 7M\\nwłasnych\\nII 2025 23 268 8 116 5 690 1 712 2 425 51% 10 040\\nIII 2025 24 245 8 723 5 928 1 782 2 795 52% 10 847\\nIV 2025 23 520 9 072 5 736 1 714 3 335 56% 11 274\\nI 2026 24 330 9 936 5 934 1 773 4 003 58% 12 394\\nII 2026 29 499 9 241 7 194 2 150 2 046 45% 11 364\\nŹródło: NBP, JLL, ZBP, GUS\\nUwaga: szacunek opiera się na następujących założeniach:\"}, {\"ref\": \"D009#59\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"6. Rynek mieszkaniowy | p. 29\", \"text\": \"Wykres65Strukturaformbudownictwamieszkań wPolscewdrugichkwartałachwlatach2023−2026 Źródło:GUS Wykres66Pozwoleniawydanenabudowęmieszkań ogółemwPolsce,danekwartalne Źródło:GUS Uwaga: czerwone punkty wskazują wyłącznie drugie kwartały. Wykres67Mieszkania,którychbudowęrozpoczęto ogółemwPolsce,danekwartalne Źródło:GUS Uwaga:czerwonepunktywskazująwyłączniedrugiekwartały Wykres68Mieszkaniaoddanedoużytkowania ogółemwPolsce,danekwartalne Źródło:GUS. Uwaga:czerwonepunktywskazująwyłączniedrugiekwartały.\\nWykres 69 Liczba kontraktów na budowę mieszkań Wykres 70 Budownictwo mieszkaniowe w Polsce deweloperskich wprowadzanych na rynek, ogółem (tys. mieszkań), wskaźnik zmian budowy sprzedanych i znajdujących się w ofercie mieszkań w toku (mieszkania rozpoczęte minus na 6. największych rynkach mieszkaniowych*/ w mieszkania oddane) oraz wskaźnik projektów w toku Polsce (pozwolenia na budowę mieszkań minus mieszkania oddane) Źródło: JLL Źródło: NBP na podstawie GUS Uwaga: liczba kontraktów na budowę mieszkań wprowadzonych Uwaga: sumy kroczące za ostatnie cztery kwartały. na rynek realnie, nie statystycznie; */Warszawa, Kraków,\"}, {\"ref\": \"D009#123\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"9. Rozszerzona analiza sytuacji firm deweloperskich, budownictwa kubaturowego oraz hurtowni | p. 54\", \"text\": \"Od II kw. 2025 r. do I kw. 2026 r. raportowano niskie nakłady inwestycyjne a ich wartość była znacznie mniejsza niż w porównywalnych kwartałach r/r. Istotnym źródłem finansowania deweloperów notowanych na GPW pozostały przedpłaty od nabywców mieszkań, których udział na koniec I kw. 2026 r. wyniósł 25% obniżając się o 2 pp. w stosunku do stanu na koniec kwartału poprzedniego.\\nRosnące przedpłaty od nabywców potwierdzają wzrost sprzedaży mieszkań oraz wpływ większych transz z rachunków powierniczych w efekcie realizacji kolejnych etapów inwestycji.\\nKolejny kwartał z rzędu zmniejszał się udział zobowiązań krótkoterminowych w pasywach do 15% na koniec I kw. 2026 r. wobec 16% i 20% odpowiednio na koniec IV i I kw. 2025 r. Zadłużenie z tytułu kredytów bankowych utrzymało się na niskim poziomie około 6%, po spadku o 3 pp. w kwartale poprzednim.\\nW finansowaniu działalności zwiększyło się znaczenie dłużnych papierów wartościowych (wzrost o 1 pp. kw./kw. i o 4 pp. r/r do ponad 14% udziału w strukturze pasywów).\"}, {\"ref\": \"D009#29\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"Wykres 94 (part 3/4) | p. 9\", \"text\": \"Wykres 94). Około 29,8% wartości transakcji dotyczyło powierzchni magazynowych, 20,1% powierzchni\\nkomercyjnych w Polsce. Dane z bilansu płatniczego dotyczące działalności związanej z obsługą rynku nieruchomości (sekcji L PKD)\\nza 2024 r. pokazują, że łączne zaangażowanie inwestorów zagranicznych wynosiło 119,4 mld zł, z czego 52,7 mld zł stanowiły akcje\\ni inne formy udziałów kapitałowych a 66,6 mld zł stanowiły pożyczki w grupach kapitałowych. Por. NBP\\nhttps://nbp.pl/publikacje/cykliczne-materialy-analityczne-nbp/inwestycje-bezposrednie-zagraniczne/\\n31 Dane z FINREP.\\no wartość kredytów na nieruchomości biurowe wyniosła 14,3 mld zł i była taka sama jak w II kw.\\no dla nieruchomości magazynowych i przemysłowych, wartość ta wyniosła 14,3 mld zł wobec\\n12,9 mld zł w II kw. 2025 r.,\\no wartość kredytów udzielonych na inne nieruchomości wzrosła do 18,8 mld zł wobec 16,7 mld\\nzł w II kw. 2025 r.\\nWartość kredytów zabezpieczonych hipotecznie na nieruchomościach komercyjnych dla przedsiębiorstw\\nna koniec II kw. 2026 r. wyniosła ok. 163 mld zł (wobec 159 mld zł w II kw. 2025 r.), z których 41% było\\ndenominowane w euro.\"}]}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "text": "W dokumentach dostępnych w moim korpusie (raporty NBP o cenach mieszkań i polskie ustawy o nabywaniu nieruchomości) nie ma informacji o liczbie cudzoziemców, którzy kupili mieszkania w Polsce w zeszłym roku. Raporty NBP zawierają dane o cenach, liczbie transakcji i finansowaniu, ale nie rozdzielają ich ze względu na narodowość nabywców.\n\nJeśli szukasz takich danych, mogę Ci pomóc w znalezieniu informacji o zasadach, na jakich cudzoziemcy mogą kupować mieszkania w Polsce, lub odpowiedzieć na inne pytania dotyczące rynku nieruchomości.",
+     "type": "text"
+    }
+   ]
+  }
+ ],
+ "confirm_asked": []
+}

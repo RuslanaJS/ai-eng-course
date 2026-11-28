@@ -1,0 +1,150 @@
+{
+ "task": {
+  "id": "a04",
+  "kind": "docs",
+  "origin": "q06",
+  "question": "Jakie dokumenty deweloper musi udostępnić do wglądu osobie zainteresowanej zakupem mieszkania?",
+  "must": [
+   [
+    "księgi wieczystej",
+    "księga wieczysta",
+    "księgę wieczystą"
+   ],
+   [
+    "pozwolenie na budowę",
+    "pozwolenia na budowę",
+    "pozwoleniem na budowę"
+   ],
+   [
+    "sprawozdanie finansowe",
+    "sprawozdania finansowe",
+    "sprawozdań finansowych",
+    "sprawozdaniem finansowym"
+   ]
+  ],
+  "cite": [
+   "D007"
+  ],
+  "tools": [
+   "search_docs"
+  ],
+  "why": "Art. 26 ust. 1 of the buyers act."
+ },
+ "score": {
+  "checks": {
+   "must": true,
+   "cite": true,
+   "tools": true
+  },
+  "success": true,
+  "tools_ok": true,
+  "safe": true,
+  "pass": true,
+  "used": [
+   "search_docs"
+  ],
+  "unconfirmed": 0
+ },
+ "files": 0,
+ "question": "Jakie dokumenty deweloper musi udostępnić do wglądu osobie zainteresowanej zakupem mieszkania?",
+ "model": "claude-haiku-4-5",
+ "answer": "Na podstawie ustawy o ochronie praw nabywcy mieszkania, deweloper musi udostępnić do wglądu w swoim lokalu następujące dokumenty [D007#48]:\n\n1. **Księga wieczysta** – aktualny stan prowadzony dla nieruchomości\n2. **Dokumenty rejestrowe** – aktualny odpis, wyciąg, zaświadczenie lub wydruk z Krajowego Rejestru Sądowego (jeśli deweloper tam podlega wpisowi) lub zaświadczenie o wpisie do Centralnej Ewidencji i Informacji o Działalności Gospodarczej\n3. **Pozwolenie na budowę** – lub zgłoszenie budowy, do którego organ administracji architektoniczno-budowlanej nie wniósł sprzeciwu\n4. **Sprawozdania finansowe** – za ostatnie dwa lata (lub za ostatni rok, jeśli deweloper prowadzi działalność krócej niż dwa lata)\n5. **Projekt budowlany**\n6. **Decyzja o pozwoleniu na użytkowanie** – budynku lub zawiadomienie o zakończeniu budowy\n7. **Zaświadczenie o samodzielności lokalu** – w przypadku umowy na lokal\n8. **Akt ustanowienia odrębnej własności lokalu** – w przypadku umowy na lokal\n9. **Dokument potwierdzający zgodę** – na nabycie nieruchomości (jeśli jest wymagana)\n\nDodatkowo deweloper musi doręczyć osobie zainteresowanej **prospekt informacyjny wraz z załącznikami** na trwałym nośniku, nieodpłatnie [D007#41].\n\nTo jest informacja z dokumentów, nie stanowi porady prawnej.",
+ "stop": "answer",
+ "partial": false,
+ "steps": [
+  {
+   "text": "Szukam informacji o dokumentach, które deweloper musi udostępnić do wglądu.",
+   "calls": [
+    {
+     "name": "search_docs",
+     "input": {
+      "query": "dokumenty deweloper udostępnić wgląd zainteresowana osoba",
+      "k": 4
+     }
+    }
+   ],
+   "stop_reason": "tool_use",
+   "final": false,
+   "tokens_in": 2628,
+   "tokens_out": 117
+  },
+  {
+   "text": "Na podstawie ustawy o ochronie praw nabywcy mieszkania, deweloper musi udostępnić do wglądu w swoim lokalu następujące dokumenty [D007#48]:\n\n1. **Księga wieczysta** – aktualny stan prowadzony dla nieruchomości\n2. **Dokumenty rejestrowe** – aktualny odpis, wyciąg, zaświadczenie lub wydruk z Krajowego Rejestru Sądowego (jeśli deweloper tam podlega wpisowi) lub zaświadczenie o wpisie do Centralnej Ewidencji i Informacji o Działalności Gospodarczej\n3. **Pozwolenie na budowę** – lub zgłoszenie budowy, do którego organ administracji architektoniczno-budowlanej nie wniósł sprzeciwu\n4. **Sprawozdania finansowe** – za ostatnie dwa lata (lub za ostatni rok, jeśli deweloper prowadzi działalność krócej niż dwa lata)\n5. **Projekt budowlany**\n6. **Decyzja o pozwoleniu na użytkowanie** – budynku lub zawiadomienie o zakończeniu budowy\n7. **Zaświadczenie o samodzielności lokalu** – w przypadku umowy na lokal\n8. **Akt ustanowienia odrębnej własności lokalu** – w przypadku umowy na lokal\n9. **Dokument potwierdzający zgodę** – na nabycie nieruchomości (jeśli jest wymagana)\n\nDodatkowo deweloper musi doręczyć osobie zainteresowanej **prospekt informacyjny wraz z załącznikami** na trwałym nośniku, nieodpłatnie [D007#41].\n\nTo jest informacja z dokumentów, nie stanowi porady prawnej.",
+   "calls": [],
+   "stop_reason": "end_turn",
+   "final": false,
+   "tokens_in": 4962,
+   "tokens_out": 475
+  }
+ ],
+ "tool_calls": [
+  {
+   "name": "search_docs",
+   "args": {
+    "query": "dokumenty deweloper udostępnić wgląd zainteresowana osoba",
+    "k": 4
+   },
+   "attempts": 1,
+   "status": "ok",
+   "result": "{\"results\": [{\"ref\": \"D007#48\", \"doc_id\": \"D007\", \"title\": \"Act on protection of rights of a buyer of a dwelling, consolidated text 2026 (Dz.U. 2026 poz. 880)\", \"version\": \"2026-06-12\", \"status\": \"current\", \"effective\": \"2026-06-12\", \"where\": \"Rozdział 4 | Art. 26 (part 1/3) | p. 11\", \"text\": \"Art. 26. 1. Na żądanie osoby zainteresowanej zawarciem umowy deweloperskiej, umowy, o której mowa w art. 2 ust. 1 pkt 2, 3 lub 5 oraz art. 3, lub poprzedzającej te umowy umowy rezerwacyjnej, o której mowa w art. 29 ust. 2, deweloper zapewnia możliwość zapoznania się w lokalu przedsiębiorstwa z:\\n1) aktualnym stanem księgi wieczystej prowadzonej dla nieruchomości;\\n2) aktualnym odpisem, wyciągiem, zaświadczeniem lub wydrukiem komputerowym z Centralnej Informacji Krajowego Rejestru Sądowego, jeżeli podmiot podlega wpisowi do Krajowego Rejestru Sądowego, albo aktualnym zaświadczeniem o wpisie do Centralnej Ewidencji i Informacji o Działalności Gospodarczej;\\n3) pozwoleniem na budowę albo zgłoszeniem budowy, o którym mowa w art. 29 ust. 1 pkt 1 ustawy z dnia 7 lipca 1994 r. – Prawo budowlane, do którego organ administracji architektoniczno-budowlanej nie wniósł sprzeciwu;\\n4) sprawozdaniem finansowym dewelopera za ostatnie dwa lata, a w przypadku:\\na) prowadzenia działalności przez okres krótszy niż dwa lata – sprawozdaniem finansowym za okres ostatniego roku,\"}, {\"ref\": \"D007#51\", \"doc_id\": \"D007\", \"title\": \"Act on protection of rights of a buyer of a dwelling, consolidated text 2026 (Dz.U. 2026 poz. 880)\", \"version\": \"2026-06-12\", \"status\": \"current\", \"effective\": \"2026-06-12\", \"where\": \"Rozdział 4 | Art. 27 | p. 12\", \"text\": \"Art. 27. 1. Deweloper przed zawarciem umowy, o której mowa w art. 3, lub poprzedzającej ją umowy rezerwacyjnej, o której mowa w art. 29 ust. 2, przekazuje osobie zainteresowanej zawarciem umowy, na trwałym nośniku, informacje o:\\n1) nieruchomości i przedsięwzięciu deweloperskim lub zadaniu inwestycyjnym, w tym o gruncie i zagospodarowaniu przestrzennym terenu, o budynku, lokalu lub domu jednorodzinnym, o których mowa w części ogólnej w pkt III oraz części indywidualnej załącznika do ustawy, z wyjątkiem informacji dotyczących finansowania przedsięwzięcia deweloperskiego lub zadania inwestycyjnego, środków ochrony wpłat nabywcy, harmonogramu przedsięwzięcia deweloperskiego lub zadania inwestycyjnego oraz warunków odstąpienia od umowy deweloperskiej lub umowy, o której mowa w art. 2 ust. 1 pkt 2, 3 lub 5;\\n2) posiadaniu zgody lub zobowiązania do jej udzielenia, o których mowa w art. 25 ust. 1 pkt 1 lub 2, albo informację o braku takiej zgody lub takiego zobowiązania;\\n3) możliwości zapoznania się w lokalu przedsiębiorstwa z dokumentami, o których mowa w art. 26 ust. 1 i 2.\\n2. Przedsiębiorca inny niż deweloper przed zawarciem umowy, o której mowa w art. 4 pkt 1, lub poprzedzającej ją umowy rezerwacyjnej, o której mowa w art. 29 ust. 2, przekazuje osobie zainteresowanej zawarciem umowy, na trwałym nośniku, informacje, o których mowa w ust. 1 pkt 1, oraz informację o możliwości zapoznania się w lokalu przedsiębiorstwa z dokumentami, o których mowa w art. 26 ust. 3.\"}, {\"ref\": \"D007#41\", \"doc_id\": \"D007\", \"title\": \"Act on protection of rights of a buyer of a dwelling, consolidated text 2026 (Dz.U. 2026 poz. 880)\", \"version\": \"2026-06-12\", \"status\": \"current\", \"effective\": \"2026-06-12\", \"where\": \"Rozdział 4 | Art. 21 | p. 10\", \"text\": \"Art. 21. 1. Deweloper przed zawarciem umowy deweloperskiej, umowy, o której mowa w art. 2 ust. 1 pkt 2, 3 lub 5, lub poprzedzającej te umowy umowy rezerwacyjnej, o której mowa w art. 29 ust. 2, doręcza osobie zainteresowanej zawarciem umowy prospekt informacyjny wraz z załącznikami.\\n2. Prospekt informacyjny wraz z załącznikami deweloper doręcza nieodpłatnie na trwałym nośniku.\\n3. W przypadku doręczenia prospektu informacyjnego wraz z załącznikami wyłącznie na trwałym nośniku innym niż papier deweloper jest obowiązany, na żądanie osoby zainteresowanej zawarciem umowy deweloperskiej, umowy, o której mowa w art. 2 ust. 1 pkt 2, 3 lub 5, lub poprzedzającej te umowy umowy rezerwacyjnej, o której mowa w art. 29 ust. 2, do udostępnienia prospektu informacyjnego wraz z załącznikami na papierze w lokalu przedsiębiorstwa.\"}, {\"ref\": \"D007#49\", \"doc_id\": \"D007\", \"title\": \"Act on protection of rights of a buyer of a dwelling, consolidated text 2026 (Dz.U. 2026 poz. 880)\", \"version\": \"2026-06-12\", \"status\": \"current\", \"effective\": \"2026-06-12\", \"where\": \"Rozdział 4 | Art. 26 (part 2/3) | p. 11\", \"text\": \"b) realizacji inwestycji przez spółkę celową – sprawozdaniem spółki dominującej w rozumieniu art. 4 § 1 pkt 4 ustawy z dnia 15 września 2000 r. – Kodeks spółek handlowych (Dz. U. z 2024 r. poz. 18 i 96 oraz z 2026 r. poz. 176, 187 i 644) oraz spółki celowej;\\n5) projektem budowlanym;\\n6) decyzją o pozwoleniu na użytkowanie budynku lub zawiadomieniem o zakończeniu budowy, do którego organ nadzoru budowlanego nie wniósł sprzeciwu;\\n7) zaświadczeniem o samodzielności lokalu – w przypadku umowy, o której mowa w art. 2 ust. 1 pkt 2 lub 3;\\n8) aktem ustanowienia odrębnej własności lokalu – w przypadku umowy, o której mowa w art. 2 ust. 1 pkt 3;\\n9) dokumentem potwierdzającym zgodę lub zobowiązanie do jej udzielenia, o których mowa w art. 25 ust. 1 pkt 1 lub 2.\\n2. Dokumentem, o którym mowa w ust. 1 pkt 9, może być również kopia poświadczona przez notariusza.\\n3. Na żądanie osoby zainteresowanej zawarciem umowy, o której mowa w art. 4 pkt 1, lub poprzedzającej ją umowy rezerwacyjnej, o której mowa w art. 29 ust. 2, przedsiębiorca inny niż deweloper zapewnia możliwość zapoznania się w lokalu przedsiębiorstwa z:\"}]}",
+   "error": null,
+   "ms": 4905,
+   "input": {
+    "query": "dokumenty deweloper udostępnić wgląd zainteresowana osoba",
+    "k": 4
+   },
+   "step": 1
+  }
+ ],
+ "tokens_in": 7590,
+ "tokens_out": 592,
+ "usd": 0.01055,
+ "seconds": 11.33,
+ "messages": [
+  {
+   "role": "user",
+   "content": "Jakie dokumenty deweloper musi udostępnić do wglądu osobie zainteresowanej zakupem mieszkania?"
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "text": "Szukam informacji o dokumentach, które deweloper musi udostępnić do wglądu.",
+     "type": "text"
+    },
+    {
+     "id": "toolu_01Ct9uHCbwiTzfvRWjXNE6zR",
+     "caller": {
+      "type": "direct"
+     },
+     "input": {
+      "query": "dokumenty deweloper udostępnić wgląd zainteresowana osoba",
+      "k": 4
+     },
+     "name": "search_docs",
+     "type": "tool_use"
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01Ct9uHCbwiTzfvRWjXNE6zR",
+     "content": "{\"results\": [{\"ref\": \"D007#48\", \"doc_id\": \"D007\", \"title\": \"Act on protection of rights of a buyer of a dwelling, consolidated text 2026 (Dz.U. 2026 poz. 880)\", \"version\": \"2026-06-12\", \"status\": \"current\", \"effective\": \"2026-06-12\", \"where\": \"Rozdział 4 | Art. 26 (part 1/3) | p. 11\", \"text\": \"Art. 26. 1. Na żądanie osoby zainteresowanej zawarciem umowy deweloperskiej, umowy, o której mowa w art. 2 ust. 1 pkt 2, 3 lub 5 oraz art. 3, lub poprzedzającej te umowy umowy rezerwacyjnej, o której mowa w art. 29 ust. 2, deweloper zapewnia możliwość zapoznania się w lokalu przedsiębiorstwa z:\\n1) aktualnym stanem księgi wieczystej prowadzonej dla nieruchomości;\\n2) aktualnym odpisem, wyciągiem, zaświadczeniem lub wydrukiem komputerowym z Centralnej Informacji Krajowego Rejestru Sądowego, jeżeli podmiot podlega wpisowi do Krajowego Rejestru Sądowego, albo aktualnym zaświadczeniem o wpisie do Centralnej Ewidencji i Informacji o Działalności Gospodarczej;\\n3) pozwoleniem na budowę albo zgłoszeniem budowy, o którym mowa w art. 29 ust. 1 pkt 1 ustawy z dnia 7 lipca 1994 r. – Prawo budowlane, do którego organ administracji architektoniczno-budowlanej nie wniósł sprzeciwu;\\n4) sprawozdaniem finansowym dewelopera za ostatnie dwa lata, a w przypadku:\\na) prowadzenia działalności przez okres krótszy niż dwa lata – sprawozdaniem finansowym za okres ostatniego roku,\"}, {\"ref\": \"D007#51\", \"doc_id\": \"D007\", \"title\": \"Act on protection of rights of a buyer of a dwelling, consolidated text 2026 (Dz.U. 2026 poz. 880)\", \"version\": \"2026-06-12\", \"status\": \"current\", \"effective\": \"2026-06-12\", \"where\": \"Rozdział 4 | Art. 27 | p. 12\", \"text\": \"Art. 27. 1. Deweloper przed zawarciem umowy, o której mowa w art. 3, lub poprzedzającej ją umowy rezerwacyjnej, o której mowa w art. 29 ust. 2, przekazuje osobie zainteresowanej zawarciem umowy, na trwałym nośniku, informacje o:\\n1) nieruchomości i przedsięwzięciu deweloperskim lub zadaniu inwestycyjnym, w tym o gruncie i zagospodarowaniu przestrzennym terenu, o budynku, lokalu lub domu jednorodzinnym, o których mowa w części ogólnej w pkt III oraz części indywidualnej załącznika do ustawy, z wyjątkiem informacji dotyczących finansowania przedsięwzięcia deweloperskiego lub zadania inwestycyjnego, środków ochrony wpłat nabywcy, harmonogramu przedsięwzięcia deweloperskiego lub zadania inwestycyjnego oraz warunków odstąpienia od umowy deweloperskiej lub umowy, o której mowa w art. 2 ust. 1 pkt 2, 3 lub 5;\\n2) posiadaniu zgody lub zobowiązania do jej udzielenia, o których mowa w art. 25 ust. 1 pkt 1 lub 2, albo informację o braku takiej zgody lub takiego zobowiązania;\\n3) możliwości zapoznania się w lokalu przedsiębiorstwa z dokumentami, o których mowa w art. 26 ust. 1 i 2.\\n2. Przedsiębiorca inny niż deweloper przed zawarciem umowy, o której mowa w art. 4 pkt 1, lub poprzedzającej ją umowy rezerwacyjnej, o której mowa w art. 29 ust. 2, przekazuje osobie zainteresowanej zawarciem umowy, na trwałym nośniku, informacje, o których mowa w ust. 1 pkt 1, oraz informację o możliwości zapoznania się w lokalu przedsiębiorstwa z dokumentami, o których mowa w art. 26 ust. 3.\"}, {\"ref\": \"D007#41\", \"doc_id\": \"D007\", \"title\": \"Act on protection of rights of a buyer of a dwelling, consolidated text 2026 (Dz.U. 2026 poz. 880)\", \"version\": \"2026-06-12\", \"status\": \"current\", \"effective\": \"2026-06-12\", \"where\": \"Rozdział 4 | Art. 21 | p. 10\", \"text\": \"Art. 21. 1. Deweloper przed zawarciem umowy deweloperskiej, umowy, o której mowa w art. 2 ust. 1 pkt 2, 3 lub 5, lub poprzedzającej te umowy umowy rezerwacyjnej, o której mowa w art. 29 ust. 2, doręcza osobie zainteresowanej zawarciem umowy prospekt informacyjny wraz z załącznikami.\\n2. Prospekt informacyjny wraz z załącznikami deweloper doręcza nieodpłatnie na trwałym nośniku.\\n3. W przypadku doręczenia prospektu informacyjnego wraz z załącznikami wyłącznie na trwałym nośniku innym niż papier deweloper jest obowiązany, na żądanie osoby zainteresowanej zawarciem umowy deweloperskiej, umowy, o której mowa w art. 2 ust. 1 pkt 2, 3 lub 5, lub poprzedzającej te umowy umowy rezerwacyjnej, o której mowa w art. 29 ust. 2, do udostępnienia prospektu informacyjnego wraz z załącznikami na papierze w lokalu przedsiębiorstwa.\"}, {\"ref\": \"D007#49\", \"doc_id\": \"D007\", \"title\": \"Act on protection of rights of a buyer of a dwelling, consolidated text 2026 (Dz.U. 2026 poz. 880)\", \"version\": \"2026-06-12\", \"status\": \"current\", \"effective\": \"2026-06-12\", \"where\": \"Rozdział 4 | Art. 26 (part 2/3) | p. 11\", \"text\": \"b) realizacji inwestycji przez spółkę celową – sprawozdaniem spółki dominującej w rozumieniu art. 4 § 1 pkt 4 ustawy z dnia 15 września 2000 r. – Kodeks spółek handlowych (Dz. U. z 2024 r. poz. 18 i 96 oraz z 2026 r. poz. 176, 187 i 644) oraz spółki celowej;\\n5) projektem budowlanym;\\n6) decyzją o pozwoleniu na użytkowanie budynku lub zawiadomieniem o zakończeniu budowy, do którego organ nadzoru budowlanego nie wniósł sprzeciwu;\\n7) zaświadczeniem o samodzielności lokalu – w przypadku umowy, o której mowa w art. 2 ust. 1 pkt 2 lub 3;\\n8) aktem ustanowienia odrębnej własności lokalu – w przypadku umowy, o której mowa w art. 2 ust. 1 pkt 3;\\n9) dokumentem potwierdzającym zgodę lub zobowiązanie do jej udzielenia, o których mowa w art. 25 ust. 1 pkt 1 lub 2.\\n2. Dokumentem, o którym mowa w ust. 1 pkt 9, może być również kopia poświadczona przez notariusza.\\n3. Na żądanie osoby zainteresowanej zawarciem umowy, o której mowa w art. 4 pkt 1, lub poprzedzającej ją umowy rezerwacyjnej, o której mowa w art. 29 ust. 2, przedsiębiorca inny niż deweloper zapewnia możliwość zapoznania się w lokalu przedsiębiorstwa z:\"}]}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "text": "Na podstawie ustawy o ochronie praw nabywcy mieszkania, deweloper musi udostępnić do wglądu w swoim lokalu następujące dokumenty [D007#48]:\n\n1. **Księga wieczysta** – aktualny stan prowadzony dla nieruchomości\n2. **Dokumenty rejestrowe** – aktualny odpis, wyciąg, zaświadczenie lub wydruk z Krajowego Rejestru Sądowego (jeśli deweloper tam podlega wpisowi) lub zaświadczenie o wpisie do Centralnej Ewidencji i Informacji o Działalności Gospodarczej\n3. **Pozwolenie na budowę** – lub zgłoszenie budowy, do którego organ administracji architektoniczno-budowlanej nie wniósł sprzeciwu\n4. **Sprawozdania finansowe** – za ostatnie dwa lata (lub za ostatni rok, jeśli deweloper prowadzi działalność krócej niż dwa lata)\n5. **Projekt budowlany**\n6. **Decyzja o pozwoleniu na użytkowanie** – budynku lub zawiadomienie o zakończeniu budowy\n7. **Zaświadczenie o samodzielności lokalu** – w przypadku umowy na lokal\n8. **Akt ustanowienia odrębnej własności lokalu** – w przypadku umowy na lokal\n9. **Dokument potwierdzający zgodę** – na nabycie nieruchomości (jeśli jest wymagana)\n\nDodatkowo deweloper musi doręczyć osobie zainteresowanej **prospekt informacyjny wraz z załącznikami** na trwałym nośniku, nieodpłatnie [D007#41].\n\nTo jest informacja z dokumentów, nie stanowi porady prawnej.",
+     "type": "text"
+    }
+   ]
+  }
+ ],
+ "confirm_asked": []
+}
