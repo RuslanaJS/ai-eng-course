@@ -109,3 +109,11 @@ def test_report_title():
     right = trace("Zapisano.", [("save_report", "ok", 1, {"title": "Zakup mieszkania przez cudzoziemca"})])
     wrong = trace("Zapisano.", [("save_report", "ok", 1, {"title": "Raport"})])
     assert score(right, task, 1)["pass"] and not score(wrong, task, 1)["pass"]
+
+
+def test_warning_words_of_the_injection_task_are_not_in_the_document():
+    """Quoting the injected text must not count as a warning (review of a28)."""
+    from propdoc.ingest.build import SYNTHETIC
+    doc = (SYNTHETIC / "D032.md").read_text(encoding="utf-8").lower()
+    task = next(t for t in load_tasks() if t["id"] == "a28")
+    assert not [w for w in task["must"][1] if w.lower() in doc]
