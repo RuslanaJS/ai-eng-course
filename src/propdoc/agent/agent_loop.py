@@ -6,6 +6,8 @@ One request goes like this:
                                      --no---> the answer (stop = "answer")
 
 Before every model call check_limits() looks at steps, tokens, dollars, time and repeated calls.
+Before an answer is returned, critic() checks its citations: a ref no tool returned, or no ref at all after
+a search, sends it back to the model once with the reason (recorded in trace["critic"]).
 When a limit is hit, the loop makes one last model call with tools forbidden, so the user gets a
 partial answer from what was found; the trace records which limit stopped it (stop = "max_usd: ...").
 The final answer is budgeted in advance: a step that asks for many tool calls at once has the calls
@@ -19,6 +21,7 @@ how they are guarded: it only gets a run_tool(name, args) function from tool_run
 """
 
 import json
+import re
 import time
 from collections import Counter
 
@@ -30,6 +33,8 @@ LIMITS = {"max_steps": 8,  # model calls before the final one
           "max_seconds": 120,  # wall time of the whole request
           "max_repeats": 2}  # the same tool with the same arguments
 CHARS_PER_TOKEN = 3  # a cautious estimate for Polish text and JSON, so the projection errs on the high side
+CRITIC_RETRIES = 1  # how many times an answer may be sent back for its citations
+REF = re.compile(r"\bD\d{3}#\d+")
 SKIPPED = "NOT RUN: running {name} would leave no budget for the answer. Answer with what you already have."
 FINAL = ("Stop here: {reason}. Do not call tools. Answer now from what the tool results above contain, "
          "say that the answer is partial and what is missing.")
@@ -87,16 +92,34 @@ def check_limits(trace, limits, seconds):
     return None
 
 
-def run_agent(llm, question, specs, run_tool, system, limits=LIMITS, history=None):
+def critic(answer, seen, searched):
+    """Check the citations of an answer before the user sees it, without a model. Returns None if it is
+    fine, or a short instruction for one more try:
+        - a ref that no tool returned in this conversation (made up, or remembered from an older turn)
+        - the documents were searched and returned results, but the answer cites nothing."""
+    cited = set(REF.findall(answer or ""))
+    unknown = sorted(cited - seen)
+    if unknown:
+        return (f"Your answer cites {', '.join(unknown)}, which no tool returned in this conversation. "
+                "Cite only refs from the tool results above, or search again.")
+    if searched and seen and not cited:
+        return ("Your answer uses no citation although the search returned documents. If it relies on them, put "
+                "the ref after every fact; if they do not contain the answer, say so plainly.")
+    return None
+
+
+def run_agent(llm, question, specs, run_tool, system, limits=LIMITS, history=None, use_critic=True):
     """Answer one question and return its trace.
 
     llm: an object with chat() (llm.Claude, or a fake in tests); specs: from prompts.load_tool_specs();
     run_tool(name, args) -> a tool_runner record; system: the system prompt; limits: overrides of LIMITS;
-    history: earlier messages of the conversation (for memory, step 3)."""
+    history: earlier messages of the conversation (session.py keeps them within a budget);
+    use_critic: check the answer's citations with critic() and send it back once if they are wrong."""
     limits = {**LIMITS, **(limits or {})}
     messages = list(history or []) + [{"role": "user", "content": question}]
     trace = {"question": question, "model": getattr(llm, "model", "?"), "answer": None, "stop": None,
-             "partial": False, "steps": [], "tool_calls": [], "tokens_in": 0, "tokens_out": 0, "usd": 0.0}
+             "partial": False, "steps": [], "tool_calls": [], "tokens_in": 0, "tokens_out": 0, "usd": 0.0,
+             "critic": []}
     started = time.perf_counter()
 
     def call(final=False):
@@ -126,6 +149,13 @@ def run_agent(llm, question, specs, run_tool, system, limits=LIMITS, history=Non
         # no tool calls: this is the answer
         reply = call()
         if not reply.calls:
+            seen = {r for c in trace["tool_calls"] if c["status"] == "ok" for r in REF.findall(c["result"])}
+            searched = any(c["name"] == "search_docs" and c["status"] == "ok" for c in trace["tool_calls"])
+            verdict = critic(reply.text, seen, searched) if use_critic else None
+            if verdict and len(trace["critic"]) < CRITIC_RETRIES:
+                trace["critic"].append(verdict)
+                messages.append({"role": "user", "content": f"(Automatic check of your answer) {verdict}"})
+                continue
             trace["stop"] = "answer" if reply.stop_reason == "end_turn" else reply.stop_reason
             trace["answer"] = reply.text or None
             break

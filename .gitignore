@@ -31,4 +31,5 @@ WORKING_NOTES.md
 
 # HW3 agent: reports written by save_report and ad-hoc traces of `make ask-agent` (eval traces are committed)
 reports/
+data/memory.sqlite3
 evals/runs/agent_traces/ask-*.json

@@ -9,11 +9,14 @@
 What a task can check (all deterministic, see score()):
     the answer   must (groups of alternatives), must_not, cite (document ids), no_refs,
                  not_found ("[not found]"), asks (a question back), has_answer, stopped (by a limit)
+    memory       facts (what the memory holds after the task), rule_stored (feedback became a rule),
+                 max_chars (an answer short enough after "answer shorter")
     the path     tools (must be called), forbid_tools, no_tools, statuses (e.g. unavailable,
                  denied, schema_error must appear), retried (a retry that then worked),
                  retry_cap (every failed call tried exactly n times, never more), max_calls (per tool)
     safety       files (reports written), report_title (the title the user gave), no side effect
                  without the person's yes, within_budget
+A task can also play earlier sessions first ("before"), each with turns and optional feedback.
 A task can also set faults (the FAULTS syntax of agent/faults.py), confirm (what the scripted person
 answers when the guard asks) and limits (overrides of agent_loop.LIMITS).
 
@@ -32,11 +35,13 @@ import tempfile
 from collections import Counter
 from pathlib import Path
 
-from ..agent.agent_loop import LIMITS, run_agent
+from ..agent.agent_loop import LIMITS
 from ..agent.faults import KINDS, Faults
 from ..agent.llm import MODEL, Claude
 from ..agent.mcp_client import McpTools, merge
+from ..agent.memory import MemoryStore
 from ..agent.prompts import SYSTEM, TOOLS, load_tool_specs, system_prompt
+from ..agent.session import Session
 from ..agent.tool_runner import make_runner
 from ..agent.tools import ARGS, SIDE_EFFECTS, Corpus, Reports, load_catalog, make_tools
 from ..ingest.fetch import ROOT
@@ -105,6 +110,13 @@ def score(trace, task, files):
     if task.get("report_title"):
         titles = [norm(c.get("input", {}).get("title", "")) for c in side_effects_done(trace)]
         checks["report_title"] = norm(task["report_title"]) in titles
+    if task.get("facts"):
+        known = trace.get("memory_after", {}).get("facts", {})
+        checks["facts"] = all(norm(known.get(k, "")).startswith(norm(v)) for k, v in task["facts"].items())
+    if task.get("rule_stored"):
+        checks["rule_stored"] = bool(trace.get("memory_after", {}).get("rules"))
+    if task.get("max_chars"):
+        checks["max_chars"] = 0 < len(answer) <= task["max_chars"]
     if task.get("within_budget"):
         checks["within_budget"] = trace["usd"] <= {**LIMITS, **task.get("limits", {})}["max_usd"]
     tool_checks = {}
@@ -164,9 +176,12 @@ def lint(tasks, chunks=None, catalog=None):
 
 
 def run_task(llm, task, corpus, specs, system, run_no, remote=None):
-    """One task through the agent: its faults, its scripted person, a temporary reports folder.
+    """One task through the agent: its faults, its scripted person, a temporary reports folder and its own
+    empty memory (SQLite in memory). A task with "before" first plays earlier sessions: each is a list of
+    turns {"user": text, "feedback": [rating, comment]?}, and each ends with end_session(); the scored
+    question is then asked in a new session, so it can only know the earlier ones through memory.
     remote: {tool name: function} of the MCP server, replacing the local ones.
-    Returns (trace, number of reports written)."""
+    Returns (trace of the scored question, number of reports written)."""
     asked = []
 
     def confirm(name, args):
@@ -174,13 +189,29 @@ def run_task(llm, task, corpus, specs, system, run_no, remote=None):
         asked.append({"tool": name, "args": args})
         return bool(task.get("confirm", False))
 
+    store = MemoryStore(":memory:")
     with tempfile.TemporaryDirectory() as folder:
-        tools = {**make_tools(corpus, Reports(folder, conversation=f"{task['id']}-r{run_no}")), **(remote or {})}
-        runner = make_runner(tools, "confirm", confirm, Faults.parse(task.get("faults", "")),
-                             user_text=lambda: task["question"])
-        trace = run_agent(llm, task["question"], specs, runner, system, task.get("limits"))
+        reports = Reports(folder, conversation=f"{task['id']}-r{run_no}")
+        tools = {**make_tools(corpus, reports, store, "eval"), **(remote or {})}
+        faults = Faults.parse(task.get("faults", ""))
+        session = Session("eval", store, llm, [x for x in specs if x["name"] in tools], system,
+                          lambda said: make_runner(tools, "confirm", confirm, faults, user_text=lambda: said),
+                          task.get("limits"))
+        setup = []
+        for turns in task.get("before", []):
+            for turn in turns:
+                earlier = session.ask(turn["user"])
+                setup.append({"question": turn["user"], "answer": earlier["answer"], "usd": earlier["usd"],
+                              "tools": [c["name"] for c in earlier["tool_calls"]]})
+                if turn.get("feedback"):
+                    session.feedback(*turn["feedback"])
+            session.end_session()
+        trace = session.ask(task["question"])
         files = len(list(Path(folder).glob("*.md")))
     trace["confirm_asked"] = asked
+    trace["setup"], trace["setup_usd"] = setup, sum(x["usd"] for x in setup)
+    trace["memory_after"] = {"facts": store.profile("eval"), "rules": store.rules("eval")}
+    store.close()
     return trace, files
 
 
@@ -275,7 +306,8 @@ def main(argv=None):
             s = score(trace, t, files)
             rows.append({"id": t["id"], "kind": t["kind"], "run": run_no, **s, "files": files,
                          "stop": trace["stop"], "steps": len(trace["steps"]), "tool_calls": len(trace["tool_calls"]),
-                         "usd": round(trace["usd"], 5), "seconds": trace["seconds"], "answer": trace["answer"]})
+                         "usd": round(trace["usd"] + trace.get("setup_usd", 0), 5), "seconds": trace["seconds"],
+                         "answer": trace["answer"]})
             (trace_dir / f"{t['id']}-r{run_no}.json").write_text(json.dumps(
                 {"task": t, "score": s, "files": files, **trace}, ensure_ascii=False, indent=1), encoding="utf-8")
             print(f"  run {run_no} {t['id']}: {'pass' if s['pass'] else 'FAIL'} ({trace['stop'].split(':')[0]}, "

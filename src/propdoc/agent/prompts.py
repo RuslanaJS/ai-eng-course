@@ -17,8 +17,8 @@ from ..extraction.prompts import load_prompt
 from ..ingest.fetch import ROOT
 from .tools import ARGS
 
-SYSTEM = "agent_system_v2"
-TOOLS = "agent_tools_v1"
+SYSTEM = "agent_system_v3"
+TOOLS = "agent_tools_v2"
 
 
 def load_tool_specs(version=TOOLS, names=None):
@@ -28,7 +28,7 @@ def load_tool_specs(version=TOOLS, names=None):
     path = ROOT / "prompts" / f"{version}.json"
     descriptions = json.loads(path.read_text(encoding="utf-8"))
     specs = []
-    for name in names or ARGS:
+    for name in names or [n for n in ARGS if n in descriptions]:
         if name not in descriptions:
             raise ValueError(f"{path.name}: no description for tool {name}")
         schema = ARGS[name].model_json_schema()

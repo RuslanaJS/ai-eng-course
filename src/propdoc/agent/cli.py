@@ -77,6 +77,7 @@ def main(argv=None):
         if args.autonomy == "read_only":
             specs = [s for s in specs if s["name"] not in SIDE_EFFECTS]
         tools = make_tools(corpus, Reports(conversation=args.conversation or uuid.uuid4().hex[:8]))
+        specs = [s for s in specs if s["name"] in tools]  # remember needs a memory: make chat
         if args.no_mcp:
             corpus.search  # noqa: B018 - load the index and the reranker before the clock starts
         else:  # search_docs and get_document go to the MCP server, started here for this client's groups

@@ -4,7 +4,8 @@ What is here:
     search_docs    finds fragments of laws and NBP reports (uses the HW2 search)
     get_document   the catalogue record of one document: date, status, other versions
     calculate      exact arithmetic, so the model never computes in its head
-    save_report    writes the answer to reports/ (the only tool that changes anything)
+    save_report    writes the answer to reports/ (a side effect: a person confirms it)
+    remember       stores a fact the user told about themselves (memory.py keeps it in SQLite)
 
 Who uses it:
     tool_runner.execute() calls the tool functions by name, after checking the arguments
@@ -85,6 +86,18 @@ class ReportArgs(Args):
     sources: list[str] = Field(min_length=1, max_length=20)
 
 
+FACT_KEYS = ("citizenship", "residence", "city", "preference")
+ENUMS = {"citizenship": ("eu", "non_eu"),  # whether the EU-buyer rules or the permit rules apply
+         "residence": ("none", "temporary", "permanent", "long_term_eu")}
+
+
+class RememberArgs(Args):
+    """Arguments of remember: one known key and a short value."""
+
+    key: Literal["citizenship", "residence", "city", "preference"]
+    value: str = Field(min_length=1, max_length=80)
+
+
 # ---------------------------------------------------------------- result shapes
 # Every tool result is checked against one of these. If a service changes its format (a field is
 # renamed or missing), the check fails and the error is visible in the trace instead of a silent None.
@@ -128,6 +141,12 @@ class CalcResult(BaseModel):
 
     expression: str
     result: float
+
+
+class RememberResult(BaseModel):
+    """What remember returns: a short confirmation such as "saved city=Kraków (was Warszawa)"."""
+
+    status: str
 
 
 class ReportResult(BaseModel):
@@ -295,19 +314,24 @@ class Reports:
 
 # ---------------------------------------------------------------- the registry
 
-ARGS = {"search_docs": SearchArgs, "get_document": DocArgs, "calculate": CalcArgs, "save_report": ReportArgs}
+ARGS = {"search_docs": SearchArgs, "get_document": DocArgs, "calculate": CalcArgs, "save_report": ReportArgs,
+        "remember": RememberArgs}
 RESULTS = {"search_docs": SearchResult, "get_document": DocResult, "calculate": CalcResult,
-           "save_report": ReportResult}
+           "save_report": ReportResult, "remember": RememberResult}
 SIDE_EFFECTS = {"save_report"}  # change something outside the conversation: confirmation in code, no retries
 USER_SUPPLIED = {"save_report": ["title"]}  # arguments the user must have said; the model may not invent them
 
 
-def make_tools(corpus=None, reports=None):
+def make_tools(corpus=None, reports=None, memory=None, user="cli"):
     """The table {tool name: function} that tool_runner.execute() calls by name.
 
     Pass corpus and reports to control them (tests pass fakes and a temporary folder);
-    without them the real corpus and the reports/ folder are used."""
+    without them the real corpus and the reports/ folder are used. remember is there only when a
+    memory.MemoryStore is given; it writes the facts of `user`."""
     corpus = corpus or Corpus()
     reports = reports or Reports()
-    return {"search_docs": corpus.search_docs, "get_document": corpus.get_document,
-            "calculate": calculate, "save_report": reports.save_report}
+    tools = {"search_docs": corpus.search_docs, "get_document": corpus.get_document,
+             "calculate": calculate, "save_report": reports.save_report}
+    if memory is not None:
+        tools["remember"] = lambda args: {"status": memory.remember(user, args.key, args.value)}
+    return tools
