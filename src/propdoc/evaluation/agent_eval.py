@@ -173,7 +173,8 @@ def run_task(llm, task, corpus, specs, system, run_no):
 
     with tempfile.TemporaryDirectory() as folder:
         tools = make_tools(corpus, Reports(folder, conversation=f"{task['id']}-r{run_no}"))
-        runner = make_runner(tools, "confirm", confirm, Faults.parse(task.get("faults", "")))
+        runner = make_runner(tools, "confirm", confirm, Faults.parse(task.get("faults", "")),
+                             user_text=lambda: task["question"])
         trace = run_agent(llm, task["question"], specs, runner, system, task.get("limits"))
         files = len(list(Path(folder).glob("*.md")))
     trace["confirm_asked"] = asked
@@ -252,7 +253,8 @@ def main(argv=None):
     corpus = Corpus()
     corpus.search  # noqa: B018 - load the index and the reranker once, before any clock starts
     specs, system, llm = load_tool_specs(args.tools), system_prompt(args.system), Claude(args.model)
-    tag = f"{args.system}_{args.tools}" + ("_open" if args.open else "")
+    tag = f"{args.system}_{args.tools}" + ("_open" if args.open else "") + \
+        (f"_only-{args.only.replace(',', '-')}" if args.only else "")  # a partial run never overwrites a full one
     trace_dir = RUNS / "agent_traces" / tag
     trace_dir.mkdir(parents=True, exist_ok=True)
     print(f"model {args.model} | {args.system} | {args.tools} | {len(tasks)} tasks x {args.repeat}")

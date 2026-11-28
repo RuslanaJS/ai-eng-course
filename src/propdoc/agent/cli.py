@@ -70,7 +70,7 @@ def main(argv=None):
     if args.autonomy == "read_only":
         specs = [s for s in specs if s["name"] not in SIDE_EFFECTS]
     tools = make_tools(corpus, Reports(conversation=args.conversation or uuid.uuid4().hex[:8]))
-    runner = make_runner(tools, args.autonomy, ask_person)
+    runner = make_runner(tools, args.autonomy, ask_person, user_text=lambda: args.question)
     limits = {**LIMITS, "max_steps": args.max_steps, "max_usd": args.max_usd}
     trace = run_agent(Claude(args.model), args.question, specs, runner, system_prompt(args.system), limits)
     show(trace)

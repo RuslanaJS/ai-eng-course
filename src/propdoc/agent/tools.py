@@ -299,6 +299,7 @@ ARGS = {"search_docs": SearchArgs, "get_document": DocArgs, "calculate": CalcArg
 RESULTS = {"search_docs": SearchResult, "get_document": DocResult, "calculate": CalcResult,
            "save_report": ReportResult}
 SIDE_EFFECTS = {"save_report"}  # change something outside the conversation: confirmation in code, no retries
+USER_SUPPLIED = {"save_report": ["title"]}  # arguments the user must have said; the model may not invent them
 
 
 def make_tools(corpus=None, reports=None):

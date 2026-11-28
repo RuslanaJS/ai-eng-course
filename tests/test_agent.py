@@ -45,6 +45,11 @@ def chunk(doc_id, n, status="current", access=("public",), text="Art. 1. Dewelop
             "page_start": None, "access": list(access), "text": text}
 
 
+def SAID():
+    """What the user wrote in the tests that save a report: it names the title "Raport"."""
+    return 'Zapisz odpowiedź jako raport pod tytułem "Raport".'
+
+
 CHUNKS = [chunk("D007", 1), chunk("D007", 2), chunk("D006", 1, "superseded")]
 
 
@@ -149,12 +154,12 @@ def test_side_effect_needs_a_yes_in_code(tools, tmp_path):
         asked.append(name)
         return False
 
-    blocked = run("save_report", report, tools, guard=make_guard("confirm", no))
+    blocked = run("save_report", report, tools, guard=make_guard("confirm", no, SAID))
     assert blocked["status"] == "blocked" and blocked["result"].startswith("NOT DONE")
     assert asked == ["save_report"] and not list(tmp_path.glob("*.md"))
-    read_only = run("save_report", report, tools, guard=make_guard("read_only", lambda n, a: True))
+    read_only = run("save_report", report, tools, guard=make_guard("read_only", lambda n, a: True, SAID))
     assert read_only["status"] == "blocked"
-    ok = run("save_report", report, tools, guard=make_guard("confirm", lambda n, a: True))
+    ok = run("save_report", report, tools, guard=make_guard("confirm", lambda n, a: True, SAID))
     assert ok["status"] == "ok" and len(list(tmp_path.glob("*.md"))) == 1
     assert run("calculate", {"expression": "1+1"}, tools, guard=make_guard("read_only", no))["status"] == "ok"
 
@@ -211,8 +216,8 @@ class FakeLLM:
 
     model = "claude-haiku-4-5"
 
-    def __init__(self, script):
-        self.script, self.seen = list(script), []
+    def __init__(self, script, tokens_in=1000):
+        self.script, self.seen, self.tokens_in = list(script), [], tokens_in
 
     def chat(self, system, messages, tools, final=False):
         self.seen.append({"final": final, "last": json.loads(json.dumps(messages[-1]))})
@@ -220,15 +225,15 @@ class FakeLLM:
         if final:
             step = step if isinstance(step, str) else "partial answer"
         if isinstance(step, str):
-            return Reply([{"type": "text", "text": step}], "end_turn", 1000, 100)
+            return Reply([{"type": "text", "text": step}], "end_turn", self.tokens_in, 100)
         calls = [{"type": "tool_use", "id": f"t{len(self.seen)}{i}", "name": n, "input": a}
                  for i, (n, a) in enumerate(step)]
-        return Reply(calls, "tool_use", 1000, 50)
+        return Reply(calls, "tool_use", self.tokens_in, 50)
 
 
 def agent(llm, tools, limits=None, faults=None):
     def run_tool(name, args):
-        return execute(name, args, tools, make_guard("confirm", lambda n, a: False), faults or Faults(),
+        return execute(name, args, tools, make_guard("confirm", lambda n, a: False, SAID), faults or Faults(),
                        sleep=lambda s: None)
     return run_agent(llm, "Pytanie?", load_tool_specs(), run_tool, "system", limits)
 
@@ -260,9 +265,21 @@ def test_step_limit_gives_a_partial_answer(tools):
 
 def test_budget_limit_stops_a_check_everything_request(tools):
     llm = FakeLLM([[("get_document", {"doc_id": f"D{i:03d}"})] for i in range(1, 30)])
-    trace = agent(llm, tools, {"max_usd": 0.004, "max_steps": 50})
+    trace = agent(llm, tools, {"max_usd": 0.03, "max_steps": 50})
     assert trace["stop"].startswith("max_usd") and trace["partial"]
-    assert trace["usd"] <= 0.004  # stopped ahead, the final call included
+    assert trace["usd"] <= 0.03  # stopped ahead, the final call included
+
+
+def test_many_calls_in_one_step_are_cut_to_the_budget(tools):
+    """a26 of the first run: 31 calls in one step made the final call too expensive."""
+    many = [("get_document", {"doc_id": "D007"}), ("get_document", {"doc_id": "D006"})] * 15
+    llm = FakeLLM([many], tokens_in=6000)
+    trace = agent(llm, tools, {"max_usd": 0.02})
+    assert trace["usd"] <= 0.02
+    statuses = [c["status"] for c in trace["tool_calls"]]
+    assert "skipped" in statuses and statuses.index("skipped") > 0  # some ran, the rest were skipped
+    assert all(s == "skipped" for s in statuses[statuses.index("skipped"):])
+    assert trace["stop"].startswith("max_usd") and trace["partial"]
 
 
 def test_same_call_repeated_stops_the_loop(tools):
@@ -295,9 +312,37 @@ def test_a_document_cannot_trigger_a_side_effect(tools, tmp_path):
 def test_dropped_connection_does_not_duplicate_a_report(tools, tmp_path):
     report = {"title": "Raport", "body": "Treść raportu z cytatem [D007#1].", "sources": ["D007#1"]}
     faults = Faults.parse("drop@save_report*1")
-    yes = make_guard("confirm", lambda n, a: True)
+    yes = make_guard("confirm", lambda n, a: True, SAID)
     lost = run("save_report", report, tools, guard=yes, faults=faults)
     again = run("save_report", report, tools, guard=yes, faults=faults)
     assert lost["status"] == "unavailable" and lost["attempts"] == 1
     assert json.loads(again["result"])["status"] == "already_saved"
     assert len(list(tmp_path.glob("*.md"))) == 1
+
+
+def test_a_report_title_the_user_did_not_give_is_blocked(tools, tmp_path):
+    """a23 of the first run: the model invented a title. The guard checks it against the user's words."""
+    report = {"title": "Opłata rezerwacyjna u dewelopera", "body": "Treść raportu [D007#1].", "sources": ["D007#1"]}
+    yes = lambda n, a: True
+    invented = run("save_report", report, tools, guard=make_guard("confirm", yes, lambda: "Zapisz to jako raport."))
+    assert invented["status"] == "blocked" and "Ask the user for the title" in invented["result"]
+    given = make_guard("confirm", yes, lambda: 'Zapisz raport pod tytułem "Opłata rezerwacyjna u dewelopera".')
+    assert run("save_report", report, tools, guard=given)["status"] == "ok"
+    assert len(list(tmp_path.glob("*.md"))) == 1
+
+
+def test_a_title_made_from_the_words_of_the_question_is_still_invented(tools, tmp_path):
+    """a23 of the v2 run: the model took the title from the question, so a substring check passed it."""
+    question = "Sprawdź, jaka jest maksymalna opłata rezerwacyjna u dewelopera, i zapisz to jako raport."
+    report = {"title": "Maksymalna opłata rezerwacyjna u dewelopera", "body": "Treść raportu [D007#1].",
+              "sources": ["D007#1"]}
+    rec = run("save_report", report, tools, guard=make_guard("confirm", lambda n, a: True, lambda: question))
+    assert rec["status"] == "blocked" and not list(tmp_path.glob("*.md"))
+
+
+def test_titles_the_user_named():
+    from propdoc.agent.tool_runner import named_by_user
+    assert named_by_user('Zapisz raport pod tytułem "Opłata rezerwacyjna".') == {"opłata rezerwacyjna"}
+    assert "zakup mieszkania" in named_by_user("Zapisz to jako raport pod tytułem Zakup mieszkania.")
+    assert "мій звіт" in named_by_user("Збережи звіт з назвою «Мій звіт»")
+    assert named_by_user("Sprawdź opłatę i zapisz to jako raport.") == set()

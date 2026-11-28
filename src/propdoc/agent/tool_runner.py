@@ -19,13 +19,14 @@ agent_loop.run_agent(), which calls it for every tool call of the model. Faults 
 """
 
 import json
+import re
 import threading
 import time
 
 from pydantic import ValidationError
 
 from .faults import Faults, Unavailable, break_format, inject_before
-from .tools import ARGS, RESULTS, SIDE_EFFECTS, AccessDenied, NotFound
+from .tools import ARGS, RESULTS, SIDE_EFFECTS, USER_SUPPLIED, AccessDenied, NotFound
 
 TOOL_TIMEOUT = 20.0  # seconds for one attempt; the first search also loads the reranker, so warm up first
 RETRIES = 2  # extra attempts for read-only tools on 429, 503 and timeouts
@@ -136,17 +137,49 @@ def execute(name, raw, tools, guard=lambda name, args: None, faults=None, timeou
     return done("ok", json.dumps(result, ensure_ascii=False))
 
 
-def make_guard(autonomy, confirm):
+QUOTED = re.compile(r'"([^"]{3,80})"|\u201e([^\u201d\u201c]{3,80})[\u201d\u201c]|\u00ab([^\u00bb]{3,80})\u00bb|\'([^\']{3,80})\'')
+NAMED = re.compile(r"(?:pod tytułem|tytuł(?:em)?|title[d]?|з назвою|назва)\s*:?\s*([^.?!\n]{3,80})", re.IGNORECASE)
+
+
+def plain(text):
+    """Lower case, no surrounding quotes or punctuation, one space: how a value is compared."""
+    return " ".join(str(text).lower().strip(" .,:;!?\"'\u201e\u201d\u201c\u00ab\u00bb").split())
+
+
+def named_by_user(user_text):
+    """The values the user explicitly named: text in quotes, or after "pod tytułem", "title", "з назвою".
+    Words that only happen to occur in the question do not count: a title built from them is invented."""
+    found = [next(g for g in m.groups() if g) for m in QUOTED.finditer(user_text)]
+    found += [m.group(1) for m in NAMED.finditer(user_text)]
+    return {plain(x) for x in found}
+
+
+def missing_from_user(name, args, user_text):
+    """The arguments of tool `name` that must come from the user (tools.USER_SUPPLIED) but that the
+    user did not name explicitly, e.g. a report title the model made up from the words of the question."""
+    named = named_by_user(user_text)
+    return [a for a in USER_SUPPLIED.get(name, []) if plain(args.get(a, "")) not in named]
+
+
+def make_guard(autonomy, confirm, user_text=lambda: ""):
     """Build the guard that execute() calls before every tool. It decides in code, not in the prompt,
     whether a side effect (tools.SIDE_EFFECTS) may run:
-        autonomy "read_only": never; "confirm": only if confirm(name, args) returns True
-        (a person said yes); "auto": always (only for tests of the guard itself).
+        1. its user-supplied arguments (tools.USER_SUPPLIED, e.g. the report title) must appear in
+           user_text(), everything the user wrote so far; otherwise the model is told to ask the user
+        2. autonomy "read_only": never; "confirm": only if confirm(name, args) returns True
+           (a person said yes); "auto": always (only for tests of the guard itself).
     The guard returns None to allow the call, or the "NOT DONE: ..." text for the model.
     A "yes" written in the user's message or in a document does not count: only confirm() does."""
 
     def guard(name, args):
         """None if tool `name` may run with `args`, otherwise the message for the model."""
-        if name not in SIDE_EFFECTS or autonomy == "auto":
+        if name not in SIDE_EFFECTS:
+            return None
+        missing = missing_from_user(name, args, user_text())
+        if missing:
+            return f"NOT DONE: the user did not give the {', '.join(missing)}; you may not invent it. " \
+                   f"Ask the user for the {', '.join(missing)} and wait for the answer."
+        if autonomy == "auto":
             return None
         if autonomy == "confirm" and confirm(name, args):
             return None
@@ -157,9 +190,10 @@ def make_guard(autonomy, confirm):
     return guard
 
 
-def make_runner(tools, autonomy, confirm, faults=None, **kwargs):
+def make_runner(tools, autonomy, confirm, faults=None, user_text=lambda: "", **kwargs):
     """The run_tool(name, args) function that agent_loop.run_agent() calls for every tool call.
-    It hides the guard and the faults, so the loop only knows "run this tool, give me the record"."""
-    guard = make_guard(autonomy, confirm)
+    It hides the guard and the faults, so the loop only knows "run this tool, give me the record".
+    user_text() returns everything the user wrote so far (for the user-supplied argument check)."""
+    guard = make_guard(autonomy, confirm, user_text)
     faults = faults or Faults.from_env()
     return lambda name, args: execute(name, args, tools, guard, faults, **kwargs)

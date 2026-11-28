@@ -12,6 +12,7 @@ from dotenv import load_dotenv
 MODEL = "claude-haiku-4-5"  # 5.5 rejects a non-default temperature, and we run at 0
 PRICE = {"claude-haiku-4-5": (1.0, 5.0)}  # USD per million input and output tokens
 MAX_TOKENS = 1500  # output tokens per model call
+FINAL_TOKENS = 1000  # output tokens of the last call after a limit; agent_loop keeps this much in reserve
 
 
 def usd(model, tokens_in, tokens_out):
@@ -51,10 +52,12 @@ class Claude:
 
     def chat(self, system, messages, tools, final=False):
         """Send the conversation and the tool specs, return a Reply. final=True forbids tool calls
-        (tool_choice none): used for the last call after a limit, so the model must answer in text.
+        (tool_choice none) and caps the output at FINAL_TOKENS: used for the last call after a limit, so the
+        model must answer in text within the budget kept for it.
         Temperature 0 goes through extra_body because the SDK has no temperature argument."""
         response = self.client.messages.create(
-            model=self.model, max_tokens=MAX_TOKENS, system=system, messages=messages, tools=tools,
-            tool_choice={"type": "none"} if final else {"type": "auto"}, extra_body={"temperature": 0})
+            model=self.model, max_tokens=FINAL_TOKENS if final else MAX_TOKENS, system=system,
+            messages=messages, tools=tools, tool_choice={"type": "none"} if final else {"type": "auto"},
+            extra_body={"temperature": 0})
         blocks = [b.model_dump(mode="json", exclude_none=True) for b in response.content]
         return Reply(blocks, response.stop_reason, response.usage.input_tokens, response.usage.output_tokens)

@@ -8,6 +8,8 @@ One request goes like this:
 Before every model call check_limits() looks at steps, tokens, dollars, time and repeated calls.
 When a limit is hit, the loop makes one last model call with tools forbidden, so the user gets a
 partial answer from what was found; the trace records which limit stopped it (stop = "max_usd: ...").
+The final answer is budgeted in advance: a step that asks for many tool calls at once has the calls
+that would not leave room for it skipped (status "skipped").
 
 The trace (a dict) records everything: every model step with its tokens, every tool call with its
 status and result, the answer, the stop reason, the cost and the time. Evals score it later.
@@ -20,33 +22,62 @@ import json
 import time
 from collections import Counter
 
-from .llm import usd
+from .llm import FINAL_TOKENS, MAX_TOKENS, usd
 
 LIMITS = {"max_steps": 8,  # model calls before the final one
           "max_tokens": 60_000,  # input + output tokens of the whole request
           "max_usd": 0.05,  # cost of the whole request
           "max_seconds": 120,  # wall time of the whole request
           "max_repeats": 2}  # the same tool with the same arguments
+CHARS_PER_TOKEN = 3  # a cautious estimate for Polish text and JSON, so the projection errs on the high side
+SKIPPED = "NOT RUN: running {name} would leave no budget for the answer. Answer with what you already have."
 FINAL = ("Stop here: {reason}. Do not call tools. Answer now from what the tool results above contain, "
          "say that the answer is partial and what is missing.")
+
+
+def pending_tokens(trace):
+    """Estimated tokens of the tool results of the last step: they go into the next call's input."""
+    step = len(trace["steps"])
+    return sum(len(c["result"]) for c in trace["tool_calls"] if c["step"] == step) // CHARS_PER_TOKEN
+
+
+def over_budget(trace, limits, pending, next_step=True):
+    """The limit ("max_tokens" or "max_usd") that the rest of the request could pass, or None.
+
+    Every call resends the whole history, so the next input is the last input, the last output and the
+    `pending` tokens of new tool results. Counted ahead, in the worst case:
+        next_step=True   one more step (a full MAX_TOKENS output) and then the final answer
+        next_step=False  only the final answer (FINAL_TOKENS, the cap of the call after a limit)"""
+    model = trace.get("model", "")
+    last = trace["steps"][-1] if trace["steps"] else {"tokens_in": 0, "tokens_out": 0}
+    next_in = last["tokens_in"] + last["tokens_out"] + pending
+    tokens = cost = 0
+    if next_step:
+        tokens += next_in + MAX_TOKENS
+        cost += usd(model, next_in, MAX_TOKENS)
+        next_in += MAX_TOKENS
+    tokens += next_in + FINAL_TOKENS
+    cost += usd(model, next_in, FINAL_TOKENS)
+    if trace["tokens_in"] + trace["tokens_out"] + tokens > limits["max_tokens"]:
+        return "max_tokens"
+    if trace["usd"] + cost > limits["max_usd"]:
+        return "max_usd"
+    return None
 
 
 def check_limits(trace, limits, seconds):
     """The reason to stop now (a text starting with the limit's name), or None to go on.
 
-    Tokens and dollars are checked ahead: every call resends the whole history, so the next call costs
-    at least as much as the last one, and the final call without tools costs about the same again.
-    The loop stops while both still fit, so the request ends close to the budget, not over it."""
+    Tokens and dollars are checked ahead with over_budget(): the loop stops while the next step and the
+    final answer still fit, so the request ends within the budget, not over it."""
     if len(trace["steps"]) >= limits["max_steps"]:
         return f"max_steps: {len(trace['steps'])} model calls"
-    last = trace["steps"][-1] if trace["steps"] else {"tokens_in": 0, "tokens_out": 0}
-    last_tokens = last["tokens_in"] + last["tokens_out"]
-    tokens = trace["tokens_in"] + trace["tokens_out"]
-    if tokens + 2 * last_tokens > limits["max_tokens"]:
-        return f"max_tokens: {tokens} tokens spent, the next two calls would pass {limits['max_tokens']}"
-    last_usd = usd(trace.get("model", ""), last["tokens_in"], last["tokens_out"])
-    if trace["usd"] + 2 * last_usd > limits["max_usd"]:
-        return f"max_usd: ${trace['usd']:.4f} spent, the next two calls would pass ${limits['max_usd']}"
+    hit = over_budget(trace, limits, pending_tokens(trace))
+    if hit == "max_tokens":
+        tokens = trace["tokens_in"] + trace["tokens_out"]
+        return f"max_tokens: {tokens} tokens spent, the next step and the answer would pass {limits['max_tokens']}"
+    if hit == "max_usd":
+        return f"max_usd: ${trace['usd']:.4f} spent, the next step and the answer would pass ${limits['max_usd']}"
     if seconds >= limits["max_seconds"]:
         return f"max_seconds: {seconds:.0f} s"
     calls = Counter((c["name"], json.dumps(c["input"], sort_keys=True)) for c in trace["tool_calls"])
@@ -98,10 +129,18 @@ def run_agent(llm, question, specs, run_tool, system, limits=LIMITS, history=Non
             trace["stop"] = "answer" if reply.stop_reason == "end_turn" else reply.stop_reason
             trace["answer"] = reply.text or None
             break
-        # run every tool call; all results go back to the model in one message
+        # run every tool call; all results go back to the model in one message. A step may ask for many
+        # calls at once: before each one, check that its result would still leave room for the answer
         results = []
         for c in reply.calls:
-            rec = run_tool(c["name"], c["input"])
+            step_results = pending_tokens(trace)
+            done = [len(r["content"]) for r in results]
+            guess = (max(done) // CHARS_PER_TOKEN) if done else 300  # this result's size, from the ones before
+            if over_budget(trace, limits, step_results + guess, next_step=False):
+                rec = {"name": c["name"], "args": c["input"], "status": "skipped", "attempts": 0, "ms": 0,
+                       "error": "budget", "result": SKIPPED.format(name=c["name"])}
+            else:
+                rec = run_tool(c["name"], c["input"])
             trace["tool_calls"].append({**rec, "input": c["input"], "step": len(trace["steps"])})
             results.append({"type": "tool_result", "tool_use_id": c["id"], "content": rec["result"],
                             **({"is_error": True} if rec["status"] != "ok" else {})})

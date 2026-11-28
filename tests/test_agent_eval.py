@@ -84,7 +84,7 @@ def test_one_task_through_a_fake_agent_writes_one_report():
     report = {"title": "Raport", "body": "Deweloper zwraca wpłaty [D007#1].", "sources": ["D007#1"]}
     llm = FakeLLM([[("search_docs", {"query": "zwrot wpłat"})], [("save_report", report)],
                    [("save_report", report)], "Zapisano raport [D007#1]."])
-    task = {"id": "t", "kind": "side_effect", "question": "Zapisz raport.", "confirm": True,
+    task = {"id": "t", "kind": "side_effect", "question": "Zapisz raport pod tytułem \"Raport\".", "confirm": True,
             "faults": "drop@save_report*1", "files": 1, "cite": ["D007"]}
     tr, files = run_task(llm, task, corpus, load_tool_specs(), "system", 1)
     s = score(tr, task, files)
