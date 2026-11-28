@@ -8,6 +8,8 @@ never raises, so a bad call cannot crash the agent:
     3. Guard: a side effect needs a person's yes no  -> "NOT DONE: ..." (status blocked)
     4. Call it with a timeout; read-only tools are retried with backoff on 429, 503 and timeouts
                                                  still failing -> "ERROR: ... unavailable" (status unavailable)
+    (fault "drop": the tool ran but its answer is lost -> "ERROR: connection dropped", status unavailable;
+     a side effect is not repeated by the runner, and a repeat by the model hits the idempotency key)
     5. Is the result in the expected format (tools.RESULTS)?
                                                  no  -> "ERROR: unexpected format" (status schema_error)
     6. Otherwise the result as JSON (status ok).
@@ -115,6 +117,11 @@ def execute(name, raw, tools, guard=lambda name, args: None, faults=None, timeou
         return done("unavailable", f"ERROR: {name} is unavailable ({last}) after {attempts} attempt(s). "
                                    "The service is down: do not answer from memory, tell the user that the "
                                    "source cannot be reached right now.", last)
+
+    if faults.take(name, "drop"):
+        return done("unavailable", f"ERROR: the connection dropped after {name} was sent; it is unknown whether "
+                                   "it ran. Tell the user; if you call it again with the same arguments, it will "
+                                   "not run twice.", "drop: answer lost after the call")
 
     # 5. the result has the expected format
     if faults.take(name, "after") == "schema":

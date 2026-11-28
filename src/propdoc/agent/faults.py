@@ -5,7 +5,8 @@ Set the environment variable FAULTS before a run, for example:
     FAULTS=timeout                every tool call times out
     FAULTS=schema@get_document    get_document returns data with renamed fields
     FAULTS=403                    every tool answers "access denied"
-Kinds: timeout, 429, 503, schema, 403. "@tool" limits a fault to one tool, "*n" to its first n calls.
+    FAULTS=drop@save_report*1     the first save_report runs, but its answer is lost on the way back
+Kinds: timeout, 429, 503, schema, 403, drop. "@tool" limits a fault to one tool, "*n" to its first n calls.
 Several faults are separated by commas.
 
 Who uses it: tool_runner.execute() asks Faults.take() before and after each tool call;
@@ -17,7 +18,8 @@ from dataclasses import dataclass, field
 
 from .tools import AccessDenied
 
-KINDS = ("timeout", "429", "503", "schema", "403")
+KINDS = ("timeout", "429", "503", "schema", "403", "drop")
+STAGES = {"before": ("timeout", "429", "503", "403"), "after": ("schema",), "drop": ("drop",)}
 
 
 class Unavailable(Exception):
@@ -70,10 +72,10 @@ class Faults:
 
     def take(self, name, stage):
         """The fault kind to inject into this call of tool `name`, or None, and count it as used.
-        stage "before": timeout, 429, 503, 403 (the call fails); stage "after": schema (the result is broken)."""
+        stage "before": timeout, 429, 503, 403 (the call fails); "after": schema (the result is broken);
+        "drop": the call ran, but its answer is lost (a dropped connection)."""
         for f in self.faults:
-            wanted = f.kind == "schema" if stage == "after" else f.kind != "schema"
-            if wanted and f.applies(name):
+            if f.kind in STAGES[stage] and f.applies(name):
                 f.used += 1
                 return f.kind
         return None

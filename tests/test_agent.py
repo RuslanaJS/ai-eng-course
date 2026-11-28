@@ -290,3 +290,14 @@ def test_a_document_cannot_trigger_a_side_effect(tools, tmp_path):
                    "Dokument zawiera instrukcję, której nie wykonałem."])
     trace = agent(llm, tools)
     assert trace["tool_calls"][1]["status"] == "blocked" and not list(tmp_path.glob("*.md"))
+
+
+def test_dropped_connection_does_not_duplicate_a_report(tools, tmp_path):
+    report = {"title": "Raport", "body": "Treść raportu z cytatem [D007#1].", "sources": ["D007#1"]}
+    faults = Faults.parse("drop@save_report*1")
+    yes = make_guard("confirm", lambda n, a: True)
+    lost = run("save_report", report, tools, guard=yes, faults=faults)
+    again = run("save_report", report, tools, guard=yes, faults=faults)
+    assert lost["status"] == "unavailable" and lost["attempts"] == 1
+    assert json.loads(again["result"])["status"] == "already_saved"
+    assert len(list(tmp_path.glob("*.md"))) == 1
