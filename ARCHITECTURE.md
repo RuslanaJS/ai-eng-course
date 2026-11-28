@@ -7,7 +7,7 @@ and each homework reuses the previous one:
 |---|---|---|---|
 | HW1 | extract one apartment record from a dirty text | `src/propdoc/extraction/` | `make run-hw1` |
 | HW2 | a corpus of laws and reports, search, cited answers, evals | `ingest/`, `retrieval/`, `answering/`, `evaluation/` | `make run`, `make ask` |
-| HW3 | an agent that decides when to search, with tools, limits and a guard; its search runs on an MCP server | `agent/`, `mcp_server/` (memory: next step) | `make ask-agent`, `make mcp` |
+| HW3 | an agent that decides when to search, with tools, limits and a guard; its search runs on an MCP server; memory and feedback | `agent/`, `mcp_server/` | `make ask-agent`, `make chat`, `make mcp` |
 
 Everything is one Python package, `src/propdoc/`. A command such as `make ask` runs
 `uv run python -m propdoc.answering.ask "..."`, which starts the `main()` function at the bottom of
@@ -131,6 +131,23 @@ sequenceDiagram
 Faults are switched on with the `FAULTS` environment variable (see `agent/faults.py`), so each row
 can be tested on purpose.
 
+### A conversation with memory (`make chat`)
+
+```mermaid
+flowchart LR
+    U["you: question,<br/>/up /down /new /forget"] --> CH["chat.py"]
+    CH --> SES["session.py<br/>memory in the system prompt,<br/>history within 3000 tokens"]
+    SES --> MEM[("memory.py: SQLite<br/>facts, feedback rules, sessions")]
+    SES -->|"each question"| LOOP3["agent_loop.run_agent()<br/>+ critic of citations"]
+    LOOP3 -->|"remember tool"| MEM
+    CH -->|"/down comment"| MEM
+    CH -->|"/down comment"| CAND[(evals/feedback_candidates.jsonl)]
+```
+
+`session.py` builds each question's system prompt from the memory of this user (marked as data, not
+instructions) and sends the newest question/answer pairs that fit the budget; `memory.py` is the only
+place that writes the SQLite file. `/new` writes one line about the session and starts an empty history.
+
 ### Agent evals
 
 ```mermaid
@@ -228,6 +245,9 @@ flowchart LR
 | `tool_runner.py` | one tool call: validation, guard, timeout, retries, result check | `agent_loop.py` through `run_tool` |
 | `faults.py` | the `FAULTS` variable: make tools fail on purpose | `tool_runner.py` |
 | `tools.py` | the four tools and their argument and result shapes | `tool_runner.py`, `mcp_server/server.py` |
+| `session.py` | one user's conversation: memory in the system prompt, history budget, feedback, session lines | `chat.py`, `evaluation/agent_eval.py` |
+| `memory.py` | long-term memory in SQLite: facts with expiry, feedback rules, past sessions | `session.py`, `tools.make_tools()` (remember) |
+| `chat.py` | the conversation in the terminal with /new /up /down /memory /forget | `make chat` |
 | `mcp_client.py` | the MCP client: starts the server, its tool specs, calls over stdio | `cli.py`, `evaluation/agent_eval.py` |
 | **mcp_server/** (HW3) | | |
 | `server.py` | MCP server: `search_docs`, `get_document`, `propdoc://documents`; validation, groups, 403 | `make mcp`, started by `mcp_client.py` |

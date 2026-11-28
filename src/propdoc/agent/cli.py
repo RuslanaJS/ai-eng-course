@@ -20,6 +20,7 @@ How the agent files fit together:
     faults.py       FAULTS: make tools fail on purpose
     tools.py        the four tools and their data shapes
     mcp_client.py   the connection to the MCP server that serves search_docs and get_document
+    chat.py         a conversation with memory (make chat); session.py and memory.py keep it
 """
 
 import argparse
