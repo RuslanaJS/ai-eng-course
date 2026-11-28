@@ -1,9 +1,9 @@
 {
  "pipeline_version": "ingest-v2",
- "dataset_version": "c20de4b495ca7617",
- "as_of": "2026-11-08",
- "chunks": 4204,
- "committed": 522,
+ "dataset_version": "b39c8f535e245660",
+ "as_of": "2026-11-28",
+ "chunks": 4210,
+ "committed": 528,
  "local_only": 3682,
  "texts_shared_between_documents": 198,
  "near_duplicates": [
@@ -69,7 +69,7 @@
   {
    "id": "D004",
    "title": "Act of 17 July 2026 amending the act on acquiring real estate by foreigners and the Notary Act (Dz.U. 2026 poz. 1099)",
-   "status": "upcoming",
+   "status": "current",
    "blocks": 5,
    "chunks": 8,
    "tokens": 1948,
@@ -323,6 +323,34 @@
     "table": 5
    },
    "commit_text": "pending"
+  },
+  {
+   "id": "D032",
+   "title": "How to check a developer before buying a flat",
+   "status": "current",
+   "blocks": 4,
+   "chunks": 3,
+   "tokens": 595,
+   "duplicates_dropped": 0,
+   "pii_masked": 1,
+   "kinds": {
+    "paragraph": 3
+   },
+   "commit_text": "yes"
+  },
+  {
+   "id": "D033",
+   "title": "Buyer's guide to buying a flat from a developer, 2023 edition",
+   "status": "current",
+   "blocks": 3,
+   "chunks": 3,
+   "tokens": 306,
+   "duplicates_dropped": 0,
+   "pii_masked": 0,
+   "kinds": {
+    "paragraph": 3
+   },
+   "commit_text": "yes"
   }
  ]
 }

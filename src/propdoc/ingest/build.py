@@ -26,16 +26,24 @@ from .dedup import (
     text_hash,
 )
 from .fetch import MANIFEST, RAW_DIR, ROOT, read_manifest
-from .loaders import load_law_html, load_law_pdf, load_report_pdf
+from .loaders import load_law_html, load_law_pdf, load_markdown, load_report_pdf
 from .model import Chunk, approx_tokens
 
 PROCESSED = ROOT / "data" / "processed"
+SYNTHETIC = ROOT / "data" / "synthetic"  # documents written for the tests, committed with the code
 PIPELINE_VERSION = "ingest-v2"
 NEAR_DUP_JACCARD = 0.8
 
 
+def source_path(row, raw_dir):
+    """Where the file of a manifest row is: data/synthetic/ for written Markdown, the raw folder otherwise."""
+    return (SYNTHETIC if row["format"] == "md" else raw_dir) / row["file"]
+
+
 def load_document(row, raw_dir):
-    path = raw_dir / row["file"]
+    path = source_path(row, raw_dir)
+    if row["format"] == "md":
+        return load_markdown(path, row["id"])
     if row["doc_type"] == "law" and row["format"] == "html":
         return load_law_html(path, row["id"])
     if row["doc_type"] == "law" and row["format"] == "pdf":
@@ -115,7 +123,7 @@ def main(argv=None, manifest=MANIFEST, raw_dir=RAW_DIR, out_dir=PROCESSED):
     for row in rows:
         if (args.ids and row["id"] not in args.ids) or not row["file"]:
             continue
-        if not (raw_dir / row["file"]).is_file():
+        if not source_path(row, raw_dir).is_file():
             continue
         try:
             document = load_document(row, raw_dir)

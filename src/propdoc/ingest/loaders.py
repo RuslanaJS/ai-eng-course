@@ -92,6 +92,30 @@ def load_law_html(path, doc_id):
     return Document(doc_id, title, blocks)
 
 
+def load_markdown(path, doc_id):
+    """A document written in Markdown (data/synthetic/): "# " is the title, "## " starts a section,
+    every paragraph under it is one block."""
+    title, section, blocks, para = doc_id, "", [], []
+
+    def flush():
+        if para:
+            blocks.append(Block(normalize(" ".join(para)), section, section, None, "paragraph"))
+            para.clear()
+
+    for line in Path(path).read_text(encoding="utf-8").splitlines():
+        if line.startswith("# "):
+            title = normalize(line[2:])
+        elif line.startswith("## "):
+            flush()
+            section = normalize(line[3:])
+        elif line.strip():
+            para.append(line.strip())
+        else:
+            flush()
+    flush()
+    return Document(doc_id, title, blocks)
+
+
 # --- PDF ---
 
 

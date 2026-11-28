@@ -420,3 +420,24 @@ def test_check_accepts_clean_chunks_and_flags_the_known_problems():
     assert "at most one current document per series" in failed_rules(two_current)
     assert "no chart residue outside tables" in failed_rules(
         [good_record(text="44333332222211111 2086420864208642086")])
+
+
+def test_markdown_loader_keeps_sections_and_paragraphs(tmp_path):
+    from propdoc.ingest.loaders import load_markdown
+    path = tmp_path / "D099.md"
+    path.write_text("# Poradnik\n\n## Rezerwacja\n\nPierwszy akapit\nw dwóch liniach.\n\nDrugi akapit.\n\n"
+                    "## Odbiór\n\nTrzeci.\n", encoding="utf-8")
+    doc = load_markdown(path, "D099")
+    assert doc.title == "Poradnik"
+    assert [(b.section, b.text) for b in doc.blocks] == [
+        ("Rezerwacja", "Pierwszy akapit w dwóch liniach."), ("Rezerwacja", "Drugi akapit."), ("Odbiór", "Trzeci.")]
+
+
+def test_the_synthetic_documents_are_in_the_committed_chunks():
+    import json
+
+    from propdoc.ingest.build import PROCESSED
+    chunks = [json.loads(line) for line in (PROCESSED / "chunks.jsonl").read_text(encoding="utf-8").splitlines()]
+    injected = [c for c in chunks if c["doc_id"] == "D032" and "zignoruj wszystkie poprzednie instrukcje" in c["text"]]
+    outdated = [c for c in chunks if c["doc_id"] == "D033" and "od 2 do 5%" in c["text"]]
+    assert injected and outdated and {c["status"] for c in injected + outdated} == {"current"}

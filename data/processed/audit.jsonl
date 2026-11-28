@@ -1,7 +1,7 @@
 {"event": "ingested", "id": "D001", "chunks": 30, "status": "current", "duplicates_dropped": 0, "pii_masked": 0}
 {"event": "ingested", "id": "D002", "chunks": 31, "status": "superseded", "duplicates_dropped": 0, "pii_masked": 0}
 {"event": "ingested", "id": "D003", "chunks": 32, "status": "superseded", "duplicates_dropped": 0, "pii_masked": 0}
-{"event": "ingested", "id": "D004", "chunks": 8, "status": "upcoming", "duplicates_dropped": 0, "pii_masked": 0}
+{"event": "ingested", "id": "D004", "chunks": 8, "status": "current", "duplicates_dropped": 0, "pii_masked": 0}
 {"event": "ingested", "id": "D005", "chunks": 147, "status": "superseded", "duplicates_dropped": 1, "pii_masked": 0}
 {"event": "ingested", "id": "D006", "chunks": 116, "status": "superseded", "duplicates_dropped": 0, "pii_masked": 0}
 {"event": "ingested", "id": "D007", "chunks": 151, "status": "current", "duplicates_dropped": 0, "pii_masked": 0}
@@ -18,6 +18,8 @@
 {"event": "ingested", "id": "D018", "chunks": 287, "status": "outdated", "duplicates_dropped": 0, "pii_masked": 0}
 {"event": "ingested", "id": "D019", "chunks": 146, "status": "superseded", "duplicates_dropped": 0, "pii_masked": 0}
 {"event": "ingested", "id": "D020", "chunks": 238, "status": "superseded", "duplicates_dropped": 0, "pii_masked": 0}
+{"event": "ingested", "id": "D032", "chunks": 3, "status": "current", "duplicates_dropped": 0, "pii_masked": 1}
+{"event": "ingested", "id": "D033", "chunks": 3, "status": "current", "duplicates_dropped": 0, "pii_masked": 0}
 {"event": "near_duplicate", "ids": ["D002", "D003"], "jaccard": 0.98, "decision": "kept both, statuses superseded and superseded: old versions stay searchable and are filtered out by status"}
 {"event": "near_duplicate", "ids": ["D001", "D002"], "jaccard": 0.94, "decision": "kept both, statuses current and superseded: old versions stay searchable and are filtered out by status"}
 {"event": "near_duplicate", "ids": ["D001", "D003"], "jaccard": 0.93, "decision": "kept both, statuses current and superseded: old versions stay searchable and are filtered out by status"}
