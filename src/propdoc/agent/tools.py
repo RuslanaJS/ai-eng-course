@@ -63,7 +63,7 @@ class SearchArgs(Args):
     query: str = Field(min_length=2, max_length=300)
     k: int = Field(default=4, ge=1, le=8)
     include_superseded: bool = False
-    doc_type: Literal["law", "report"] | None = None
+    doc_type: Literal["law", "report", "guide"] | None = None
 
 
 class DocArgs(Args):
@@ -108,6 +108,7 @@ class Hit(BaseModel):
     ref: str
     doc_id: str
     title: str
+    doc_type: str
     version: str
     status: str
     effective: str
@@ -175,7 +176,7 @@ def hit(chunk):
     page = f"p. {chunk['page_start']}" if chunk.get("page_start") else ""
     where = " | ".join(x for x in (chunk["section"], chunk["label"], page) if x)
     return {"ref": chunk["chunk_id"], "doc_id": chunk["doc_id"], "title": chunk["title"],
-            "version": chunk["version"], "status": chunk["status"], "effective": chunk["effective"] or "",
+            "doc_type": chunk.get("doc_type", ""), "version": chunk["version"], "status": chunk["status"], "effective": chunk["effective"] or "",
             "where": where, "text": chunk["text"][:TEXT_CHARS]}
 
 

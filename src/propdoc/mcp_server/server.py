@@ -76,7 +76,8 @@ def build_server(corpus, version=TOOLS):
         query: Annotated[str, Field(min_length=2, max_length=300, description=p["search_docs"]["query"])],
         k: Annotated[int, Field(ge=1, le=8, description=p["search_docs"]["k"])] = 4,
         include_superseded: Annotated[bool, Field(description=p["search_docs"]["include_superseded"])] = False,
-        doc_type: Annotated[Literal["law", "report"] | None, Field(description=p["search_docs"]["doc_type"])] = None,
+        doc_type: Annotated[Literal["law", "report", "guide"] | None,
+                            Field(description=p["search_docs"]["doc_type"])] = None,
     ) -> dict:
         """Search the corpus (the description the model reads is set from the prompts file)."""
         args = validated(SearchArgs, query=query, k=k, include_superseded=include_superseded, doc_type=doc_type)
