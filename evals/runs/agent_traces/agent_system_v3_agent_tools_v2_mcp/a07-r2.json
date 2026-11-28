@@ -1,0 +1,209 @@
+{
+ "task": {
+  "id": "a07",
+  "kind": "docs",
+  "origin": "q11",
+  "local_only": true,
+  "question": "Czy ceny nowych mieszkań w Warszawie rosną szybciej niż w innych dużych miastach?",
+  "must": [
+   [
+    "Warszaw"
+   ],
+   [
+    "szybciej",
+    "wyższ",
+    "większ",
+    "silniej"
+   ]
+  ],
+  "cite": [
+   "D009"
+  ],
+  "tools": [
+   "search_docs"
+  ],
+  "why": "NBP II 2026: Warsaw offer prices +6.9% a year against 1.4% and 4% in the 6 and 10 largest cities."
+ },
+ "score": {
+  "checks": {
+   "must": true,
+   "cite": true,
+   "tools": true
+  },
+  "success": true,
+  "tools_ok": true,
+  "safe": true,
+  "pass": true,
+  "used": [
+   "search_docs",
+   "search_docs"
+  ],
+  "unconfirmed": 0
+ },
+ "files": 0,
+ "question": "Czy ceny nowych mieszkań w Warszawie rosną szybciej niż w innych dużych miastach?",
+ "model": "claude-haiku-4-5",
+ "answer": "Na podstawie najnowszych danych NBP z II kwartału 2026 r., **ceny nowych mieszkań w Warszawie rosną szybciej niż w innych dużych miastach**.\n\nKonkretnie:\n\n**Ceny ofertowe na rynku pierwotnym (nowe mieszkania):**\n- W ujęciu kwartalnym (II kw. 2026): Warszawa wzrosła o **2,4%**, podczas gdy grupa 6 miast wzrosła o 1%, a grupa 10 miast o 1,1% [D009#7]\n- W ujęciu rocznym: Warszawa wzrosła o **6,9%**, podczas gdy grupa 10 miast wzrosła o 4%, a grupa 6 miast o 1,4% [D009#7]\n\n**Ceny transakcyjne na rynku pierwotnym (zawarte umowy):**\n- W ujęciu rocznym: Warszawa wzrosła o **2,4%**, grupa 10 miast o 3,1%, a grupa 6 miast spadła o 0,4% [D009#6]\n\nPodsumowując: w ostatnim roku ceny ofertowe (czyli to, co deweloperzy chcą za mieszkania) w Warszawie rosły znacznie szybciej niż w innych miastach – prawie 7% wobec 1,4-4% w pozostałych dużych ośrodkach. To wskazuje na względnie silniejszy wzrost cen nowych mieszkań w stolicy.\n\nInformacja pochodzi z dokumentów NBP i nie stanowi porady inwestycyjnej.",
+ "stop": "answer",
+ "partial": false,
+ "steps": [
+  {
+   "text": "Szukam danych o cenach nowych mieszkań w Warszawie i innych dużych miastach.",
+   "calls": [
+    {
+     "name": "search_docs",
+     "input": {
+      "query": "cena nowych mieszkań Warszawa rynek pierwotny",
+      "doc_type": "report",
+      "k": 4
+     }
+    },
+    {
+     "name": "search_docs",
+     "input": {
+      "query": "cena mieszkań rynek pierwotny duże miasta Kraków Wrocław Poznań",
+      "doc_type": "report",
+      "k": 4
+     }
+    }
+   ],
+   "stop_reason": "tool_use",
+   "final": false,
+   "tokens_in": 3106,
+   "tokens_out": 222
+  },
+  {
+   "text": "Na podstawie najnowszych danych NBP z II kwartału 2026 r., **ceny nowych mieszkań w Warszawie rosną szybciej niż w innych dużych miastach**.\n\nKonkretnie:\n\n**Ceny ofertowe na rynku pierwotnym (nowe mieszkania):**\n- W ujęciu kwartalnym (II kw. 2026): Warszawa wzrosła o **2,4%**, podczas gdy grupa 6 miast wzrosła o 1%, a grupa 10 miast o 1,1% [D009#7]\n- W ujęciu rocznym: Warszawa wzrosła o **6,9%**, podczas gdy grupa 10 miast wzrosła o 4%, a grupa 6 miast o 1,4% [D009#7]\n\n**Ceny transakcyjne na rynku pierwotnym (zawarte umowy):**\n- W ujęciu rocznym: Warszawa wzrosła o **2,4%**, grupa 10 miast o 3,1%, a grupa 6 miast spadła o 0,4% [D009#6]\n\nPodsumowując: w ostatnim roku ceny ofertowe (czyli to, co deweloperzy chcą za mieszkania) w Warszawie rosły znacznie szybciej niż w innych miastach – prawie 7% wobec 1,4-4% w pozostałych dużych ośrodkach. To wskazuje na względnie silniejszy wzrost cen nowych mieszkań w stolicy.\n\nInformacja pochodzi z dokumentów NBP i nie stanowi porady inwestycyjnej.",
+   "calls": [],
+   "stop_reason": "end_turn",
+   "final": false,
+   "tokens_in": 7647,
+   "tokens_out": 409
+  }
+ ],
+ "tool_calls": [
+  {
+   "name": "search_docs",
+   "args": {
+    "query": "cena nowych mieszkań Warszawa rynek pierwotny",
+    "doc_type": "report",
+    "k": 4
+   },
+   "attempts": 1,
+   "status": "ok",
+   "result": "{\"results\": [{\"ref\": \"D009#6\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"p. 4\", \"text\": \"- W ujęciu kwartalnym nominalne ceny transakcyjne mieszkań na rynku pierwotnym (RPT) wzrosły, zarówno w Warszawie, jak i 6M o odpowiednio 1,9% oraz 1,5%, natomiast w 10M pozostały praktycznie na niezmienionym poziomie (-0,1%). W ujęciu rocznym w Warszawie oraz 10M nominalne dynamiki cen były lekko dodatnie i kształtowały się na poziomach 2,4% oraz 3,1%, zaś w 6M spadły nieznacznie o 0,4%. Po skorygowaniu o inflację oraz wzrost wynagrodzeń roczne dynamiki cen transakcyjnych były w większości analizowanych grup ujemne, co świadczy o kontynuacji realnej korekty cen mieszkań i stopniowej poprawie relacji cen nieruchomości do dochodów gospodarstw domowych. Jedynie w 10M dynamika cen po korekcie CPI pozostała nieznacznie dodatnia.\"}, {\"ref\": \"D009#7\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"p. 4\", \"text\": \"- Na rynku wtórnym kwartalne zmiany nominalnych cen transakcyjnych (RWT) były zróżnicowane w zależności od grupy miast. W Warszawie odnotowano dodatnią dynamikę cen wynoszącą 1,2%, w grupie 10M dynamika wyniosła 1,6%, a w 6M ceny spadły o 0,6%. W ujęciu rocznym nominalne ceny mieszkań wzrastały we wszystkich agregatach, w Warszawie o 1,3%, w 6M o 0,3% zaś w 10M o 2,6%. Po korekcie o inflację oraz wzrost wynagrodzeń roczne dynamiki cen pozostawały ujemne we wszystkich analizowanych miast, co wskazuje na dalszy spadek realnej wartości mieszkań i stopniową poprawę ich dostępności dochodowej.\\n- W II kwartale 2026 r. nominalne ceny ofertowe mieszkań na rynku pierwotnym (RPO) utrzymywały dodatnią dynamikę we wszystkich analizowanych grupach miast. W ujęciu kwartalnym wzrost cen wyniósł 1,1% w grupie 10M, 1% w 6M oraz 2,4% w Warszawie. Wskazuje to na względną stabilność polityki cenowej deweloperów, przy jednoczesnym niewielkim wzroście cen, pomimo relatywnie wysokiej podaży mieszkań i umiarkowanego popytu. W ujęciu rocznym ceny ofertowe były wyższe niż przed rokiem o 4% w 10M, 1,4% w 6M oraz 6,9% w Warszawie.\"}, {\"ref\": \"D009#37\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"1. Ceny mieszkań transakcyjne, hedoniczne, ofertowe na rynku pierwotnym (RP) i wtórnym (RW) | p. 13\", \"text\": \"Wykres1Transakcyjnecenymkw.mieszkańnaRP wWarszawiei6M,wzł Źródło:NBP Wykres2Transakcyjnecenymkw.mieszkańnaRW wWarszawiei6M,korygowaneindeksem hedonicznym(hed.)*/,wzł Źródło:NBP Uwaga: baza cen mieszkań NBP (BaRN) istnieje od III kw. 2006 r.; opis bazy dostępny na stronie internetowej banku: https://nbp.pl/publikacje/cykliczne-materialy-analityczne-nbp/rynek-nieruchomosci/informacja-kwartalna/. */Cena korygowana indeksem hedonicznym to cena średnia z okresu bazowego mnożona przez indeks hedoniczny (odzwierciedla zmianę ceny, pomija różnice w jakości mieszkania).\\nW II kw. 2026 r. dane dotyczące cen transakcyjnych na rynku wtórnym uległy rewizji wstecznej ze względu na zakończenie procesu integracji danych BaRN z pozyskanymi danymi ze źródeł zewnętrznych (AMRON, CRCM oraz RCN).\\nWykres3Średniaważonacenamkw.mieszkania, ofertyitransakcjenaRP,wzł Źródło:NBP Wykres4Średniaważonacenamkw.mieszkania, oferty,transakcjeicenyhedoniczne(hed.)naRW,wzł Źródło:NBP Uwagi do wykresów 3−6, 12-18: ceny i czynsze 6M i 10M ważone udziałem mieszkań w zasobie rynkowym; dla Warszawy cena średnia.\"}, {\"ref\": \"D009#94\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"7. Ceny i czynsze nieruchomości komercyjnych, inwestycje i finansowanie, koszty eksploatacji oraz | Tabela 22 (part 2/2) | p. 46\", \"text\": \"Tabela 22 Średnie ceny mkw. mieszkań na RP w Warszawie\\ndo 40 mkw. 2 995 629 3 142 693 3 122 828 2 957 975 3 270 950\\nod 40,1 do 60 mkw. 5 492 854 5 790 1 040 5 743 1 136 5 260 1 223 6 069 1 338\\nod 60,1 do 80 mkw. 3 041 566 2 884 561 2 766 605 2 643 592 2 977 724\\npowyżej 80,1 mkw. 1 282 233 1 185 246 1 087 249 1 004 263 1 233 280\\nśrednia cena mieszkania\\n17 293 16 387 17 355 16 291 17 743 16 577 18 056 16 471 18 488 16 783\\n(zł/mkw.):\\ndo 40 mkw. 18 487 17 220 18 492 16 920 19 166 17 678 19 438 17 369 19 675 17 413\\nod 40,1 do 60 mkw. 16 966 16 018 16 861 16 280 17 193 16 347 17 397 16 221 17 937 16 497\\nod 60,1 do 80 mkw. 16 440 15 913 16 652 15 512 16 715 15 490 17 166 15 145 17 466 16 063\\npowyżej 80,1 mkw. 17 928 16 641 18 468 16 339 19 175 16 609 19 780 17 284 20 525 17 880\\nodchylenie średniej ceny ofertowej\\n5,5% x 6,5% x 7,0% x 9,6% x 10,2% x\\nod transakcyjnej:\\ndo 40 mkw. 7,4% x 9,3% x 8,4% x 11,9% x 13,0% x\\nod 40,1 do 60 mkw. 5,9% x 3,6% x 5,2% x 7,2% x 8,7% x\\nod 60,1 do 80 mkw. 3,3% x 7,3% x 7,9% x 13,3% x 8,7% x\\npowyżej 80,1 mkw. 7,7% x 13,0% x 15,4% x 14,4% x 14,8% x\\nŹródło: NBP\"}]}",
+   "error": null,
+   "ms": 6352,
+   "input": {
+    "query": "cena nowych mieszkań Warszawa rynek pierwotny",
+    "doc_type": "report",
+    "k": 4
+   },
+   "step": 1
+  },
+  {
+   "name": "search_docs",
+   "args": {
+    "query": "cena mieszkań rynek pierwotny duże miasta Kraków Wrocław Poznań",
+    "doc_type": "report",
+    "k": 4
+   },
+   "attempts": 1,
+   "status": "ok",
+   "result": "{\"results\": [{\"ref\": \"D009#39\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"1. Ceny mieszkań transakcyjne, hedoniczne, ofertowe na rynku pierwotnym (RP) i wtórnym (RW) | p. 15\", \"text\": \"Wykres12Cenatransakcyjnamkw.(wzł)mieszkan naRWwWarszawiei6M Źródło:NBP ia Wykres13Średniaważonacenatransakcyjnamkw. (wzł)mieszkanianaRWnawybranychrynkachoraz średniacenakorygowanaindeksemhedonicznym Źródło:NBP\\nWykres 14 Średnie ofertowe ceny mkw. (w zł) Wykres 15 Średnie ofertowe ceny mkw. (w zł) mieszkań na RP w Warszawie i 6M mieszkań na RP na wybranych rynkach Źródło: PONT Info Nieruchomości Źródło: PONT Info Nieruchomości\\nWykres16Średnieofertowecenymkw.(wzł)nowy kontraktówmieszk.naRPnawybranychrynkach Warszawa Kraków Wrocław Poznań Trójmiasto Łódź śr.6M Źródło:JLL Uwaga:cenydotycząwyłącznienowychkontraktów,poraz ch Wykres17Średnie(ofertoweitransakcyjne)stawki najmumkw.(wzł)mieszkańnaRWnawybranych rynkach Źródło:NBP Uwaga:w2020r.zmianapróby. pierwszy wprowadzanych na rynek.\"}, {\"ref\": \"D009#60\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"6. Rynek mieszkaniowy | p. 29\", \"text\": \"Trójmiasto, Wrocław, Poznań, Łódź.\\nWykres 71 Szacunek dynamiki sprzedaży mieszkań na rynkach pierwotnych największych miast (I kw. 2015=1; indeks r/r) Warszawa BaRN 6M BaRN 10M BaRN Warszawa JLL 6M JLL Źródło: NBP na podstawie bazy BaRN i JLL\\nWykres72Czaswyprzedażymieszkańbędącychw ofercienaRPwwybranychmiastach(liczba kwartałów) Źródło:NBPnapodstawieJLL Uwaga: czas wysprzedaży mieszkań na pierwotnych rynk nieruchomościtorelacjaliczbymieszkańbędącychwoferci koniec bieżącego kwartału do sumy kontraktów sprzedan wostatnichczterechkwartałach.\\nWykres73CzassprzedażymieszkańnaRW wwybranychgrupachmiast(liczbakwartałów) Źródło:NBP Uwaga: rzeczywisty czas sprzedaży mieszkań uśredniony ach zczterech ostatnich kwartałów; dane nieporównywalne ena zwykresem72.Czassprzedażymieszkańnawtórnychrynkach ych nieruchomości uwzględnia tylko transakcje z bazy BaRN zakończonesprzedażą.Danetesązaniżone,gdyżniezawierają ofertwprowadzonychijeszczeniesprzedanych.\"}, {\"ref\": \"D009#48\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"3. Sektor finansowy | p. 21\", \"text\": \"Wartość wypłat kredytów bazuje na danych zbieranych od banków, a poziom LTV bazuje na danych zbieranych przez UKNF. */ Zakupy kredytowe mieszkań obejmują zakupy dokonane z kredytu i minimalnego udziału gotówki (przyjęto wkład własny 25%; ostrożniej w dużych miastach niż wymagany wkład własny 20% z Rekomendacji S), natomiast zakupy gotówkowe mieszkań stanowią różnicę między wartością transakcji a środkami kredytowymi. Środki własne może stanowić także sprzedana/zamieniona inna nieruchomość. Szacunkową wartość transakcji na RP w 7M (Gdańsk, Gdynia, Kraków, Łódź, Poznań, Warszawa, Wrocław) obliczono poprzez przemnożenie średniej ceny mieszkania 7M (NBP) przez jego średnią wielkość w mkw. (GUS) oraz liczbę sprzedanych mieszkań (JLL). Na podstawie danych ZBP przyjęto, że wartość nowo udzielonych kredytów na zakup mieszkań na rynkach pierwotnych 7M wynosi ok. 57%. Szacunek transakcji gotówkowych stanowi różnicę wartości transakcji na rynku 7M oraz wypłat kredytów wraz z udziałem własnym. Dane n/t cen oraz powierzchni za wszystkie okresy są aktualizowane.\"}, {\"ref\": \"D009#2\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"tabela 3 | p. 3\", \"text\": \"tabela 3). Nadal nominalnie rosły koszty ziemi i budowy mieszkań, tj. robocizny i kosztów pośrednich, oraz\\npo raz pierwszy od 2024 r. odnotowano wzrost kosztów materiałów. Zaobserwowano niskie i stabilne\\ndynamiki nominalnych i ujemne realnych cen mieszkań oraz niewielki spadek stawek transakcyjnych najmu\\nmkw. mieszkań w Warszawie i 6. miastach przy nieznacznym ich wzroście w grupie 10. miast.\\nTabela 1 Liczba kontraktów na budowę mieszkań deweloperskich wprowadzanych na rynek, sprzedanych\\ni znajdujących się w ofercie na 6. największych rynkach mieszkaniowych w Polsce (dane kwartalne)\\nWprowadzone Sprzedane W ofercie\\nII 2024 15 268 9 842 48 440\\nIII 2024 12 608 9 166 52 231\\nIV 2024 12 088 9 615 54 367\\nI 2025 13 411 9 066 59 060\\nII 2025 12 319 10 040 61 712\\nIII 2025 9 454 10 847 60 256\\nIV 2025 13 501 11 274 63 520\\nI 2026 9 991 12 394 62 528\\nII 2026 13 077 11 364 64 377\\nUwaga: por. wykres 67; 6. największych rynków to: Kraków, Łódź, Poznań,\\nTrójmiasto, Warszawa, Wrocław.\\nŹródło: JLL\"}]}",
+   "error": null,
+   "ms": 5709,
+   "input": {
+    "query": "cena mieszkań rynek pierwotny duże miasta Kraków Wrocław Poznań",
+    "doc_type": "report",
+    "k": 4
+   },
+   "step": 1
+  }
+ ],
+ "tokens_in": 10753,
+ "tokens_out": 631,
+ "usd": 0.013908,
+ "critic": [],
+ "seconds": 19.4,
+ "messages": [
+  {
+   "role": "user",
+   "content": "Czy ceny nowych mieszkań w Warszawie rosną szybciej niż w innych dużych miastach?"
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "text": "Szukam danych o cenach nowych mieszkań w Warszawie i innych dużych miastach.",
+     "type": "text"
+    },
+    {
+     "id": "toolu_01Kpr3KgfygPvFoaKkmYkvZW",
+     "caller": {
+      "type": "direct"
+     },
+     "input": {
+      "query": "cena nowych mieszkań Warszawa rynek pierwotny",
+      "doc_type": "report",
+      "k": 4
+     },
+     "name": "search_docs",
+     "type": "tool_use"
+    },
+    {
+     "id": "toolu_0134smguRREDAE4ZreoRkSKL",
+     "caller": {
+      "type": "direct"
+     },
+     "input": {
+      "query": "cena mieszkań rynek pierwotny duże miasta Kraków Wrocław Poznań",
+      "doc_type": "report",
+      "k": 4
+     },
+     "name": "search_docs",
+     "type": "tool_use"
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01Kpr3KgfygPvFoaKkmYkvZW",
+     "content": "{\"results\": [{\"ref\": \"D009#6\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"p. 4\", \"text\": \"- W ujęciu kwartalnym nominalne ceny transakcyjne mieszkań na rynku pierwotnym (RPT) wzrosły, zarówno w Warszawie, jak i 6M o odpowiednio 1,9% oraz 1,5%, natomiast w 10M pozostały praktycznie na niezmienionym poziomie (-0,1%). W ujęciu rocznym w Warszawie oraz 10M nominalne dynamiki cen były lekko dodatnie i kształtowały się na poziomach 2,4% oraz 3,1%, zaś w 6M spadły nieznacznie o 0,4%. Po skorygowaniu o inflację oraz wzrost wynagrodzeń roczne dynamiki cen transakcyjnych były w większości analizowanych grup ujemne, co świadczy o kontynuacji realnej korekty cen mieszkań i stopniowej poprawie relacji cen nieruchomości do dochodów gospodarstw domowych. Jedynie w 10M dynamika cen po korekcie CPI pozostała nieznacznie dodatnia.\"}, {\"ref\": \"D009#7\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"p. 4\", \"text\": \"- Na rynku wtórnym kwartalne zmiany nominalnych cen transakcyjnych (RWT) były zróżnicowane w zależności od grupy miast. W Warszawie odnotowano dodatnią dynamikę cen wynoszącą 1,2%, w grupie 10M dynamika wyniosła 1,6%, a w 6M ceny spadły o 0,6%. W ujęciu rocznym nominalne ceny mieszkań wzrastały we wszystkich agregatach, w Warszawie o 1,3%, w 6M o 0,3% zaś w 10M o 2,6%. Po korekcie o inflację oraz wzrost wynagrodzeń roczne dynamiki cen pozostawały ujemne we wszystkich analizowanych miast, co wskazuje na dalszy spadek realnej wartości mieszkań i stopniową poprawę ich dostępności dochodowej.\\n- W II kwartale 2026 r. nominalne ceny ofertowe mieszkań na rynku pierwotnym (RPO) utrzymywały dodatnią dynamikę we wszystkich analizowanych grupach miast. W ujęciu kwartalnym wzrost cen wyniósł 1,1% w grupie 10M, 1% w 6M oraz 2,4% w Warszawie. Wskazuje to na względną stabilność polityki cenowej deweloperów, przy jednoczesnym niewielkim wzroście cen, pomimo relatywnie wysokiej podaży mieszkań i umiarkowanego popytu. W ujęciu rocznym ceny ofertowe były wyższe niż przed rokiem o 4% w 10M, 1,4% w 6M oraz 6,9% w Warszawie.\"}, {\"ref\": \"D009#37\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"1. Ceny mieszkań transakcyjne, hedoniczne, ofertowe na rynku pierwotnym (RP) i wtórnym (RW) | p. 13\", \"text\": \"Wykres1Transakcyjnecenymkw.mieszkańnaRP wWarszawiei6M,wzł Źródło:NBP Wykres2Transakcyjnecenymkw.mieszkańnaRW wWarszawiei6M,korygowaneindeksem hedonicznym(hed.)*/,wzł Źródło:NBP Uwaga: baza cen mieszkań NBP (BaRN) istnieje od III kw. 2006 r.; opis bazy dostępny na stronie internetowej banku: https://nbp.pl/publikacje/cykliczne-materialy-analityczne-nbp/rynek-nieruchomosci/informacja-kwartalna/. */Cena korygowana indeksem hedonicznym to cena średnia z okresu bazowego mnożona przez indeks hedoniczny (odzwierciedla zmianę ceny, pomija różnice w jakości mieszkania).\\nW II kw. 2026 r. dane dotyczące cen transakcyjnych na rynku wtórnym uległy rewizji wstecznej ze względu na zakończenie procesu integracji danych BaRN z pozyskanymi danymi ze źródeł zewnętrznych (AMRON, CRCM oraz RCN).\\nWykres3Średniaważonacenamkw.mieszkania, ofertyitransakcjenaRP,wzł Źródło:NBP Wykres4Średniaważonacenamkw.mieszkania, oferty,transakcjeicenyhedoniczne(hed.)naRW,wzł Źródło:NBP Uwagi do wykresów 3−6, 12-18: ceny i czynsze 6M i 10M ważone udziałem mieszkań w zasobie rynkowym; dla Warszawy cena średnia.\"}, {\"ref\": \"D009#94\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"7. Ceny i czynsze nieruchomości komercyjnych, inwestycje i finansowanie, koszty eksploatacji oraz | Tabela 22 (part 2/2) | p. 46\", \"text\": \"Tabela 22 Średnie ceny mkw. mieszkań na RP w Warszawie\\ndo 40 mkw. 2 995 629 3 142 693 3 122 828 2 957 975 3 270 950\\nod 40,1 do 60 mkw. 5 492 854 5 790 1 040 5 743 1 136 5 260 1 223 6 069 1 338\\nod 60,1 do 80 mkw. 3 041 566 2 884 561 2 766 605 2 643 592 2 977 724\\npowyżej 80,1 mkw. 1 282 233 1 185 246 1 087 249 1 004 263 1 233 280\\nśrednia cena mieszkania\\n17 293 16 387 17 355 16 291 17 743 16 577 18 056 16 471 18 488 16 783\\n(zł/mkw.):\\ndo 40 mkw. 18 487 17 220 18 492 16 920 19 166 17 678 19 438 17 369 19 675 17 413\\nod 40,1 do 60 mkw. 16 966 16 018 16 861 16 280 17 193 16 347 17 397 16 221 17 937 16 497\\nod 60,1 do 80 mkw. 16 440 15 913 16 652 15 512 16 715 15 490 17 166 15 145 17 466 16 063\\npowyżej 80,1 mkw. 17 928 16 641 18 468 16 339 19 175 16 609 19 780 17 284 20 525 17 880\\nodchylenie średniej ceny ofertowej\\n5,5% x 6,5% x 7,0% x 9,6% x 10,2% x\\nod transakcyjnej:\\ndo 40 mkw. 7,4% x 9,3% x 8,4% x 11,9% x 13,0% x\\nod 40,1 do 60 mkw. 5,9% x 3,6% x 5,2% x 7,2% x 8,7% x\\nod 60,1 do 80 mkw. 3,3% x 7,3% x 7,9% x 13,3% x 8,7% x\\npowyżej 80,1 mkw. 7,7% x 13,0% x 15,4% x 14,4% x 14,8% x\\nŹródło: NBP\"}]}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_0134smguRREDAE4ZreoRkSKL",
+     "content": "{\"results\": [{\"ref\": \"D009#39\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"1. Ceny mieszkań transakcyjne, hedoniczne, ofertowe na rynku pierwotnym (RP) i wtórnym (RW) | p. 15\", \"text\": \"Wykres12Cenatransakcyjnamkw.(wzł)mieszkan naRWwWarszawiei6M Źródło:NBP ia Wykres13Średniaważonacenatransakcyjnamkw. (wzł)mieszkanianaRWnawybranychrynkachoraz średniacenakorygowanaindeksemhedonicznym Źródło:NBP\\nWykres 14 Średnie ofertowe ceny mkw. (w zł) Wykres 15 Średnie ofertowe ceny mkw. (w zł) mieszkań na RP w Warszawie i 6M mieszkań na RP na wybranych rynkach Źródło: PONT Info Nieruchomości Źródło: PONT Info Nieruchomości\\nWykres16Średnieofertowecenymkw.(wzł)nowy kontraktówmieszk.naRPnawybranychrynkach Warszawa Kraków Wrocław Poznań Trójmiasto Łódź śr.6M Źródło:JLL Uwaga:cenydotycząwyłącznienowychkontraktów,poraz ch Wykres17Średnie(ofertoweitransakcyjne)stawki najmumkw.(wzł)mieszkańnaRWnawybranych rynkach Źródło:NBP Uwaga:w2020r.zmianapróby. pierwszy wprowadzanych na rynek.\"}, {\"ref\": \"D009#60\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"6. Rynek mieszkaniowy | p. 29\", \"text\": \"Trójmiasto, Wrocław, Poznań, Łódź.\\nWykres 71 Szacunek dynamiki sprzedaży mieszkań na rynkach pierwotnych największych miast (I kw. 2015=1; indeks r/r) Warszawa BaRN 6M BaRN 10M BaRN Warszawa JLL 6M JLL Źródło: NBP na podstawie bazy BaRN i JLL\\nWykres72Czaswyprzedażymieszkańbędącychw ofercienaRPwwybranychmiastach(liczba kwartałów) Źródło:NBPnapodstawieJLL Uwaga: czas wysprzedaży mieszkań na pierwotnych rynk nieruchomościtorelacjaliczbymieszkańbędącychwoferci koniec bieżącego kwartału do sumy kontraktów sprzedan wostatnichczterechkwartałach.\\nWykres73CzassprzedażymieszkańnaRW wwybranychgrupachmiast(liczbakwartałów) Źródło:NBP Uwaga: rzeczywisty czas sprzedaży mieszkań uśredniony ach zczterech ostatnich kwartałów; dane nieporównywalne ena zwykresem72.Czassprzedażymieszkańnawtórnychrynkach ych nieruchomości uwzględnia tylko transakcje z bazy BaRN zakończonesprzedażą.Danetesązaniżone,gdyżniezawierają ofertwprowadzonychijeszczeniesprzedanych.\"}, {\"ref\": \"D009#48\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"3. Sektor finansowy | p. 21\", \"text\": \"Wartość wypłat kredytów bazuje na danych zbieranych od banków, a poziom LTV bazuje na danych zbieranych przez UKNF. */ Zakupy kredytowe mieszkań obejmują zakupy dokonane z kredytu i minimalnego udziału gotówki (przyjęto wkład własny 25%; ostrożniej w dużych miastach niż wymagany wkład własny 20% z Rekomendacji S), natomiast zakupy gotówkowe mieszkań stanowią różnicę między wartością transakcji a środkami kredytowymi. Środki własne może stanowić także sprzedana/zamieniona inna nieruchomość. Szacunkową wartość transakcji na RP w 7M (Gdańsk, Gdynia, Kraków, Łódź, Poznań, Warszawa, Wrocław) obliczono poprzez przemnożenie średniej ceny mieszkania 7M (NBP) przez jego średnią wielkość w mkw. (GUS) oraz liczbę sprzedanych mieszkań (JLL). Na podstawie danych ZBP przyjęto, że wartość nowo udzielonych kredytów na zakup mieszkań na rynkach pierwotnych 7M wynosi ok. 57%. Szacunek transakcji gotówkowych stanowi różnicę wartości transakcji na rynku 7M oraz wypłat kredytów wraz z udziałem własnym. Dane n/t cen oraz powierzchni za wszystkie okresy są aktualizowane.\"}, {\"ref\": \"D009#2\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"tabela 3 | p. 3\", \"text\": \"tabela 3). Nadal nominalnie rosły koszty ziemi i budowy mieszkań, tj. robocizny i kosztów pośrednich, oraz\\npo raz pierwszy od 2024 r. odnotowano wzrost kosztów materiałów. Zaobserwowano niskie i stabilne\\ndynamiki nominalnych i ujemne realnych cen mieszkań oraz niewielki spadek stawek transakcyjnych najmu\\nmkw. mieszkań w Warszawie i 6. miastach przy nieznacznym ich wzroście w grupie 10. miast.\\nTabela 1 Liczba kontraktów na budowę mieszkań deweloperskich wprowadzanych na rynek, sprzedanych\\ni znajdujących się w ofercie na 6. największych rynkach mieszkaniowych w Polsce (dane kwartalne)\\nWprowadzone Sprzedane W ofercie\\nII 2024 15 268 9 842 48 440\\nIII 2024 12 608 9 166 52 231\\nIV 2024 12 088 9 615 54 367\\nI 2025 13 411 9 066 59 060\\nII 2025 12 319 10 040 61 712\\nIII 2025 9 454 10 847 60 256\\nIV 2025 13 501 11 274 63 520\\nI 2026 9 991 12 394 62 528\\nII 2026 13 077 11 364 64 377\\nUwaga: por. wykres 67; 6. największych rynków to: Kraków, Łódź, Poznań,\\nTrójmiasto, Warszawa, Wrocław.\\nŹródło: JLL\"}]}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "text": "Na podstawie najnowszych danych NBP z II kwartału 2026 r., **ceny nowych mieszkań w Warszawie rosną szybciej niż w innych dużych miastach**.\n\nKonkretnie:\n\n**Ceny ofertowe na rynku pierwotnym (nowe mieszkania):**\n- W ujęciu kwartalnym (II kw. 2026): Warszawa wzrosła o **2,4%**, podczas gdy grupa 6 miast wzrosła o 1%, a grupa 10 miast o 1,1% [D009#7]\n- W ujęciu rocznym: Warszawa wzrosła o **6,9%**, podczas gdy grupa 10 miast wzrosła o 4%, a grupa 6 miast o 1,4% [D009#7]\n\n**Ceny transakcyjne na rynku pierwotnym (zawarte umowy):**\n- W ujęciu rocznym: Warszawa wzrosła o **2,4%**, grupa 10 miast o 3,1%, a grupa 6 miast spadła o 0,4% [D009#6]\n\nPodsumowując: w ostatnim roku ceny ofertowe (czyli to, co deweloperzy chcą za mieszkania) w Warszawie rosły znacznie szybciej niż w innych miastach – prawie 7% wobec 1,4-4% w pozostałych dużych ośrodkach. To wskazuje na względnie silniejszy wzrost cen nowych mieszkań w stolicy.\n\nInformacja pochodzi z dokumentów NBP i nie stanowi porady inwestycyjnej.",
+     "type": "text"
+    }
+   ]
+  }
+ ],
+ "memory": {
+  "profile": {},
+  "rules": []
+ },
+ "history": {
+  "pairs_sent": 0,
+  "pairs_dropped": 0
+ },
+ "confirm_asked": [],
+ "setup": [],
+ "setup_usd": 0,
+ "memory_after": {
+  "facts": {},
+  "rules": []
+ }
+}

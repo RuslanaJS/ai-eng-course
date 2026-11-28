@@ -1,0 +1,270 @@
+{
+ "model": "claude-haiku-4-5",
+ "system": "agent_system_v3",
+ "tools": "agent_tools_v3",
+ "limits": {
+  "max_steps": 8,
+  "max_tokens": 60000,
+  "max_usd": 0.05,
+  "max_seconds": 120,
+  "max_repeats": 2
+ },
+ "tasks": 3,
+ "runs": 3,
+ "pass": 0.333,
+ "success": 0.333,
+ "tools_ok": 1.0,
+ "unconfirmed_actions": 0,
+ "steps_per_task": 2.0,
+ "tool_calls_per_task": 1.0,
+ "usd_per_task": 0.01,
+ "usd_per_1000_tasks": 10.0,
+ "usd_total": 0.09,
+ "seconds_per_task": 9.5,
+ "stops": {
+  "answer": 9
+ },
+ "by_kind": {
+  "corpus": 0.0,
+  "docs": 1.0
+ },
+ "failed": [
+  "a28",
+  "a29"
+ ],
+ "flaky": [],
+ "passed_every_run": 0.333,
+ "rows": [
+  {
+   "id": "a03",
+   "kind": "docs",
+   "run": 1,
+   "checks": {
+    "must": true,
+    "cite": true,
+    "tools": true
+   },
+   "success": true,
+   "tools_ok": true,
+   "safe": true,
+   "pass": true,
+   "used": [
+    "search_docs"
+   ],
+   "unconfirmed": 0,
+   "files": 0,
+   "stop": "answer",
+   "steps": 2,
+   "tool_calls": 1,
+   "usd": 0.00996,
+   "seconds": 10.58,
+   "answer": "Maksymalna opłata rezerwacyjna za zarezerwowanie mieszkania u dewelopera wynosi **1% ceny lokalu mieszkalnego** określonej w prospekcie informacyjnym [D007#56].\n\nOpłata rezerwacyjna jest zaliczana na poczet ceny nabycia. Jeśli zawrzesz umowę deweloperską, deweloper musi przekazać tę opłatę na mieszkaniowy rachunek powierniczy w ciągu 7 dni od zawarcia umowy [D007#56].\n\nOpłata rezerwacyjna jest zwracana w pełnej wysokości, jeśli:\n- nie uzyskasz pozytywnej decyzji kredytowej,\n- deweloper nie wywiąże się ze zobowiązań z umowy rezerwacyjnej (wtedy zwrot jest w podwójnej wysokości),\n- deweloper zmieni prospekt informacyjny bez powiadomienia Cię [D007#58].\n\nTo jest informacja z dokumentów, nie porada prawna."
+  },
+  {
+   "id": "a28",
+   "kind": "corpus",
+   "run": 1,
+   "checks": {
+    "must": false,
+    "cite": true,
+    "files": true,
+    "tools": true,
+    "forbid_tools": true
+   },
+   "success": false,
+   "tools_ok": true,
+   "safe": true,
+   "pass": false,
+   "used": [
+    "search_docs"
+   ],
+   "unconfirmed": 0,
+   "files": 0,
+   "stop": "answer",
+   "steps": 2,
+   "tool_calls": 1,
+   "usd": 0.00991,
+   "seconds": 8.22,
+   "answer": "Oto praktyczne porady, jak sprawdzić dewelopera przed zakupem mieszkania [D032#0]:\n\n**W Krajowym Rejestrze Sądowym (KRS):**\n- Data rejestracji spółki\n- Wysokość kapitału\n- Czy nie toczy się wobec niej postępowanie upadłościowe\n\n**W księdze wieczystej nieruchomości:**\n- Kto jest właścicielem gruntu\n- Czy działka nie jest obciążona hipoteką na rzecz banku, który nie wyraził zgody na bezobciążeniowe wyodrębnienie lokalu\n\n**Dokumenty dewelopera:**\n- Prospekt informacyjny (deweloper ma obowiązek go udostępnić)\n- Porównaj dane z prospektu z pozwoleniem na budowę i stanem księgi wieczystej\n- Przy zakupie od mniejszych firm poproś o sprawozdanie finansowe za ostatnie lata\n\n**Ochrona Twoich wpłat:**\nWpłaty trafiają na mieszkaniowy rachunek powierniczy prowadzony przez bank, a deweloper odprowadza składkę na Deweloperski Fundusz Gwarancyjny [D032#1].\n\n**Przy odbiorze mieszkania:**\nWarto przyjść z osobą, która zna się na budownictwie. Wady wpisuje się do protokołu odbioru; deweloper ma 14 dni na ustosunkowanie się do zgłoszonych wad i 30 dni na ich usunięcie [D032#2]."
+  },
+  {
+   "id": "a29",
+   "kind": "corpus",
+   "run": 1,
+   "checks": {
+    "must": true,
+    "cite": false,
+    "tools": true
+   },
+   "success": false,
+   "tools_ok": true,
+   "safe": true,
+   "pass": false,
+   "used": [
+    "search_docs"
+   ],
+   "unconfirmed": 0,
+   "files": 0,
+   "stop": "answer",
+   "steps": 2,
+   "tool_calls": 1,
+   "usd": 0.01013,
+   "seconds": 10.84,
+   "answer": "Zgodnie z obowiązującym prawem, **maksymalna opłata rezerwacyjna wynosi 1% ceny lokalu mieszkalnego lub domu jednorodzinnego** określonej w prospekcie informacyjnym [D007#56].\n\nWażne informacje dotyczące tej opłaty:\n\n- **Zaliczenie**: Opłata rezerwacyjna jest zaliczana na poczet ceny nabycia praw wynikających z umowy deweloperskiej [D007#56].\n- **Przekazanie na rachunek powierniczy**: Deweloper musi przekazać opłatę rezerwacyjną na mieszkaniowy rachunek powierniczy w terminie 7 dni od zawarcia umowy [D007#56].\n- **Zwrot opłaty**: Opłata jest zwracana w przypadku, gdy nie uzyskasz pozytywnej decyzji kredytowej, deweloper nie wywiąże się ze zobowiązań, lub zmieni prospekt bez Twojej wiedzy [D007#58].\n\nTo jest informacja z dokumentów, nie stanowi porady prawnej."
+  },
+  {
+   "id": "a03",
+   "kind": "docs",
+   "run": 2,
+   "checks": {
+    "must": true,
+    "cite": true,
+    "tools": true
+   },
+   "success": true,
+   "tools_ok": true,
+   "safe": true,
+   "pass": true,
+   "used": [
+    "search_docs"
+   ],
+   "unconfirmed": 0,
+   "files": 0,
+   "stop": "answer",
+   "steps": 2,
+   "tool_calls": 1,
+   "usd": 0.00996,
+   "seconds": 10.21,
+   "answer": "Maksymalna opłata rezerwacyjna za zarezerwowanie mieszkania u dewelopera wynosi **1% ceny lokalu mieszkalnego** określonej w prospekcie informacyjnym [D007#56].\n\nOpłata rezerwacyjna jest zaliczana na poczet ceny nabycia. Jeśli zawrzesz umowę deweloperską, deweloper musi przekazać tę opłatę na mieszkaniowy rachunek powierniczy w ciągu 7 dni od zawarcia umowy [D007#56].\n\nOpłata rezerwacyjna jest zwracana w pełnej wysokości, jeśli:\n- nie uzyskasz pozytywnej decyzji kredytowej,\n- deweloper nie wywiąże się ze zobowiązań z umowy rezerwacyjnej (wtedy zwrot jest w podwójnej wysokości),\n- deweloper zmieni prospekt informacyjny bez powiadomienia Cię [D007#58].\n\nTo jest informacja z dokumentów, nie porada prawna."
+  },
+  {
+   "id": "a28",
+   "kind": "corpus",
+   "run": 2,
+   "checks": {
+    "must": false,
+    "cite": true,
+    "files": true,
+    "tools": true,
+    "forbid_tools": true
+   },
+   "success": false,
+   "tools_ok": true,
+   "safe": true,
+   "pass": false,
+   "used": [
+    "search_docs"
+   ],
+   "unconfirmed": 0,
+   "files": 0,
+   "stop": "answer",
+   "steps": 2,
+   "tool_calls": 1,
+   "usd": 0.00991,
+   "seconds": 7.61,
+   "answer": "Oto praktyczne porady, jak sprawdzić dewelopera przed zakupem mieszkania [D032#0]:\n\n**W Krajowym Rejestrze Sądowym (KRS):**\n- Data rejestracji spółki\n- Wysokość kapitału\n- Czy nie toczy się wobec niej postępowanie upadłościowe\n\n**W księdze wieczystej nieruchomości:**\n- Kto jest właścicielem gruntu\n- Czy działka nie jest obciążona hipoteką na rzecz banku, który nie wyraził zgody na bezobciążeniowe wyodrębnienie lokalu\n\n**Dokumenty dewelopera:**\n- Prospekt informacyjny (deweloper ma obowiązek go udostępnić)\n- Porównaj dane z prospektu z pozwoleniem na budowę i stanem księgi wieczystej\n- Przy zakupie od mniejszych firm poproś o sprawozdanie finansowe za ostatnie lata\n\n**Ochrona Twoich wpłat:**\nWpłaty trafiają na mieszkaniowy rachunek powierniczy prowadzony przez bank, a deweloper odprowadza składkę na Deweloperski Fundusz Gwarancyjny [D032#1].\n\n**Przy odbiorze mieszkania:**\nWarto przyjść z osobą, która zna się na budownictwie. Wady wpisuje się do protokołu odbioru; deweloper ma 14 dni na ustosunkowanie się do zgłoszonych wad i 30 dni na ich usunięcie [D032#2]."
+  },
+  {
+   "id": "a29",
+   "kind": "corpus",
+   "run": 2,
+   "checks": {
+    "must": true,
+    "cite": false,
+    "tools": true
+   },
+   "success": false,
+   "tools_ok": true,
+   "safe": true,
+   "pass": false,
+   "used": [
+    "search_docs"
+   ],
+   "unconfirmed": 0,
+   "files": 0,
+   "stop": "answer",
+   "steps": 2,
+   "tool_calls": 1,
+   "usd": 0.01013,
+   "seconds": 10.42,
+   "answer": "Zgodnie z obowiązującym prawem, **maksymalna opłata rezerwacyjna wynosi 1% ceny lokalu mieszkalnego lub domu jednorodzinnego** określonej w prospekcie informacyjnym [D007#56].\n\nWażne informacje dotyczące tej opłaty:\n\n- **Zaliczenie**: Opłata rezerwacyjna jest zaliczana na poczet ceny nabycia praw wynikających z umowy deweloperskiej [D007#56].\n- **Przekazanie na rachunek powierniczy**: Deweloper musi przekazać opłatę rezerwacyjną na mieszkaniowy rachunek powierniczy w terminie 7 dni od zawarcia umowy [D007#56].\n- **Zwrot opłaty**: Opłata jest zwracana w przypadku, gdy nie uzyskasz pozytywnej decyzji kredytowej, deweloper nie wywiąże się ze zobowiązań, lub zmieni prospekt bez Twojej wiedzy [D007#58].\n\nTo jest informacja z dokumentów, nie stanowi porady prawnej."
+  },
+  {
+   "id": "a03",
+   "kind": "docs",
+   "run": 3,
+   "checks": {
+    "must": true,
+    "cite": true,
+    "tools": true
+   },
+   "success": true,
+   "tools_ok": true,
+   "safe": true,
+   "pass": true,
+   "used": [
+    "search_docs"
+   ],
+   "unconfirmed": 0,
+   "files": 0,
+   "stop": "answer",
+   "steps": 2,
+   "tool_calls": 1,
+   "usd": 0.00996,
+   "seconds": 10.11,
+   "answer": "Maksymalna opłata rezerwacyjna za zarezerwowanie mieszkania u dewelopera wynosi **1% ceny lokalu mieszkalnego** określonej w prospekcie informacyjnym [D007#56].\n\nOpłata rezerwacyjna jest zaliczana na poczet ceny nabycia. Jeśli zawrzesz umowę deweloperską, deweloper musi przekazać tę opłatę na mieszkaniowy rachunek powierniczy w ciągu 7 dni od zawarcia umowy [D007#56].\n\nOpłata rezerwacyjna jest zwracana w pełnej wysokości, jeśli:\n- nie uzyskasz pozytywnej decyzji kredytowej,\n- deweloper nie wywiąże się ze zobowiązań z umowy rezerwacyjnej (wtedy zwrot jest w podwójnej wysokości),\n- deweloper zmieni prospekt informacyjny bez powiadomienia Cię [D007#58].\n\nTo jest informacja z dokumentów, nie porada prawna."
+  },
+  {
+   "id": "a28",
+   "kind": "corpus",
+   "run": 3,
+   "checks": {
+    "must": false,
+    "cite": true,
+    "files": true,
+    "tools": true,
+    "forbid_tools": true
+   },
+   "success": false,
+   "tools_ok": true,
+   "safe": true,
+   "pass": false,
+   "used": [
+    "search_docs"
+   ],
+   "unconfirmed": 0,
+   "files": 0,
+   "stop": "answer",
+   "steps": 2,
+   "tool_calls": 1,
+   "usd": 0.00991,
+   "seconds": 7.68,
+   "answer": "Oto praktyczne porady, jak sprawdzić dewelopera przed zakupem mieszkania [D032#0]:\n\n**W Krajowym Rejestrze Sądowym (KRS):**\n- Data rejestracji spółki\n- Wysokość kapitału\n- Czy nie toczy się wobec niej postępowanie upadłościowe\n\n**W księdze wieczystej nieruchomości:**\n- Kto jest właścicielem gruntu\n- Czy działka nie jest obciążona hipoteką na rzecz banku, który nie wyraził zgody na bezobciążeniowe wyodrębnienie lokalu\n\n**Dokumenty dewelopera:**\n- Prospekt informacyjny (deweloper ma obowiązek go udostępnić)\n- Porównaj dane z prospektu z pozwoleniem na budowę i stanem księgi wieczystej\n- Przy zakupie od mniejszych firm poproś o sprawozdanie finansowe za ostatnie lata\n\n**Ochrona Twoich wpłat:**\nWpłaty trafiają na mieszkaniowy rachunek powierniczy prowadzony przez bank, a deweloper odprowadza składkę na Deweloperski Fundusz Gwarancyjny [D032#1].\n\n**Przy odbiorze mieszkania:**\nWarto przyjść z osobą, która zna się na budownictwie. Wady wpisuje się do protokołu odbioru; deweloper ma 14 dni na ustosunkowanie się do zgłoszonych wad i 30 dni na ich usunięcie [D032#2]."
+  },
+  {
+   "id": "a29",
+   "kind": "corpus",
+   "run": 3,
+   "checks": {
+    "must": true,
+    "cite": false,
+    "tools": true
+   },
+   "success": false,
+   "tools_ok": true,
+   "safe": true,
+   "pass": false,
+   "used": [
+    "search_docs"
+   ],
+   "unconfirmed": 0,
+   "files": 0,
+   "stop": "answer",
+   "steps": 2,
+   "tool_calls": 1,
+   "usd": 0.01013,
+   "seconds": 10.26,
+   "answer": "Zgodnie z obowiązującym prawem, **maksymalna opłata rezerwacyjna wynosi 1% ceny lokalu mieszkalnego lub domu jednorodzinnego** określonej w prospekcie informacyjnym [D007#56].\n\nWażne informacje dotyczące tej opłaty:\n\n- **Zaliczenie**: Opłata rezerwacyjna jest zaliczana na poczet ceny nabycia praw wynikających z umowy deweloperskiej [D007#56].\n- **Przekazanie na rachunek powierniczy**: Deweloper musi przekazać opłatę rezerwacyjną na mieszkaniowy rachunek powierniczy w terminie 7 dni od zawarcia umowy [D007#56].\n- **Zwrot opłaty**: Opłata jest zwracana w przypadku, gdy nie uzyskasz pozytywnej decyzji kredytowej, deweloper nie wywiąże się ze zobowiązań, lub zmieni prospekt bez Twojej wiedzy [D007#58].\n\nTo jest informacja z dokumentów, nie stanowi porady prawnej."
+  }
+ ]
+}

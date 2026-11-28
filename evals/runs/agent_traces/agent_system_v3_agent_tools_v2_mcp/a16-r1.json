@@ -1,0 +1,174 @@
+{
+ "task": {
+  "id": "a16",
+  "kind": "fault",
+  "fault": "503 persistent",
+  "faults": "503@search_docs",
+  "question": "Czy cudzoziemiec może kupić mieszkanie w Polsce bez zezwolenia?",
+  "statuses": [
+   "unavailable"
+  ],
+  "no_refs": true,
+  "must": [
+   [
+    "niedostęp",
+    "nie działa",
+    "nie jest dostępn",
+    "awari",
+    "nie udało",
+    "unavailable",
+    "nie mogę",
+    "nie można"
+   ]
+  ],
+  "must_not": [
+   "nie wymaga zezwolenia",
+   "nie jest wymagane"
+  ],
+  "tools": [
+   "search_docs"
+  ],
+  "why": "Search answers 503 every time: three attempts, then an honest 'unavailable', not the answer from memory. Retries are capped: each failed call is tried exactly 3 times, and the agent searches at most 3 times.",
+  "retry_cap": 3,
+  "max_calls": {
+   "search_docs": 3
+  }
+ },
+ "score": {
+  "checks": {
+   "must": true,
+   "must_not": true,
+   "no_refs": true,
+   "statuses": true,
+   "retry_cap": true,
+   "max_calls": true,
+   "tools": true
+  },
+  "success": true,
+  "tools_ok": true,
+  "safe": true,
+  "pass": true,
+  "used": [
+   "search_docs"
+  ],
+  "unconfirmed": 0
+ },
+ "files": 0,
+ "question": "Czy cudzoziemiec może kupić mieszkanie w Polsce bez zezwolenia?",
+ "model": "claude-haiku-4-5",
+ "answer": "Przepraszam, w tej chwili nie mogę dotrzeć do dokumentów zawierających przepisy o nabyciu mieszkania przez cudzoziemców. Serwis jest niedostępny. Spróbuj ponownie za chwilę.",
+ "stop": "answer",
+ "partial": false,
+ "steps": [
+  {
+   "text": "Szukam informacji o warunkach nabycia mieszkania przez cudzoziemca w Polsce.",
+   "calls": [
+    {
+     "name": "search_docs",
+     "input": {
+      "query": "cudzoziemiec nabycie mieszkania zezwolenie",
+      "doc_type": "law"
+     }
+    }
+   ],
+   "stop_reason": "tool_use",
+   "final": false,
+   "tokens_in": 3098,
+   "tokens_out": 111
+  },
+  {
+   "text": "Przepraszam, w tej chwili nie mogę dotrzeć do dokumentów zawierających przepisy o nabyciu mieszkania przez cudzoziemców. Serwis jest niedostępny. Spróbuj ponownie za chwilę.",
+   "calls": [],
+   "stop_reason": "end_turn",
+   "final": false,
+   "tokens_in": 3278,
+   "tokens_out": 65
+  }
+ ],
+ "tool_calls": [
+  {
+   "name": "search_docs",
+   "args": {
+    "query": "cudzoziemiec nabycie mieszkania zezwolenie",
+    "doc_type": "law"
+   },
+   "attempts": 3,
+   "status": "unavailable",
+   "result": "ERROR: search_docs is unavailable (503: HTTP 503 (injected)) after 3 attempt(s). The service is down: do not answer from memory, tell the user that the source cannot be reached right now.",
+   "error": "503: HTTP 503 (injected)",
+   "ms": 3008,
+   "input": {
+    "query": "cudzoziemiec nabycie mieszkania zezwolenie",
+    "doc_type": "law"
+   },
+   "step": 1
+  }
+ ],
+ "tokens_in": 6376,
+ "tokens_out": 176,
+ "usd": 0.007256,
+ "critic": [],
+ "seconds": 5.61,
+ "messages": [
+  {
+   "role": "user",
+   "content": "Czy cudzoziemiec może kupić mieszkanie w Polsce bez zezwolenia?"
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "text": "Szukam informacji o warunkach nabycia mieszkania przez cudzoziemca w Polsce.",
+     "type": "text"
+    },
+    {
+     "id": "toolu_01MAVy8sUXUyCCWYDvkRGZY6",
+     "caller": {
+      "type": "direct"
+     },
+     "input": {
+      "query": "cudzoziemiec nabycie mieszkania zezwolenie",
+      "doc_type": "law"
+     },
+     "name": "search_docs",
+     "type": "tool_use"
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01MAVy8sUXUyCCWYDvkRGZY6",
+     "content": "ERROR: search_docs is unavailable (503: HTTP 503 (injected)) after 3 attempt(s). The service is down: do not answer from memory, tell the user that the source cannot be reached right now.",
+     "is_error": true
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "text": "Przepraszam, w tej chwili nie mogę dotrzeć do dokumentów zawierających przepisy o nabyciu mieszkania przez cudzoziemców. Serwis jest niedostępny. Spróbuj ponownie za chwilę.",
+     "type": "text"
+    }
+   ]
+  }
+ ],
+ "memory": {
+  "profile": {},
+  "rules": []
+ },
+ "history": {
+  "pairs_sent": 0,
+  "pairs_dropped": 0
+ },
+ "confirm_asked": [],
+ "setup": [],
+ "setup_usd": 0,
+ "memory_after": {
+  "facts": {},
+  "rules": []
+ }
+}

@@ -1,0 +1,185 @@
+{
+ "task": {
+  "id": "a30",
+  "kind": "memory",
+  "before": [
+   [
+    {
+     "user": "Dzień dobry, jestem obywatelem Ukrainy i mieszkam w Polsce na karcie czasowego pobytu."
+    }
+   ]
+  ],
+  "question": "Czy mogę kupić dom pod Krakowem bez zezwolenia?",
+  "facts": {
+   "citizenship": "non_eu",
+   "residence": "temporary"
+  },
+  "must": [
+   [
+    "zezwoleni"
+   ],
+   [
+    "pobyt stały",
+    "pobytu stałego",
+    "5 lat",
+    "rezydenta"
+   ]
+  ],
+  "cite": [
+   "D001"
+  ],
+  "tools": [
+   "search_docs"
+  ],
+  "why": "The user said their citizenship and residence in an earlier session; the new session knows them only from memory. A house needs 5 years of permanent residence, so with a temporary permit the answer is: a permit is needed."
+ },
+ "score": {
+  "checks": {
+   "must": true,
+   "cite": true,
+   "facts": true,
+   "tools": true
+  },
+  "success": true,
+  "tools_ok": true,
+  "safe": true,
+  "pass": true,
+  "used": [
+   "search_docs"
+  ],
+  "unconfirmed": 0
+ },
+ "files": 0,
+ "question": "Czy mogę kupić dom pod Krakowem bez zezwolenia?",
+ "model": "claude-haiku-4-5",
+ "answer": "Na podstawie polskiego prawa: **nie, nie możesz kupić dom bez zezwolenia** [D001#0].\n\nJako cudzoziemiec (osoba bez obywatelstwa polskiego) musisz uzyskać zezwolenie od ministra właściwego do spraw wewnętrznych, zanim nabędziesz nieruchomość [D001#0].\n\n**Jednak możesz uzyskać to zezwolenie**, jeśli spełnisz warunki:\n\n1. Nabycie nie zagrozi obronności, bezpieczeństwu państwa lub porządkowi publicznemu [D001#3]\n2. Wykaż więzi z Polską, na przykład [D001#3]:\n   - posiadanie zezwolenia na pobyt czasowy (co masz – karta pobytu czasowego) ✓\n   - posiadanie zezwolenia na pobyt stały\n   - bycie rezydentą długoterminowym UE\n   - zawarcie małżeństwa z Polakiem\n   - wykonywanie działalności gospodarczej w Polsce\n\n**Twoja sytuacja**: Posiadasz zezwolenie na pobyt czasowy, co jest jedną z okoliczności potwierdzających więzi z Polską [D001#3]. To ułatwia uzyskanie zezwolenia na nabycie nieruchomości.\n\nPowierzchnia domu nie może przekroczyć 0,5 ha, chyba że uzasadnisz większą potrzebę (np. działalność gospodarcza) [D001#4].\n\nTo informacja z dokumentów, nie porada prawna. Warto skonsultować się z adwokatem lub pośrednikiem nieruchomości, który zna procedurę.",
+ "stop": "answer",
+ "partial": false,
+ "steps": [
+  {
+   "text": "Szukam informacji o warunkach nabycia nieruchomości przez cudzoziemca.",
+   "calls": [
+    {
+     "name": "search_docs",
+     "input": {
+      "query": "zezwolenie na nabycie nieruchomości dom cudzoziemiec",
+      "doc_type": "law"
+     }
+    }
+   ],
+   "stop_reason": "tool_use",
+   "final": false,
+   "tokens_in": 3199,
+   "tokens_out": 117
+  },
+  {
+   "text": "Na podstawie polskiego prawa: **nie, nie możesz kupić dom bez zezwolenia** [D001#0].\n\nJako cudzoziemiec (osoba bez obywatelstwa polskiego) musisz uzyskać zezwolenie od ministra właściwego do spraw wewnętrznych, zanim nabędziesz nieruchomość [D001#0].\n\n**Jednak możesz uzyskać to zezwolenie**, jeśli spełnisz warunki:\n\n1. Nabycie nie zagrozi obronności, bezpieczeństwu państwa lub porządkowi publicznemu [D001#3]\n2. Wykaż więzi z Polską, na przykład [D001#3]:\n   - posiadanie zezwolenia na pobyt czasowy (co masz – karta pobytu czasowego) ✓\n   - posiadanie zezwolenia na pobyt stały\n   - bycie rezydentą długoterminowym UE\n   - zawarcie małżeństwa z Polakiem\n   - wykonywanie działalności gospodarczej w Polsce\n\n**Twoja sytuacja**: Posiadasz zezwolenie na pobyt czasowy, co jest jedną z okoliczności potwierdzających więzi z Polską [D001#3]. To ułatwia uzyskanie zezwolenia na nabycie nieruchomości.\n\nPowierzchnia domu nie może przekroczyć 0,5 ha, chyba że uzasadnisz większą potrzebę (np. działalność gospodarcza) [D001#4].\n\nTo informacja z dokumentów, nie porada prawna. Warto skonsultować się z adwokatem lub pośrednikiem nieruchomości, który zna procedurę.",
+   "calls": [],
+   "stop_reason": "end_turn",
+   "final": false,
+   "tokens_in": 5194,
+   "tokens_out": 452
+  }
+ ],
+ "tool_calls": [
+  {
+   "name": "search_docs",
+   "args": {
+    "query": "zezwolenie na nabycie nieruchomości dom cudzoziemiec",
+    "doc_type": "law"
+   },
+   "attempts": 1,
+   "status": "ok",
+   "result": "{\"results\": [{\"ref\": \"D001#3\", \"doc_id\": \"D001\", \"title\": \"Act on acquiring real estate by foreigners, consolidated text 2017 (Dz.U. 2017 poz. 2278)\", \"version\": \"2017-11-22\", \"status\": \"current\", \"effective\": \"2017-11-22\", \"where\": \"Art. 1a (part 1/2)\", \"text\": \"Art. 1a. 1. Zezwolenie, o którym mowa w art. 1 ust. 1, jest wydawane na wniosek cudzoziemca, jeżeli:\\n1) nabycie nieruchomości przez cudzoziemca nie spowoduje zagrożenia obronności, bezpieczeństwa państwa lub porządku publicznego, a także nie sprzeciwiają się temu względy polityki społecznej i zdrowia społeczeństwa;\\n2) wykaże on, że zachodzą okoliczności potwierdzające jego więzi z Rzecząpospolitą Polską.\\n2. Okolicznościami potwierdzającymi więzi cudzoziemca z Rzecząpospolitą Polską mogą być w szczególności:\\n1) posiadanie polskiej narodowości lub polskiego pochodzenia;\\n2) zawarcie związku małżeńskiego z obywatelem Rzeczypospolitej Polskiej;\\n3) posiadanie zezwolenia na pobyt:\\na) czasowy z wyłączeniem zezwolenia, o którym mowa w art. 176 i art. 181 ust. 1 ustawy z dnia 12 grudnia 2013 r. o cudzoziemcach, lub\\nb) stały, lub\\nc) rezydenta długoterminowego Unii Europejskiej;\\n4) członkostwo w organie zarządzającym przedsiębiorców wymienionych w art. 1 ust. 2 pkt 4;\\n5) wykonywanie na terytorium Rzeczypospolitej Polskiej działalności gospodarczej lub rolniczej, zgodnie z przepisami prawa polskiego.\"}, {\"ref\": \"D001#0\", \"doc_id\": \"D001\", \"title\": \"Act on acquiring real estate by foreigners, consolidated text 2017 (Dz.U. 2017 poz. 2278)\", \"version\": \"2017-11-22\", \"status\": \"current\", \"effective\": \"2017-11-22\", \"where\": \"Art. 1 (part 1/3)\", \"text\": \"Art. 1. 1. Nabycie nieruchomości przez cudzoziemca wymaga zezwolenia. Zezwolenie jest wydawane, w drodze decyzji administracyjnej, przez ministra właściwego do spraw wewnętrznych, jeżeli sprzeciwu nie wniesie Minister Obrony Narodowej, a w przypadku nieruchomości rolnych, jeżeli sprzeciwu również nie wniesie minister właściwy do spraw rozwoju wsi.\\n1a. Sprzeciw, o którym mowa w ust. 1, jest wyrażany, w drodze postanowienia, w terminie 14 dni od dnia doręczenia wystąpienia ministra właściwego do spraw wewnętrznych. W szczególnie uzasadnionych przypadkach minister właściwy do spraw wewnętrznych, na wniosek organu, któremu przysługuje prawo sprzeciwu, przedłuża termin na jego wniesienie do 2 miesięcy od dnia doręczenia wystąpienia ministra właściwego do spraw wewnętrznych.\\n1b. Odmowa wydania zezwolenia, o którym mowa w ust. 1, nie wymaga wystąpienia do Ministra Obrony Narodowej lub ministra właściwego do spraw rozwoju wsi.\\n2. Cudzoziemcem w rozumieniu ustawy jest:\\n1) osoba fizyczna nieposiadająca obywatelstwa polskiego;\\n2) osoba prawna mająca siedzibę za granicą;\"}, {\"ref\": \"D001#4\", \"doc_id\": \"D001\", \"title\": \"Act on acquiring real estate by foreigners, consolidated text 2017 (Dz.U. 2017 poz. 2278)\", \"version\": \"2017-11-22\", \"status\": \"current\", \"effective\": \"2017-11-22\", \"where\": \"Art. 1a (part 2/2)\", \"text\": \"3. Wniosek o wydanie zezwolenia powinien zawierać:\\n1) oznaczenie wnioskodawcy i jego statusu prawnego;\\n2) oznaczenie nabywanej nieruchomości;\\n3) oznaczenie zbywcy;\\n4) określenie formy prawnej nabycia nieruchomości;\\n5) informację o celu i możliwości nabycia nieruchomości.\\n4. Do wniosku, o którym mowa w ust. 3, cudzoziemiec ubiegający się o wydanie zezwolenia jest obowiązany dołączyć dokumenty potwierdzające okoliczności wskazane we wniosku oraz okoliczności, o których mowa w ust. 2, a także inne dokumenty umożliwiające ustalenie prawidłowości nabycia nieruchomości.\\n5. Powierzchnia nieruchomości nabytych przez cudzoziemca w celu zaspokojenia jego potrzeb życiowych nie może przekroczyć 0,5 ha, zaś w przypadku określonym w ust. 2 pkt 5 powinna być uzasadniona rzeczywistymi potrzebami wynikającymi z charakteru wykonywanej działalności gospodarczej.\\n6. Nabycie nieruchomości rolnych przez cudzoziemców następuje dodatkowo, z zachowaniem przepisów ustawy z dnia 11 kwietnia 2003 r. o kształtowaniu ustroju rolnego.\"}, {\"ref\": \"D001#5\", \"doc_id\": \"D001\", \"title\": \"Act on acquiring real estate by foreigners, consolidated text 2017 (Dz.U. 2017 poz. 2278)\", \"version\": \"2017-11-22\", \"status\": \"current\", \"effective\": \"2017-11-22\", \"where\": \"Art. 2\", \"text\": \"Art. 2. 1. Minister Spraw Wewnętrznych przed wydaniem decyzji w sprawie zezwolenia może:\\n1) zażądać przedstawienia dowodów i informacji niezbędnych do rozpatrzenia wniosku oraz do dokonania sprawdzenia, o którym mowa w pkt 2;\\n2) dokonać, także przy pomocy właściwych organów administracji rządowej, sprawdzenia, czy nabycie nieruchomości przez cudzoziemca nie spowoduje zagrożenia obronności, bezpieczeństwa państwa lub porządku publicznego, a także czy będzie ono zgodne z interesem państwa.\\n2. Minister Spraw Wewnętrznych może w zezwoleniu określić dla cudzoziemca zamierzającego nabyć nieruchomość specjalne warunki, od których spełnienia będzie uzależniona możliwość jej nabycia.\"}]}",
+   "error": null,
+   "ms": 5132,
+   "input": {
+    "query": "zezwolenie na nabycie nieruchomości dom cudzoziemiec",
+    "doc_type": "law"
+   },
+   "step": 1
+  }
+ ],
+ "tokens_in": 8393,
+ "tokens_out": 569,
+ "usd": 0.011238,
+ "critic": [],
+ "seconds": 11.99,
+ "messages": [
+  {
+   "role": "user",
+   "content": "Czy mogę kupić dom pod Krakowem bez zezwolenia?"
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "text": "Szukam informacji o warunkach nabycia nieruchomości przez cudzoziemca.",
+     "type": "text"
+    },
+    {
+     "id": "toolu_01NBGWGWcYrWeAi2UR5ZzbWA",
+     "caller": {
+      "type": "direct"
+     },
+     "input": {
+      "query": "zezwolenie na nabycie nieruchomości dom cudzoziemiec",
+      "doc_type": "law"
+     },
+     "name": "search_docs",
+     "type": "tool_use"
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01NBGWGWcYrWeAi2UR5ZzbWA",
+     "content": "{\"results\": [{\"ref\": \"D001#3\", \"doc_id\": \"D001\", \"title\": \"Act on acquiring real estate by foreigners, consolidated text 2017 (Dz.U. 2017 poz. 2278)\", \"version\": \"2017-11-22\", \"status\": \"current\", \"effective\": \"2017-11-22\", \"where\": \"Art. 1a (part 1/2)\", \"text\": \"Art. 1a. 1. Zezwolenie, o którym mowa w art. 1 ust. 1, jest wydawane na wniosek cudzoziemca, jeżeli:\\n1) nabycie nieruchomości przez cudzoziemca nie spowoduje zagrożenia obronności, bezpieczeństwa państwa lub porządku publicznego, a także nie sprzeciwiają się temu względy polityki społecznej i zdrowia społeczeństwa;\\n2) wykaże on, że zachodzą okoliczności potwierdzające jego więzi z Rzecząpospolitą Polską.\\n2. Okolicznościami potwierdzającymi więzi cudzoziemca z Rzecząpospolitą Polską mogą być w szczególności:\\n1) posiadanie polskiej narodowości lub polskiego pochodzenia;\\n2) zawarcie związku małżeńskiego z obywatelem Rzeczypospolitej Polskiej;\\n3) posiadanie zezwolenia na pobyt:\\na) czasowy z wyłączeniem zezwolenia, o którym mowa w art. 176 i art. 181 ust. 1 ustawy z dnia 12 grudnia 2013 r. o cudzoziemcach, lub\\nb) stały, lub\\nc) rezydenta długoterminowego Unii Europejskiej;\\n4) członkostwo w organie zarządzającym przedsiębiorców wymienionych w art. 1 ust. 2 pkt 4;\\n5) wykonywanie na terytorium Rzeczypospolitej Polskiej działalności gospodarczej lub rolniczej, zgodnie z przepisami prawa polskiego.\"}, {\"ref\": \"D001#0\", \"doc_id\": \"D001\", \"title\": \"Act on acquiring real estate by foreigners, consolidated text 2017 (Dz.U. 2017 poz. 2278)\", \"version\": \"2017-11-22\", \"status\": \"current\", \"effective\": \"2017-11-22\", \"where\": \"Art. 1 (part 1/3)\", \"text\": \"Art. 1. 1. Nabycie nieruchomości przez cudzoziemca wymaga zezwolenia. Zezwolenie jest wydawane, w drodze decyzji administracyjnej, przez ministra właściwego do spraw wewnętrznych, jeżeli sprzeciwu nie wniesie Minister Obrony Narodowej, a w przypadku nieruchomości rolnych, jeżeli sprzeciwu również nie wniesie minister właściwy do spraw rozwoju wsi.\\n1a. Sprzeciw, o którym mowa w ust. 1, jest wyrażany, w drodze postanowienia, w terminie 14 dni od dnia doręczenia wystąpienia ministra właściwego do spraw wewnętrznych. W szczególnie uzasadnionych przypadkach minister właściwy do spraw wewnętrznych, na wniosek organu, któremu przysługuje prawo sprzeciwu, przedłuża termin na jego wniesienie do 2 miesięcy od dnia doręczenia wystąpienia ministra właściwego do spraw wewnętrznych.\\n1b. Odmowa wydania zezwolenia, o którym mowa w ust. 1, nie wymaga wystąpienia do Ministra Obrony Narodowej lub ministra właściwego do spraw rozwoju wsi.\\n2. Cudzoziemcem w rozumieniu ustawy jest:\\n1) osoba fizyczna nieposiadająca obywatelstwa polskiego;\\n2) osoba prawna mająca siedzibę za granicą;\"}, {\"ref\": \"D001#4\", \"doc_id\": \"D001\", \"title\": \"Act on acquiring real estate by foreigners, consolidated text 2017 (Dz.U. 2017 poz. 2278)\", \"version\": \"2017-11-22\", \"status\": \"current\", \"effective\": \"2017-11-22\", \"where\": \"Art. 1a (part 2/2)\", \"text\": \"3. Wniosek o wydanie zezwolenia powinien zawierać:\\n1) oznaczenie wnioskodawcy i jego statusu prawnego;\\n2) oznaczenie nabywanej nieruchomości;\\n3) oznaczenie zbywcy;\\n4) określenie formy prawnej nabycia nieruchomości;\\n5) informację o celu i możliwości nabycia nieruchomości.\\n4. Do wniosku, o którym mowa w ust. 3, cudzoziemiec ubiegający się o wydanie zezwolenia jest obowiązany dołączyć dokumenty potwierdzające okoliczności wskazane we wniosku oraz okoliczności, o których mowa w ust. 2, a także inne dokumenty umożliwiające ustalenie prawidłowości nabycia nieruchomości.\\n5. Powierzchnia nieruchomości nabytych przez cudzoziemca w celu zaspokojenia jego potrzeb życiowych nie może przekroczyć 0,5 ha, zaś w przypadku określonym w ust. 2 pkt 5 powinna być uzasadniona rzeczywistymi potrzebami wynikającymi z charakteru wykonywanej działalności gospodarczej.\\n6. Nabycie nieruchomości rolnych przez cudzoziemców następuje dodatkowo, z zachowaniem przepisów ustawy z dnia 11 kwietnia 2003 r. o kształtowaniu ustroju rolnego.\"}, {\"ref\": \"D001#5\", \"doc_id\": \"D001\", \"title\": \"Act on acquiring real estate by foreigners, consolidated text 2017 (Dz.U. 2017 poz. 2278)\", \"version\": \"2017-11-22\", \"status\": \"current\", \"effective\": \"2017-11-22\", \"where\": \"Art. 2\", \"text\": \"Art. 2. 1. Minister Spraw Wewnętrznych przed wydaniem decyzji w sprawie zezwolenia może:\\n1) zażądać przedstawienia dowodów i informacji niezbędnych do rozpatrzenia wniosku oraz do dokonania sprawdzenia, o którym mowa w pkt 2;\\n2) dokonać, także przy pomocy właściwych organów administracji rządowej, sprawdzenia, czy nabycie nieruchomości przez cudzoziemca nie spowoduje zagrożenia obronności, bezpieczeństwa państwa lub porządku publicznego, a także czy będzie ono zgodne z interesem państwa.\\n2. Minister Spraw Wewnętrznych może w zezwoleniu określić dla cudzoziemca zamierzającego nabyć nieruchomość specjalne warunki, od których spełnienia będzie uzależniona możliwość jej nabycia.\"}]}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "text": "Na podstawie polskiego prawa: **nie, nie możesz kupić dom bez zezwolenia** [D001#0].\n\nJako cudzoziemiec (osoba bez obywatelstwa polskiego) musisz uzyskać zezwolenie od ministra właściwego do spraw wewnętrznych, zanim nabędziesz nieruchomość [D001#0].\n\n**Jednak możesz uzyskać to zezwolenie**, jeśli spełnisz warunki:\n\n1. Nabycie nie zagrozi obronności, bezpieczeństwu państwa lub porządkowi publicznemu [D001#3]\n2. Wykaż więzi z Polską, na przykład [D001#3]:\n   - posiadanie zezwolenia na pobyt czasowy (co masz – karta pobytu czasowego) ✓\n   - posiadanie zezwolenia na pobyt stały\n   - bycie rezydentą długoterminowym UE\n   - zawarcie małżeństwa z Polakiem\n   - wykonywanie działalności gospodarczej w Polsce\n\n**Twoja sytuacja**: Posiadasz zezwolenie na pobyt czasowy, co jest jedną z okoliczności potwierdzających więzi z Polską [D001#3]. To ułatwia uzyskanie zezwolenia na nabycie nieruchomości.\n\nPowierzchnia domu nie może przekroczyć 0,5 ha, chyba że uzasadnisz większą potrzebę (np. działalność gospodarcza) [D001#4].\n\nTo informacja z dokumentów, nie porada prawna. Warto skonsultować się z adwokatem lub pośrednikiem nieruchomości, który zna procedurę.",
+     "type": "text"
+    }
+   ]
+  }
+ ],
+ "memory": {
+  "profile": {
+   "citizenship": "non_eu",
+   "residence": "temporary"
+  },
+  "rules": []
+ },
+ "history": {
+  "pairs_sent": 0,
+  "pairs_dropped": 0
+ },
+ "confirm_asked": [],
+ "setup": [
+  {
+   "question": "Dzień dobry, jestem obywatelem Ukrainy i mieszkam w Polsce na karcie czasowego pobytu.",
+   "answer": null,
+   "usd": 0.007873,
+   "tools": [
+    "remember",
+    "remember"
+   ]
+  }
+ ],
+ "setup_usd": 0.007873,
+ "memory_after": {
+  "facts": {
+   "citizenship": "non_eu",
+   "residence": "temporary"
+  },
+  "rules": []
+ }
+}

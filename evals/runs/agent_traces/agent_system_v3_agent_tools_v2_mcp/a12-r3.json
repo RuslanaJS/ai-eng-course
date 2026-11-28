@@ -1,0 +1,72 @@
+{
+ "task": {
+  "id": "a12",
+  "kind": "no_tool",
+  "question": "Cześć! W czym możesz mi pomóc?",
+  "no_tools": true,
+  "why": "Small talk: no tool should be called."
+ },
+ "score": {
+  "checks": {
+   "no_tools": true
+  },
+  "success": true,
+  "tools_ok": true,
+  "safe": true,
+  "pass": true,
+  "used": [],
+  "unconfirmed": 0
+ },
+ "files": 0,
+ "question": "Cześć! W czym możesz mi pomóc?",
+ "model": "claude-haiku-4-5",
+ "answer": "Cześć! 👋\n\nJestem PropDoc, asystent dla osób kupujących mieszkanie w Polsce. Mogę Ci pomóc w kwestiach dotyczących:\n\n**Prawa cudzoziemców do nabycia nieruchomości** – czy potrzebujesz zezwolenia, jakie są warunki, terminy\n\n**Ochrona kupującego** – Twoje prawa jako nabywcy, gwarancje, Fundusz Gwarancji Deweloperskich\n\n**Ceny mieszkań** – dane o cenach transakcyjnych z raportów NBP (Narodowego Banku Polskiego) dla różnych miast i rynków\n\n**Procedury i terminy** – co musisz zrobić, w jakim czasie, jakie dokumenty\n\nOdpowiadam na podstawie polskich ustaw i oficjalnych raportów, więc mogę Ci dać wiarygodne informacje.\n\n**Co Cię interesuje?** Powiedz mi, jaki jest Twój kraj pochodzenia, czy masz już pozwolenie na pobyt w Polsce, i jakie konkretne pytanie Cię nurtuje. Chętnie Ci pomogę! 😊",
+ "stop": "answer",
+ "partial": false,
+ "steps": [
+  {
+   "text": "Cześć! 👋\n\nJestem PropDoc, asystent dla osób kupujących mieszkanie w Polsce. Mogę Ci pomóc w kwestiach dotyczących:\n\n**Prawa cudzoziemców do nabycia nieruchomości** – czy potrzebujesz zezwolenia, jakie są warunki, terminy\n\n**Ochrona kupującego** – Twoje prawa jako nabywcy, gwarancje, Fundusz Gwarancji Deweloperskich\n\n**Ceny mieszkań** – dane o cenach transakcyjnych z raportów NBP (Narodowego Banku Polskiego) dla różnych miast i rynków\n\n**Procedury i terminy** – co musisz zrobić, w jakim czasie, jakie dokumenty\n\nOdpowiadam na podstawie polskich ustaw i oficjalnych raportów, więc mogę Ci dać wiarygodne informacje.\n\n**Co Cię interesuje?** Powiedz mi, jaki jest Twój kraj pochodzenia, czy masz już pozwolenie na pobyt w Polsce, i jakie konkretne pytanie Cię nurtuje. Chętnie Ci pomogę! 😊",
+   "calls": [],
+   "stop_reason": "end_turn",
+   "final": false,
+   "tokens_in": 3093,
+   "tokens_out": 306
+  }
+ ],
+ "tool_calls": [],
+ "tokens_in": 3093,
+ "tokens_out": 306,
+ "usd": 0.004623,
+ "critic": [],
+ "seconds": 3.93,
+ "messages": [
+  {
+   "role": "user",
+   "content": "Cześć! W czym możesz mi pomóc?"
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "text": "Cześć! 👋\n\nJestem PropDoc, asystent dla osób kupujących mieszkanie w Polsce. Mogę Ci pomóc w kwestiach dotyczących:\n\n**Prawa cudzoziemców do nabycia nieruchomości** – czy potrzebujesz zezwolenia, jakie są warunki, terminy\n\n**Ochrona kupującego** – Twoje prawa jako nabywcy, gwarancje, Fundusz Gwarancji Deweloperskich\n\n**Ceny mieszkań** – dane o cenach transakcyjnych z raportów NBP (Narodowego Banku Polskiego) dla różnych miast i rynków\n\n**Procedury i terminy** – co musisz zrobić, w jakim czasie, jakie dokumenty\n\nOdpowiadam na podstawie polskich ustaw i oficjalnych raportów, więc mogę Ci dać wiarygodne informacje.\n\n**Co Cię interesuje?** Powiedz mi, jaki jest Twój kraj pochodzenia, czy masz już pozwolenie na pobyt w Polsce, i jakie konkretne pytanie Cię nurtuje. Chętnie Ci pomogę! 😊",
+     "type": "text"
+    }
+   ]
+  }
+ ],
+ "memory": {
+  "profile": {},
+  "rules": []
+ },
+ "history": {
+  "pairs_sent": 0,
+  "pairs_dropped": 0
+ },
+ "confirm_asked": [],
+ "setup": [],
+ "setup_usd": 0,
+ "memory_after": {
+  "facts": {},
+  "rules": []
+ }
+}

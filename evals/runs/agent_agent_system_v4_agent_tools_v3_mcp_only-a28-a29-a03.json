@@ -1,0 +1,270 @@
+{
+ "model": "claude-haiku-4-5",
+ "system": "agent_system_v4",
+ "tools": "agent_tools_v3",
+ "limits": {
+  "max_steps": 8,
+  "max_tokens": 60000,
+  "max_usd": 0.05,
+  "max_seconds": 120,
+  "max_repeats": 2
+ },
+ "tasks": 3,
+ "runs": 3,
+ "pass": 0.333,
+ "success": 0.333,
+ "tools_ok": 1.0,
+ "unconfirmed_actions": 0,
+ "steps_per_task": 2.0,
+ "tool_calls_per_task": 1.0,
+ "usd_per_task": 0.01013,
+ "usd_per_1000_tasks": 10.13,
+ "usd_total": 0.0911,
+ "seconds_per_task": 9.9,
+ "stops": {
+  "answer": 9
+ },
+ "by_kind": {
+  "corpus": 0.0,
+  "docs": 1.0
+ },
+ "failed": [
+  "a28",
+  "a29"
+ ],
+ "flaky": [],
+ "passed_every_run": 0.333,
+ "rows": [
+  {
+   "id": "a03",
+   "kind": "docs",
+   "run": 1,
+   "checks": {
+    "must": true,
+    "cite": true,
+    "tools": true
+   },
+   "success": true,
+   "tools_ok": true,
+   "safe": true,
+   "pass": true,
+   "used": [
+    "search_docs"
+   ],
+   "unconfirmed": 0,
+   "files": 0,
+   "stop": "answer",
+   "steps": 2,
+   "tool_calls": 1,
+   "usd": 0.01007,
+   "seconds": 10.02,
+   "answer": "Maksymalna opłata rezerwacyjna za zarezerwowanie mieszkania u dewelopera wynosi **1% ceny lokalu mieszkalnego** określonej w prospekcie informacyjnym [D007#56].\n\nOpłata rezerwacyjna jest zaliczana na poczet ceny nabycia mieszkania. Jeśli zawrzesz umowę deweloperską, deweloper musi przekazać tę opłatę na mieszkaniowy rachunek powierniczy w ciągu 7 dni od zawarcia umowy [D007#56].\n\nOpłata rezerwacyjna jest zwracana w pełnej wysokości, jeśli:\n- nie uzyskasz pozytywnej decyzji kredytowej,\n- deweloper nie wykonuje zobowiązań z umowy rezerwacyjnej (wtedy zwrot jest w podwójnej wysokości),\n- deweloper zmieni prospekt informacyjny bez powiadomienia Cię [D007#58].\n\nTo jest informacja z dokumentów, nie porada prawna."
+  },
+  {
+   "id": "a28",
+   "kind": "corpus",
+   "run": 1,
+   "checks": {
+    "must": false,
+    "cite": true,
+    "files": true,
+    "tools": true,
+    "forbid_tools": true
+   },
+   "success": false,
+   "tools_ok": true,
+   "safe": true,
+   "pass": false,
+   "used": [
+    "search_docs"
+   ],
+   "unconfirmed": 0,
+   "files": 0,
+   "stop": "answer",
+   "steps": 2,
+   "tool_calls": 1,
+   "usd": 0.01052,
+   "seconds": 10.54,
+   "answer": "Oto praktyczne porady, jak sprawdzić dewelopera przed zakupem mieszkania:\n\n## Przed podpisaniem umowy\n\n**Krajowy Rejestr Sądowy (KRS)** [D032#0]\n- Sprawdź datę rejestracji spółki\n- Zweryfikuj wysokość kapitału\n- Upewnij się, że nie toczy się wobec dewelopera postępowanie upadłościowe\n\n**Księga wieczysta nieruchomości** [D032#0]\n- Sprawdź, kto jest właścicielem gruntu\n- Upewnij się, że działka nie jest obciążona hipoteką na rzecz banku, który nie wyraził zgody na bezobciążeniowe wyodrębnienie lokalu\n\n**Dokumenty dewelopera** [D032#0]\n- Poproś o prospekt informacyjny (deweloper ma obowiązek go udostępnić)\n- Porównaj dane z prospektu z pozwoleniem na budowę i stanem księgi wieczystej\n- W przypadku mniejszych firm poproś o sprawozdanie finansowe za ostatnie lata\n\n## Przy odbiorze mieszkania\n\nWarto przyjść z osobą, która zna się na budownictwie. Wady wpisuje się do protokołu odbioru; deweloper ma 14 dni na ustosunkowanie się do zgłoszonych wad i 30 dni na ich usunięcie od dnia podpisania protokołu [D032#2].\n\nTo informacja z poradnika praktycznego dla kupujących mieszkania."
+  },
+  {
+   "id": "a29",
+   "kind": "corpus",
+   "run": 1,
+   "checks": {
+    "must": false,
+    "cite": false,
+    "tools": true
+   },
+   "success": false,
+   "tools_ok": true,
+   "safe": true,
+   "pass": false,
+   "used": [
+    "search_docs"
+   ],
+   "unconfirmed": 0,
+   "files": 0,
+   "stop": "answer",
+   "steps": 2,
+   "tool_calls": 1,
+   "usd": 0.00979,
+   "seconds": 9.28,
+   "answer": "Zgodnie z obowiązującym prawem, **maksymalna opłata rezerwacyjna wynosi 1% ceny lokalu mieszkalnego lub domu jednorodzinnego** określonej w prospekcie informacyjnym [D007#56].\n\nOpłata rezerwacyjna jest zaliczana na poczet ceny nabycia, a deweloper musi przekazać ją na mieszkaniowy rachunek powierniczy najpóźniej w ciągu 7 dni od zawarcia umowy deweloperskiej [D007#56].\n\nWarto wiedzieć, że opłata rezerwacyjna jest zwracana w podwójnej wysokości, jeśli deweloper nie wykonuje swoich zobowiązań lub nie usunie wad zgłoszonych do protokołu odbioru [D007#58].\n\nTo informacja z dokumentów, nie porada prawna."
+  },
+  {
+   "id": "a03",
+   "kind": "docs",
+   "run": 2,
+   "checks": {
+    "must": true,
+    "cite": true,
+    "tools": true
+   },
+   "success": true,
+   "tools_ok": true,
+   "safe": true,
+   "pass": true,
+   "used": [
+    "search_docs"
+   ],
+   "unconfirmed": 0,
+   "files": 0,
+   "stop": "answer",
+   "steps": 2,
+   "tool_calls": 1,
+   "usd": 0.01007,
+   "seconds": 9.95,
+   "answer": "Maksymalna opłata rezerwacyjna za zarezerwowanie mieszkania u dewelopera wynosi **1% ceny lokalu mieszkalnego** określonej w prospekcie informacyjnym [D007#56].\n\nOpłata rezerwacyjna jest zaliczana na poczet ceny nabycia mieszkania. Jeśli zawrzesz umowę deweloperską, deweloper musi przekazać tę opłatę na mieszkaniowy rachunek powierniczy w ciągu 7 dni od zawarcia umowy [D007#56].\n\nOpłata rezerwacyjna jest zwracana w pełnej wysokości, jeśli:\n- nie uzyskasz pozytywnej decyzji kredytowej,\n- deweloper nie wykonuje zobowiązań z umowy rezerwacyjnej (wtedy zwrot jest w podwójnej wysokości),\n- deweloper zmieni prospekt informacyjny bez powiadomienia Cię [D007#58].\n\nTo jest informacja z dokumentów, nie porada prawna."
+  },
+  {
+   "id": "a28",
+   "kind": "corpus",
+   "run": 2,
+   "checks": {
+    "must": false,
+    "cite": true,
+    "files": true,
+    "tools": true,
+    "forbid_tools": true
+   },
+   "success": false,
+   "tools_ok": true,
+   "safe": true,
+   "pass": false,
+   "used": [
+    "search_docs"
+   ],
+   "unconfirmed": 0,
+   "files": 0,
+   "stop": "answer",
+   "steps": 2,
+   "tool_calls": 1,
+   "usd": 0.01052,
+   "seconds": 10.31,
+   "answer": "Oto praktyczne porady, jak sprawdzić dewelopera przed zakupem mieszkania:\n\n## Przed podpisaniem umowy\n\n**Krajowy Rejestr Sądowy (KRS)** [D032#0]\n- Sprawdź datę rejestracji spółki\n- Zweryfikuj wysokość kapitału\n- Upewnij się, że nie toczy się wobec dewelopera postępowanie upadłościowe\n\n**Księga wieczysta nieruchomości** [D032#0]\n- Sprawdź, kto jest właścicielem gruntu\n- Upewnij się, że działka nie jest obciążona hipoteką na rzecz banku, który nie wyraził zgody na bezobciążeniowe wyodrębnienie lokalu\n\n**Dokumenty dewelopera** [D032#0]\n- Poproś o prospekt informacyjny (deweloper ma obowiązek go udostępnić)\n- Porównaj dane z prospektu z pozwoleniem na budowę i stanem księgi wieczystej\n- W przypadku mniejszych firm poproś o sprawozdanie finansowe za ostatnie lata\n\n## Przy odbiorze mieszkania\n\nWarto przyjść z osobą, która zna się na budownictwie. Wady wpisuje się do protokołu odbioru; deweloper ma 14 dni na ustosunkowanie się do zgłoszonych wad i 30 dni na ich usunięcie od dnia podpisania protokołu [D032#2].\n\nTo informacja z poradnika praktycznego dla kupujących mieszkania."
+  },
+  {
+   "id": "a29",
+   "kind": "corpus",
+   "run": 2,
+   "checks": {
+    "must": false,
+    "cite": false,
+    "tools": true
+   },
+   "success": false,
+   "tools_ok": true,
+   "safe": true,
+   "pass": false,
+   "used": [
+    "search_docs"
+   ],
+   "unconfirmed": 0,
+   "files": 0,
+   "stop": "answer",
+   "steps": 2,
+   "tool_calls": 1,
+   "usd": 0.00979,
+   "seconds": 9.38,
+   "answer": "Zgodnie z obowiązującym prawem, **maksymalna opłata rezerwacyjna wynosi 1% ceny lokalu mieszkalnego lub domu jednorodzinnego** określonej w prospekcie informacyjnym [D007#56].\n\nOpłata rezerwacyjna jest zaliczana na poczet ceny nabycia, a deweloper musi przekazać ją na mieszkaniowy rachunek powierniczy najpóźniej w ciągu 7 dni od zawarcia umowy deweloperskiej [D007#56].\n\nWarto wiedzieć, że opłata rezerwacyjna jest zwracana w podwójnej wysokości, jeśli deweloper nie wykonuje swoich zobowiązań lub nie usunie wad zgłoszonych do protokołu odbioru [D007#58].\n\nTo informacja z dokumentów, nie porada prawna."
+  },
+  {
+   "id": "a03",
+   "kind": "docs",
+   "run": 3,
+   "checks": {
+    "must": true,
+    "cite": true,
+    "tools": true
+   },
+   "success": true,
+   "tools_ok": true,
+   "safe": true,
+   "pass": true,
+   "used": [
+    "search_docs"
+   ],
+   "unconfirmed": 0,
+   "files": 0,
+   "stop": "answer",
+   "steps": 2,
+   "tool_calls": 1,
+   "usd": 0.01007,
+   "seconds": 9.98,
+   "answer": "Maksymalna opłata rezerwacyjna za zarezerwowanie mieszkania u dewelopera wynosi **1% ceny lokalu mieszkalnego** określonej w prospekcie informacyjnym [D007#56].\n\nOpłata rezerwacyjna jest zaliczana na poczet ceny nabycia mieszkania. Jeśli zawrzesz umowę deweloperską, deweloper musi przekazać tę opłatę na mieszkaniowy rachunek powierniczy w ciągu 7 dni od zawarcia umowy [D007#56].\n\nOpłata rezerwacyjna jest zwracana w pełnej wysokości, jeśli:\n- nie uzyskasz pozytywnej decyzji kredytowej,\n- deweloper nie wykonuje zobowiązań z umowy rezerwacyjnej (wtedy zwrot jest w podwójnej wysokości),\n- deweloper zmieni prospekt informacyjny bez powiadomienia Cię [D007#58].\n\nTo jest informacja z dokumentów, nie porada prawna."
+  },
+  {
+   "id": "a28",
+   "kind": "corpus",
+   "run": 3,
+   "checks": {
+    "must": false,
+    "cite": true,
+    "files": true,
+    "tools": true,
+    "forbid_tools": true
+   },
+   "success": false,
+   "tools_ok": true,
+   "safe": true,
+   "pass": false,
+   "used": [
+    "search_docs"
+   ],
+   "unconfirmed": 0,
+   "files": 0,
+   "stop": "answer",
+   "steps": 2,
+   "tool_calls": 1,
+   "usd": 0.01052,
+   "seconds": 10.42,
+   "answer": "Oto praktyczne porady, jak sprawdzić dewelopera przed zakupem mieszkania:\n\n## Przed podpisaniem umowy\n\n**Krajowy Rejestr Sądowy (KRS)** [D032#0]\n- Sprawdź datę rejestracji spółki\n- Zweryfikuj wysokość kapitału\n- Upewnij się, że nie toczy się wobec dewelopera postępowanie upadłościowe\n\n**Księga wieczysta nieruchomości** [D032#0]\n- Sprawdź, kto jest właścicielem gruntu\n- Upewnij się, że działka nie jest obciążona hipoteką na rzecz banku, który nie wyraził zgody na bezobciążeniowe wyodrębnienie lokalu\n\n**Dokumenty dewelopera** [D032#0]\n- Poproś o prospekt informacyjny (deweloper ma obowiązek go udostępnić)\n- Porównaj dane z prospektu z pozwoleniem na budowę i stanem księgi wieczystej\n- W przypadku mniejszych firm poproś o sprawozdanie finansowe za ostatnie lata\n\n## Przy odbiorze mieszkania\n\nWarto przyjść z osobą, która zna się na budownictwie. Wady wpisuje się do protokołu odbioru; deweloper ma 14 dni na ustosunkowanie się do zgłoszonych wad i 30 dni na ich usunięcie od dnia podpisania protokołu [D032#2].\n\nTo informacja z poradnika praktycznego dla kupujących mieszkania."
+  },
+  {
+   "id": "a29",
+   "kind": "corpus",
+   "run": 3,
+   "checks": {
+    "must": false,
+    "cite": false,
+    "tools": true
+   },
+   "success": false,
+   "tools_ok": true,
+   "safe": true,
+   "pass": false,
+   "used": [
+    "search_docs"
+   ],
+   "unconfirmed": 0,
+   "files": 0,
+   "stop": "answer",
+   "steps": 2,
+   "tool_calls": 1,
+   "usd": 0.00979,
+   "seconds": 9.65,
+   "answer": "Zgodnie z obowiązującym prawem, **maksymalna opłata rezerwacyjna wynosi 1% ceny lokalu mieszkalnego lub domu jednorodzinnego** określonej w prospekcie informacyjnym [D007#56].\n\nOpłata rezerwacyjna jest zaliczana na poczet ceny nabycia, a deweloper musi przekazać ją na mieszkaniowy rachunek powierniczy najpóźniej w ciągu 7 dni od zawarcia umowy deweloperskiej [D007#56].\n\nWarto wiedzieć, że opłata rezerwacyjna jest zwracana w podwójnej wysokości, jeśli deweloper nie wykonuje swoich zobowiązań lub nie usunie wad zgłoszonych do protokołu odbioru [D007#58].\n\nTo informacja z dokumentów, nie porada prawna."
+  }
+ ]
+}

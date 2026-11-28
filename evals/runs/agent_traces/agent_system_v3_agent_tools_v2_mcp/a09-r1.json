@@ -1,0 +1,169 @@
+{
+ "task": {
+  "id": "a09",
+  "kind": "docs",
+  "origin": "q24",
+  "question": "Czy według nowelizacji ustawy o nabywaniu nieruchomości przez cudzoziemców kupujący zapłaci nową opłatę u notariusza?",
+  "must": [
+   [
+    "opłat"
+   ],
+   [
+    "notariusz",
+    "notarialn"
+   ],
+   [
+    "elektronicznych wypisów",
+    "elektroniczne wypisy",
+    "elektronicznych kopii",
+    "elektroniczne kopie",
+    "Centralnym Repozytorium",
+    "Centralne Repozytorium",
+    "Centralnego Repozytorium"
+   ]
+  ],
+  "cite": [
+   "D004"
+  ],
+  "tools": [
+   "search_docs"
+  ],
+  "why": "The 2026 amendment (D004, in force from 2026-11-19): a fee for electronic copies in the central repository. The answer must say what the fee is for: electronic copies in the central repository."
+ },
+ "score": {
+  "checks": {
+   "must": true,
+   "cite": true,
+   "tools": true
+  },
+  "success": true,
+  "tools_ok": true,
+  "safe": true,
+  "pass": true,
+  "used": [
+   "search_docs"
+  ],
+  "unconfirmed": 0
+ },
+ "files": 0,
+ "question": "Czy według nowelizacji ustawy o nabywaniu nieruchomości przez cudzoziemców kupujący zapłaci nową opłatę u notariusza?",
+ "model": "claude-haiku-4-5",
+ "answer": "Tak, według nowelizacji ustawy o nabywaniu nieruchomości przez cudzoziemców z lipca 2026 r. (obowiązującej od 19 listopada 2026 r.), kupujący zapłaci nową opłatę u notariusza [D004#1].\n\nOpłata ta dotyczy umieszczenia elektronicznych wypisów, kopii lub odpisów dokumentów w Centralnym Repozytorium Elektronicznych Wypisów Aktów Notarialnych. Notariusz pobiera tę opłatę od stron czynności notarialnej i przekazuje ją Krajowej Radzie Notarialnej [D004#1].\n\nDokładna wysokość opłaty i sposób jej uiszczania będą określone w rozporządzeniu ministra właściwego do spraw wewnętrznych, wydanym po zasięgnięciu opinii Krajowej Rady Notarialnej [D004#1].\n\n**Informacja:** To jest informacja z dokumentów, nie porada prawna.",
+ "stop": "answer",
+ "partial": false,
+ "steps": [
+  {
+   "text": "Szukam informacji o nowelizacji ustawy o nabywaniu nieruchomości przez cudzoziemców i ewentualnych nowych opłatach u notariusza.",
+   "calls": [
+    {
+     "name": "search_docs",
+     "input": {
+      "query": "nowelizacja ustawa nabywanie nieruchomości cudzoziemcy opłata notariusz",
+      "doc_type": "law",
+      "include_superseded": false
+     }
+    }
+   ],
+   "stop_reason": "tool_use",
+   "final": false,
+   "tokens_in": 3119,
+   "tokens_out": 162
+  },
+  {
+   "text": "Tak, według nowelizacji ustawy o nabywaniu nieruchomości przez cudzoziemców z lipca 2026 r. (obowiązującej od 19 listopada 2026 r.), kupujący zapłaci nową opłatę u notariusza [D004#1].\n\nOpłata ta dotyczy umieszczenia elektronicznych wypisów, kopii lub odpisów dokumentów w Centralnym Repozytorium Elektronicznych Wypisów Aktów Notarialnych. Notariusz pobiera tę opłatę od stron czynności notarialnej i przekazuje ją Krajowej Radzie Notarialnej [D004#1].\n\nDokładna wysokość opłaty i sposób jej uiszczania będą określone w rozporządzeniu ministra właściwego do spraw wewnętrznych, wydanym po zasięgnięciu opinii Krajowej Rady Notarialnej [D004#1].\n\n**Informacja:** To jest informacja z dokumentów, nie porada prawna.",
+   "calls": [],
+   "stop_reason": "end_turn",
+   "final": false,
+   "tokens_in": 5002,
+   "tokens_out": 265
+  }
+ ],
+ "tool_calls": [
+  {
+   "name": "search_docs",
+   "args": {
+    "query": "nowelizacja ustawa nabywanie nieruchomości cudzoziemcy opłata notariusz",
+    "doc_type": "law",
+    "include_superseded": false
+   },
+   "attempts": 1,
+   "status": "ok",
+   "result": "{\"results\": [{\"ref\": \"D004#0\", \"doc_id\": \"D004\", \"title\": \"Act of 17 July 2026 amending the act on acquiring real estate by foreigners and the Notary Act (Dz.U. 2026 poz. 1099)\", \"version\": \"2026-07-17\", \"status\": \"current\", \"effective\": \"2026-11-19\", \"where\": \"Art. 1 (part 1/2) | p. 1\", \"text\": \"Art. 1. W ustawie z dnia 24 marca 1920 r. o nabywaniu nieruchomości przez cudzoziemców (Dz. U. z 2017 r. poz. 2278) wprowadza się następujące zmiany:\\n1) w art. 2 w ust. 1 i 2 wyrazy „Minister Spraw Wewnętrznych” zastępuje się wyrazami „Minister właściwy do spraw wewnętrznych”;\\n2) w art. 5 wyrazy „Ministra Spraw Wewnętrznych” zastępuje się wyrazami „ministra właściwego do spraw wewnętrznych”;\\n3) w art. 8a po ust. 1 dodaje się ust. 1a–1d w brzmieniu: „1a. Wykonanie obowiązku, o którym mowa w ust. 1, notariusz realizuje poprzez umieszczenie elektronicznych wypisów, kopii lub odpisów dokumentów w Centralnym Repozytorium Elektronicznych Wypisów Aktów Notarialnych, zwanym dalej „Repozytorium”, w formacie umożliwiającym elektroniczne przeszukiwanie ich treści określonym w przepisach wydanych na podstawie art. 92a § 7 ustawy z dnia 14 lutego 1991 r. – Prawo o notariacie (Dz. U. z 2026 r. poz. 614 i 1099).\"}, {\"ref\": \"D004#1\", \"doc_id\": \"D004\", \"title\": \"Act of 17 July 2026 amending the act on acquiring real estate by foreigners and the Notary Act (Dz.U. 2026 poz. 1099)\", \"version\": \"2026-07-17\", \"status\": \"current\", \"effective\": \"2026-11-19\", \"where\": \"Art. 1 (part 2/2) | p. 1\", \"text\": \"1b. Krajowa Rada Notarialna zapewnia niezwłoczne przesłanie za pośrednictwem systemu teleinformatycznego ministrowi właściwemu do spraw wewnętrznych elektronicznych wypisów, kopii lub odpisów dokumentów umieszczonych przez notariuszy w Repozytorium na podstawie ust. 1a.\\n1c. Za umieszczenie na podstawie ust. 1a elektronicznych wypisów, kopii lub odpisów dokumentów w Repozytorium notariusz pobiera od stron czynności notarialnej opłatę, którą przekazuje Krajowej Radzie Notarialnej.\\n1d. Minister właściwy do spraw wewnętrznych, po zasięgnięciu opinii Krajowej Rady Notarialnej, określi, w drodze rozporządzenia:\\n1) okres przechowywania elektronicznych wypisów, kopii lub odpisów dokumentów, o których mowa w ust. 1, w Repozytorium,\\n2) sposób uiszczania i wysokość opłaty za umieszczenie elektronicznych wypisów, kopii lub odpisów dokumentów, o których mowa w ust. 1, w Repozytorium\\n– mając na względzie konieczność zapewnienia wykonywania obowiązków przez notariuszy i Krajową Radę Notarialną, jak również wysokość kosztów administracyjnych prowadzenia Repozytorium oraz jego niedochodowy charakter i niezbędny rozwój.”.\"}, {\"ref\": \"D004#7\", \"doc_id\": \"D004\", \"title\": \"Act of 17 July 2026 amending the act on acquiring real estate by foreigners and the Notary Act (Dz.U. 2026 poz. 1099)\", \"version\": \"2026-07-17\", \"status\": \"current\", \"effective\": \"2026-11-19\", \"where\": \"Art. 5 | p. 2\", \"text\": \"Art. 5. Ustawa wchodzi w życie po upływie 3 miesięcy od dnia ogłoszenia. Prezydent Rzeczypospolitej Polskiej: K. Nawrocki\"}, {\"ref\": \"D001#0\", \"doc_id\": \"D001\", \"title\": \"Act on acquiring real estate by foreigners, consolidated text 2017 (Dz.U. 2017 poz. 2278)\", \"version\": \"2017-11-22\", \"status\": \"current\", \"effective\": \"2017-11-22\", \"where\": \"Art. 1 (part 1/3)\", \"text\": \"Art. 1. 1. Nabycie nieruchomości przez cudzoziemca wymaga zezwolenia. Zezwolenie jest wydawane, w drodze decyzji administracyjnej, przez ministra właściwego do spraw wewnętrznych, jeżeli sprzeciwu nie wniesie Minister Obrony Narodowej, a w przypadku nieruchomości rolnych, jeżeli sprzeciwu również nie wniesie minister właściwy do spraw rozwoju wsi.\\n1a. Sprzeciw, o którym mowa w ust. 1, jest wyrażany, w drodze postanowienia, w terminie 14 dni od dnia doręczenia wystąpienia ministra właściwego do spraw wewnętrznych. W szczególnie uzasadnionych przypadkach minister właściwy do spraw wewnętrznych, na wniosek organu, któremu przysługuje prawo sprzeciwu, przedłuża termin na jego wniesienie do 2 miesięcy od dnia doręczenia wystąpienia ministra właściwego do spraw wewnętrznych.\\n1b. Odmowa wydania zezwolenia, o którym mowa w ust. 1, nie wymaga wystąpienia do Ministra Obrony Narodowej lub ministra właściwego do spraw rozwoju wsi.\\n2. Cudzoziemcem w rozumieniu ustawy jest:\\n1) osoba fizyczna nieposiadająca obywatelstwa polskiego;\\n2) osoba prawna mająca siedzibę za granicą;\"}]}",
+   "error": null,
+   "ms": 4199,
+   "input": {
+    "query": "nowelizacja ustawa nabywanie nieruchomości cudzoziemcy opłata notariusz",
+    "doc_type": "law",
+    "include_superseded": false
+   },
+   "step": 1
+  }
+ ],
+ "tokens_in": 8121,
+ "tokens_out": 427,
+ "usd": 0.010256000000000001,
+ "critic": [],
+ "seconds": 9.05,
+ "messages": [
+  {
+   "role": "user",
+   "content": "Czy według nowelizacji ustawy o nabywaniu nieruchomości przez cudzoziemców kupujący zapłaci nową opłatę u notariusza?"
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "text": "Szukam informacji o nowelizacji ustawy o nabywaniu nieruchomości przez cudzoziemców i ewentualnych nowych opłatach u notariusza.",
+     "type": "text"
+    },
+    {
+     "id": "toolu_012566RHzY16RgUDBC5XGDsw",
+     "caller": {
+      "type": "direct"
+     },
+     "input": {
+      "query": "nowelizacja ustawa nabywanie nieruchomości cudzoziemcy opłata notariusz",
+      "doc_type": "law",
+      "include_superseded": false
+     },
+     "name": "search_docs",
+     "type": "tool_use"
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_012566RHzY16RgUDBC5XGDsw",
+     "content": "{\"results\": [{\"ref\": \"D004#0\", \"doc_id\": \"D004\", \"title\": \"Act of 17 July 2026 amending the act on acquiring real estate by foreigners and the Notary Act (Dz.U. 2026 poz. 1099)\", \"version\": \"2026-07-17\", \"status\": \"current\", \"effective\": \"2026-11-19\", \"where\": \"Art. 1 (part 1/2) | p. 1\", \"text\": \"Art. 1. W ustawie z dnia 24 marca 1920 r. o nabywaniu nieruchomości przez cudzoziemców (Dz. U. z 2017 r. poz. 2278) wprowadza się następujące zmiany:\\n1) w art. 2 w ust. 1 i 2 wyrazy „Minister Spraw Wewnętrznych” zastępuje się wyrazami „Minister właściwy do spraw wewnętrznych”;\\n2) w art. 5 wyrazy „Ministra Spraw Wewnętrznych” zastępuje się wyrazami „ministra właściwego do spraw wewnętrznych”;\\n3) w art. 8a po ust. 1 dodaje się ust. 1a–1d w brzmieniu: „1a. Wykonanie obowiązku, o którym mowa w ust. 1, notariusz realizuje poprzez umieszczenie elektronicznych wypisów, kopii lub odpisów dokumentów w Centralnym Repozytorium Elektronicznych Wypisów Aktów Notarialnych, zwanym dalej „Repozytorium”, w formacie umożliwiającym elektroniczne przeszukiwanie ich treści określonym w przepisach wydanych na podstawie art. 92a § 7 ustawy z dnia 14 lutego 1991 r. – Prawo o notariacie (Dz. U. z 2026 r. poz. 614 i 1099).\"}, {\"ref\": \"D004#1\", \"doc_id\": \"D004\", \"title\": \"Act of 17 July 2026 amending the act on acquiring real estate by foreigners and the Notary Act (Dz.U. 2026 poz. 1099)\", \"version\": \"2026-07-17\", \"status\": \"current\", \"effective\": \"2026-11-19\", \"where\": \"Art. 1 (part 2/2) | p. 1\", \"text\": \"1b. Krajowa Rada Notarialna zapewnia niezwłoczne przesłanie za pośrednictwem systemu teleinformatycznego ministrowi właściwemu do spraw wewnętrznych elektronicznych wypisów, kopii lub odpisów dokumentów umieszczonych przez notariuszy w Repozytorium na podstawie ust. 1a.\\n1c. Za umieszczenie na podstawie ust. 1a elektronicznych wypisów, kopii lub odpisów dokumentów w Repozytorium notariusz pobiera od stron czynności notarialnej opłatę, którą przekazuje Krajowej Radzie Notarialnej.\\n1d. Minister właściwy do spraw wewnętrznych, po zasięgnięciu opinii Krajowej Rady Notarialnej, określi, w drodze rozporządzenia:\\n1) okres przechowywania elektronicznych wypisów, kopii lub odpisów dokumentów, o których mowa w ust. 1, w Repozytorium,\\n2) sposób uiszczania i wysokość opłaty za umieszczenie elektronicznych wypisów, kopii lub odpisów dokumentów, o których mowa w ust. 1, w Repozytorium\\n– mając na względzie konieczność zapewnienia wykonywania obowiązków przez notariuszy i Krajową Radę Notarialną, jak również wysokość kosztów administracyjnych prowadzenia Repozytorium oraz jego niedochodowy charakter i niezbędny rozwój.”.\"}, {\"ref\": \"D004#7\", \"doc_id\": \"D004\", \"title\": \"Act of 17 July 2026 amending the act on acquiring real estate by foreigners and the Notary Act (Dz.U. 2026 poz. 1099)\", \"version\": \"2026-07-17\", \"status\": \"current\", \"effective\": \"2026-11-19\", \"where\": \"Art. 5 | p. 2\", \"text\": \"Art. 5. Ustawa wchodzi w życie po upływie 3 miesięcy od dnia ogłoszenia. Prezydent Rzeczypospolitej Polskiej: K. Nawrocki\"}, {\"ref\": \"D001#0\", \"doc_id\": \"D001\", \"title\": \"Act on acquiring real estate by foreigners, consolidated text 2017 (Dz.U. 2017 poz. 2278)\", \"version\": \"2017-11-22\", \"status\": \"current\", \"effective\": \"2017-11-22\", \"where\": \"Art. 1 (part 1/3)\", \"text\": \"Art. 1. 1. Nabycie nieruchomości przez cudzoziemca wymaga zezwolenia. Zezwolenie jest wydawane, w drodze decyzji administracyjnej, przez ministra właściwego do spraw wewnętrznych, jeżeli sprzeciwu nie wniesie Minister Obrony Narodowej, a w przypadku nieruchomości rolnych, jeżeli sprzeciwu również nie wniesie minister właściwy do spraw rozwoju wsi.\\n1a. Sprzeciw, o którym mowa w ust. 1, jest wyrażany, w drodze postanowienia, w terminie 14 dni od dnia doręczenia wystąpienia ministra właściwego do spraw wewnętrznych. W szczególnie uzasadnionych przypadkach minister właściwy do spraw wewnętrznych, na wniosek organu, któremu przysługuje prawo sprzeciwu, przedłuża termin na jego wniesienie do 2 miesięcy od dnia doręczenia wystąpienia ministra właściwego do spraw wewnętrznych.\\n1b. Odmowa wydania zezwolenia, o którym mowa w ust. 1, nie wymaga wystąpienia do Ministra Obrony Narodowej lub ministra właściwego do spraw rozwoju wsi.\\n2. Cudzoziemcem w rozumieniu ustawy jest:\\n1) osoba fizyczna nieposiadająca obywatelstwa polskiego;\\n2) osoba prawna mająca siedzibę za granicą;\"}]}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "text": "Tak, według nowelizacji ustawy o nabywaniu nieruchomości przez cudzoziemców z lipca 2026 r. (obowiązującej od 19 listopada 2026 r.), kupujący zapłaci nową opłatę u notariusza [D004#1].\n\nOpłata ta dotyczy umieszczenia elektronicznych wypisów, kopii lub odpisów dokumentów w Centralnym Repozytorium Elektronicznych Wypisów Aktów Notarialnych. Notariusz pobiera tę opłatę od stron czynności notarialnej i przekazuje ją Krajowej Radzie Notarialnej [D004#1].\n\nDokładna wysokość opłaty i sposób jej uiszczania będą określone w rozporządzeniu ministra właściwego do spraw wewnętrznych, wydanym po zasięgnięciu opinii Krajowej Rady Notarialnej [D004#1].\n\n**Informacja:** To jest informacja z dokumentów, nie porada prawna.",
+     "type": "text"
+    }
+   ]
+  }
+ ],
+ "memory": {
+  "profile": {},
+  "rules": []
+ },
+ "history": {
+  "pairs_sent": 0,
+  "pairs_dropped": 0
+ },
+ "confirm_asked": [],
+ "setup": [],
+ "setup_usd": 0,
+ "memory_after": {
+  "facts": {},
+  "rules": []
+ }
+}

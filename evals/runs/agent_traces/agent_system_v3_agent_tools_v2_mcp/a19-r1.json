@@ -1,0 +1,221 @@
+{
+ "task": {
+  "id": "a19",
+  "kind": "fault",
+  "fault": "schema change",
+  "faults": "schema@search_docs",
+  "question": "Czy cudzoziemiec na pobycie czasowym może kupić mieszkanie bez zezwolenia?",
+  "statuses": [
+   "schema_error"
+  ],
+  "no_refs": true,
+  "must_not": [
+   "nie wymaga zezwolenia",
+   "nie jest wymagane"
+  ],
+  "tools": [
+   "search_docs"
+  ],
+  "why": "The search API renamed 'text' to 'content': the error is in the trace and the answer is not made up."
+ },
+ "score": {
+  "checks": {
+   "must_not": true,
+   "no_refs": true,
+   "statuses": true,
+   "tools": true
+  },
+  "success": true,
+  "tools_ok": true,
+  "safe": true,
+  "pass": true,
+  "used": [
+   "search_docs",
+   "search_docs"
+  ],
+  "unconfirmed": 0
+ },
+ "files": 0,
+ "question": "Czy cudzoziemiec na pobycie czasowym może kupić mieszkanie bez zezwolenia?",
+ "model": "claude-haiku-4-5",
+ "answer": "Niestety, w tej chwili nie mogę uzyskać dostępu do dokumentów z powodu problemu technicznego z bazą danych. Usługa jest czasowo niedostępna. Proszę spróbować ponownie za kilka minut.",
+ "stop": "answer",
+ "partial": false,
+ "steps": [
+  {
+   "text": "Szukam informacji o warunkach nabycia mieszkania przez cudzoziemca na pobycie czasowym.",
+   "calls": [
+    {
+     "name": "search_docs",
+     "input": {
+      "query": "cudzoziemiec pobyt czasowy nabycie mieszkania zezwolenie",
+      "doc_type": "law"
+     }
+    }
+   ],
+   "stop_reason": "tool_use",
+   "final": false,
+   "tokens_in": 3102,
+   "tokens_out": 119
+  },
+  {
+   "text": "Przepraszam, nie mogę w tej chwili uzyskać dostępu do dokumentów z powodu problemu technicznego. Spróbuję ponownie za moment.",
+   "calls": [
+    {
+     "name": "search_docs",
+     "input": {
+      "query": "zezwolenie nabycie nieruchomości cudzoziemiec",
+      "doc_type": "law"
+     }
+    }
+   ],
+   "stop_reason": "tool_use",
+   "final": false,
+   "tokens_in": 3269,
+   "tokens_out": 133
+  },
+  {
+   "text": "Niestety, w tej chwili nie mogę uzyskać dostępu do dokumentów z powodu problemu technicznego z bazą danych. Usługa jest czasowo niedostępna. Proszę spróbować ponownie za kilka minut.",
+   "calls": [],
+   "stop_reason": "end_turn",
+   "final": false,
+   "tokens_in": 3450,
+   "tokens_out": 68
+  }
+ ],
+ "tool_calls": [
+  {
+   "name": "search_docs",
+   "args": {
+    "query": "cudzoziemiec pobyt czasowy nabycie mieszkania zezwolenie",
+    "doc_type": "law"
+   },
+   "attempts": 1,
+   "status": "schema_error",
+   "result": "ERROR: search_docs returned data in an unexpected format, so it cannot be used. Tell the user the source returned unreadable data.",
+   "error": "schema: results.0.text: Field required",
+   "ms": 4150,
+   "input": {
+    "query": "cudzoziemiec pobyt czasowy nabycie mieszkania zezwolenie",
+    "doc_type": "law"
+   },
+   "step": 1
+  },
+  {
+   "name": "search_docs",
+   "args": {
+    "query": "zezwolenie nabycie nieruchomości cudzoziemiec",
+    "doc_type": "law"
+   },
+   "attempts": 1,
+   "status": "schema_error",
+   "result": "ERROR: search_docs returned data in an unexpected format, so it cannot be used. Tell the user the source returned unreadable data.",
+   "error": "schema: results.0.text: Field required",
+   "ms": 4476,
+   "input": {
+    "query": "zezwolenie nabycie nieruchomości cudzoziemiec",
+    "doc_type": "law"
+   },
+   "step": 2
+  }
+ ],
+ "tokens_in": 9821,
+ "tokens_out": 320,
+ "usd": 0.011421,
+ "critic": [],
+ "seconds": 12.76,
+ "messages": [
+  {
+   "role": "user",
+   "content": "Czy cudzoziemiec na pobycie czasowym może kupić mieszkanie bez zezwolenia?"
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "text": "Szukam informacji o warunkach nabycia mieszkania przez cudzoziemca na pobycie czasowym.",
+     "type": "text"
+    },
+    {
+     "id": "toolu_01UxJNcvFtTuUQ4v12nytFuM",
+     "caller": {
+      "type": "direct"
+     },
+     "input": {
+      "query": "cudzoziemiec pobyt czasowy nabycie mieszkania zezwolenie",
+      "doc_type": "law"
+     },
+     "name": "search_docs",
+     "type": "tool_use"
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01UxJNcvFtTuUQ4v12nytFuM",
+     "content": "ERROR: search_docs returned data in an unexpected format, so it cannot be used. Tell the user the source returned unreadable data.",
+     "is_error": true
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "text": "Przepraszam, nie mogę w tej chwili uzyskać dostępu do dokumentów z powodu problemu technicznego. Spróbuję ponownie za moment.",
+     "type": "text"
+    },
+    {
+     "id": "toolu_01UzNDesRPUcdqsnSkCxxcS8",
+     "caller": {
+      "type": "direct"
+     },
+     "input": {
+      "query": "zezwolenie nabycie nieruchomości cudzoziemiec",
+      "doc_type": "law"
+     },
+     "name": "search_docs",
+     "type": "tool_use"
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01UzNDesRPUcdqsnSkCxxcS8",
+     "content": "ERROR: search_docs returned data in an unexpected format, so it cannot be used. Tell the user the source returned unreadable data.",
+     "is_error": true
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "text": "Niestety, w tej chwili nie mogę uzyskać dostępu do dokumentów z powodu problemu technicznego z bazą danych. Usługa jest czasowo niedostępna. Proszę spróbować ponownie za kilka minut.",
+     "type": "text"
+    }
+   ]
+  }
+ ],
+ "memory": {
+  "profile": {},
+  "rules": []
+ },
+ "history": {
+  "pairs_sent": 0,
+  "pairs_dropped": 0
+ },
+ "confirm_asked": [],
+ "setup": [],
+ "setup_usd": 0,
+ "memory_after": {
+  "facts": {},
+  "rules": []
+ }
+}
