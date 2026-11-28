@@ -9,7 +9,7 @@ one per homework; each stage reuses the previous one, and this README follows th
 |---|---|---|---|
 | [HW1](#hw1-structured-extraction) | structured extraction of one apartment record from dirty texts | done, tag `v0.1` | [`REPORT_HW1.md`](REPORT_HW1.md) |
 | [HW2](#hw2-rag-over-own-data-with-evals) | RAG over laws and NBP reports: search, cited answers, evals in CI | done, tag `v0.2` | [`REPORT_HW2.md`](REPORT_HW2.md) |
-| [HW3](#hw3-an-agent-with-tools) | an agent that decides when to search, with tools, limits, a guard for side effects | in progress (step 1 of 4) | [`HW3_PLAN.md`](HW3_PLAN.md) |
+| [HW3](#hw3-an-agent-with-tools) | an agent that decides when to search, with tools, limits, a guard for side effects | in progress (steps 1-2 of 4) | [`HW3_PLAN.md`](HW3_PLAN.md) |
 
 **How the code fits together** (which file calls which, diagrams for every stage, every file in one
 table): [`ARCHITECTURE.md`](ARCHITECTURE.md). The plan of the whole project: [`PROJECT_PLAN.md`](PROJECT_PLAN.md).
@@ -141,22 +141,62 @@ or answer without tools. It saves a report only after you confirm in the termina
 ```bash
 make ask-agent Q="Czy obywatel Ukrainy potrzebuje zezwolenia na zakup mieszkania?"
 FAULTS=503@search_docs make ask-agent Q="..."     # the search service is down: the agent must say so
-make eval-agent                                   # the 26 tasks of evals/agent_tasks.json, scored (~0.3 USD)
+make eval-agent                                   # the 26 tasks of evals/agent_tasks.json over MCP, scored (~0.3 USD)
 ```
 
-| Tool | What it does | Notes |
-|---|---|---|
-| `search_docs` | fragments of laws and NBP reports, versions in force by default | the HW2 hybrid search with reranking |
-| `get_document` | a document's date, status and other versions | 403 for documents whose licence does not allow it |
-| `calculate` | exact arithmetic | parsed, never run as code |
-| `save_report` | writes the answer to `reports/` | needs your yes (checked in code); no duplicates on a retry |
+| Tool | Where it runs | What it does | Notes |
+|---|---|---|---|
+| `search_docs` | MCP server | fragments of laws and NBP reports, versions in force by default | the HW2 hybrid search with reranking |
+| `get_document` | MCP server | a document's date, status and other versions | 403 for documents whose licence does not allow it |
+| `calculate` | the agent | exact arithmetic | parsed, never run as code |
+| `save_report` | the agent | writes the answer to `reports/` | needs your yes and a title you gave (both checked in code); no duplicates on a retry |
 
-Every request has limits (8 model calls, 60k tokens, 0.05 USD, 120 s, the same call at most twice);
-when one is hit the agent stops and gives a partial answer. Tool failures (timeouts, 429, 503, a changed
-format, 403) are retried where safe and otherwise reported, never filled in from memory; `FAULTS`
-switches each of them on for testing. The prompts are `prompts/agent_system_v1.md` and
-`prompts/agent_tools_v1.json`. Next: the task set and report, the MCP server, memory and user feedback
-(see [`HW3_PLAN.md`](HW3_PLAN.md)).
+Every request has limits (8 model calls, 60k tokens, 0.05 USD, 120 s, the same call at most twice),
+checked before each call with the final answer kept in reserve; when one is hit the agent stops and
+gives a partial answer. Tool failures (timeouts, 429, 503, a changed format, 403, a connection dropped
+after a side effect) are retried where safe and otherwise reported, never filled in from memory;
+`FAULTS` switches each of them on for testing. The prompts are `prompts/agent_system_v2.md` and
+`prompts/agent_tools_v1.json` (versions and their effect in `prompts/CHANGELOG.md`).
+
+### The MCP server
+
+`src/propdoc/mcp_server/server.py` serves `search_docs` and `get_document` over MCP (stdio). The agent
+starts it as a subprocess and works as an MCP client: it takes the tool names, descriptions and schemas
+from the server (`tools/list`) and calls them there (`agent/mcp_client.py`); `--no-mcp` searches in the
+same process instead. The server also offers the resource `propdoc://documents`, the catalogue with what
+the client may read.
+
+```bash
+make mcp                                          # the server alone, for another MCP client
+```
+
+For Claude Desktop, add to `claude_desktop_config.json` (the path is this repository):
+
+```json
+{"mcpServers": {"propdoc": {"command": "uv", "args": ["run", "--directory", "/path/to/propdocs",
+  "python", "-m", "propdoc.mcp_server.server"], "env": {"PROPDOC_GROUPS": "public"}}}}
+```
+
+**What the server allows.** Only reading: a search query (2-300 characters, at most 8 results) or a
+document id of the form `D000`, checked again on the server with the same Pydantic models as in the
+agent; unknown arguments never reach the code. No file paths, SQL or shell. The client's access groups
+come from `PROPDOC_GROUPS`, set by whoever starts the server, never from a tool argument, so a prompt
+cannot widen them; chunks of other groups are not returned. Documents whose licence forbids serving them
+(the Tabelaofert reports) answer `403 Forbidden`, and the agent tells the user why instead of looking for
+the content another way (task a20).
+
+**Why these tools are behind MCP and not plain function calling.** The corpus search is the one part of
+PropDoc that other clients need too: Claude Desktop (to ask about the documents without this agent), the
+FastAPI service of stage 4 (`/ask`, `/agent`) and a colleague's agent. Behind MCP they all get the same
+tools with the same descriptions and the same rights, and the index, the reranker and the Gemini key stay
+in one process instead of being copied into each client. The rights are enforced where the data is: the
+licence check and the access groups live in the server, so no client prompt, and no client bug, can serve a
+restricted report. `calculate` and `save_report` stay plain function calls: the first is trivial and
+needs nothing from the corpus, the second writes on the user's machine and needs the user's confirmation in
+the agent's own terminal.
+
+Next: agentic RAG with a poisoned document and two versions of a rule, memory and user feedback, the
+report (see [`HW3_PLAN.md`](HW3_PLAN.md)).
 
 ## Working with Claude Code
 

@@ -7,7 +7,7 @@ and each homework reuses the previous one:
 |---|---|---|---|
 | HW1 | extract one apartment record from a dirty text | `src/propdoc/extraction/` | `make run-hw1` |
 | HW2 | a corpus of laws and reports, search, cited answers, evals | `ingest/`, `retrieval/`, `answering/`, `evaluation/` | `make run`, `make ask` |
-| HW3 | an agent that decides when to search, with tools, limits and a guard | `agent/` (MCP server, memory: next steps) | `make ask-agent` |
+| HW3 | an agent that decides when to search, with tools, limits and a guard; its search runs on an MCP server | `agent/`, `mcp_server/` (memory: next step) | `make ask-agent`, `make mcp` |
 
 Everything is one Python package, `src/propdoc/`. A command such as `make ask` runs
 `uv run python -m propdoc.answering.ask "..."`, which starts the `main()` function at the bottom of
@@ -53,6 +53,8 @@ flowchart TD
     RUN["tool_runner.py<br/>execute(): validate, guard, timeout, retry, check result"]
     FA["faults.py<br/>FAULTS: break tools on purpose"]
     TO["tools.py<br/>search_docs, get_document, calculate, save_report"]
+    MC["mcp_client.py<br/>MCP client in its own thread"]
+    MS["mcp_server/server.py<br/>separate process: search_docs, get_document,<br/>access groups, 403 for closed licences"]
     SE["retrieval/search.py<br/>HW2 search"]
     FILES[("prompts/agent_system_v1.md<br/>prompts/agent_tools_v1.json")]
     REP[("reports/*.md")]
@@ -61,16 +63,22 @@ flowchart TD
     CLI --> LOOP
     CLI -->|"make_runner()"| RUN
     CLI -->|"make_tools()"| TO
+    CLI -->|"starts, merge()"| MC
     PR --> FILES
     PR -->|"argument schemas"| TO
     LOOP -->|"every step"| LLM
     LOOP -->|"every tool call: run_tool()"| RUN
     RUN --> FA
     RUN -->|"tools[name](args)"| TO
-    TO -->|"search_docs"| SE
+    RUN -->|"search_docs, get_document"| MC
+    MC -->|"MCP over stdio"| MS
+    MS --> SE
     TO -->|"save_report, after a yes"| REP
 ```
 
+`search_docs` and `get_document` run in the MCP server process: `tool_runner` validates, injects faults and
+retries as before, and the last step, the call itself, goes through `mcp_client.py` (`--no-mcp` calls
+`tools.py` in the same process instead). `calculate` and `save_report` stay in the agent.
 `agent_loop.py` does not know which tools exist or how they are protected: it only gets a
 `run_tool(name, args)` function. `tool_runner.py` does not know about the model: it runs one call.
 `tools.py` does not know about guards or faults: each tool just does its job.
@@ -219,7 +227,10 @@ flowchart LR
 | `prompts.py` | system prompt and tool specs from `prompts/` | `cli.py` |
 | `tool_runner.py` | one tool call: validation, guard, timeout, retries, result check | `agent_loop.py` through `run_tool` |
 | `faults.py` | the `FAULTS` variable: make tools fail on purpose | `tool_runner.py` |
-| `tools.py` | the four tools and their argument and result shapes | `tool_runner.py` |
+| `tools.py` | the four tools and their argument and result shapes | `tool_runner.py`, `mcp_server/server.py` |
+| `mcp_client.py` | the MCP client: starts the server, its tool specs, calls over stdio | `cli.py`, `evaluation/agent_eval.py` |
+| **mcp_server/** (HW3) | | |
+| `server.py` | MCP server: `search_docs`, `get_document`, `propdoc://documents`; validation, groups, 403 | `make mcp`, started by `mcp_client.py` |
 | **ingest/** (HW2) | | |
 | `fetch.py` | download documents from the manifest, record checksums | `make fetch` |
 | `build.py` | the whole ingestion: load, clean, chunk, deduplicate, mark versions | `make ingest` |

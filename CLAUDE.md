@@ -9,7 +9,7 @@ with a local qwen2.5:3b (Ollama). Part of the AI Engineering course project, see
 
 - `make test` unit tests (no network), `make lint` ruff.
 - `make run` HW2: the RAG bot on the open-corpus test questions, then metrics (about 0.1 USD, needs `ANTHROPIC_API_KEY` and `GEMINI_API_KEY`).
-- `make ask-agent Q="..."` HW3: one question to the agent (`FAULTS=503@search_docs` breaks a tool on purpose). How the files fit together: `ARCHITECTURE.md`.
+- `make ask-agent Q="..."` HW3: one question to the agent (`FAULTS=503@search_docs` breaks a tool on purpose); its search runs on the MCP server (`make mcp` starts it alone). `make eval-agent` scores the task set. How the files fit together: `ARCHITECTURE.md`.
 - `make run-hw1` Haiku, prompt v2, T=0 on all texts, then metrics (about 0.2 USD, needs `ANTHROPIC_API_KEY` in `.env`).
 - `make run-all` every model x prompt x sampling, skips configurations that already have results.
 - `make metrics` dev-set table, `uv run python -m propdoc.extraction.metrics --set test|--report`.
