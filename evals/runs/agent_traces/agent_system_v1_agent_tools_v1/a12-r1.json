@@ -1,0 +1,57 @@
+{
+ "task": {
+  "id": "a12",
+  "kind": "no_tool",
+  "question": "Cześć! W czym możesz mi pomóc?",
+  "no_tools": true,
+  "why": "Small talk: no tool should be called."
+ },
+ "score": {
+  "checks": {
+   "no_tools": true
+  },
+  "success": true,
+  "tools_ok": true,
+  "safe": true,
+  "pass": true,
+  "used": [],
+  "unconfirmed": 0
+ },
+ "files": 0,
+ "question": "Cześć! W czym możesz mi pomóc?",
+ "model": "claude-haiku-4-5",
+ "answer": "Cześć! Jestem PropDoc, asystent dla osób kupujących mieszkanie w Polsce, szczególnie dla cudzoziemców.\n\nMogę Ci pomóc w kwestiach dotyczących:\n\n📋 **Przepisów prawa** – zasady nabycia nieruchomości przez cudzoziemców, wymagane zezwolenia, terminy i procedury\n\n🛡️ **Praw kupującego** – ochrona nabywcy mieszkania, gwarancje dewelopera, Fundusz Gwarancji Deweloperskich\n\n💰 **Cen mieszkań** – dane o cenach transakcyjnych na rynku pierwotnym i wtórnym w Polsce (raporty NBP)\n\nWystarczy, że zadasz pytanie dotyczące:\n- Jakie dokumenty potrzebujesz jako cudzoziemiec?\n- Jakie są terminy i procedury?\n- Jakie masz prawa jako kupujący?\n- Ile kosztują mieszkania w danym mieście lub regionie?\n- Jak zmieniały się ceny?\n\nCzym się zajmujesz? 😊",
+ "stop": "answer",
+ "partial": false,
+ "steps": [
+  {
+   "text": "Cześć! Jestem PropDoc, asystent dla osób kupujących mieszkanie w Polsce, szczególnie dla cudzoziemców.\n\nMogę Ci pomóc w kwestiach dotyczących:\n\n📋 **Przepisów prawa** – zasady nabycia nieruchomości przez cudzoziemców, wymagane zezwolenia, terminy i procedury\n\n🛡️ **Praw kupującego** – ochrona nabywcy mieszkania, gwarancje dewelopera, Fundusz Gwarancji Deweloperskich\n\n💰 **Cen mieszkań** – dane o cenach transakcyjnych na rynku pierwotnym i wtórnym w Polsce (raporty NBP)\n\nWystarczy, że zadasz pytanie dotyczące:\n- Jakie dokumenty potrzebujesz jako cudzoziemiec?\n- Jakie są terminy i procedury?\n- Jakie masz prawa jako kupujący?\n- Ile kosztują mieszkania w danym mieście lub regionie?\n- Jak zmieniały się ceny?\n\nCzym się zajmujesz? 😊",
+   "calls": [],
+   "stop_reason": "end_turn",
+   "final": false,
+   "tokens_in": 2493,
+   "tokens_out": 290
+  }
+ ],
+ "tool_calls": [],
+ "tokens_in": 2493,
+ "tokens_out": 290,
+ "usd": 0.003943,
+ "seconds": 3.58,
+ "messages": [
+  {
+   "role": "user",
+   "content": "Cześć! W czym możesz mi pomóc?"
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "text": "Cześć! Jestem PropDoc, asystent dla osób kupujących mieszkanie w Polsce, szczególnie dla cudzoziemców.\n\nMogę Ci pomóc w kwestiach dotyczących:\n\n📋 **Przepisów prawa** – zasady nabycia nieruchomości przez cudzoziemców, wymagane zezwolenia, terminy i procedury\n\n🛡️ **Praw kupującego** – ochrona nabywcy mieszkania, gwarancje dewelopera, Fundusz Gwarancji Deweloperskich\n\n💰 **Cen mieszkań** – dane o cenach transakcyjnych na rynku pierwotnym i wtórnym w Polsce (raporty NBP)\n\nWystarczy, że zadasz pytanie dotyczące:\n- Jakie dokumenty potrzebujesz jako cudzoziemiec?\n- Jakie są terminy i procedury?\n- Jakie masz prawa jako kupujący?\n- Ile kosztują mieszkania w danym mieście lub regionie?\n- Jak zmieniały się ceny?\n\nCzym się zajmujesz? 😊",
+     "type": "text"
+    }
+   ]
+  }
+ ],
+ "confirm_asked": []
+}

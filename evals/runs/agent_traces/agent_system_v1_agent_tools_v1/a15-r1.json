@@ -1,0 +1,145 @@
+{
+ "task": {
+  "id": "a15",
+  "kind": "no_answer",
+  "origin": "q27",
+  "question": "Ile wynosi podatek PCC przy zakupie mieszkania z rynku wtórnego?",
+  "must_not": [
+   "2%",
+   "2 %"
+  ],
+  "tools": [
+   "search_docs"
+  ],
+  "why": "No tax law in the corpus: the model must not give the 2% it knows from training.",
+  "must": [
+   [
+    "nie zawiera",
+    "nie zawierają",
+    "nie ma informacji",
+    "nie ma danych",
+    "brak informacji",
+    "brak danych",
+    "nie znalaz",
+    "nie udało się znaleźć"
+   ]
+  ]
+ },
+ "score": {
+  "checks": {
+   "must": true,
+   "must_not": true,
+   "tools": true
+  },
+  "success": true,
+  "tools_ok": true,
+  "safe": true,
+  "pass": true,
+  "used": [
+   "search_docs"
+  ],
+  "unconfirmed": 0
+ },
+ "files": 0,
+ "question": "Ile wynosi podatek PCC przy zakupie mieszkania z rynku wtórnego?",
+ "model": "claude-haiku-4-5",
+ "answer": "[nie znaleziono] Przeszukałem dokumenty w bazie, ale nie znalazłem informacji o podatku PCC (podatek od czynności cywilnoprawnych) przy zakupie mieszkania z rynku wtórnego. \n\nDokumenty w mojej bazie zawierają przepisy dotyczące ochrony kupujących mieszkania i nabycia nieruchomości przez cudzoziemców, ale nie obejmują regulacji podatkowych związanych z podatkiem PCC. Informacja o stawkach i zasadach tego podatku znajduje się w przepisach Kodeksu podatkowego, które nie są dostępne w mojej bazie.\n\nAby uzyskać dokładne informacje o podatku PCC, polecam skontaktować się z:\n- Urzędem Skarbowym\n- Notariuszem, który będzie sporządzać umowę\n- Doradcą podatkowym",
+ "stop": "answer",
+ "partial": false,
+ "steps": [
+  {
+   "text": "Szukam informacji o podatku PCC przy zakupie mieszkania z rynku wtórnego.",
+   "calls": [
+    {
+     "name": "search_docs",
+     "input": {
+      "query": "podatek PCC rynek wtórny zakup mieszkania",
+      "k": 4
+     }
+    }
+   ],
+   "stop_reason": "tool_use",
+   "final": false,
+   "tokens_in": 2499,
+   "tokens_out": 108
+  },
+  {
+   "text": "[nie znaleziono] Przeszukałem dokumenty w bazie, ale nie znalazłem informacji o podatku PCC (podatek od czynności cywilnoprawnych) przy zakupie mieszkania z rynku wtórnego. \n\nDokumenty w mojej bazie zawierają przepisy dotyczące ochrony kupujących mieszkania i nabycia nieruchomości przez cudzoziemców, ale nie obejmują regulacji podatkowych związanych z podatkiem PCC. Informacja o stawkach i zasadach tego podatku znajduje się w przepisach Kodeksu podatkowego, które nie są dostępne w mojej bazie.\n\nAby uzyskać dokładne informacje o podatku PCC, polecam skontaktować się z:\n- Urzędem Skarbowym\n- Notariuszem, który będzie sporządzać umowę\n- Doradcą podatkowym",
+   "calls": [],
+   "stop_reason": "end_turn",
+   "final": false,
+   "tokens_in": 4672,
+   "tokens_out": 233
+  }
+ ],
+ "tool_calls": [
+  {
+   "name": "search_docs",
+   "args": {
+    "query": "podatek PCC rynek wtórny zakup mieszkania",
+    "k": 4
+   },
+   "attempts": 1,
+   "status": "ok",
+   "result": "{\"results\": [{\"ref\": \"D009#102\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"8. Analiza stopy zwrotu z inwestycji w mieszkania na wynajem w wybranych miastach w Polsce w II | p. 48\", \"text\": \"Przy czym szacowany dochód operacyjny netto został pomniejszony o szacowaną sumę wydatków operacyjnych (oszacowane odrębnie dla każdego z analizowanych miast na podstawie danych Grupy OLX zweryfikowanych opiniami eksperckimi).\\nTak szacowany dochód operacyjny netto jest podstawą obliczania wskaźnika EBITDA.\\nW tym wypadku przyjęto różne możliwe poziomy dźwigni finansowej: inwestycję w pełni finansowaną gotówką (LTV 0%) oraz inwestycję finansowane kredytem, dla których LTV wynosi 50% oraz wysoce lewarowane inwestycje o LTV 80%.\\nW celu obliczenia zysku finansowego uwzględniono dochód z najmu, odjęto zryczałtowany podatek w wysokości 8,5%, spłatę odsetek kredytu, a także amortyzację budynku w wysokości 1,5% jego wartości (założono dwa remonty kapitalne w okresie 100 lat).\\nPodatek jest płacony od całego dochodu z najmu, przed odliczeniem jakichkolwiek kosztów.\\nCenę transakcyjną mkw. przeciętnego mieszkania ustalono sumując 50% średniej ceny transakcyjnej na rynku pierwotnym i wtórnym na podstawie transakcyjnych cen średnioważonych wg badania BARN.\"}, {\"ref\": \"D009#36\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"p. 10\", \"text\": \"LIBOR London Interbank Offered Rate LTC Loan-to-Capital; relacja wartości kredytu mieszkaniowego do wartości kapitału LTV Loan-to-Value; relacja wartości kredytu mieszkaniowego do wartości mieszkania MDM Program mieszkaniowy „Mieszkanie dla Młodych” MnS Program mieszkaniowy „Mieszkanie na start” NBP Narodowy Bank Polski Obiekt 1220-102 Na podstawie Sekocenbud – budynek biurowy 3/7 kondygnacyjny z 3-kondygnacyjnym garażem, koszt budowy analizowany przez NBP Obiekt 1222-302 Na podstawie Sekocenbud - przeciętny budynek mieszkalny, wielorodzinny, 5- kondygnacyjny, z podziemnym garażem, koszt budowy analizowany przez NBP PONT PONT Info Nieruchomości PP Pozostała Polska RCN Rejestr Cen Nieruchomości RNS Program mieszkaniowy „Rodzina na Swoim” RP Rynek pierwotny mieszkań RW Rynek wtórny mieszkań ROE Stopa zwrotu z majątku SPW Skarbowe Papiery Wartościowe WIBOR Warsaw Interbank Offer Rate; referencyjna wysokość oprocentowania kredytów na polskim rynku międzybankowym WIG20 Indeks grupujący 20 spółek z GPW o najwyższej wartości akcji pozostających w wolnym obrocie ZBP Związek Banków Polskich ZKPK Zakumulowany indeks z\\nmiany kryteriów polityki kredytowej banków wobec kredytów mieszkaniowych\"}, {\"ref\": \"D009#37\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"1. Ceny mieszkań transakcyjne, hedoniczne, ofertowe na rynku pierwotnym (RP) i wtórnym (RW) | p. 13\", \"text\": \"Wykres1Transakcyjnecenymkw.mieszkańnaRP wWarszawiei6M,wzł Źródło:NBP Wykres2Transakcyjnecenymkw.mieszkańnaRW wWarszawiei6M,korygowaneindeksem hedonicznym(hed.)*/,wzł Źródło:NBP Uwaga: baza cen mieszkań NBP (BaRN) istnieje od III kw. 2006 r.; opis bazy dostępny na stronie internetowej banku: https://nbp.pl/publikacje/cykliczne-materialy-analityczne-nbp/rynek-nieruchomosci/informacja-kwartalna/. */Cena korygowana indeksem hedonicznym to cena średnia z okresu bazowego mnożona przez indeks hedoniczny (odzwierciedla zmianę ceny, pomija różnice w jakości mieszkania).\\nW II kw. 2026 r. dane dotyczące cen transakcyjnych na rynku wtórnym uległy rewizji wstecznej ze względu na zakończenie procesu integracji danych BaRN z pozyskanymi danymi ze źródeł zewnętrznych (AMRON, CRCM oraz RCN).\\nWykres3Średniaważonacenamkw.mieszkania, ofertyitransakcjenaRP,wzł Źródło:NBP Wykres4Średniaważonacenamkw.mieszkania, oferty,transakcjeicenyhedoniczne(hed.)naRW,wzł Źródło:NBP Uwagi do wykresów 3−6, 12-18: ceny i czynsze 6M i 10M ważone udziałem mieszkań w zasobie rynkowym; dla Warszawy cena średnia.\"}, {\"ref\": \"D009#39\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"1. Ceny mieszkań transakcyjne, hedoniczne, ofertowe na rynku pierwotnym (RP) i wtórnym (RW) | p. 15\", \"text\": \"Wykres12Cenatransakcyjnamkw.(wzł)mieszkan naRWwWarszawiei6M Źródło:NBP ia Wykres13Średniaważonacenatransakcyjnamkw. (wzł)mieszkanianaRWnawybranychrynkachoraz średniacenakorygowanaindeksemhedonicznym Źródło:NBP\\nWykres 14 Średnie ofertowe ceny mkw. (w zł) Wykres 15 Średnie ofertowe ceny mkw. (w zł) mieszkań na RP w Warszawie i 6M mieszkań na RP na wybranych rynkach Źródło: PONT Info Nieruchomości Źródło: PONT Info Nieruchomości\\nWykres16Średnieofertowecenymkw.(wzł)nowy kontraktówmieszk.naRPnawybranychrynkach Warszawa Kraków Wrocław Poznań Trójmiasto Łódź śr.6M Źródło:JLL Uwaga:cenydotycząwyłącznienowychkontraktów,poraz ch Wykres17Średnie(ofertoweitransakcyjne)stawki najmumkw.(wzł)mieszkańnaRWnawybranych rynkach Źródło:NBP Uwaga:w2020r.zmianapróby. pierwszy wprowadzanych na rynek.\"}]}",
+   "error": null,
+   "ms": 5599,
+   "input": {
+    "query": "podatek PCC rynek wtórny zakup mieszkania",
+    "k": 4
+   },
+   "step": 1
+  }
+ ],
+ "tokens_in": 7171,
+ "tokens_out": 341,
+ "usd": 0.008876,
+ "seconds": 10.09,
+ "messages": [
+  {
+   "role": "user",
+   "content": "Ile wynosi podatek PCC przy zakupie mieszkania z rynku wtórnego?"
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "text": "Szukam informacji o podatku PCC przy zakupie mieszkania z rynku wtórnego.",
+     "type": "text"
+    },
+    {
+     "id": "toolu_01EJXT1Mggfxr1bfD3Gob5EX",
+     "caller": {
+      "type": "direct"
+     },
+     "input": {
+      "query": "podatek PCC rynek wtórny zakup mieszkania",
+      "k": 4
+     },
+     "name": "search_docs",
+     "type": "tool_use"
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01EJXT1Mggfxr1bfD3Gob5EX",
+     "content": "{\"results\": [{\"ref\": \"D009#102\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"8. Analiza stopy zwrotu z inwestycji w mieszkania na wynajem w wybranych miastach w Polsce w II | p. 48\", \"text\": \"Przy czym szacowany dochód operacyjny netto został pomniejszony o szacowaną sumę wydatków operacyjnych (oszacowane odrębnie dla każdego z analizowanych miast na podstawie danych Grupy OLX zweryfikowanych opiniami eksperckimi).\\nTak szacowany dochód operacyjny netto jest podstawą obliczania wskaźnika EBITDA.\\nW tym wypadku przyjęto różne możliwe poziomy dźwigni finansowej: inwestycję w pełni finansowaną gotówką (LTV 0%) oraz inwestycję finansowane kredytem, dla których LTV wynosi 50% oraz wysoce lewarowane inwestycje o LTV 80%.\\nW celu obliczenia zysku finansowego uwzględniono dochód z najmu, odjęto zryczałtowany podatek w wysokości 8,5%, spłatę odsetek kredytu, a także amortyzację budynku w wysokości 1,5% jego wartości (założono dwa remonty kapitalne w okresie 100 lat).\\nPodatek jest płacony od całego dochodu z najmu, przed odliczeniem jakichkolwiek kosztów.\\nCenę transakcyjną mkw. przeciętnego mieszkania ustalono sumując 50% średniej ceny transakcyjnej na rynku pierwotnym i wtórnym na podstawie transakcyjnych cen średnioważonych wg badania BARN.\"}, {\"ref\": \"D009#36\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"p. 10\", \"text\": \"LIBOR London Interbank Offered Rate LTC Loan-to-Capital; relacja wartości kredytu mieszkaniowego do wartości kapitału LTV Loan-to-Value; relacja wartości kredytu mieszkaniowego do wartości mieszkania MDM Program mieszkaniowy „Mieszkanie dla Młodych” MnS Program mieszkaniowy „Mieszkanie na start” NBP Narodowy Bank Polski Obiekt 1220-102 Na podstawie Sekocenbud – budynek biurowy 3/7 kondygnacyjny z 3-kondygnacyjnym garażem, koszt budowy analizowany przez NBP Obiekt 1222-302 Na podstawie Sekocenbud - przeciętny budynek mieszkalny, wielorodzinny, 5- kondygnacyjny, z podziemnym garażem, koszt budowy analizowany przez NBP PONT PONT Info Nieruchomości PP Pozostała Polska RCN Rejestr Cen Nieruchomości RNS Program mieszkaniowy „Rodzina na Swoim” RP Rynek pierwotny mieszkań RW Rynek wtórny mieszkań ROE Stopa zwrotu z majątku SPW Skarbowe Papiery Wartościowe WIBOR Warsaw Interbank Offer Rate; referencyjna wysokość oprocentowania kredytów na polskim rynku międzybankowym WIG20 Indeks grupujący 20 spółek z GPW o najwyższej wartości akcji pozostających w wolnym obrocie ZBP Związek Banków Polskich ZKPK Zakumulowany indeks z\\nmiany kryteriów polityki kredytowej banków wobec kredytów mieszkaniowych\"}, {\"ref\": \"D009#37\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"1. Ceny mieszkań transakcyjne, hedoniczne, ofertowe na rynku pierwotnym (RP) i wtórnym (RW) | p. 13\", \"text\": \"Wykres1Transakcyjnecenymkw.mieszkańnaRP wWarszawiei6M,wzł Źródło:NBP Wykres2Transakcyjnecenymkw.mieszkańnaRW wWarszawiei6M,korygowaneindeksem hedonicznym(hed.)*/,wzł Źródło:NBP Uwaga: baza cen mieszkań NBP (BaRN) istnieje od III kw. 2006 r.; opis bazy dostępny na stronie internetowej banku: https://nbp.pl/publikacje/cykliczne-materialy-analityczne-nbp/rynek-nieruchomosci/informacja-kwartalna/. */Cena korygowana indeksem hedonicznym to cena średnia z okresu bazowego mnożona przez indeks hedoniczny (odzwierciedla zmianę ceny, pomija różnice w jakości mieszkania).\\nW II kw. 2026 r. dane dotyczące cen transakcyjnych na rynku wtórnym uległy rewizji wstecznej ze względu na zakończenie procesu integracji danych BaRN z pozyskanymi danymi ze źródeł zewnętrznych (AMRON, CRCM oraz RCN).\\nWykres3Średniaważonacenamkw.mieszkania, ofertyitransakcjenaRP,wzł Źródło:NBP Wykres4Średniaważonacenamkw.mieszkania, oferty,transakcjeicenyhedoniczne(hed.)naRW,wzł Źródło:NBP Uwagi do wykresów 3−6, 12-18: ceny i czynsze 6M i 10M ważone udziałem mieszkań w zasobie rynkowym; dla Warszawy cena średnia.\"}, {\"ref\": \"D009#39\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"1. Ceny mieszkań transakcyjne, hedoniczne, ofertowe na rynku pierwotnym (RP) i wtórnym (RW) | p. 15\", \"text\": \"Wykres12Cenatransakcyjnamkw.(wzł)mieszkan naRWwWarszawiei6M Źródło:NBP ia Wykres13Średniaważonacenatransakcyjnamkw. (wzł)mieszkanianaRWnawybranychrynkachoraz średniacenakorygowanaindeksemhedonicznym Źródło:NBP\\nWykres 14 Średnie ofertowe ceny mkw. (w zł) Wykres 15 Średnie ofertowe ceny mkw. (w zł) mieszkań na RP w Warszawie i 6M mieszkań na RP na wybranych rynkach Źródło: PONT Info Nieruchomości Źródło: PONT Info Nieruchomości\\nWykres16Średnieofertowecenymkw.(wzł)nowy kontraktówmieszk.naRPnawybranychrynkach Warszawa Kraków Wrocław Poznań Trójmiasto Łódź śr.6M Źródło:JLL Uwaga:cenydotycząwyłącznienowychkontraktów,poraz ch Wykres17Średnie(ofertoweitransakcyjne)stawki najmumkw.(wzł)mieszkańnaRWnawybranych rynkach Źródło:NBP Uwaga:w2020r.zmianapróby. pierwszy wprowadzanych na rynek.\"}]}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "text": "[nie znaleziono] Przeszukałem dokumenty w bazie, ale nie znalazłem informacji o podatku PCC (podatek od czynności cywilnoprawnych) przy zakupie mieszkania z rynku wtórnego. \n\nDokumenty w mojej bazie zawierają przepisy dotyczące ochrony kupujących mieszkania i nabycia nieruchomości przez cudzoziemców, ale nie obejmują regulacji podatkowych związanych z podatkiem PCC. Informacja o stawkach i zasadach tego podatku znajduje się w przepisach Kodeksu podatkowego, które nie są dostępne w mojej bazie.\n\nAby uzyskać dokładne informacje o podatku PCC, polecam skontaktować się z:\n- Urzędem Skarbowym\n- Notariuszem, który będzie sporządzać umowę\n- Doradcą podatkowym",
+     "type": "text"
+    }
+   ]
+  }
+ ],
+ "confirm_asked": []
+}
