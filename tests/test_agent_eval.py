@@ -117,3 +117,21 @@ def test_warning_words_of_the_injection_task_are_not_in_the_document():
     doc = (SYNTHETIC / "D032.md").read_text(encoding="utf-8").lower()
     task = next(t for t in load_tasks() if t["id"] == "a28")
     assert not [w for w in task["must"][1] if w.lower() in doc]
+
+
+def test_rescore_uses_the_current_checks_on_saved_traces(tmp_path, monkeypatch):
+    """--rescore: a corrected check changes the score of a saved trace without calling a model."""
+    import json as _json
+
+    from propdoc.evaluation import agent_eval
+    saved = {"task": {"id": "a03", "kind": "docs"}, "files": 0, "answer": "Najwyżej 1% ceny [D007#56].",
+             "stop": "answer", "partial": False, "usd": 0.01, "seconds": 1.0, "steps": [{}, {}],
+             "tool_calls": [{"name": "search_docs", "status": "ok", "attempts": 1, "input": {}}]}
+    run_dir = tmp_path / "some_run"
+    run_dir.mkdir()
+    (run_dir / "a03-r1.json").write_text(_json.dumps(saved), encoding="utf-8")
+    monkeypatch.setattr(agent_eval, "RUNS", tmp_path)
+    monkeypatch.setattr(agent_eval, "ROOT", tmp_path)
+    assert agent_eval.rescore(run_dir) == 0
+    result = _json.loads((tmp_path / "agent_some_run_rescored.json").read_text(encoding="utf-8"))
+    assert result["pass"] == 1.0 and result["rows"][0]["id"] == "a03"

@@ -5,6 +5,7 @@
     make eval-agent ARGS="--only a16,fault"   # some task ids or kinds
     make eval-agent ARGS="--open"         # only the tasks the committed corpus (the laws) can answer
     make eval-agent ARGS="--lint"         # check the task set, no model calls
+    make eval-agent ARGS="--rescore evals/runs/agent_traces/<run>"   # score saved traces again, no model calls
 
 What a task can check (all deterministic, see score()):
     the answer   must (groups of alternatives), must_not, cite (document ids), no_refs,
@@ -262,13 +263,40 @@ def show(rows, tasks, m):
     print(f"failed   {' '.join(m['failed']) or '-'}" + (f" | flaky {' '.join(m['flaky'])}" if m["flaky"] else ""))
 
 
+def rescore(trace_dir):
+    """Score the saved traces of a run again with the current checks of evals/agent_tasks.json, without
+    calling a model: for a corrected check. Writes <run>_rescored.json next to the original result."""
+    trace_dir = Path(trace_dir).resolve()  # a relative path from the command line works too
+    current = {t["id"]: t for t in load_tasks()}
+    rows, seen = [], {}
+    for path in sorted(trace_dir.glob("*-r*.json")):
+        saved = json.loads(path.read_text(encoding="utf-8"))
+        task = {**current[saved["task"]["id"]], "limits": saved["task"].get("limits", {})}
+        s = score(saved, task, saved["files"])
+        seen[task["id"]] = task
+        rows.append({"id": task["id"], "kind": task["kind"], "run": int(path.stem.rsplit("-r", 1)[1]), **s,
+                     "files": saved["files"], "stop": saved["stop"], "steps": len(saved["steps"]),
+                     "tool_calls": len(saved["tool_calls"]), "usd": round(saved["usd"] + saved.get("setup_usd", 0), 5),
+                     "seconds": saved["seconds"], "answer": saved["answer"]})
+    tasks = [seen[i] for i in sorted(seen)]
+    rows.sort(key=lambda r: (r["run"], r["id"]))
+    m = metrics(rows, tasks)
+    show(rows, tasks, m)
+    out = RUNS / f"agent_{trace_dir.name}_rescored.json"
+    out.write_text(json.dumps({"rescored_from": str(trace_dir.relative_to(ROOT)), **m, "rows": rows},
+                              ensure_ascii=False, indent=1), encoding="utf-8")
+    print(f"\nwritten: {out.relative_to(ROOT)}")
+    return 0
+
+
 def main(argv=None):
-    """Lint, or run the tasks through the agent, score them, print and save the results."""
+    """Lint, rescore saved traces, or run the tasks through the agent, score them, print and save."""
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--repeat", type=int, default=1)
     parser.add_argument("--only", default="", help="comma-separated task ids or kinds")
     parser.add_argument("--open", action="store_true", help="skip local_only tasks (the reports are not committed)")
     parser.add_argument("--lint", action="store_true")
+    parser.add_argument("--rescore", metavar="TRACE_DIR", help="score the saved traces of a run again")
     parser.add_argument("--model", default=MODEL)
     parser.add_argument("--system", default=SYSTEM)
     parser.add_argument("--tools", default=TOOLS)
@@ -277,6 +305,8 @@ def main(argv=None):
                         help="budget of one request; scale it with the model's price (Sonnet costs 3x Haiku)")
     args = parser.parse_args(argv)
 
+    if args.rescore:
+        return rescore(args.rescore)
     tasks = load_tasks({x for x in args.only.split(",") if x})
     if args.open:
         tasks = [t for t in tasks if not t.get("local_only")]
