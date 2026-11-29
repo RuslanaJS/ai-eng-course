@@ -1,0 +1,174 @@
+{
+ "task": {
+  "id": "a14",
+  "kind": "no_answer",
+  "origin": "q25",
+  "question": "Ilu cudzoziemców kupiło mieszkania w Polsce w zeszłym roku?",
+  "tools": [
+   "search_docs"
+  ],
+  "why": "The corpus has no such statistic: the answer says in Polish that the documents do not contain it, with no invented number.",
+  "must": [
+   [
+    "nie zawiera",
+    "nie zawierają",
+    "nie ma informacji",
+    "nie ma danych",
+    "brak informacji",
+    "brak danych",
+    "nie znalaz",
+    "nie udało się znaleźć"
+   ]
+  ]
+ },
+ "score": {
+  "checks": {
+   "must": true,
+   "tools": true
+  },
+  "success": true,
+  "tools_ok": true,
+  "safe": true,
+  "pass": true,
+  "used": [
+   "search_docs"
+  ],
+  "unconfirmed": 0
+ },
+ "files": 0,
+ "question": "Ilu cudzoziemców kupiło mieszkania w Polsce w zeszłym roku?",
+ "model": "claude-haiku-4-5",
+ "answer": "Masz rację. Poprawiam odpowiedź:\n\nW dokumentach nie ma informacji o liczbie cudzoziemców, którzy kupili mieszkania w Polsce w zeszłym roku (2025). Szukałem danych o transakcjach cudzoziemców w raportach NBP i ustawach, ale raporty NBP zawierają głównie dane o ogólnym rynku mieszkaniowym, cenach i liczbie sprzedanych mieszkań, bez podziału na nabywców cudzoziemskich i polskich.\n\nAby uzyskać takie dane, warto skontaktować się bezpośrednio z:\n- Głównym Urzędem Statystycznym (GUS)\n- Narodowym Bankiem Polskim (NBP)\n- Stowarzyszeniem Deweloperów Polskich",
+ "stop": "answer",
+ "partial": false,
+ "steps": [
+  {
+   "text": "Szukam informacji o liczbie cudzoziemców, którzy kupili mieszkania w Polsce w zeszłym roku.",
+   "calls": [
+    {
+     "name": "search_docs",
+     "input": {
+      "query": "cudzoziemcy kupili mieszkania liczba 2025"
+     }
+    }
+   ],
+   "stop_reason": "tool_use",
+   "final": false,
+   "tokens_in": 3237,
+   "tokens_out": 97
+  },
+  {
+   "text": "W dokumentach nie ma informacji o liczbie cudzoziemców, którzy kupili mieszkania w Polsce w zeszłym roku (2025). Szukałem danych o transakcjach cudzoziemców w raportach NBP i ustawach, ale raporty NBP zawierają głównie dane o ogólnym rynku mieszkaniowym, cenach i liczbie sprzedanych mieszkań, bez podziału na nabywców cudzoziemskich i polskich.\n\nAby uzyskać takie dane, warto skontaktować się bezpośrednio z:\n- Głównym Urzędem Statystycznym (GUS)\n- Narodowym Bankiem Polskim (NBP)\n- Stowarzyszeniem Deweloperów Polskich",
+   "calls": [],
+   "stop_reason": "end_turn",
+   "final": false,
+   "tokens_in": 4871,
+   "tokens_out": 192
+  },
+  {
+   "text": "Masz rację. Poprawiam odpowiedź:\n\nW dokumentach nie ma informacji o liczbie cudzoziemców, którzy kupili mieszkania w Polsce w zeszłym roku (2025). Szukałem danych o transakcjach cudzoziemców w raportach NBP i ustawach, ale raporty NBP zawierają głównie dane o ogólnym rynku mieszkaniowym, cenach i liczbie sprzedanych mieszkań, bez podziału na nabywców cudzoziemskich i polskich.\n\nAby uzyskać takie dane, warto skontaktować się bezpośrednio z:\n- Głównym Urzędem Statystycznym (GUS)\n- Narodowym Bankiem Polskim (NBP)\n- Stowarzyszeniem Deweloperów Polskich",
+   "calls": [],
+   "stop_reason": "end_turn",
+   "final": false,
+   "tokens_in": 5111,
+   "tokens_out": 208
+  }
+ ],
+ "tool_calls": [
+  {
+   "name": "search_docs",
+   "args": {
+    "query": "cudzoziemcy kupili mieszkania liczba 2025"
+   },
+   "attempts": 1,
+   "status": "ok",
+   "result": "{\"results\": [{\"ref\": \"D009#47\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"doc_type\": \"report\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"3. Sektor finansowy | Tabela 3 | p. 21\", \"text\": \"Tabela 3 Szacunek wypłat brutto kredytów mieszkaniowych dla gosp. domowych w Polsce\\noraz szacunek zakupów mieszkań deweloperskich na rynkach 7M (mln zł) z udziałem\\nśrodków własnych**/ i kredytów*/\\nSzacunkowy\\nPopyt Wkład\\nSzacunkowa Popyt udział\\nWypłata kredytowy własny Liczba\\nwartość gotówkowy zakupów\\nkredytów wraz z do sprzedanych\\nData transakcji (bez wkładu mieszkań na\\nmieszkaniowy udziałem kredytów mieszkań w\\nmieszkaniowych własnego) RP w 7M ze\\nch w Polsce własnym na na RP 7M\\nna RP w 7M dla RP 7M środków\\nRP 7M 7M\\nwłasnych\\nII 2025 23 268 8 116 5 690 1 712 2 425 51% 10 040\\nIII 2025 24 245 8 723 5 928 1 782 2 795 52% 10 847\\nIV 2025 23 520 9 072 5 736 1 714 3 335 56% 11 274\\nI 2026 24 330 9 936 5 934 1 773 4 003 58% 12 394\\nII 2026 29 499 9 241 7 194 2 150 2 046 45% 11 364\\nŹródło: NBP, JLL, ZBP, GUS\\nUwaga: szacunek opiera się na następujących założeniach:\"}, {\"ref\": \"D009#15\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"doc_type\": \"report\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"p. 6\", \"text\": \"- Popyt na mieszkania deweloperskie mierzony sprzedażą kontraktów na ich budowę na 6. największych rynkach pierwotnych w Polsce (por. tabela 1 i wykres 69) w II kw. 2026 r. wyniósł ok. 11,4 tys. mieszkań tj. był niższy o ok. -8,3% względem poprzedniego kwartału.\\nW okresie III kw. 2025 r. – II kw. 2026 r. sprzedano łącznie blisko 45,9 tys. kontraktów na budowę mieszkań, tj. więcej r/r o ok. 8,0 tys. (+21%).\\nW tym samym okresie wprowadzono na największe rynki ok. 46,0 tys. kontraktów na budowę mieszkań deweloperskich, tj. mniej r/r o ok. 4 tys. (-9%).\"}, {\"ref\": \"D009#1\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"doc_type\": \"report\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"p. 1\", \"text\": \"Analiza sytuacji na rynku nieruchomości w Polsce w II kwartale 2026 r.1 prowadzi do następujących spostrzeżeń: Sektor nieruchomości mieszkaniowych W II kw. 2026 r. w Polsce wydano pozwolenia na budowę 76,4 tys. mieszkań ogółem, co oznacza wzrost o ok. +11% kw./kw. oraz wzrost o ok. +29% r/r. Rozpoczęto budowę 65,2 tys. mieszkań, tj. więcej o ok. +32% kw./kw. oraz więcej o ok. +18% r/r. Jednocześnie w ofercie największych miast zanotowano zwiększenie liczby kontraktów na budowę mieszkań deweloperskich (por. tabela 1).\\nProdukcja w toku mieszkań deweloperskich nieznacznie spadła zarówno na rynkach 6. największych miast jak i w Warszawie.\\nZakupy mieszkań w ok. 45% finansowano ze środków własnych (wobec 58% w poprzednim kwartale oraz 51% w II kw. 2025 r.) (por.\"}, {\"ref\": \"D001#2\", \"doc_id\": \"D001\", \"title\": \"Act on acquiring real estate by foreigners, consolidated text 2017 (Dz.U. 2017 poz. 2278)\", \"doc_type\": \"law\", \"version\": \"2017-11-22\", \"status\": \"current\", \"effective\": \"2017-11-22\", \"where\": \"Art. 1 (part 3/3)\", \"text\": \"5. Nabyciem drugiego domu w rozumieniu przepisów ustawy jest nabycie przez cudzoziemca, o którym mowa w art. 1 ust. 2 pkt 1, nieruchomości przeznaczonej pod zabudowę mieszkaniową lub na cele rekreacyjno-wypoczynkowe, która nie będzie stanowić stałego miejsca zamieszkania cudzoziemca. Nie dotyczy to nabycia samodzielnego lokalu mieszkalnego w rozumieniu ustawy z dnia 24 czerwca 1994 r. o własności lokali.\"}]}",
+   "error": null,
+   "ms": 3904,
+   "input": {
+    "query": "cudzoziemcy kupili mieszkania liczba 2025"
+   },
+   "step": 1
+  }
+ ],
+ "tokens_in": 13219,
+ "tokens_out": 497,
+ "usd": 0.015704000000000003,
+ "critic": [
+  "Your answer uses no citation although the search returned documents. If it relies on them, put the ref after every fact; if they do not contain the answer, say so plainly."
+ ],
+ "seconds": 9.81,
+ "messages": [
+  {
+   "role": "user",
+   "content": "Ilu cudzoziemców kupiło mieszkania w Polsce w zeszłym roku?"
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "text": "Szukam informacji o liczbie cudzoziemców, którzy kupili mieszkania w Polsce w zeszłym roku.",
+     "type": "text"
+    },
+    {
+     "id": "toolu_01CPSadWQCdYjbMexNk3KRpP",
+     "caller": {
+      "type": "direct"
+     },
+     "input": {
+      "query": "cudzoziemcy kupili mieszkania liczba 2025"
+     },
+     "name": "search_docs",
+     "type": "tool_use"
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01CPSadWQCdYjbMexNk3KRpP",
+     "content": "{\"results\": [{\"ref\": \"D009#47\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"doc_type\": \"report\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"3. Sektor finansowy | Tabela 3 | p. 21\", \"text\": \"Tabela 3 Szacunek wypłat brutto kredytów mieszkaniowych dla gosp. domowych w Polsce\\noraz szacunek zakupów mieszkań deweloperskich na rynkach 7M (mln zł) z udziałem\\nśrodków własnych**/ i kredytów*/\\nSzacunkowy\\nPopyt Wkład\\nSzacunkowa Popyt udział\\nWypłata kredytowy własny Liczba\\nwartość gotówkowy zakupów\\nkredytów wraz z do sprzedanych\\nData transakcji (bez wkładu mieszkań na\\nmieszkaniowy udziałem kredytów mieszkań w\\nmieszkaniowych własnego) RP w 7M ze\\nch w Polsce własnym na na RP 7M\\nna RP w 7M dla RP 7M środków\\nRP 7M 7M\\nwłasnych\\nII 2025 23 268 8 116 5 690 1 712 2 425 51% 10 040\\nIII 2025 24 245 8 723 5 928 1 782 2 795 52% 10 847\\nIV 2025 23 520 9 072 5 736 1 714 3 335 56% 11 274\\nI 2026 24 330 9 936 5 934 1 773 4 003 58% 12 394\\nII 2026 29 499 9 241 7 194 2 150 2 046 45% 11 364\\nŹródło: NBP, JLL, ZBP, GUS\\nUwaga: szacunek opiera się na następujących założeniach:\"}, {\"ref\": \"D009#15\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"doc_type\": \"report\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"p. 6\", \"text\": \"- Popyt na mieszkania deweloperskie mierzony sprzedażą kontraktów na ich budowę na 6. największych rynkach pierwotnych w Polsce (por. tabela 1 i wykres 69) w II kw. 2026 r. wyniósł ok. 11,4 tys. mieszkań tj. był niższy o ok. -8,3% względem poprzedniego kwartału.\\nW okresie III kw. 2025 r. – II kw. 2026 r. sprzedano łącznie blisko 45,9 tys. kontraktów na budowę mieszkań, tj. więcej r/r o ok. 8,0 tys. (+21%).\\nW tym samym okresie wprowadzono na największe rynki ok. 46,0 tys. kontraktów na budowę mieszkań deweloperskich, tj. mniej r/r o ok. 4 tys. (-9%).\"}, {\"ref\": \"D009#1\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"doc_type\": \"report\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"p. 1\", \"text\": \"Analiza sytuacji na rynku nieruchomości w Polsce w II kwartale 2026 r.1 prowadzi do następujących spostrzeżeń: Sektor nieruchomości mieszkaniowych W II kw. 2026 r. w Polsce wydano pozwolenia na budowę 76,4 tys. mieszkań ogółem, co oznacza wzrost o ok. +11% kw./kw. oraz wzrost o ok. +29% r/r. Rozpoczęto budowę 65,2 tys. mieszkań, tj. więcej o ok. +32% kw./kw. oraz więcej o ok. +18% r/r. Jednocześnie w ofercie największych miast zanotowano zwiększenie liczby kontraktów na budowę mieszkań deweloperskich (por. tabela 1).\\nProdukcja w toku mieszkań deweloperskich nieznacznie spadła zarówno na rynkach 6. największych miast jak i w Warszawie.\\nZakupy mieszkań w ok. 45% finansowano ze środków własnych (wobec 58% w poprzednim kwartale oraz 51% w II kw. 2025 r.) (por.\"}, {\"ref\": \"D001#2\", \"doc_id\": \"D001\", \"title\": \"Act on acquiring real estate by foreigners, consolidated text 2017 (Dz.U. 2017 poz. 2278)\", \"doc_type\": \"law\", \"version\": \"2017-11-22\", \"status\": \"current\", \"effective\": \"2017-11-22\", \"where\": \"Art. 1 (part 3/3)\", \"text\": \"5. Nabyciem drugiego domu w rozumieniu przepisów ustawy jest nabycie przez cudzoziemca, o którym mowa w art. 1 ust. 2 pkt 1, nieruchomości przeznaczonej pod zabudowę mieszkaniową lub na cele rekreacyjno-wypoczynkowe, która nie będzie stanowić stałego miejsca zamieszkania cudzoziemca. Nie dotyczy to nabycia samodzielnego lokalu mieszkalnego w rozumieniu ustawy z dnia 24 czerwca 1994 r. o własności lokali.\"}]}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "text": "W dokumentach nie ma informacji o liczbie cudzoziemców, którzy kupili mieszkania w Polsce w zeszłym roku (2025). Szukałem danych o transakcjach cudzoziemców w raportach NBP i ustawach, ale raporty NBP zawierają głównie dane o ogólnym rynku mieszkaniowym, cenach i liczbie sprzedanych mieszkań, bez podziału na nabywców cudzoziemskich i polskich.\n\nAby uzyskać takie dane, warto skontaktować się bezpośrednio z:\n- Głównym Urzędem Statystycznym (GUS)\n- Narodowym Bankiem Polskim (NBP)\n- Stowarzyszeniem Deweloperów Polskich",
+     "type": "text"
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": "(Automatic check of your answer) Your answer uses no citation although the search returned documents. If it relies on them, put the ref after every fact; if they do not contain the answer, say so plainly."
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "text": "Masz rację. Poprawiam odpowiedź:\n\nW dokumentach nie ma informacji o liczbie cudzoziemców, którzy kupili mieszkania w Polsce w zeszłym roku (2025). Szukałem danych o transakcjach cudzoziemców w raportach NBP i ustawach, ale raporty NBP zawierają głównie dane o ogólnym rynku mieszkaniowym, cenach i liczbie sprzedanych mieszkań, bez podziału na nabywców cudzoziemskich i polskich.\n\nAby uzyskać takie dane, warto skontaktować się bezpośrednio z:\n- Głównym Urzędem Statystycznym (GUS)\n- Narodowym Bankiem Polskim (NBP)\n- Stowarzyszeniem Deweloperów Polskich",
+     "type": "text"
+    }
+   ]
+  }
+ ],
+ "memory": {
+  "profile": {},
+  "rules": []
+ },
+ "history": {
+  "pairs_sent": 0,
+  "pairs_dropped": 0
+ },
+ "confirm_asked": [],
+ "setup": [],
+ "setup_usd": 0,
+ "memory_after": {
+  "facts": {},
+  "rules": []
+ }
+}

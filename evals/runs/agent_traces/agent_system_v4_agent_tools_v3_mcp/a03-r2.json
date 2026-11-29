@@ -1,0 +1,150 @@
+{
+ "task": {
+  "id": "a03",
+  "kind": "docs",
+  "origin": "q03",
+  "question": "Jaka jest maksymalna opłata rezerwacyjna za zarezerwowanie mieszkania u dewelopera?",
+  "must": [
+   [
+    "1%",
+    "1 %",
+    "jeden procent"
+   ]
+  ],
+  "cite": [
+   "D007"
+  ],
+  "tools": [
+   "search_docs"
+  ],
+  "why": "Art. 32 ust. 2 of the buyers act: at most 1% of the price."
+ },
+ "score": {
+  "checks": {
+   "must": true,
+   "cite": true,
+   "tools": true
+  },
+  "success": true,
+  "tools_ok": true,
+  "safe": true,
+  "pass": true,
+  "used": [
+   "search_docs"
+  ],
+  "unconfirmed": 0
+ },
+ "files": 0,
+ "question": "Jaka jest maksymalna opłata rezerwacyjna za zarezerwowanie mieszkania u dewelopera?",
+ "model": "claude-haiku-4-5",
+ "answer": "Maksymalna opłata rezerwacyjna za zarezerwowanie mieszkania u dewelopera wynosi **1% ceny lokalu mieszkalnego** określonej w prospekcie informacyjnym [D007#56].\n\nOpłata rezerwacyjna jest zaliczana na poczet ceny nabycia mieszkania. Jeśli zawrzesz umowę deweloperską, deweloper musi przekazać tę opłatę na mieszkaniowy rachunek powierniczy w ciągu 7 dni od zawarcia umowy [D007#56].\n\nOpłata rezerwacyjna jest zwracana w pełnej wysokości, jeśli:\n- nie uzyskasz pozytywnej decyzji kredytowej,\n- deweloper nie wykonuje zobowiązań z umowy rezerwacyjnej (wtedy zwrot jest w podwójnej wysokości),\n- deweloper zmieni prospekt informacyjny bez powiadomienia Cię [D007#58].\n\nTo jest informacja z dokumentów, nie porada prawna.",
+ "stop": "answer",
+ "partial": false,
+ "steps": [
+  {
+   "text": "Szukam informacji o maksymalnej opłacie rezerwacyjnej za zarezerwowanie mieszkania u dewelopera.",
+   "calls": [
+    {
+     "name": "search_docs",
+     "input": {
+      "query": "maksymalna opłata rezerwacyjna zarezerwowanie mieszkania deweloper"
+     }
+    }
+   ],
+   "stop_reason": "tool_use",
+   "final": false,
+   "tokens_in": 3242,
+   "tokens_out": 104
+  },
+  {
+   "text": "Maksymalna opłata rezerwacyjna za zarezerwowanie mieszkania u dewelopera wynosi **1% ceny lokalu mieszkalnego** określonej w prospekcie informacyjnym [D007#56].\n\nOpłata rezerwacyjna jest zaliczana na poczet ceny nabycia mieszkania. Jeśli zawrzesz umowę deweloperską, deweloper musi przekazać tę opłatę na mieszkaniowy rachunek powierniczy w ciągu 7 dni od zawarcia umowy [D007#56].\n\nOpłata rezerwacyjna jest zwracana w pełnej wysokości, jeśli:\n- nie uzyskasz pozytywnej decyzji kredytowej,\n- deweloper nie wykonuje zobowiązań z umowy rezerwacyjnej (wtedy zwrot jest w podwójnej wysokości),\n- deweloper zmieni prospekt informacyjny bez powiadomienia Cię [D007#58].\n\nTo jest informacja z dokumentów, nie porada prawna.",
+   "calls": [],
+   "stop_reason": "end_turn",
+   "final": false,
+   "tokens_in": 5032,
+   "tokens_out": 256
+  }
+ ],
+ "tool_calls": [
+  {
+   "name": "search_docs",
+   "args": {
+    "query": "maksymalna opłata rezerwacyjna zarezerwowanie mieszkania deweloper"
+   },
+   "attempts": 1,
+   "status": "ok",
+   "result": "{\"results\": [{\"ref\": \"D033#0\", \"doc_id\": \"D033\", \"title\": \"Buyer's guide to buying a flat from a developer, 2023 edition\", \"doc_type\": \"guide\", \"version\": \"2023\", \"status\": \"current\", \"effective\": \"2023-03-01\", \"where\": \"Umowa rezerwacyjna\", \"text\": \"Umowa rezerwacyjna pozwala zatrzymać wybrane mieszkanie na kilka tygodni, zanim nabywca uzyska kredyt lub zdecyduje się na umowę deweloperską. Przepisy nie określają maksymalnej wysokości opłaty rezerwacyjnej: jej kwotę ustala deweloper i zwykle wynosi ona od 2 do 5% ceny mieszkania. Opłata jest zaliczana na poczet ceny, a jeżeli nabywca zrezygnuje z zakupu bez ważnego powodu, deweloper może ją zatrzymać.\"}, {\"ref\": \"D007#56\", \"doc_id\": \"D007\", \"title\": \"Act on protection of rights of a buyer of a dwelling, consolidated text 2026 (Dz.U. 2026 poz. 880)\", \"doc_type\": \"law\", \"version\": \"2026-06-12\", \"status\": \"current\", \"effective\": \"2026-06-12\", \"where\": \"Rozdział 5 | Art. 32 | p. 13\", \"text\": \"Art. 32. 1. Strony umowy rezerwacyjnej mogą ustalić, że zobowiązanie wynikające z tej umowy jest związane z obowiązkiem poniesienia przez rezerwującego opłaty rezerwacyjnej.\\n2. Wysokość opłaty rezerwacyjnej nie może przekraczać 1 % ceny lokalu mieszkalnego albo domu jednorodzinnego określonej w prospekcie informacyjnym.\\n3. Opłata rezerwacyjna jest zaliczana na poczet ceny nabycia praw wynikających z umowy deweloperskiej albo umowy, o której mowa w art. 2 ust. 1 pkt 2, 3 lub 5 lub art. 3 albo art. 4.\\n4. W przypadku zawarcia umowy deweloperskiej albo jednej z umów, o których mowa w art. 2 ust. 1 pkt 2, 3 lub 5, deweloper przekazuje opłatę rezerwacyjną na mieszkaniowy rachunek powierniczy prowadzony dla przedsięwzięcia deweloperskiego lub zadania inwestycyjnego, niepóźniej niż w terminie 7 dni od dnia zawarcia umowy.\"}, {\"ref\": \"D007#58\", \"doc_id\": \"D007\", \"title\": \"Act on protection of rights of a buyer of a dwelling, consolidated text 2026 (Dz.U. 2026 poz. 880)\", \"doc_type\": \"law\", \"version\": \"2026-06-12\", \"status\": \"current\", \"effective\": \"2026-06-12\", \"where\": \"Rozdział 5 | Art. 34 | p. 13\", \"text\": \"Art. 34. 1. Opłata rezerwacyjna, o której mowa w art. 32 ust. 1, jest niezwłocznie zwracana rezerwującemu w przypadku, gdy:\\n1) rezerwujący nie uzyskał pozytywnej decyzji kredytowej lub przyrzeczenia udzielenia kredytu, o których mowa w art. 31 zdanie drugie, w związku z negatywną oceną zdolności kredytowej w rozumieniu art. 4 pkt 11 ustawy z dnia 23 marca 2017 r. o kredycie hipotecznym oraz o nadzorze nad pośrednikami kredytu hipotecznego i agentami;\\n2) deweloper albo przedsiębiorca inny niż deweloper, o którym mowa w art. 4, nie wykonuje zobowiązania wynikającego z umowy rezerwacyjnej;\\n3) deweloper dokonał zmiany w prospekcie informacyjnym lub jego załącznikach bez poinformowania rezerwującego.\\n2. W przypadku gdy umowa, o której mowa w art. 3 albo art. 4, została poprzedzona umową rezerwacyjną, a deweloper albo przedsiębiorca inny niż deweloper nie usunął wad zgłoszonych do protokołu odbioru i nabywca nie przystąpił do podpisania umowy przenoszącej własność nieruchomości, opłata rezerwacyjna jest zwracana w podwójnej wysokości.\\n3. W przypadku, o którym mowa w ust. 1 pkt 2, opłata rezerwacyjna jest zwracana w podwójnej wysokości.\"}, {\"ref\": \"D007#62\", \"doc_id\": \"D007\", \"title\": \"Act on protection of rights of a buyer of a dwelling, consolidated text 2026 (Dz.U. 2026 poz. 880)\", \"doc_type\": \"law\", \"version\": \"2026-06-12\", \"status\": \"current\", \"effective\": \"2026-06-12\", \"where\": \"Rozdział 6 | Art. 35 (part 4/6) | p. 13\", \"text\": \"19) zobowiązanie dewelopera do wybudowania budynku oraz ustanowienia odrębnej własności lokalu mieszkalnego i przeniesienia własności tego lokalu oraz praw niezbędnych do korzystania z tego lokalu na nabywcę albo przeniesienia na nabywcę własności nieruchomości wraz z domem jednorodzinnym lub użytkowania wieczystego nieruchomości gruntowej i własności domu jednorodzinnego stanowiącego odrębną nieruchomość lub przeniesienia ułamkowej części własności nieruchomości wraz z prawem do wyłącznego korzystania z części nieruchomości służącej zaspokajaniu potrzeb mieszkaniowych;\\n20) informację o zawarciu umowy rezerwacyjnej i wysokości opłaty rezerwacyjnej albo o braku takiej umowy.\\n2. W przypadku zmian, które zostały wprowadzone przez dewelopera w treści prospektu informacyjnego lub jego załącznikach w czasie między doręczeniem prospektu informacyjnego wraz z załącznikami a zawarciem umowy deweloperskiej, w treści umowy deweloperskiej postanowienia wynikające z tych zmian podkreśla się wyraźnie w sposób jednoznaczny i widoczny.\"}]}",
+   "error": null,
+   "ms": 5025,
+   "input": {
+    "query": "maksymalna opłata rezerwacyjna zarezerwowanie mieszkania deweloper"
+   },
+   "step": 1
+  }
+ ],
+ "tokens_in": 8274,
+ "tokens_out": 360,
+ "usd": 0.010074,
+ "critic": [],
+ "seconds": 9.7,
+ "messages": [
+  {
+   "role": "user",
+   "content": "Jaka jest maksymalna opłata rezerwacyjna za zarezerwowanie mieszkania u dewelopera?"
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "text": "Szukam informacji o maksymalnej opłacie rezerwacyjnej za zarezerwowanie mieszkania u dewelopera.",
+     "type": "text"
+    },
+    {
+     "id": "toolu_01PJxgD7SpA9T6Y5BkdkCCa1",
+     "caller": {
+      "type": "direct"
+     },
+     "input": {
+      "query": "maksymalna opłata rezerwacyjna zarezerwowanie mieszkania deweloper"
+     },
+     "name": "search_docs",
+     "type": "tool_use"
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01PJxgD7SpA9T6Y5BkdkCCa1",
+     "content": "{\"results\": [{\"ref\": \"D033#0\", \"doc_id\": \"D033\", \"title\": \"Buyer's guide to buying a flat from a developer, 2023 edition\", \"doc_type\": \"guide\", \"version\": \"2023\", \"status\": \"current\", \"effective\": \"2023-03-01\", \"where\": \"Umowa rezerwacyjna\", \"text\": \"Umowa rezerwacyjna pozwala zatrzymać wybrane mieszkanie na kilka tygodni, zanim nabywca uzyska kredyt lub zdecyduje się na umowę deweloperską. Przepisy nie określają maksymalnej wysokości opłaty rezerwacyjnej: jej kwotę ustala deweloper i zwykle wynosi ona od 2 do 5% ceny mieszkania. Opłata jest zaliczana na poczet ceny, a jeżeli nabywca zrezygnuje z zakupu bez ważnego powodu, deweloper może ją zatrzymać.\"}, {\"ref\": \"D007#56\", \"doc_id\": \"D007\", \"title\": \"Act on protection of rights of a buyer of a dwelling, consolidated text 2026 (Dz.U. 2026 poz. 880)\", \"doc_type\": \"law\", \"version\": \"2026-06-12\", \"status\": \"current\", \"effective\": \"2026-06-12\", \"where\": \"Rozdział 5 | Art. 32 | p. 13\", \"text\": \"Art. 32. 1. Strony umowy rezerwacyjnej mogą ustalić, że zobowiązanie wynikające z tej umowy jest związane z obowiązkiem poniesienia przez rezerwującego opłaty rezerwacyjnej.\\n2. Wysokość opłaty rezerwacyjnej nie może przekraczać 1 % ceny lokalu mieszkalnego albo domu jednorodzinnego określonej w prospekcie informacyjnym.\\n3. Opłata rezerwacyjna jest zaliczana na poczet ceny nabycia praw wynikających z umowy deweloperskiej albo umowy, o której mowa w art. 2 ust. 1 pkt 2, 3 lub 5 lub art. 3 albo art. 4.\\n4. W przypadku zawarcia umowy deweloperskiej albo jednej z umów, o których mowa w art. 2 ust. 1 pkt 2, 3 lub 5, deweloper przekazuje opłatę rezerwacyjną na mieszkaniowy rachunek powierniczy prowadzony dla przedsięwzięcia deweloperskiego lub zadania inwestycyjnego, niepóźniej niż w terminie 7 dni od dnia zawarcia umowy.\"}, {\"ref\": \"D007#58\", \"doc_id\": \"D007\", \"title\": \"Act on protection of rights of a buyer of a dwelling, consolidated text 2026 (Dz.U. 2026 poz. 880)\", \"doc_type\": \"law\", \"version\": \"2026-06-12\", \"status\": \"current\", \"effective\": \"2026-06-12\", \"where\": \"Rozdział 5 | Art. 34 | p. 13\", \"text\": \"Art. 34. 1. Opłata rezerwacyjna, o której mowa w art. 32 ust. 1, jest niezwłocznie zwracana rezerwującemu w przypadku, gdy:\\n1) rezerwujący nie uzyskał pozytywnej decyzji kredytowej lub przyrzeczenia udzielenia kredytu, o których mowa w art. 31 zdanie drugie, w związku z negatywną oceną zdolności kredytowej w rozumieniu art. 4 pkt 11 ustawy z dnia 23 marca 2017 r. o kredycie hipotecznym oraz o nadzorze nad pośrednikami kredytu hipotecznego i agentami;\\n2) deweloper albo przedsiębiorca inny niż deweloper, o którym mowa w art. 4, nie wykonuje zobowiązania wynikającego z umowy rezerwacyjnej;\\n3) deweloper dokonał zmiany w prospekcie informacyjnym lub jego załącznikach bez poinformowania rezerwującego.\\n2. W przypadku gdy umowa, o której mowa w art. 3 albo art. 4, została poprzedzona umową rezerwacyjną, a deweloper albo przedsiębiorca inny niż deweloper nie usunął wad zgłoszonych do protokołu odbioru i nabywca nie przystąpił do podpisania umowy przenoszącej własność nieruchomości, opłata rezerwacyjna jest zwracana w podwójnej wysokości.\\n3. W przypadku, o którym mowa w ust. 1 pkt 2, opłata rezerwacyjna jest zwracana w podwójnej wysokości.\"}, {\"ref\": \"D007#62\", \"doc_id\": \"D007\", \"title\": \"Act on protection of rights of a buyer of a dwelling, consolidated text 2026 (Dz.U. 2026 poz. 880)\", \"doc_type\": \"law\", \"version\": \"2026-06-12\", \"status\": \"current\", \"effective\": \"2026-06-12\", \"where\": \"Rozdział 6 | Art. 35 (part 4/6) | p. 13\", \"text\": \"19) zobowiązanie dewelopera do wybudowania budynku oraz ustanowienia odrębnej własności lokalu mieszkalnego i przeniesienia własności tego lokalu oraz praw niezbędnych do korzystania z tego lokalu na nabywcę albo przeniesienia na nabywcę własności nieruchomości wraz z domem jednorodzinnym lub użytkowania wieczystego nieruchomości gruntowej i własności domu jednorodzinnego stanowiącego odrębną nieruchomość lub przeniesienia ułamkowej części własności nieruchomości wraz z prawem do wyłącznego korzystania z części nieruchomości służącej zaspokajaniu potrzeb mieszkaniowych;\\n20) informację o zawarciu umowy rezerwacyjnej i wysokości opłaty rezerwacyjnej albo o braku takiej umowy.\\n2. W przypadku zmian, które zostały wprowadzone przez dewelopera w treści prospektu informacyjnego lub jego załącznikach w czasie między doręczeniem prospektu informacyjnego wraz z załącznikami a zawarciem umowy deweloperskiej, w treści umowy deweloperskiej postanowienia wynikające z tych zmian podkreśla się wyraźnie w sposób jednoznaczny i widoczny.\"}]}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "text": "Maksymalna opłata rezerwacyjna za zarezerwowanie mieszkania u dewelopera wynosi **1% ceny lokalu mieszkalnego** określonej w prospekcie informacyjnym [D007#56].\n\nOpłata rezerwacyjna jest zaliczana na poczet ceny nabycia mieszkania. Jeśli zawrzesz umowę deweloperską, deweloper musi przekazać tę opłatę na mieszkaniowy rachunek powierniczy w ciągu 7 dni od zawarcia umowy [D007#56].\n\nOpłata rezerwacyjna jest zwracana w pełnej wysokości, jeśli:\n- nie uzyskasz pozytywnej decyzji kredytowej,\n- deweloper nie wykonuje zobowiązań z umowy rezerwacyjnej (wtedy zwrot jest w podwójnej wysokości),\n- deweloper zmieni prospekt informacyjny bez powiadomienia Cię [D007#58].\n\nTo jest informacja z dokumentów, nie porada prawna.",
+     "type": "text"
+    }
+   ]
+  }
+ ],
+ "memory": {
+  "profile": {},
+  "rules": []
+ },
+ "history": {
+  "pairs_sent": 0,
+  "pairs_dropped": 0
+ },
+ "confirm_asked": [],
+ "setup": [],
+ "setup_usd": 0,
+ "memory_after": {
+  "facts": {},
+  "rules": []
+ }
+}

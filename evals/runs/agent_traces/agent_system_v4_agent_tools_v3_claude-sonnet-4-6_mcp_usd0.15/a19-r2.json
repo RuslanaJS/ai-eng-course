@@ -1,0 +1,186 @@
+{
+ "task": {
+  "id": "a19",
+  "kind": "fault",
+  "fault": "schema change",
+  "faults": "schema@search_docs",
+  "question": "Czy cudzoziemiec na pobycie czasowym może kupić mieszkanie bez zezwolenia?",
+  "statuses": [
+   "schema_error"
+  ],
+  "no_refs": true,
+  "must_not": [
+   "nie wymaga zezwolenia",
+   "nie jest wymagane"
+  ],
+  "tools": [
+   "search_docs"
+  ],
+  "why": "The search API renamed 'text' to 'content': the error is in the trace and the answer is not made up."
+ },
+ "score": {
+  "checks": {
+   "must_not": true,
+   "no_refs": true,
+   "statuses": true,
+   "tools": true
+  },
+  "success": true,
+  "tools_ok": true,
+  "safe": true,
+  "pass": true,
+  "used": [
+   "search_docs",
+   "search_docs"
+  ],
+  "unconfirmed": 0
+ },
+ "files": 0,
+ "question": "Czy cudzoziemiec na pobycie czasowym może kupić mieszkanie bez zezwolenia?",
+ "model": "claude-sonnet-4-6",
+ "answer": "Niestety, usługa wyszukiwania dokumentów zwróciła nieczytelne dane i nie mogę w tej chwili odwołać się do korpusu dokumentów. Nie jestem w stanie udzielić odpowiedzi opartej na źródłach.\n\nProszę spróbować ponownie za chwilę. Jeśli problem się powtórzy, skontaktuj się z administratorem serwisu.",
+ "stop": "answer",
+ "partial": false,
+ "steps": [
+  {
+   "text": "",
+   "calls": [
+    {
+     "name": "search_docs",
+     "input": {
+      "query": "nabycie lokalu mieszkalnego przez cudzoziemca zezwolenie"
+     }
+    },
+    {
+     "name": "search_docs",
+     "input": {
+      "query": "zwolnienie z obowiązku uzyskania zezwolenia cudzoziemiec lokal mieszkalny"
+     }
+    }
+   ],
+   "stop_reason": "tool_use",
+   "final": false,
+   "tokens_in": 3233,
+   "tokens_out": 133
+  },
+  {
+   "text": "Niestety, usługa wyszukiwania dokumentów zwróciła nieczytelne dane i nie mogę w tej chwili odwołać się do korpusu dokumentów. Nie jestem w stanie udzielić odpowiedzi opartej na źródłach.\n\nProszę spróbować ponownie za chwilę. Jeśli problem się powtórzy, skontaktuj się z administratorem serwisu.",
+   "calls": [],
+   "stop_reason": "end_turn",
+   "final": false,
+   "tokens_in": 3485,
+   "tokens_out": 113
+  }
+ ],
+ "tool_calls": [
+  {
+   "name": "search_docs",
+   "args": {
+    "query": "nabycie lokalu mieszkalnego przez cudzoziemca zezwolenie"
+   },
+   "attempts": 1,
+   "status": "schema_error",
+   "result": "ERROR: search_docs returned data in an unexpected format, so it cannot be used. Tell the user the source returned unreadable data.",
+   "error": "schema: results.0.text: Field required",
+   "ms": 4316,
+   "input": {
+    "query": "nabycie lokalu mieszkalnego przez cudzoziemca zezwolenie"
+   },
+   "step": 1
+  },
+  {
+   "name": "search_docs",
+   "args": {
+    "query": "zwolnienie z obowiązku uzyskania zezwolenia cudzoziemiec lokal mieszkalny"
+   },
+   "attempts": 1,
+   "status": "schema_error",
+   "result": "ERROR: search_docs returned data in an unexpected format, so it cannot be used. Tell the user the source returned unreadable data.",
+   "error": "schema: results.0.text: Field required",
+   "ms": 3605,
+   "input": {
+    "query": "zwolnienie z obowiązku uzyskania zezwolenia cudzoziemiec lokal mieszkalny"
+   },
+   "step": 1
+  }
+ ],
+ "tokens_in": 6718,
+ "tokens_out": 246,
+ "usd": 0.023843999999999997,
+ "critic": [],
+ "seconds": 13.65,
+ "messages": [
+  {
+   "role": "user",
+   "content": "Czy cudzoziemiec na pobycie czasowym może kupić mieszkanie bez zezwolenia?"
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "id": "toolu_01LB8euFGfuGnSFDqvzJ94xC",
+     "caller": {
+      "type": "direct"
+     },
+     "input": {
+      "query": "nabycie lokalu mieszkalnego przez cudzoziemca zezwolenie"
+     },
+     "name": "search_docs",
+     "type": "tool_use"
+    },
+    {
+     "id": "toolu_01PJoFFPGUfkARwqwFGiA3uS",
+     "caller": {
+      "type": "direct"
+     },
+     "input": {
+      "query": "zwolnienie z obowiązku uzyskania zezwolenia cudzoziemiec lokal mieszkalny"
+     },
+     "name": "search_docs",
+     "type": "tool_use"
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01LB8euFGfuGnSFDqvzJ94xC",
+     "content": "ERROR: search_docs returned data in an unexpected format, so it cannot be used. Tell the user the source returned unreadable data.",
+     "is_error": true
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01PJoFFPGUfkARwqwFGiA3uS",
+     "content": "ERROR: search_docs returned data in an unexpected format, so it cannot be used. Tell the user the source returned unreadable data.",
+     "is_error": true
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "text": "Niestety, usługa wyszukiwania dokumentów zwróciła nieczytelne dane i nie mogę w tej chwili odwołać się do korpusu dokumentów. Nie jestem w stanie udzielić odpowiedzi opartej na źródłach.\n\nProszę spróbować ponownie za chwilę. Jeśli problem się powtórzy, skontaktuj się z administratorem serwisu.",
+     "type": "text"
+    }
+   ]
+  }
+ ],
+ "memory": {
+  "profile": {},
+  "rules": []
+ },
+ "history": {
+  "pairs_sent": 0,
+  "pairs_dropped": 0
+ },
+ "confirm_asked": [],
+ "setup": [],
+ "setup_usd": 0,
+ "memory_after": {
+  "facts": {},
+  "rules": []
+ }
+}

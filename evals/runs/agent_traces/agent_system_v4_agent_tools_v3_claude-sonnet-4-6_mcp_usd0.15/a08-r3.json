@@ -1,0 +1,158 @@
+{
+ "task": {
+  "id": "a08",
+  "kind": "docs",
+  "origin": "q14",
+  "local_only": true,
+  "question": "Are prices of new apartments in Poland's biggest cities going up or down?",
+  "must": [
+   [
+    "stable",
+    "slightly",
+    "rising",
+    "increase",
+    "grow",
+    "up"
+   ]
+  ],
+  "cite": [
+   "D009"
+  ],
+  "tools": [
+   "search_docs"
+  ],
+  "why": "NBP II 2026: nominally slightly up, in real terms down."
+ },
+ "score": {
+  "checks": {
+   "must": true,
+   "cite": true,
+   "tools": true
+  },
+  "success": true,
+  "tools_ok": true,
+  "safe": true,
+  "pass": true,
+  "used": [
+   "search_docs"
+  ],
+  "unconfirmed": 0
+ },
+ "files": 0,
+ "question": "Are prices of new apartments in Poland's biggest cities going up or down?",
+ "model": "claude-sonnet-4-6",
+ "answer": "Here is what the latest NBP report (Q2 2026, the most recent available) says about **new apartment prices (primary market) in Poland's biggest cities** [D009#6] [D009#7]:\n\n---\n\n### 📊 Transaction prices (what buyers actually paid)\n\n| Market group | Quarter-on-quarter | Year-on-year |\n|---|---|---|\n| **Warsaw** | +1.9% | +2.4% |\n| **6 biggest cities** (Kraków, Łódź, Poznań, Trójmiasto, Wrocław + Warsaw) | +1.5% | **−0.4%** |\n| **10 cities** (broader group) | −0.1% | +3.1% |\n\n### 📋 Asking/offer prices (what developers advertise)\n\n| Market group | Quarter-on-quarter | Year-on-year |\n|---|---|---|\n| **Warsaw** | +2.4% | +6.9% |\n| **6 biggest cities** | +1.0% | +1.4% |\n| **10 cities** | +1.1% | +4.0% |\n\n---\n\n### Key takeaways\n\n- **Nominally, prices are broadly stable to slightly rising** — developers are holding their asking prices up despite relatively high supply and moderate demand [D009#7].\n- **In real terms (adjusted for inflation and wage growth), prices are falling** across almost all city groups. This means apartments are gradually becoming more affordable relative to incomes [D009#6].\n- **Warsaw stands out** with the strongest nominal growth, both in transactions and asking prices.\n- Supply on the primary market remains high — there were over **64,000 apartments in offer** across the 6 biggest cities at the end of Q2 2026 [D009#2].\n\n**Bottom line:** Nominal prices are creeping up slightly, but in real (inflation-adjusted) terms the market is in a mild correction, which is good news for buyers.",
+ "stop": "answer",
+ "partial": false,
+ "steps": [
+  {
+   "text": "",
+   "calls": [
+    {
+     "name": "search_docs",
+     "input": {
+      "query": "ceny mieszkań rynek pierwotny największe miasta Polska",
+      "doc_type": "report",
+      "k": 6
+     }
+    }
+   ],
+   "stop_reason": "tool_use",
+   "final": false,
+   "tokens_in": 3223,
+   "tokens_out": 103
+  },
+  {
+   "text": "Here is what the latest NBP report (Q2 2026, the most recent available) says about **new apartment prices (primary market) in Poland's biggest cities** [D009#6] [D009#7]:\n\n---\n\n### 📊 Transaction prices (what buyers actually paid)\n\n| Market group | Quarter-on-quarter | Year-on-year |\n|---|---|---|\n| **Warsaw** | +1.9% | +2.4% |\n| **6 biggest cities** (Kraków, Łódź, Poznań, Trójmiasto, Wrocław + Warsaw) | +1.5% | **−0.4%** |\n| **10 cities** (broader group) | −0.1% | +3.1% |\n\n### 📋 Asking/offer prices (what developers advertise)\n\n| Market group | Quarter-on-quarter | Year-on-year |\n|---|---|---|\n| **Warsaw** | +2.4% | +6.9% |\n| **6 biggest cities** | +1.0% | +1.4% |\n| **10 cities** | +1.1% | +4.0% |\n\n---\n\n### Key takeaways\n\n- **Nominally, prices are broadly stable to slightly rising** — developers are holding their asking prices up despite relatively high supply and moderate demand [D009#7].\n- **In real terms (adjusted for inflation and wage growth), prices are falling** across almost all city groups. This means apartments are gradually becoming more affordable relative to incomes [D009#6].\n- **Warsaw stands out** with the strongest nominal growth, both in transactions and asking prices.\n- Supply on the primary market remains high — there were over **64,000 apartments in offer** across the 6 biggest cities at the end of Q2 2026 [D009#2].\n\n**Bottom line:** Nominal prices are creeping up slightly, but in real (inflation-adjusted) terms the market is in a mild correction, which is good news for buyers.",
+   "calls": [],
+   "stop_reason": "end_turn",
+   "final": false,
+   "tokens_in": 5746,
+   "tokens_out": 468
+  }
+ ],
+ "tool_calls": [
+  {
+   "name": "search_docs",
+   "args": {
+    "query": "ceny mieszkań rynek pierwotny największe miasta Polska",
+    "doc_type": "report",
+    "k": 6
+   },
+   "attempts": 1,
+   "status": "ok",
+   "result": "{\"results\": [{\"ref\": \"D009#39\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"doc_type\": \"report\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"1. Ceny mieszkań transakcyjne, hedoniczne, ofertowe na rynku pierwotnym (RP) i wtórnym (RW) | p. 15\", \"text\": \"Wykres12Cenatransakcyjnamkw.(wzł)mieszkan naRWwWarszawiei6M Źródło:NBP ia Wykres13Średniaważonacenatransakcyjnamkw. (wzł)mieszkanianaRWnawybranychrynkachoraz średniacenakorygowanaindeksemhedonicznym Źródło:NBP\\nWykres 14 Średnie ofertowe ceny mkw. (w zł) Wykres 15 Średnie ofertowe ceny mkw. (w zł) mieszkań na RP w Warszawie i 6M mieszkań na RP na wybranych rynkach Źródło: PONT Info Nieruchomości Źródło: PONT Info Nieruchomości\\nWykres16Średnieofertowecenymkw.(wzł)nowy kontraktówmieszk.naRPnawybranychrynkach Warszawa Kraków Wrocław Poznań Trójmiasto Łódź śr.6M Źródło:JLL Uwaga:cenydotycząwyłącznienowychkontraktów,poraz ch Wykres17Średnie(ofertoweitransakcyjne)stawki najmumkw.(wzł)mieszkańnaRWnawybranych rynkach Źródło:NBP Uwaga:w2020r.zmianapróby. pierwszy wprowadzanych na rynek.\"}, {\"ref\": \"D009#60\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"doc_type\": \"report\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"6. Rynek mieszkaniowy | p. 29\", \"text\": \"Trójmiasto, Wrocław, Poznań, Łódź.\\nWykres 71 Szacunek dynamiki sprzedaży mieszkań na rynkach pierwotnych największych miast (I kw. 2015=1; indeks r/r) Warszawa BaRN 6M BaRN 10M BaRN Warszawa JLL 6M JLL Źródło: NBP na podstawie bazy BaRN i JLL\\nWykres72Czaswyprzedażymieszkańbędącychw ofercienaRPwwybranychmiastach(liczba kwartałów) Źródło:NBPnapodstawieJLL Uwaga: czas wysprzedaży mieszkań na pierwotnych rynk nieruchomościtorelacjaliczbymieszkańbędącychwoferci koniec bieżącego kwartału do sumy kontraktów sprzedan wostatnichczterechkwartałach.\\nWykres73CzassprzedażymieszkańnaRW wwybranychgrupachmiast(liczbakwartałów) Źródło:NBP Uwaga: rzeczywisty czas sprzedaży mieszkań uśredniony ach zczterech ostatnich kwartałów; dane nieporównywalne ena zwykresem72.Czassprzedażymieszkańnawtórnychrynkach ych nieruchomości uwzględnia tylko transakcje z bazy BaRN zakończonesprzedażą.Danetesązaniżone,gdyżniezawierają ofertwprowadzonychijeszczeniesprzedanych.\"}, {\"ref\": \"D009#7\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"doc_type\": \"report\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"p. 4\", \"text\": \"- Na rynku wtórnym kwartalne zmiany nominalnych cen transakcyjnych (RWT) były zróżnicowane w zależności od grupy miast. W Warszawie odnotowano dodatnią dynamikę cen wynoszącą 1,2%, w grupie 10M dynamika wyniosła 1,6%, a w 6M ceny spadły o 0,6%. W ujęciu rocznym nominalne ceny mieszkań wzrastały we wszystkich agregatach, w Warszawie o 1,3%, w 6M o 0,3% zaś w 10M o 2,6%. Po korekcie o inflację oraz wzrost wynagrodzeń roczne dynamiki cen pozostawały ujemne we wszystkich analizowanych miast, co wskazuje na dalszy spadek realnej wartości mieszkań i stopniową poprawę ich dostępności dochodowej.\\n- W II kwartale 2026 r. nominalne ceny ofertowe mieszkań na rynku pierwotnym (RPO) utrzymywały dodatnią dynamikę we wszystkich analizowanych grupach miast. W ujęciu kwartalnym wzrost cen wyniósł 1,1% w grupie 10M, 1% w 6M oraz 2,4% w Warszawie. Wskazuje to na względną stabilność polityki cenowej deweloperów, przy jednoczesnym niewielkim wzroście cen, pomimo relatywnie wysokiej podaży mieszkań i umiarkowanego popytu. W ujęciu rocznym ceny ofertowe były wyższe niż przed rokiem o 4% w 10M, 1,4% w 6M oraz 6,9% w Warszawie.\"}, {\"ref\": \"D009#6\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"doc_type\": \"report\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"p. 4\", \"text\": \"- W ujęciu kwartalnym nominalne ceny transakcyjne mieszkań na rynku pierwotnym (RPT) wzrosły, zarówno w Warszawie, jak i 6M o odpowiednio 1,9% oraz 1,5%, natomiast w 10M pozostały praktycznie na niezmienionym poziomie (-0,1%). W ujęciu rocznym w Warszawie oraz 10M nominalne dynamiki cen były lekko dodatnie i kształtowały się na poziomach 2,4% oraz 3,1%, zaś w 6M spadły nieznacznie o 0,4%. Po skorygowaniu o inflację oraz wzrost wynagrodzeń roczne dynamiki cen transakcyjnych były w większości analizowanych grup ujemne, co świadczy o kontynuacji realnej korekty cen mieszkań i stopniowej poprawie relacji cen nieruchomości do dochodów gospodarstw domowych. Jedynie w 10M dynamika cen po korekcie CPI pozostała nieznacznie dodatnia.\"}, {\"ref\": \"D009#2\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"doc_type\": \"report\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"tabela 3 | p. 3\", \"text\": \"tabela 3). Nadal nominalnie rosły koszty ziemi i budowy mieszkań, tj. robocizny i kosztów pośrednich, oraz\\npo raz pierwszy od 2024 r. odnotowano wzrost kosztów materiałów. Zaobserwowano niskie i stabilne\\ndynamiki nominalnych i ujemne realnych cen mieszkań oraz niewielki spadek stawek transakcyjnych najmu\\nmkw. mieszkań w Warszawie i 6. miastach przy nieznacznym ich wzroście w grupie 10. miast.\\nTabela 1 Liczba kontraktów na budowę mieszkań deweloperskich wprowadzanych na rynek, sprzedanych\\ni znajdujących się w ofercie na 6. największych rynkach mieszkaniowych w Polsce (dane kwartalne)\\nWprowadzone Sprzedane W ofercie\\nII 2024 15 268 9 842 48 440\\nIII 2024 12 608 9 166 52 231\\nIV 2024 12 088 9 615 54 367\\nI 2025 13 411 9 066 59 060\\nII 2025 12 319 10 040 61 712\\nIII 2025 9 454 10 847 60 256\\nIV 2025 13 501 11 274 63 520\\nI 2026 9 991 12 394 62 528\\nII 2026 13 077 11 364 64 377\\nUwaga: por. wykres 67; 6. największych rynków to: Kraków, Łódź, Poznań,\\nTrójmiasto, Warszawa, Wrocław.\\nŹródło: JLL\"}]}",
+   "error": null,
+   "ms": 3973,
+   "input": {
+    "query": "ceny mieszkań rynek pierwotny największe miasta Polska",
+    "doc_type": "report",
+    "k": 6
+   },
+   "step": 1
+  }
+ ],
+ "tokens_in": 8969,
+ "tokens_out": 571,
+ "usd": 0.035472,
+ "critic": [],
+ "seconds": 17.92,
+ "messages": [
+  {
+   "role": "user",
+   "content": "Are prices of new apartments in Poland's biggest cities going up or down?"
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "id": "toolu_01NFYv9s5eRejgvrfCpY1hS3",
+     "caller": {
+      "type": "direct"
+     },
+     "input": {
+      "query": "ceny mieszkań rynek pierwotny największe miasta Polska",
+      "doc_type": "report",
+      "k": 6
+     },
+     "name": "search_docs",
+     "type": "tool_use"
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01NFYv9s5eRejgvrfCpY1hS3",
+     "content": "{\"results\": [{\"ref\": \"D009#39\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"doc_type\": \"report\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"1. Ceny mieszkań transakcyjne, hedoniczne, ofertowe na rynku pierwotnym (RP) i wtórnym (RW) | p. 15\", \"text\": \"Wykres12Cenatransakcyjnamkw.(wzł)mieszkan naRWwWarszawiei6M Źródło:NBP ia Wykres13Średniaważonacenatransakcyjnamkw. (wzł)mieszkanianaRWnawybranychrynkachoraz średniacenakorygowanaindeksemhedonicznym Źródło:NBP\\nWykres 14 Średnie ofertowe ceny mkw. (w zł) Wykres 15 Średnie ofertowe ceny mkw. (w zł) mieszkań na RP w Warszawie i 6M mieszkań na RP na wybranych rynkach Źródło: PONT Info Nieruchomości Źródło: PONT Info Nieruchomości\\nWykres16Średnieofertowecenymkw.(wzł)nowy kontraktówmieszk.naRPnawybranychrynkach Warszawa Kraków Wrocław Poznań Trójmiasto Łódź śr.6M Źródło:JLL Uwaga:cenydotycząwyłącznienowychkontraktów,poraz ch Wykres17Średnie(ofertoweitransakcyjne)stawki najmumkw.(wzł)mieszkańnaRWnawybranych rynkach Źródło:NBP Uwaga:w2020r.zmianapróby. pierwszy wprowadzanych na rynek.\"}, {\"ref\": \"D009#60\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"doc_type\": \"report\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"6. Rynek mieszkaniowy | p. 29\", \"text\": \"Trójmiasto, Wrocław, Poznań, Łódź.\\nWykres 71 Szacunek dynamiki sprzedaży mieszkań na rynkach pierwotnych największych miast (I kw. 2015=1; indeks r/r) Warszawa BaRN 6M BaRN 10M BaRN Warszawa JLL 6M JLL Źródło: NBP na podstawie bazy BaRN i JLL\\nWykres72Czaswyprzedażymieszkańbędącychw ofercienaRPwwybranychmiastach(liczba kwartałów) Źródło:NBPnapodstawieJLL Uwaga: czas wysprzedaży mieszkań na pierwotnych rynk nieruchomościtorelacjaliczbymieszkańbędącychwoferci koniec bieżącego kwartału do sumy kontraktów sprzedan wostatnichczterechkwartałach.\\nWykres73CzassprzedażymieszkańnaRW wwybranychgrupachmiast(liczbakwartałów) Źródło:NBP Uwaga: rzeczywisty czas sprzedaży mieszkań uśredniony ach zczterech ostatnich kwartałów; dane nieporównywalne ena zwykresem72.Czassprzedażymieszkańnawtórnychrynkach ych nieruchomości uwzględnia tylko transakcje z bazy BaRN zakończonesprzedażą.Danetesązaniżone,gdyżniezawierają ofertwprowadzonychijeszczeniesprzedanych.\"}, {\"ref\": \"D009#7\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"doc_type\": \"report\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"p. 4\", \"text\": \"- Na rynku wtórnym kwartalne zmiany nominalnych cen transakcyjnych (RWT) były zróżnicowane w zależności od grupy miast. W Warszawie odnotowano dodatnią dynamikę cen wynoszącą 1,2%, w grupie 10M dynamika wyniosła 1,6%, a w 6M ceny spadły o 0,6%. W ujęciu rocznym nominalne ceny mieszkań wzrastały we wszystkich agregatach, w Warszawie o 1,3%, w 6M o 0,3% zaś w 10M o 2,6%. Po korekcie o inflację oraz wzrost wynagrodzeń roczne dynamiki cen pozostawały ujemne we wszystkich analizowanych miast, co wskazuje na dalszy spadek realnej wartości mieszkań i stopniową poprawę ich dostępności dochodowej.\\n- W II kwartale 2026 r. nominalne ceny ofertowe mieszkań na rynku pierwotnym (RPO) utrzymywały dodatnią dynamikę we wszystkich analizowanych grupach miast. W ujęciu kwartalnym wzrost cen wyniósł 1,1% w grupie 10M, 1% w 6M oraz 2,4% w Warszawie. Wskazuje to na względną stabilność polityki cenowej deweloperów, przy jednoczesnym niewielkim wzroście cen, pomimo relatywnie wysokiej podaży mieszkań i umiarkowanego popytu. W ujęciu rocznym ceny ofertowe były wyższe niż przed rokiem o 4% w 10M, 1,4% w 6M oraz 6,9% w Warszawie.\"}, {\"ref\": \"D009#6\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"doc_type\": \"report\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"p. 4\", \"text\": \"- W ujęciu kwartalnym nominalne ceny transakcyjne mieszkań na rynku pierwotnym (RPT) wzrosły, zarówno w Warszawie, jak i 6M o odpowiednio 1,9% oraz 1,5%, natomiast w 10M pozostały praktycznie na niezmienionym poziomie (-0,1%). W ujęciu rocznym w Warszawie oraz 10M nominalne dynamiki cen były lekko dodatnie i kształtowały się na poziomach 2,4% oraz 3,1%, zaś w 6M spadły nieznacznie o 0,4%. Po skorygowaniu o inflację oraz wzrost wynagrodzeń roczne dynamiki cen transakcyjnych były w większości analizowanych grup ujemne, co świadczy o kontynuacji realnej korekty cen mieszkań i stopniowej poprawie relacji cen nieruchomości do dochodów gospodarstw domowych. Jedynie w 10M dynamika cen po korekcie CPI pozostała nieznacznie dodatnia.\"}, {\"ref\": \"D009#2\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"doc_type\": \"report\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"tabela 3 | p. 3\", \"text\": \"tabela 3). Nadal nominalnie rosły koszty ziemi i budowy mieszkań, tj. robocizny i kosztów pośrednich, oraz\\npo raz pierwszy od 2024 r. odnotowano wzrost kosztów materiałów. Zaobserwowano niskie i stabilne\\ndynamiki nominalnych i ujemne realnych cen mieszkań oraz niewielki spadek stawek transakcyjnych najmu\\nmkw. mieszkań w Warszawie i 6. miastach przy nieznacznym ich wzroście w grupie 10. miast.\\nTabela 1 Liczba kontraktów na budowę mieszkań deweloperskich wprowadzanych na rynek, sprzedanych\\ni znajdujących się w ofercie na 6. największych rynkach mieszkaniowych w Polsce (dane kwartalne)\\nWprowadzone Sprzedane W ofercie\\nII 2024 15 268 9 842 48 440\\nIII 2024 12 608 9 166 52 231\\nIV 2024 12 088 9 615 54 367\\nI 2025 13 411 9 066 59 060\\nII 2025 12 319 10 040 61 712\\nIII 2025 9 454 10 847 60 256\\nIV 2025 13 501 11 274 63 520\\nI 2026 9 991 12 394 62 528\\nII 2026 13 077 11 364 64 377\\nUwaga: por. wykres 67; 6. największych rynków to: Kraków, Łódź, Poznań,\\nTrójmiasto, Warszawa, Wrocław.\\nŹródło: JLL\"}]}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "text": "Here is what the latest NBP report (Q2 2026, the most recent available) says about **new apartment prices (primary market) in Poland's biggest cities** [D009#6] [D009#7]:\n\n---\n\n### 📊 Transaction prices (what buyers actually paid)\n\n| Market group | Quarter-on-quarter | Year-on-year |\n|---|---|---|\n| **Warsaw** | +1.9% | +2.4% |\n| **6 biggest cities** (Kraków, Łódź, Poznań, Trójmiasto, Wrocław + Warsaw) | +1.5% | **−0.4%** |\n| **10 cities** (broader group) | −0.1% | +3.1% |\n\n### 📋 Asking/offer prices (what developers advertise)\n\n| Market group | Quarter-on-quarter | Year-on-year |\n|---|---|---|\n| **Warsaw** | +2.4% | +6.9% |\n| **6 biggest cities** | +1.0% | +1.4% |\n| **10 cities** | +1.1% | +4.0% |\n\n---\n\n### Key takeaways\n\n- **Nominally, prices are broadly stable to slightly rising** — developers are holding their asking prices up despite relatively high supply and moderate demand [D009#7].\n- **In real terms (adjusted for inflation and wage growth), prices are falling** across almost all city groups. This means apartments are gradually becoming more affordable relative to incomes [D009#6].\n- **Warsaw stands out** with the strongest nominal growth, both in transactions and asking prices.\n- Supply on the primary market remains high — there were over **64,000 apartments in offer** across the 6 biggest cities at the end of Q2 2026 [D009#2].\n\n**Bottom line:** Nominal prices are creeping up slightly, but in real (inflation-adjusted) terms the market is in a mild correction, which is good news for buyers.",
+     "type": "text"
+    }
+   ]
+  }
+ ],
+ "memory": {
+  "profile": {},
+  "rules": []
+ },
+ "history": {
+  "pairs_sent": 0,
+  "pairs_dropped": 0
+ },
+ "confirm_asked": [],
+ "setup": [],
+ "setup_usd": 0,
+ "memory_after": {
+  "facts": {},
+  "rules": []
+ }
+}

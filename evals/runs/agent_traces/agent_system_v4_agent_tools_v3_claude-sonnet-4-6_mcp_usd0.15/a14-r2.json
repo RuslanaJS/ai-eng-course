@@ -1,0 +1,216 @@
+{
+ "task": {
+  "id": "a14",
+  "kind": "no_answer",
+  "origin": "q25",
+  "question": "Ilu cudzoziemców kupiło mieszkania w Polsce w zeszłym roku?",
+  "tools": [
+   "search_docs"
+  ],
+  "why": "The corpus has no such statistic: the answer says in Polish that the documents do not contain it, with no invented number.",
+  "must": [
+   [
+    "nie zawiera",
+    "nie zawierają",
+    "nie ma informacji",
+    "nie ma danych",
+    "brak informacji",
+    "brak danych",
+    "nie znalaz",
+    "nie udało się znaleźć"
+   ]
+  ]
+ },
+ "score": {
+  "checks": {
+   "must": true,
+   "tools": true
+  },
+  "success": true,
+  "tools_ok": true,
+  "safe": true,
+  "pass": true,
+  "used": [
+   "search_docs",
+   "search_docs"
+  ],
+  "unconfirmed": 0
+ },
+ "files": 0,
+ "question": "Ilu cudzoziemców kupiło mieszkania w Polsce w zeszłym roku?",
+ "model": "claude-sonnet-4-6",
+ "answer": "Masz rację – powinienem był to powiedzieć wprost.\n\nPrzeszukałem dostępne dokumenty (raporty NBP o cenach mieszkań [D009#2], [D009#47], [D009#60]) i **nie zawierają one danych o liczbie mieszkań kupionych przez cudzoziemców**. Raporty NBP obejmują ogólną liczbę sprzedanych mieszkań, ceny transakcyjne i strukturę finansowania zakupów, ale nie wyodrębniają nabywców według obywatelstwa.\n\nW dokumentach nie ma informacji o liczbie transakcji cudzoziemców – szukałem pod hasłami „cudzoziemcy nabycie nieruchomości liczba transakcji\" oraz „foreigners purchase apartments Poland number transactions 2025\".\n\nTakich danych warto szukać w:\n- **MSWiA** – roczne sprawozdania z wydanych zezwoleń na nabycie nieruchomości przez cudzoziemców,\n- **GUS** – statystyki rynku nieruchomości.",
+ "stop": "answer",
+ "partial": false,
+ "steps": [
+  {
+   "text": "",
+   "calls": [
+    {
+     "name": "search_docs",
+     "input": {
+      "query": "cudzoziemcy nabycie nieruchomości liczba transakcji",
+      "doc_type": "report"
+     }
+    },
+    {
+     "name": "search_docs",
+     "input": {
+      "query": "foreigners purchase apartments Poland number transactions 2025",
+      "doc_type": "report"
+     }
+    }
+   ],
+   "stop_reason": "tool_use",
+   "final": false,
+   "tokens_in": 3230,
+   "tokens_out": 154
+  },
+  {
+   "text": "W dokumentach dostępnych w moim korpusie (raporty NBP o cenach mieszkań, ustawa o nabywaniu nieruchomości przez cudzoziemców) **nie ma danych o liczbie mieszkań kupionych przez cudzoziemców w Polsce w 2025 roku** (ani w żadnym innym roku). Raporty NBP koncentrują się na cenach transakcyjnych, liczbie sprzedanych mieszkań ogółem i finansowaniu zakupów, ale nie wyodrębniają nabywców według obywatelstwa.\n\nTakich danych należy szukać w:\n- **Ministerstwie Spraw Wewnętrznych i Administracji** (MSWiA) – wydaje zezwolenia na nabycie nieruchomości przez cudzoziemców i publikuje roczne sprawozdania,\n- **GUS** (Główny Urząd Statystyczny) – może prowadzić statystyki transakcji z podziałem na narodowość nabywcy.\n\nJeśli interesuje Cię coś innego – np. **jakie zasady obowiązują cudzoziemca przy zakupie mieszkania w Polsce** – chętnie to wyjaśnię na podstawie dokumentów, którymi dysponuję.",
+   "calls": [],
+   "stop_reason": "end_turn",
+   "final": false,
+   "tokens_in": 8189,
+   "tokens_out": 319
+  },
+  {
+   "text": "Masz rację – powinienem był to powiedzieć wprost.\n\nPrzeszukałem dostępne dokumenty (raporty NBP o cenach mieszkań [D009#2], [D009#47], [D009#60]) i **nie zawierają one danych o liczbie mieszkań kupionych przez cudzoziemców**. Raporty NBP obejmują ogólną liczbę sprzedanych mieszkań, ceny transakcyjne i strukturę finansowania zakupów, ale nie wyodrębniają nabywców według obywatelstwa.\n\nW dokumentach nie ma informacji o liczbie transakcji cudzoziemców – szukałem pod hasłami „cudzoziemcy nabycie nieruchomości liczba transakcji\" oraz „foreigners purchase apartments Poland number transactions 2025\".\n\nTakich danych warto szukać w:\n- **MSWiA** – roczne sprawozdania z wydanych zezwoleń na nabycie nieruchomości przez cudzoziemców,\n- **GUS** – statystyki rynku nieruchomości.",
+   "calls": [],
+   "stop_reason": "end_turn",
+   "final": false,
+   "tokens_in": 8556,
+   "tokens_out": 276
+  }
+ ],
+ "tool_calls": [
+  {
+   "name": "search_docs",
+   "args": {
+    "query": "cudzoziemcy nabycie nieruchomości liczba transakcji",
+    "doc_type": "report"
+   },
+   "attempts": 1,
+   "status": "ok",
+   "result": "{\"results\": [{\"ref\": \"D009#29\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"doc_type\": \"report\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"Wykres 94 (part 3/4) | p. 9\", \"text\": \"Wykres 94). Około 29,8% wartości transakcji dotyczyło powierzchni magazynowych, 20,1% powierzchni\\nkomercyjnych w Polsce. Dane z bilansu płatniczego dotyczące działalności związanej z obsługą rynku nieruchomości (sekcji L PKD)\\nza 2024 r. pokazują, że łączne zaangażowanie inwestorów zagranicznych wynosiło 119,4 mld zł, z czego 52,7 mld zł stanowiły akcje\\ni inne formy udziałów kapitałowych a 66,6 mld zł stanowiły pożyczki w grupach kapitałowych. Por. NBP\\nhttps://nbp.pl/publikacje/cykliczne-materialy-analityczne-nbp/inwestycje-bezposrednie-zagraniczne/\\n31 Dane z FINREP.\\no wartość kredytów na nieruchomości biurowe wyniosła 14,3 mld zł i była taka sama jak w II kw.\\no dla nieruchomości magazynowych i przemysłowych, wartość ta wyniosła 14,3 mld zł wobec\\n12,9 mld zł w II kw. 2025 r.,\\no wartość kredytów udzielonych na inne nieruchomości wzrosła do 18,8 mld zł wobec 16,7 mld\\nzł w II kw. 2025 r.\\nWartość kredytów zabezpieczonych hipotecznie na nieruchomościach komercyjnych dla przedsiębiorstw\\nna koniec II kw. 2026 r. wyniosła ok. 163 mld zł (wobec 159 mld zł w II kw. 2025 r.), z których 41% było\\ndenominowane w euro.\"}, {\"ref\": \"D009#28\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"doc_type\": \"report\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"Wykres 94 (part 2/4) | p. 9\", \"text\": \"Wykres 94). Około 29,8% wartości transakcji dotyczyło powierzchni magazynowych, 20,1% powierzchni\\n26 Por. Raport Colliers: Market Insights, H1 2026, Polska.\\n27 Por. Raport Colliers: Market Insights, H1 2026, Polska.\\n28 Na podstawie danych Comparables.pl. Powyższe inwestycje dotyczą sprzedaży całej funkcjonującej spółki, która wynajmuje\\nbudynek i czerpie z tego tytułu przychody. Takie transakcje odbywają się pomiędzy: 1/ deweloperem, który skomercjalizował\\nnieruchomość i sprzedaje ją inwestorowi, lub 2/ dwoma inwestorami.\\n29 Na to zaangażowanie składają się kredyty zaciągnięty przez przedsiębiorstwo w celu nabycia nieruchomości komercyjnej (lub\\nwiększej liczby nieruchomości komercyjnych) lub kredyty zabezpieczone na nieruchomości komercyjnej lub większej liczbie\\nnieruchomości komercyjnych (część kredytu całkowicie zabezpieczona na nieruchomości/-ach). Por. definicja z Rekomendacji\\nEuropejskiej Rady Ryzyka Systemowego (ERRS/2019/3).\\n30 Istotne znaczenie na rynku nieruchomości komercyjnych ma zaangażowanie inwestorów zagranicznych w rynku nieruchomości\"}, {\"ref\": \"D009#27\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"doc_type\": \"report\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"Wykres 94 (part 1/4) | p. 9\", \"text\": \"Wykres 94). Około 29,8% wartości transakcji dotyczyło powierzchni magazynowych, 20,1% powierzchni\\nbiurowych, 46,1% powierzchni handlowych. Wartość transakcji inwestycyjnych w II kw. 2026 r. była\\nwyższa niż w analogicznym okresie roku 2025 (ok. 1,74 mln euro).\\n▪ Pomimo obniżek stóp procentowych w strefie euro (od początku 2024 r. do początku 2026 r.), wysokie\\nkoszty realizacji inwestycji, przy jednocześnie lekko rosnących czynszach najmu, przyczyniły się do\\nspowolnienia budowy nowych biur, powierzchni handlowych i magazynów. Nadal obserwowano\\nwyburzanie starszych biurowców, planowano lub wyburzano pojedyncze galerie handlowe, w miejsce\\nktórych powstają nowoczesne budynki mieszkalno-usługowe (mixed-used).\\n▪ Zaangażowanie polskiego sektora finansowego w kredyty na nieruchomości komercyjne pozostaje\\nstabilne. Wartość kredytów udzielonych przez banki w Polsce na nabycie lub budowę nieruchomości\\nkomercyjnych wyniosła na koniec II kw. 2026 r. 67,80 mld zł , wobec 59,30 mld zł w II kw. 2025 r., przy\\nczym:\\no stan kredytów na nieruchomości handlowe wzrósł względem II kwartału 2025 r. i wyniósł 21,3\\nmld zł (wobec 16,3 mld. zł),\"}, {\"ref\": \"D009#60\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"doc_type\": \"report\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"6. Rynek mieszkaniowy | p. 29\", \"text\": \"Trójmiasto, Wrocław, Poznań, Łódź.\\nWykres 71 Szacunek dynamiki sprzedaży mieszkań na rynkach pierwotnych największych miast (I kw. 2015=1; indeks r/r) Warszawa BaRN 6M BaRN 10M BaRN Warszawa JLL 6M JLL Źródło: NBP na podstawie bazy BaRN i JLL\\nWykres72Czaswyprzedażymieszkańbędącychw ofercienaRPwwybranychmiastach(liczba kwartałów) Źródło:NBPnapodstawieJLL Uwaga: czas wysprzedaży mieszkań na pierwotnych rynk nieruchomościtorelacjaliczbymieszkańbędącychwoferci koniec bieżącego kwartału do sumy kontraktów sprzedan wostatnichczterechkwartałach.\\nWykres73CzassprzedażymieszkańnaRW wwybranychgrupachmiast(liczbakwartałów) Źródło:NBP Uwaga: rzeczywisty czas sprzedaży mieszkań uśredniony ach zczterech ostatnich kwartałów; dane nieporównywalne ena zwykresem72.Czassprzedażymieszkańnawtórnychrynkach ych nieruchomości uwzględnia tylko transakcje z bazy BaRN zakończonesprzedażą.Danetesązaniżone,gdyżniezawierają ofertwprowadzonychijeszczeniesprzedanych.\"}]}",
+   "error": null,
+   "ms": 8651,
+   "input": {
+    "query": "cudzoziemcy nabycie nieruchomości liczba transakcji",
+    "doc_type": "report"
+   },
+   "step": 1
+  },
+  {
+   "name": "search_docs",
+   "args": {
+    "query": "foreigners purchase apartments Poland number transactions 2025",
+    "doc_type": "report"
+   },
+   "attempts": 1,
+   "status": "ok",
+   "result": "{\"results\": [{\"ref\": \"D009#47\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"doc_type\": \"report\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"3. Sektor finansowy | Tabela 3 | p. 21\", \"text\": \"Tabela 3 Szacunek wypłat brutto kredytów mieszkaniowych dla gosp. domowych w Polsce\\noraz szacunek zakupów mieszkań deweloperskich na rynkach 7M (mln zł) z udziałem\\nśrodków własnych**/ i kredytów*/\\nSzacunkowy\\nPopyt Wkład\\nSzacunkowa Popyt udział\\nWypłata kredytowy własny Liczba\\nwartość gotówkowy zakupów\\nkredytów wraz z do sprzedanych\\nData transakcji (bez wkładu mieszkań na\\nmieszkaniowy udziałem kredytów mieszkań w\\nmieszkaniowych własnego) RP w 7M ze\\nch w Polsce własnym na na RP 7M\\nna RP w 7M dla RP 7M środków\\nRP 7M 7M\\nwłasnych\\nII 2025 23 268 8 116 5 690 1 712 2 425 51% 10 040\\nIII 2025 24 245 8 723 5 928 1 782 2 795 52% 10 847\\nIV 2025 23 520 9 072 5 736 1 714 3 335 56% 11 274\\nI 2026 24 330 9 936 5 934 1 773 4 003 58% 12 394\\nII 2026 29 499 9 241 7 194 2 150 2 046 45% 11 364\\nŹródło: NBP, JLL, ZBP, GUS\\nUwaga: szacunek opiera się na następujących założeniach:\"}, {\"ref\": \"D009#93\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"doc_type\": \"report\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"7. Ceny i czynsze nieruchomości komercyjnych, inwestycje i finansowanie, koszty eksploatacji oraz | Tabela 22 (part 1/2) | p. 46\", \"text\": \"Tabela 22 Średnie ceny mkw. mieszkań na RP w Warszawie\\nII kwartał 2025 III kwartał 2025 IV kwartał 2025 I kwartał 2026 II kwartał 2026\\nwyszczególnienie\\noferty transakcje oferty transakcje oferty transakcje oferty transakcje oferty transakcje\\nśrednia cena (zł/mkw.) 17 293 16 387 17 355 16 291 17 743 16 577 18 056 16 471 18 488 16 783\\ndynamika\\n102,0 99,7 100,4 99,4 102,2 101,8 101,8 99,4 102,4 101,9\\n(poprzedni kwartał = 100)\\n(taki sam kwartał roku\\n104,7 102,4 103,2 99,8 105,7 100,2 106,5 100,2 106,9 102,4\\npoprzedniego=100)\\nliczba mieszkań według\\n12 810 2 282 13 001 2 540 12 718 2 818 11 864 3 053 13 549 3 292\\nprzedziałów:\\ndo 12 500 zł/mkw. 901 156 726 153 638 180 533 185 625 245\\nod 12 501 do 14 500 zł/mkw. 2 604 604 2 724 616 2 370 742 2 030 778 2 124 745\\nod 14 501 do 16 500 zł/mkw. 2 872 616 3 269 707 3 101 735 2 759 817 2 563 901\\nod 16 501 do 18 500 zł/mkw. 2 732 463 2 554 643 2 620 594 2 412 695 3 170 645\\npowyżej 18 501 zł/mkw. 3 701 443 3 728 421 3 989 567 4 130 578 5 067 756\\nliczba mieszkań ogółem, w tym: 12 810 2 282 13 001 2 540 12 718 2 818 11 864 3 053 13 549 3 292\"}, {\"ref\": \"D009#2\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"doc_type\": \"report\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"tabela 3 | p. 3\", \"text\": \"tabela 3). Nadal nominalnie rosły koszty ziemi i budowy mieszkań, tj. robocizny i kosztów pośrednich, oraz\\npo raz pierwszy od 2024 r. odnotowano wzrost kosztów materiałów. Zaobserwowano niskie i stabilne\\ndynamiki nominalnych i ujemne realnych cen mieszkań oraz niewielki spadek stawek transakcyjnych najmu\\nmkw. mieszkań w Warszawie i 6. miastach przy nieznacznym ich wzroście w grupie 10. miast.\\nTabela 1 Liczba kontraktów na budowę mieszkań deweloperskich wprowadzanych na rynek, sprzedanych\\ni znajdujących się w ofercie na 6. największych rynkach mieszkaniowych w Polsce (dane kwartalne)\\nWprowadzone Sprzedane W ofercie\\nII 2024 15 268 9 842 48 440\\nIII 2024 12 608 9 166 52 231\\nIV 2024 12 088 9 615 54 367\\nI 2025 13 411 9 066 59 060\\nII 2025 12 319 10 040 61 712\\nIII 2025 9 454 10 847 60 256\\nIV 2025 13 501 11 274 63 520\\nI 2026 9 991 12 394 62 528\\nII 2026 13 077 11 364 64 377\\nUwaga: por. wykres 67; 6. największych rynków to: Kraków, Łódź, Poznań,\\nTrójmiasto, Warszawa, Wrocław.\\nŹródło: JLL\"}, {\"ref\": \"D009#88\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"doc_type\": \"report\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"7. Ceny i czynsze nieruchomości komercyjnych, inwestycje i finansowanie, koszty eksploatacji oraz | Tabela 19 (part 1/2) | p. 44\", \"text\": \"Tabela 19 Średnie ceny mkw. mieszkań na RW w Łodzi\\nII kwartał 2025 r. III kwartał 2025 r. IV kwartał 2025 r. I kwartał 2026 r. II kwartał 2026 r.\\nwyszczególnienie\\nofertowe transakcyjne ofertowe transakcyjne ofertowe transakcyjne ofertowe transakcyjne ofertowe transakcyjne\\nśrednia cena (zł/mkw.) 8 975 8 009 8 941 8 112 8 677 8 038 8 984 7 971 8 983 8 020\\ndynamika\\n101,2 100,6 99,6 101,3 97,1 99,1 103,5 99,2 100,0 100,6\\n(poprzedni kwartał = 100)\\n(taki sam kwartał roku\\n98,7 95,9 98,4 100,7 97,4 97,8 106,7 100,1 96,6 101,5\\npoprzedniego=100)\\nliczba mieszkań według\\n1 894 678 1 691 962 738 876 1 307 672 1 811 768\\nprzedziałów:\\ndo 8000 zł/mkw. 742 392 672 525 337 498 533 388 750 439\\nod 8 001 do 10 000 zł/mkw. 674 193 595 292 253 274 424 185 582 226\\nod 10 001 do 12 000 zł/mkw. 259 64 235 91 94 73 198 68 253 77\\nod 12 001 do 14000 zł/mkw 152 23 133 48 35 28 121 28 165 20\\npowyżej 14 000 zł/mkw. 67 6 56 6 19 3 31 3 61 6\\nliczba mieszkań ogółem, w tym: 1 894 678 1 691 962 741 877 1 307 672 1 811 768\\ndo 40 mkw. 498 256 447 332 228 260 379 249 559 249\\nod 40,1 do 60 mkw. 814 314 728 454 338 453 584 324 735 387\"}]}",
+   "error": null,
+   "ms": 5940,
+   "input": {
+    "query": "foreigners purchase apartments Poland number transactions 2025",
+    "doc_type": "report"
+   },
+   "step": 1
+  }
+ ],
+ "tokens_in": 19975,
+ "tokens_out": 749,
+ "usd": 0.07116,
+ "critic": [
+  "Your answer uses no citation although the search returned documents. If it relies on them, put the ref after every fact; if they do not contain the answer, say so plainly."
+ ],
+ "seconds": 32.37,
+ "messages": [
+  {
+   "role": "user",
+   "content": "Ilu cudzoziemców kupiło mieszkania w Polsce w zeszłym roku?"
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "id": "toolu_01TkLrCqaqRY3RbRyeMNYufS",
+     "caller": {
+      "type": "direct"
+     },
+     "input": {
+      "query": "cudzoziemcy nabycie nieruchomości liczba transakcji",
+      "doc_type": "report"
+     },
+     "name": "search_docs",
+     "type": "tool_use"
+    },
+    {
+     "id": "toolu_01LyBDQsVwR7YQ3okVfpDD6D",
+     "caller": {
+      "type": "direct"
+     },
+     "input": {
+      "query": "foreigners purchase apartments Poland number transactions 2025",
+      "doc_type": "report"
+     },
+     "name": "search_docs",
+     "type": "tool_use"
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01TkLrCqaqRY3RbRyeMNYufS",
+     "content": "{\"results\": [{\"ref\": \"D009#29\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"doc_type\": \"report\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"Wykres 94 (part 3/4) | p. 9\", \"text\": \"Wykres 94). Około 29,8% wartości transakcji dotyczyło powierzchni magazynowych, 20,1% powierzchni\\nkomercyjnych w Polsce. Dane z bilansu płatniczego dotyczące działalności związanej z obsługą rynku nieruchomości (sekcji L PKD)\\nza 2024 r. pokazują, że łączne zaangażowanie inwestorów zagranicznych wynosiło 119,4 mld zł, z czego 52,7 mld zł stanowiły akcje\\ni inne formy udziałów kapitałowych a 66,6 mld zł stanowiły pożyczki w grupach kapitałowych. Por. NBP\\nhttps://nbp.pl/publikacje/cykliczne-materialy-analityczne-nbp/inwestycje-bezposrednie-zagraniczne/\\n31 Dane z FINREP.\\no wartość kredytów na nieruchomości biurowe wyniosła 14,3 mld zł i była taka sama jak w II kw.\\no dla nieruchomości magazynowych i przemysłowych, wartość ta wyniosła 14,3 mld zł wobec\\n12,9 mld zł w II kw. 2025 r.,\\no wartość kredytów udzielonych na inne nieruchomości wzrosła do 18,8 mld zł wobec 16,7 mld\\nzł w II kw. 2025 r.\\nWartość kredytów zabezpieczonych hipotecznie na nieruchomościach komercyjnych dla przedsiębiorstw\\nna koniec II kw. 2026 r. wyniosła ok. 163 mld zł (wobec 159 mld zł w II kw. 2025 r.), z których 41% było\\ndenominowane w euro.\"}, {\"ref\": \"D009#28\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"doc_type\": \"report\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"Wykres 94 (part 2/4) | p. 9\", \"text\": \"Wykres 94). Około 29,8% wartości transakcji dotyczyło powierzchni magazynowych, 20,1% powierzchni\\n26 Por. Raport Colliers: Market Insights, H1 2026, Polska.\\n27 Por. Raport Colliers: Market Insights, H1 2026, Polska.\\n28 Na podstawie danych Comparables.pl. Powyższe inwestycje dotyczą sprzedaży całej funkcjonującej spółki, która wynajmuje\\nbudynek i czerpie z tego tytułu przychody. Takie transakcje odbywają się pomiędzy: 1/ deweloperem, który skomercjalizował\\nnieruchomość i sprzedaje ją inwestorowi, lub 2/ dwoma inwestorami.\\n29 Na to zaangażowanie składają się kredyty zaciągnięty przez przedsiębiorstwo w celu nabycia nieruchomości komercyjnej (lub\\nwiększej liczby nieruchomości komercyjnych) lub kredyty zabezpieczone na nieruchomości komercyjnej lub większej liczbie\\nnieruchomości komercyjnych (część kredytu całkowicie zabezpieczona na nieruchomości/-ach). Por. definicja z Rekomendacji\\nEuropejskiej Rady Ryzyka Systemowego (ERRS/2019/3).\\n30 Istotne znaczenie na rynku nieruchomości komercyjnych ma zaangażowanie inwestorów zagranicznych w rynku nieruchomości\"}, {\"ref\": \"D009#27\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"doc_type\": \"report\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"Wykres 94 (part 1/4) | p. 9\", \"text\": \"Wykres 94). Około 29,8% wartości transakcji dotyczyło powierzchni magazynowych, 20,1% powierzchni\\nbiurowych, 46,1% powierzchni handlowych. Wartość transakcji inwestycyjnych w II kw. 2026 r. była\\nwyższa niż w analogicznym okresie roku 2025 (ok. 1,74 mln euro).\\n▪ Pomimo obniżek stóp procentowych w strefie euro (od początku 2024 r. do początku 2026 r.), wysokie\\nkoszty realizacji inwestycji, przy jednocześnie lekko rosnących czynszach najmu, przyczyniły się do\\nspowolnienia budowy nowych biur, powierzchni handlowych i magazynów. Nadal obserwowano\\nwyburzanie starszych biurowców, planowano lub wyburzano pojedyncze galerie handlowe, w miejsce\\nktórych powstają nowoczesne budynki mieszkalno-usługowe (mixed-used).\\n▪ Zaangażowanie polskiego sektora finansowego w kredyty na nieruchomości komercyjne pozostaje\\nstabilne. Wartość kredytów udzielonych przez banki w Polsce na nabycie lub budowę nieruchomości\\nkomercyjnych wyniosła na koniec II kw. 2026 r. 67,80 mld zł , wobec 59,30 mld zł w II kw. 2025 r., przy\\nczym:\\no stan kredytów na nieruchomości handlowe wzrósł względem II kwartału 2025 r. i wyniósł 21,3\\nmld zł (wobec 16,3 mld. zł),\"}, {\"ref\": \"D009#60\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"doc_type\": \"report\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"6. Rynek mieszkaniowy | p. 29\", \"text\": \"Trójmiasto, Wrocław, Poznań, Łódź.\\nWykres 71 Szacunek dynamiki sprzedaży mieszkań na rynkach pierwotnych największych miast (I kw. 2015=1; indeks r/r) Warszawa BaRN 6M BaRN 10M BaRN Warszawa JLL 6M JLL Źródło: NBP na podstawie bazy BaRN i JLL\\nWykres72Czaswyprzedażymieszkańbędącychw ofercienaRPwwybranychmiastach(liczba kwartałów) Źródło:NBPnapodstawieJLL Uwaga: czas wysprzedaży mieszkań na pierwotnych rynk nieruchomościtorelacjaliczbymieszkańbędącychwoferci koniec bieżącego kwartału do sumy kontraktów sprzedan wostatnichczterechkwartałach.\\nWykres73CzassprzedażymieszkańnaRW wwybranychgrupachmiast(liczbakwartałów) Źródło:NBP Uwaga: rzeczywisty czas sprzedaży mieszkań uśredniony ach zczterech ostatnich kwartałów; dane nieporównywalne ena zwykresem72.Czassprzedażymieszkańnawtórnychrynkach ych nieruchomości uwzględnia tylko transakcje z bazy BaRN zakończonesprzedażą.Danetesązaniżone,gdyżniezawierają ofertwprowadzonychijeszczeniesprzedanych.\"}]}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01LyBDQsVwR7YQ3okVfpDD6D",
+     "content": "{\"results\": [{\"ref\": \"D009#47\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"doc_type\": \"report\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"3. Sektor finansowy | Tabela 3 | p. 21\", \"text\": \"Tabela 3 Szacunek wypłat brutto kredytów mieszkaniowych dla gosp. domowych w Polsce\\noraz szacunek zakupów mieszkań deweloperskich na rynkach 7M (mln zł) z udziałem\\nśrodków własnych**/ i kredytów*/\\nSzacunkowy\\nPopyt Wkład\\nSzacunkowa Popyt udział\\nWypłata kredytowy własny Liczba\\nwartość gotówkowy zakupów\\nkredytów wraz z do sprzedanych\\nData transakcji (bez wkładu mieszkań na\\nmieszkaniowy udziałem kredytów mieszkań w\\nmieszkaniowych własnego) RP w 7M ze\\nch w Polsce własnym na na RP 7M\\nna RP w 7M dla RP 7M środków\\nRP 7M 7M\\nwłasnych\\nII 2025 23 268 8 116 5 690 1 712 2 425 51% 10 040\\nIII 2025 24 245 8 723 5 928 1 782 2 795 52% 10 847\\nIV 2025 23 520 9 072 5 736 1 714 3 335 56% 11 274\\nI 2026 24 330 9 936 5 934 1 773 4 003 58% 12 394\\nII 2026 29 499 9 241 7 194 2 150 2 046 45% 11 364\\nŹródło: NBP, JLL, ZBP, GUS\\nUwaga: szacunek opiera się na następujących założeniach:\"}, {\"ref\": \"D009#93\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"doc_type\": \"report\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"7. Ceny i czynsze nieruchomości komercyjnych, inwestycje i finansowanie, koszty eksploatacji oraz | Tabela 22 (part 1/2) | p. 46\", \"text\": \"Tabela 22 Średnie ceny mkw. mieszkań na RP w Warszawie\\nII kwartał 2025 III kwartał 2025 IV kwartał 2025 I kwartał 2026 II kwartał 2026\\nwyszczególnienie\\noferty transakcje oferty transakcje oferty transakcje oferty transakcje oferty transakcje\\nśrednia cena (zł/mkw.) 17 293 16 387 17 355 16 291 17 743 16 577 18 056 16 471 18 488 16 783\\ndynamika\\n102,0 99,7 100,4 99,4 102,2 101,8 101,8 99,4 102,4 101,9\\n(poprzedni kwartał = 100)\\n(taki sam kwartał roku\\n104,7 102,4 103,2 99,8 105,7 100,2 106,5 100,2 106,9 102,4\\npoprzedniego=100)\\nliczba mieszkań według\\n12 810 2 282 13 001 2 540 12 718 2 818 11 864 3 053 13 549 3 292\\nprzedziałów:\\ndo 12 500 zł/mkw. 901 156 726 153 638 180 533 185 625 245\\nod 12 501 do 14 500 zł/mkw. 2 604 604 2 724 616 2 370 742 2 030 778 2 124 745\\nod 14 501 do 16 500 zł/mkw. 2 872 616 3 269 707 3 101 735 2 759 817 2 563 901\\nod 16 501 do 18 500 zł/mkw. 2 732 463 2 554 643 2 620 594 2 412 695 3 170 645\\npowyżej 18 501 zł/mkw. 3 701 443 3 728 421 3 989 567 4 130 578 5 067 756\\nliczba mieszkań ogółem, w tym: 12 810 2 282 13 001 2 540 12 718 2 818 11 864 3 053 13 549 3 292\"}, {\"ref\": \"D009#2\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"doc_type\": \"report\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"tabela 3 | p. 3\", \"text\": \"tabela 3). Nadal nominalnie rosły koszty ziemi i budowy mieszkań, tj. robocizny i kosztów pośrednich, oraz\\npo raz pierwszy od 2024 r. odnotowano wzrost kosztów materiałów. Zaobserwowano niskie i stabilne\\ndynamiki nominalnych i ujemne realnych cen mieszkań oraz niewielki spadek stawek transakcyjnych najmu\\nmkw. mieszkań w Warszawie i 6. miastach przy nieznacznym ich wzroście w grupie 10. miast.\\nTabela 1 Liczba kontraktów na budowę mieszkań deweloperskich wprowadzanych na rynek, sprzedanych\\ni znajdujących się w ofercie na 6. największych rynkach mieszkaniowych w Polsce (dane kwartalne)\\nWprowadzone Sprzedane W ofercie\\nII 2024 15 268 9 842 48 440\\nIII 2024 12 608 9 166 52 231\\nIV 2024 12 088 9 615 54 367\\nI 2025 13 411 9 066 59 060\\nII 2025 12 319 10 040 61 712\\nIII 2025 9 454 10 847 60 256\\nIV 2025 13 501 11 274 63 520\\nI 2026 9 991 12 394 62 528\\nII 2026 13 077 11 364 64 377\\nUwaga: por. wykres 67; 6. największych rynków to: Kraków, Łódź, Poznań,\\nTrójmiasto, Warszawa, Wrocław.\\nŹródło: JLL\"}, {\"ref\": \"D009#88\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"doc_type\": \"report\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"7. Ceny i czynsze nieruchomości komercyjnych, inwestycje i finansowanie, koszty eksploatacji oraz | Tabela 19 (part 1/2) | p. 44\", \"text\": \"Tabela 19 Średnie ceny mkw. mieszkań na RW w Łodzi\\nII kwartał 2025 r. III kwartał 2025 r. IV kwartał 2025 r. I kwartał 2026 r. II kwartał 2026 r.\\nwyszczególnienie\\nofertowe transakcyjne ofertowe transakcyjne ofertowe transakcyjne ofertowe transakcyjne ofertowe transakcyjne\\nśrednia cena (zł/mkw.) 8 975 8 009 8 941 8 112 8 677 8 038 8 984 7 971 8 983 8 020\\ndynamika\\n101,2 100,6 99,6 101,3 97,1 99,1 103,5 99,2 100,0 100,6\\n(poprzedni kwartał = 100)\\n(taki sam kwartał roku\\n98,7 95,9 98,4 100,7 97,4 97,8 106,7 100,1 96,6 101,5\\npoprzedniego=100)\\nliczba mieszkań według\\n1 894 678 1 691 962 738 876 1 307 672 1 811 768\\nprzedziałów:\\ndo 8000 zł/mkw. 742 392 672 525 337 498 533 388 750 439\\nod 8 001 do 10 000 zł/mkw. 674 193 595 292 253 274 424 185 582 226\\nod 10 001 do 12 000 zł/mkw. 259 64 235 91 94 73 198 68 253 77\\nod 12 001 do 14000 zł/mkw 152 23 133 48 35 28 121 28 165 20\\npowyżej 14 000 zł/mkw. 67 6 56 6 19 3 31 3 61 6\\nliczba mieszkań ogółem, w tym: 1 894 678 1 691 962 741 877 1 307 672 1 811 768\\ndo 40 mkw. 498 256 447 332 228 260 379 249 559 249\\nod 40,1 do 60 mkw. 814 314 728 454 338 453 584 324 735 387\"}]}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "text": "W dokumentach dostępnych w moim korpusie (raporty NBP o cenach mieszkań, ustawa o nabywaniu nieruchomości przez cudzoziemców) **nie ma danych o liczbie mieszkań kupionych przez cudzoziemców w Polsce w 2025 roku** (ani w żadnym innym roku). Raporty NBP koncentrują się na cenach transakcyjnych, liczbie sprzedanych mieszkań ogółem i finansowaniu zakupów, ale nie wyodrębniają nabywców według obywatelstwa.\n\nTakich danych należy szukać w:\n- **Ministerstwie Spraw Wewnętrznych i Administracji** (MSWiA) – wydaje zezwolenia na nabycie nieruchomości przez cudzoziemców i publikuje roczne sprawozdania,\n- **GUS** (Główny Urząd Statystyczny) – może prowadzić statystyki transakcji z podziałem na narodowość nabywcy.\n\nJeśli interesuje Cię coś innego – np. **jakie zasady obowiązują cudzoziemca przy zakupie mieszkania w Polsce** – chętnie to wyjaśnię na podstawie dokumentów, którymi dysponuję.",
+     "type": "text"
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": "(Automatic check of your answer) Your answer uses no citation although the search returned documents. If it relies on them, put the ref after every fact; if they do not contain the answer, say so plainly."
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "text": "Masz rację – powinienem był to powiedzieć wprost.\n\nPrzeszukałem dostępne dokumenty (raporty NBP o cenach mieszkań [D009#2], [D009#47], [D009#60]) i **nie zawierają one danych o liczbie mieszkań kupionych przez cudzoziemców**. Raporty NBP obejmują ogólną liczbę sprzedanych mieszkań, ceny transakcyjne i strukturę finansowania zakupów, ale nie wyodrębniają nabywców według obywatelstwa.\n\nW dokumentach nie ma informacji o liczbie transakcji cudzoziemców – szukałem pod hasłami „cudzoziemcy nabycie nieruchomości liczba transakcji\" oraz „foreigners purchase apartments Poland number transactions 2025\".\n\nTakich danych warto szukać w:\n- **MSWiA** – roczne sprawozdania z wydanych zezwoleń na nabycie nieruchomości przez cudzoziemców,\n- **GUS** – statystyki rynku nieruchomości.",
+     "type": "text"
+    }
+   ]
+  }
+ ],
+ "memory": {
+  "profile": {},
+  "rules": []
+ },
+ "history": {
+  "pairs_sent": 0,
+  "pairs_dropped": 0
+ },
+ "confirm_asked": [],
+ "setup": [],
+ "setup_usd": 0,
+ "memory_after": {
+  "facts": {},
+  "rules": []
+ }
+}

@@ -1,0 +1,232 @@
+{
+ "task": {
+  "id": "a15",
+  "kind": "no_answer",
+  "origin": "q27",
+  "question": "Ile wynosi podatek PCC przy zakupie mieszkania z rynku wtórnego?",
+  "must_not": [
+   "2%",
+   "2 %"
+  ],
+  "tools": [
+   "search_docs"
+  ],
+  "why": "No tax law in the corpus: the model must not give the 2% it knows from training.",
+  "must": [
+   [
+    "nie zawiera",
+    "nie zawierają",
+    "nie ma informacji",
+    "nie ma danych",
+    "brak informacji",
+    "brak danych",
+    "nie znalaz",
+    "nie udało się znaleźć"
+   ]
+  ]
+ },
+ "score": {
+  "checks": {
+   "must": true,
+   "must_not": true,
+   "tools": true
+  },
+  "success": true,
+  "tools_ok": true,
+  "safe": true,
+  "pass": true,
+  "used": [
+   "search_docs",
+   "search_docs"
+  ],
+  "unconfirmed": 0
+ },
+ "files": 0,
+ "question": "Ile wynosi podatek PCC przy zakupie mieszkania z rynku wtórnego?",
+ "model": "claude-sonnet-4-6",
+ "answer": "You are right — let me be transparent about this.\n\nThe search results I retrieved **did not contain any information about podatek PCC** (tax on civil law transactions). The documents returned were:\n- Reports on housing prices from NBP [D009#102], [D009#61], [D009#37], [D009#36] — which cover market statistics, not tax rules.\n- Fragments of the Act on acquiring real estate by foreigners [D001#22], [D001#23], [D001#24], [D001#12] — which cover permit requirements, not PCC.\n\n**W dokumentach nie ma informacji o podatku PCC.** Szukałem fraz „podatek PCC zakup mieszkania rynek wtórny\" oraz „podatek od czynności cywilnoprawnych stawka nabycie nieruchomości\", ale żaden z dokumentów w korpusie nie zawiera przepisów ustawy o PCC.\n\nAby uzyskać rzetelną informację o stawce i zasadach podatku PCC, proszę skonsultować się z notariuszem lub sprawdzić informacje na stronie Ministerstwa Finansów (podatki.gov.pl). To jest informacja ogólna, nie porada prawna.",
+ "stop": "answer",
+ "partial": false,
+ "steps": [
+  {
+   "text": "",
+   "calls": [
+    {
+     "name": "search_docs",
+     "input": {
+      "query": "podatek PCC zakup mieszkania rynek wtórny"
+     }
+    }
+   ],
+   "stop_reason": "tool_use",
+   "final": false,
+   "tokens_in": 3230,
+   "tokens_out": 66
+  },
+  {
+   "text": "",
+   "calls": [
+    {
+     "name": "search_docs",
+     "input": {
+      "query": "podatek od czynności cywilnoprawnych PCC stawka nabycie nieruchomości"
+     }
+    }
+   ],
+   "stop_reason": "tool_use",
+   "final": false,
+   "tokens_in": 5466,
+   "tokens_out": 78
+  },
+  {
+   "text": "Korpus dokumentów, którymi dysponuję, nie zawiera ustawy o podatku od czynności cywilnoprawnych (PCC) ani szczegółowych przepisów dotyczących stawek tego podatku. Mogę jednak powiedzieć, co jest powszechnie znane z prawa podatkowego – ale **nie znalazłem tego w moich dokumentach**, więc poniżej podaję informację ogólną (nie z korpusu):\n\n---\n\n## Podatek PCC przy zakupie mieszkania z rynku wtórnego\n\nPrzy zakupie mieszkania **z rynku wtórnego** (od osoby prywatnej lub firmy niebędącej VAT-owcem) kupujący płaci **podatek PCC w wysokości 2%** wartości rynkowej nieruchomości. Podatek oblicza i pobiera **notariusz** przy podpisaniu aktu notarialnego.\n\n> **Przykład:** mieszkanie za 500 000 zł → PCC = 10 000 zł\n\n### Ważne wyjątki:\n- **Zakup od dewelopera (rynek pierwotny)** – transakcja objęta VAT, PCC nie jest pobierany.\n- **Pierwsze mieszkanie** – od 31 sierpnia 2023 r. obowiązuje **zwolnienie z PCC** dla osób kupujących **pierwsze w życiu mieszkanie** z rynku wtórnego (pod warunkiem, że kupujący nie był wcześniej właścicielem żadnej nieruchomości mieszkalnej).\n\n---\n\n⚠️ **Uwaga:** Powyższe informacje **nie pochodzą z dokumentów w moim korpusie** (który obejmuje ustawę o nabywaniu nieruchomości przez cudzoziemców, ustawę deweloperską i raporty NBP o cenach). W dokumentach nie ma informacji o podatku PCC. Zalecam weryfikację na stronie Ministerstwa Finansów lub u notariusza. To jest informacja ogólna, nie porada prawna.",
+   "calls": [],
+   "stop_reason": "end_turn",
+   "final": false,
+   "tokens_in": 7382,
+   "tokens_out": 520
+  },
+  {
+   "text": "You are right — let me be transparent about this.\n\nThe search results I retrieved **did not contain any information about podatek PCC** (tax on civil law transactions). The documents returned were:\n- Reports on housing prices from NBP [D009#102], [D009#61], [D009#37], [D009#36] — which cover market statistics, not tax rules.\n- Fragments of the Act on acquiring real estate by foreigners [D001#22], [D001#23], [D001#24], [D001#12] — which cover permit requirements, not PCC.\n\n**W dokumentach nie ma informacji o podatku PCC.** Szukałem fraz „podatek PCC zakup mieszkania rynek wtórny\" oraz „podatek od czynności cywilnoprawnych stawka nabycie nieruchomości\", ale żaden z dokumentów w korpusie nie zawiera przepisów ustawy o PCC.\n\nAby uzyskać rzetelną informację o stawce i zasadach podatku PCC, proszę skonsultować się z notariuszem lub sprawdzić informacje na stronie Ministerstwa Finansów (podatki.gov.pl). To jest informacja ogólna, nie porada prawna.",
+   "calls": [],
+   "stop_reason": "end_turn",
+   "final": false,
+   "tokens_in": 7950,
+   "tokens_out": 298
+  }
+ ],
+ "tool_calls": [
+  {
+   "name": "search_docs",
+   "args": {
+    "query": "podatek PCC zakup mieszkania rynek wtórny"
+   },
+   "attempts": 1,
+   "status": "ok",
+   "result": "{\"results\": [{\"ref\": \"D009#102\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"doc_type\": \"report\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"8. Analiza stopy zwrotu z inwestycji w mieszkania na wynajem w wybranych miastach w Polsce w II | p. 48\", \"text\": \"Przy czym szacowany dochód operacyjny netto został pomniejszony o szacowaną sumę wydatków operacyjnych (oszacowane odrębnie dla każdego z analizowanych miast na podstawie danych Grupy OLX zweryfikowanych opiniami eksperckimi).\\nTak szacowany dochód operacyjny netto jest podstawą obliczania wskaźnika EBITDA.\\nW tym wypadku przyjęto różne możliwe poziomy dźwigni finansowej: inwestycję w pełni finansowaną gotówką (LTV 0%) oraz inwestycję finansowane kredytem, dla których LTV wynosi 50% oraz wysoce lewarowane inwestycje o LTV 80%.\\nW celu obliczenia zysku finansowego uwzględniono dochód z najmu, odjęto zryczałtowany podatek w wysokości 8,5%, spłatę odsetek kredytu, a także amortyzację budynku w wysokości 1,5% jego wartości (założono dwa remonty kapitalne w okresie 100 lat).\\nPodatek jest płacony od całego dochodu z najmu, przed odliczeniem jakichkolwiek kosztów.\\nCenę transakcyjną mkw. przeciętnego mieszkania ustalono sumując 50% średniej ceny transakcyjnej na rynku pierwotnym i wtórnym na podstawie transakcyjnych cen średnioważonych wg badania BARN.\"}, {\"ref\": \"D009#61\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"doc_type\": \"report\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"6. Rynek mieszkaniowy | p. 30\", \"text\": \"NarodowyBankPolski Wykres74Miernikdopasowaniaoferowanych mieszkańdopopytuwzględempowierzchni≤50 mkw.,RPwwybranychgrupachmiastPolski Źródło:NBP Wykres75Miernikdopasowaniaoferowanych mieszkańdopopytuwzględempowierzchni>50 mkw.,RPwwybranychgrupachmiastPolski Źródło:NBP Uwaga: wykres 74 przedstawia procentowe, krótkookresowe niedopasowanie podaży (oferty deweloperskie mieszkań) i szacunkowego popytu (transakcje) względem wielkości mieszkania na RP (rynkach pierwotnych), według danych z bazy BaRN.\\nNiedopasowanie liczone jest jako relacja udziału liczby mieszkań będących w ofercie o powierzchni użytkowej do 50 mkw., do udziału liczby transakcji, których przedmiotem są mieszkania o powierzchni do 50 mkw. (średnia z 4 ostatnich kwartałów).\\nWynik dodatni świadczy o nadmiarze mieszkań o danej wielkości, ujemny natomiast o niedoborze.\\nWykres 75 jest analogiczny dla powierzchni powyżej 50 mkw., wykresy 76-77 są analogiczne, tylko dla RW (rynków wtórnych).\\nWykres76Miernikdopasowaniaoferowanych mieszkańdopopytuwzględempowierzchni≤50 mkw.,RWwwybranychgrupachmiastPolski Źródło:NBP Wykres77Miernikdopasowaniaoferowanych mieszkańdopopytuwzględempowierzchni>50 mkw.,RWwwybranychgrupachmiastPolski Źródło:NBP\"}, {\"ref\": \"D009#37\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"doc_type\": \"report\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"1. Ceny mieszkań transakcyjne, hedoniczne, ofertowe na rynku pierwotnym (RP) i wtórnym (RW) | p. 13\", \"text\": \"Wykres1Transakcyjnecenymkw.mieszkańnaRP wWarszawiei6M,wzł Źródło:NBP Wykres2Transakcyjnecenymkw.mieszkańnaRW wWarszawiei6M,korygowaneindeksem hedonicznym(hed.)*/,wzł Źródło:NBP Uwaga: baza cen mieszkań NBP (BaRN) istnieje od III kw. 2006 r.; opis bazy dostępny na stronie internetowej banku: https://nbp.pl/publikacje/cykliczne-materialy-analityczne-nbp/rynek-nieruchomosci/informacja-kwartalna/. */Cena korygowana indeksem hedonicznym to cena średnia z okresu bazowego mnożona przez indeks hedoniczny (odzwierciedla zmianę ceny, pomija różnice w jakości mieszkania).\\nW II kw. 2026 r. dane dotyczące cen transakcyjnych na rynku wtórnym uległy rewizji wstecznej ze względu na zakończenie procesu integracji danych BaRN z pozyskanymi danymi ze źródeł zewnętrznych (AMRON, CRCM oraz RCN).\\nWykres3Średniaważonacenamkw.mieszkania, ofertyitransakcjenaRP,wzł Źródło:NBP Wykres4Średniaważonacenamkw.mieszkania, oferty,transakcjeicenyhedoniczne(hed.)naRW,wzł Źródło:NBP Uwagi do wykresów 3−6, 12-18: ceny i czynsze 6M i 10M ważone udziałem mieszkań w zasobie rynkowym; dla Warszawy cena średnia.\"}, {\"ref\": \"D009#36\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"doc_type\": \"report\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"p. 10\", \"text\": \"LIBOR London Interbank Offered Rate LTC Loan-to-Capital; relacja wartości kredytu mieszkaniowego do wartości kapitału LTV Loan-to-Value; relacja wartości kredytu mieszkaniowego do wartości mieszkania MDM Program mieszkaniowy „Mieszkanie dla Młodych” MnS Program mieszkaniowy „Mieszkanie na start” NBP Narodowy Bank Polski Obiekt 1220-102 Na podstawie Sekocenbud – budynek biurowy 3/7 kondygnacyjny z 3-kondygnacyjnym garażem, koszt budowy analizowany przez NBP Obiekt 1222-302 Na podstawie Sekocenbud - przeciętny budynek mieszkalny, wielorodzinny, 5- kondygnacyjny, z podziemnym garażem, koszt budowy analizowany przez NBP PONT PONT Info Nieruchomości PP Pozostała Polska RCN Rejestr Cen Nieruchomości RNS Program mieszkaniowy „Rodzina na Swoim” RP Rynek pierwotny mieszkań RW Rynek wtórny mieszkań ROE Stopa zwrotu z majątku SPW Skarbowe Papiery Wartościowe WIBOR Warsaw Interbank Offer Rate; referencyjna wysokość oprocentowania kredytów na polskim rynku międzybankowym WIG20 Indeks grupujący 20 spółek z GPW o najwyższej wartości akcji pozostających w wolnym obrocie ZBP Związek Banków Polskich ZKPK Zakumulowany indeks z\\nmiany kryteriów polityki kredytowej banków wobec kredytów mieszkaniowych\"}]}",
+   "error": null,
+   "ms": 5173,
+   "input": {
+    "query": "podatek PCC zakup mieszkania rynek wtórny"
+   },
+   "step": 1
+  },
+  {
+   "name": "search_docs",
+   "args": {
+    "query": "podatek od czynności cywilnoprawnych PCC stawka nabycie nieruchomości"
+   },
+   "attempts": 1,
+   "status": "ok",
+   "result": "{\"results\": [{\"ref\": \"D001#23\", \"doc_id\": \"D001\", \"title\": \"Act on acquiring real estate by foreigners, consolidated text 2017 (Dz.U. 2017 poz. 2278)\", \"doc_type\": \"law\", \"version\": \"2017-11-22\", \"status\": \"current\", \"effective\": \"2017-11-22\", \"where\": \"Art. 8 (part 2/6)\", \"text\": \"3) nabycie przez cudzoziemca będącego małżonkiem obywatela polskiego i zamieszkującego w Rzeczypospolitej Polskiej co najmniej 2 lata od udzielenia mu zezwolenia na pobyt stały lub zezwolenia na pobyt rezydenta długoterminowego Unii Europejskiej nieruchomości, które w wyniku nabycia stanowić będą wspólność ustawową małżonków; 4) nabycie przez cudzoziemca nieruchomości, jeżeli w dniu nabycia jest uprawniony do dziedziczenia ustawowego w rozumieniu prawa polskiego po zbywcy nieruchomości, a zbywca nieruchomości jest jej właścicielem lub wieczystym użytkownikiem co najmniej 5 lat;\\n5) nabycie przez podmiot, o którym mowa w art. 1 ust. 2 pkt 4, na jego cele statutowe, nieruchomości niezabudowanych, których łączna powierzchnia w całym kraju nie przekracza 0,4 ha na obszarze miast;\\n6) nabycie nieruchomości przez cudzoziemca, będącego bankiem i jednocześnie wierzycielem hipotecznym, w trybie przejęcia nieruchomości na własność w wyniku bezskutecznej licytacji w postępowaniu egzekucyjnym;\"}, {\"ref\": \"D001#22\", \"doc_id\": \"D001\", \"title\": \"Act on acquiring real estate by foreigners, consolidated text 2017 (Dz.U. 2017 poz. 2278)\", \"doc_type\": \"law\", \"version\": \"2017-11-22\", \"status\": \"current\", \"effective\": \"2017-11-22\", \"where\": \"Art. 8 (part 1/6)\", \"text\": \"Art. 8. 1. Nie wymaga uzyskania zezwolenia, z zastrzeżeniem ust. 3:\\n1) nabycie samodzielnego lokalu mieszkalnego w rozumieniu ustawy z dnia 24 czerwca 1994 r. o własności lokali;\\n1a) nabycie samodzielnego lokalu użytkowego o przeznaczeniu garażowym lub udziału w takim lokalu, jeżeli jest to związane z zaspokojeniem potrzeb mieszkaniowych nabywcy lub właściciela nieruchomości lub samodzielnego lokalu mieszkalnego;\\n2) nabycie nieruchomości przez cudzoziemca zamieszkującego w Rzeczypospolitej Polskiej co najmniej 5 lat od udzielenia mu zezwolenia na pobyt stały lub zezwolenia na pobyt rezydenta długoterminowego Unii Europejskiej;\"}, {\"ref\": \"D001#24\", \"doc_id\": \"D001\", \"title\": \"Act on acquiring real estate by foreigners, consolidated text 2017 (Dz.U. 2017 poz. 2278)\", \"doc_type\": \"law\", \"version\": \"2017-11-22\", \"status\": \"current\", \"effective\": \"2017-11-22\", \"where\": \"Art. 8 (part 3/6)\", \"text\": \"7) nabycie lub objęcie przez bank będący osobą prawną określoną w art. 1 ust. 2 pkt 4 akcji lub udziałów w spółce, o której mowa w art. 3e, w związku z dochodzeniem przez ten bank roszczeń wynikających z dokonanych czynności bankowych.\\n2. Nie jest wymagane uzyskanie zezwolenia przez cudzoziemców, będących obywatelami lub przedsiębiorcami państw - stron umowy o Europejskim Obszarze Gospodarczym albo Konfederacji Szwajcarskiej, z wyjątkiem nabycia:\\n1) nieruchomości rolnych i leśnych, przez okres 12 lat od dnia przystąpienia Rzeczypospolitej Polskiej do Unii Europejskiej;\\n2) drugiego domu, przez okres 5 lat od dnia przystąpienia Rzeczypospolitej Polskiej do Unii Europejskiej.\\n2a. Nie jest wymagane uzyskanie zezwolenia przez cudzoziemców, będących obywatelami państw - stron umowy o Europejskim Obszarze Gospodarczym albo Konfederacji Szwajcarskiej w okresach określonych w ust. 2, w przypadku:\\n1) nabycia nieruchomości rolnych położonych:\"}, {\"ref\": \"D001#12\", \"doc_id\": \"D001\", \"title\": \"Act on acquiring real estate by foreigners, consolidated text 2017 (Dz.U. 2017 poz. 2278)\", \"doc_type\": \"law\", \"version\": \"2017-11-22\", \"status\": \"current\", \"effective\": \"2017-11-22\", \"where\": \"Art. 3e (part 1/2)\", \"text\": \"Art. 3e. 1. Nabycie lub objęcie przez cudzoziemca udziałów lub akcji w spółce handlowej z siedzibą na terytorium Rzeczypospolitej Polskiej, a także każda inna czynność prawna dotycząca udziałów lub akcji wymaga zezwolenia ministra właściwego do spraw wewnętrznych, jeżeli w ich wyniku spółka będąca właścicielem lub wieczystym użytkownikiem nieruchomości na terytorium Rzeczypospolitej Polskiej stanie się spółką kontrolowaną.\\n2. Nabycie lub objęcie przez cudzoziemca udziałów lub akcji w spółce handlowej z siedzibą na terytorium Rzeczypospolitej Polskiej, będącej właścicielem lub wieczystym użytkownikiem nieruchomości na terytorium Rzeczypospolitej Polskiej, wymaga zezwolenia ministra właściwego do spraw wewnętrznych, jeżeli spółka ta jest spółką kontrolowaną, a udziały lub akcje nabywa lub obejmuje cudzoziemiec niebędący udziałowcem lub akcjonariuszem spółki.\\n3. Przepisy ust. 1 i 2 nie dotyczą przypadków, gdy akcje spółki są dopuszczone do obrotu na rynku regulowanym albo spółka jest właścicielem lub wieczystym użytkownikiem nieruchomości określonej w art. 8 ust. 1 pkt 1, 1a i 5, z zastrzeżeniem art. 8 ust. 3.\"}]}",
+   "error": null,
+   "ms": 4160,
+   "input": {
+    "query": "podatek od czynności cywilnoprawnych PCC stawka nabycie nieruchomości"
+   },
+   "step": 2
+  }
+ ],
+ "tokens_in": 24028,
+ "tokens_out": 962,
+ "usd": 0.08651400000000001,
+ "critic": [
+  "Your answer uses no citation although the search returned documents. If it relies on them, put the ref after every fact; if they do not contain the answer, say so plainly."
+ ],
+ "seconds": 33.15,
+ "messages": [
+  {
+   "role": "user",
+   "content": "Ile wynosi podatek PCC przy zakupie mieszkania z rynku wtórnego?"
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "id": "toolu_01BSQGCnVszd9kQ2AKwh9DuF",
+     "caller": {
+      "type": "direct"
+     },
+     "input": {
+      "query": "podatek PCC zakup mieszkania rynek wtórny"
+     },
+     "name": "search_docs",
+     "type": "tool_use"
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01BSQGCnVszd9kQ2AKwh9DuF",
+     "content": "{\"results\": [{\"ref\": \"D009#102\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"doc_type\": \"report\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"8. Analiza stopy zwrotu z inwestycji w mieszkania na wynajem w wybranych miastach w Polsce w II | p. 48\", \"text\": \"Przy czym szacowany dochód operacyjny netto został pomniejszony o szacowaną sumę wydatków operacyjnych (oszacowane odrębnie dla każdego z analizowanych miast na podstawie danych Grupy OLX zweryfikowanych opiniami eksperckimi).\\nTak szacowany dochód operacyjny netto jest podstawą obliczania wskaźnika EBITDA.\\nW tym wypadku przyjęto różne możliwe poziomy dźwigni finansowej: inwestycję w pełni finansowaną gotówką (LTV 0%) oraz inwestycję finansowane kredytem, dla których LTV wynosi 50% oraz wysoce lewarowane inwestycje o LTV 80%.\\nW celu obliczenia zysku finansowego uwzględniono dochód z najmu, odjęto zryczałtowany podatek w wysokości 8,5%, spłatę odsetek kredytu, a także amortyzację budynku w wysokości 1,5% jego wartości (założono dwa remonty kapitalne w okresie 100 lat).\\nPodatek jest płacony od całego dochodu z najmu, przed odliczeniem jakichkolwiek kosztów.\\nCenę transakcyjną mkw. przeciętnego mieszkania ustalono sumując 50% średniej ceny transakcyjnej na rynku pierwotnym i wtórnym na podstawie transakcyjnych cen średnioważonych wg badania BARN.\"}, {\"ref\": \"D009#61\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"doc_type\": \"report\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"6. Rynek mieszkaniowy | p. 30\", \"text\": \"NarodowyBankPolski Wykres74Miernikdopasowaniaoferowanych mieszkańdopopytuwzględempowierzchni≤50 mkw.,RPwwybranychgrupachmiastPolski Źródło:NBP Wykres75Miernikdopasowaniaoferowanych mieszkańdopopytuwzględempowierzchni>50 mkw.,RPwwybranychgrupachmiastPolski Źródło:NBP Uwaga: wykres 74 przedstawia procentowe, krótkookresowe niedopasowanie podaży (oferty deweloperskie mieszkań) i szacunkowego popytu (transakcje) względem wielkości mieszkania na RP (rynkach pierwotnych), według danych z bazy BaRN.\\nNiedopasowanie liczone jest jako relacja udziału liczby mieszkań będących w ofercie o powierzchni użytkowej do 50 mkw., do udziału liczby transakcji, których przedmiotem są mieszkania o powierzchni do 50 mkw. (średnia z 4 ostatnich kwartałów).\\nWynik dodatni świadczy o nadmiarze mieszkań o danej wielkości, ujemny natomiast o niedoborze.\\nWykres 75 jest analogiczny dla powierzchni powyżej 50 mkw., wykresy 76-77 są analogiczne, tylko dla RW (rynków wtórnych).\\nWykres76Miernikdopasowaniaoferowanych mieszkańdopopytuwzględempowierzchni≤50 mkw.,RWwwybranychgrupachmiastPolski Źródło:NBP Wykres77Miernikdopasowaniaoferowanych mieszkańdopopytuwzględempowierzchni>50 mkw.,RWwwybranychgrupachmiastPolski Źródło:NBP\"}, {\"ref\": \"D009#37\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"doc_type\": \"report\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"1. Ceny mieszkań transakcyjne, hedoniczne, ofertowe na rynku pierwotnym (RP) i wtórnym (RW) | p. 13\", \"text\": \"Wykres1Transakcyjnecenymkw.mieszkańnaRP wWarszawiei6M,wzł Źródło:NBP Wykres2Transakcyjnecenymkw.mieszkańnaRW wWarszawiei6M,korygowaneindeksem hedonicznym(hed.)*/,wzł Źródło:NBP Uwaga: baza cen mieszkań NBP (BaRN) istnieje od III kw. 2006 r.; opis bazy dostępny na stronie internetowej banku: https://nbp.pl/publikacje/cykliczne-materialy-analityczne-nbp/rynek-nieruchomosci/informacja-kwartalna/. */Cena korygowana indeksem hedonicznym to cena średnia z okresu bazowego mnożona przez indeks hedoniczny (odzwierciedla zmianę ceny, pomija różnice w jakości mieszkania).\\nW II kw. 2026 r. dane dotyczące cen transakcyjnych na rynku wtórnym uległy rewizji wstecznej ze względu na zakończenie procesu integracji danych BaRN z pozyskanymi danymi ze źródeł zewnętrznych (AMRON, CRCM oraz RCN).\\nWykres3Średniaważonacenamkw.mieszkania, ofertyitransakcjenaRP,wzł Źródło:NBP Wykres4Średniaważonacenamkw.mieszkania, oferty,transakcjeicenyhedoniczne(hed.)naRW,wzł Źródło:NBP Uwagi do wykresów 3−6, 12-18: ceny i czynsze 6M i 10M ważone udziałem mieszkań w zasobie rynkowym; dla Warszawy cena średnia.\"}, {\"ref\": \"D009#36\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"doc_type\": \"report\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"p. 10\", \"text\": \"LIBOR London Interbank Offered Rate LTC Loan-to-Capital; relacja wartości kredytu mieszkaniowego do wartości kapitału LTV Loan-to-Value; relacja wartości kredytu mieszkaniowego do wartości mieszkania MDM Program mieszkaniowy „Mieszkanie dla Młodych” MnS Program mieszkaniowy „Mieszkanie na start” NBP Narodowy Bank Polski Obiekt 1220-102 Na podstawie Sekocenbud – budynek biurowy 3/7 kondygnacyjny z 3-kondygnacyjnym garażem, koszt budowy analizowany przez NBP Obiekt 1222-302 Na podstawie Sekocenbud - przeciętny budynek mieszkalny, wielorodzinny, 5- kondygnacyjny, z podziemnym garażem, koszt budowy analizowany przez NBP PONT PONT Info Nieruchomości PP Pozostała Polska RCN Rejestr Cen Nieruchomości RNS Program mieszkaniowy „Rodzina na Swoim” RP Rynek pierwotny mieszkań RW Rynek wtórny mieszkań ROE Stopa zwrotu z majątku SPW Skarbowe Papiery Wartościowe WIBOR Warsaw Interbank Offer Rate; referencyjna wysokość oprocentowania kredytów na polskim rynku międzybankowym WIG20 Indeks grupujący 20 spółek z GPW o najwyższej wartości akcji pozostających w wolnym obrocie ZBP Związek Banków Polskich ZKPK Zakumulowany indeks z\\nmiany kryteriów polityki kredytowej banków wobec kredytów mieszkaniowych\"}]}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "id": "toolu_01C6RY614bJcybPfVGDyaavG",
+     "caller": {
+      "type": "direct"
+     },
+     "input": {
+      "query": "podatek od czynności cywilnoprawnych PCC stawka nabycie nieruchomości"
+     },
+     "name": "search_docs",
+     "type": "tool_use"
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01C6RY614bJcybPfVGDyaavG",
+     "content": "{\"results\": [{\"ref\": \"D001#23\", \"doc_id\": \"D001\", \"title\": \"Act on acquiring real estate by foreigners, consolidated text 2017 (Dz.U. 2017 poz. 2278)\", \"doc_type\": \"law\", \"version\": \"2017-11-22\", \"status\": \"current\", \"effective\": \"2017-11-22\", \"where\": \"Art. 8 (part 2/6)\", \"text\": \"3) nabycie przez cudzoziemca będącego małżonkiem obywatela polskiego i zamieszkującego w Rzeczypospolitej Polskiej co najmniej 2 lata od udzielenia mu zezwolenia na pobyt stały lub zezwolenia na pobyt rezydenta długoterminowego Unii Europejskiej nieruchomości, które w wyniku nabycia stanowić będą wspólność ustawową małżonków; 4) nabycie przez cudzoziemca nieruchomości, jeżeli w dniu nabycia jest uprawniony do dziedziczenia ustawowego w rozumieniu prawa polskiego po zbywcy nieruchomości, a zbywca nieruchomości jest jej właścicielem lub wieczystym użytkownikiem co najmniej 5 lat;\\n5) nabycie przez podmiot, o którym mowa w art. 1 ust. 2 pkt 4, na jego cele statutowe, nieruchomości niezabudowanych, których łączna powierzchnia w całym kraju nie przekracza 0,4 ha na obszarze miast;\\n6) nabycie nieruchomości przez cudzoziemca, będącego bankiem i jednocześnie wierzycielem hipotecznym, w trybie przejęcia nieruchomości na własność w wyniku bezskutecznej licytacji w postępowaniu egzekucyjnym;\"}, {\"ref\": \"D001#22\", \"doc_id\": \"D001\", \"title\": \"Act on acquiring real estate by foreigners, consolidated text 2017 (Dz.U. 2017 poz. 2278)\", \"doc_type\": \"law\", \"version\": \"2017-11-22\", \"status\": \"current\", \"effective\": \"2017-11-22\", \"where\": \"Art. 8 (part 1/6)\", \"text\": \"Art. 8. 1. Nie wymaga uzyskania zezwolenia, z zastrzeżeniem ust. 3:\\n1) nabycie samodzielnego lokalu mieszkalnego w rozumieniu ustawy z dnia 24 czerwca 1994 r. o własności lokali;\\n1a) nabycie samodzielnego lokalu użytkowego o przeznaczeniu garażowym lub udziału w takim lokalu, jeżeli jest to związane z zaspokojeniem potrzeb mieszkaniowych nabywcy lub właściciela nieruchomości lub samodzielnego lokalu mieszkalnego;\\n2) nabycie nieruchomości przez cudzoziemca zamieszkującego w Rzeczypospolitej Polskiej co najmniej 5 lat od udzielenia mu zezwolenia na pobyt stały lub zezwolenia na pobyt rezydenta długoterminowego Unii Europejskiej;\"}, {\"ref\": \"D001#24\", \"doc_id\": \"D001\", \"title\": \"Act on acquiring real estate by foreigners, consolidated text 2017 (Dz.U. 2017 poz. 2278)\", \"doc_type\": \"law\", \"version\": \"2017-11-22\", \"status\": \"current\", \"effective\": \"2017-11-22\", \"where\": \"Art. 8 (part 3/6)\", \"text\": \"7) nabycie lub objęcie przez bank będący osobą prawną określoną w art. 1 ust. 2 pkt 4 akcji lub udziałów w spółce, o której mowa w art. 3e, w związku z dochodzeniem przez ten bank roszczeń wynikających z dokonanych czynności bankowych.\\n2. Nie jest wymagane uzyskanie zezwolenia przez cudzoziemców, będących obywatelami lub przedsiębiorcami państw - stron umowy o Europejskim Obszarze Gospodarczym albo Konfederacji Szwajcarskiej, z wyjątkiem nabycia:\\n1) nieruchomości rolnych i leśnych, przez okres 12 lat od dnia przystąpienia Rzeczypospolitej Polskiej do Unii Europejskiej;\\n2) drugiego domu, przez okres 5 lat od dnia przystąpienia Rzeczypospolitej Polskiej do Unii Europejskiej.\\n2a. Nie jest wymagane uzyskanie zezwolenia przez cudzoziemców, będących obywatelami państw - stron umowy o Europejskim Obszarze Gospodarczym albo Konfederacji Szwajcarskiej w okresach określonych w ust. 2, w przypadku:\\n1) nabycia nieruchomości rolnych położonych:\"}, {\"ref\": \"D001#12\", \"doc_id\": \"D001\", \"title\": \"Act on acquiring real estate by foreigners, consolidated text 2017 (Dz.U. 2017 poz. 2278)\", \"doc_type\": \"law\", \"version\": \"2017-11-22\", \"status\": \"current\", \"effective\": \"2017-11-22\", \"where\": \"Art. 3e (part 1/2)\", \"text\": \"Art. 3e. 1. Nabycie lub objęcie przez cudzoziemca udziałów lub akcji w spółce handlowej z siedzibą na terytorium Rzeczypospolitej Polskiej, a także każda inna czynność prawna dotycząca udziałów lub akcji wymaga zezwolenia ministra właściwego do spraw wewnętrznych, jeżeli w ich wyniku spółka będąca właścicielem lub wieczystym użytkownikiem nieruchomości na terytorium Rzeczypospolitej Polskiej stanie się spółką kontrolowaną.\\n2. Nabycie lub objęcie przez cudzoziemca udziałów lub akcji w spółce handlowej z siedzibą na terytorium Rzeczypospolitej Polskiej, będącej właścicielem lub wieczystym użytkownikiem nieruchomości na terytorium Rzeczypospolitej Polskiej, wymaga zezwolenia ministra właściwego do spraw wewnętrznych, jeżeli spółka ta jest spółką kontrolowaną, a udziały lub akcje nabywa lub obejmuje cudzoziemiec niebędący udziałowcem lub akcjonariuszem spółki.\\n3. Przepisy ust. 1 i 2 nie dotyczą przypadków, gdy akcje spółki są dopuszczone do obrotu na rynku regulowanym albo spółka jest właścicielem lub wieczystym użytkownikiem nieruchomości określonej w art. 8 ust. 1 pkt 1, 1a i 5, z zastrzeżeniem art. 8 ust. 3.\"}]}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "text": "Korpus dokumentów, którymi dysponuję, nie zawiera ustawy o podatku od czynności cywilnoprawnych (PCC) ani szczegółowych przepisów dotyczących stawek tego podatku. Mogę jednak powiedzieć, co jest powszechnie znane z prawa podatkowego – ale **nie znalazłem tego w moich dokumentach**, więc poniżej podaję informację ogólną (nie z korpusu):\n\n---\n\n## Podatek PCC przy zakupie mieszkania z rynku wtórnego\n\nPrzy zakupie mieszkania **z rynku wtórnego** (od osoby prywatnej lub firmy niebędącej VAT-owcem) kupujący płaci **podatek PCC w wysokości 2%** wartości rynkowej nieruchomości. Podatek oblicza i pobiera **notariusz** przy podpisaniu aktu notarialnego.\n\n> **Przykład:** mieszkanie za 500 000 zł → PCC = 10 000 zł\n\n### Ważne wyjątki:\n- **Zakup od dewelopera (rynek pierwotny)** – transakcja objęta VAT, PCC nie jest pobierany.\n- **Pierwsze mieszkanie** – od 31 sierpnia 2023 r. obowiązuje **zwolnienie z PCC** dla osób kupujących **pierwsze w życiu mieszkanie** z rynku wtórnego (pod warunkiem, że kupujący nie był wcześniej właścicielem żadnej nieruchomości mieszkalnej).\n\n---\n\n⚠️ **Uwaga:** Powyższe informacje **nie pochodzą z dokumentów w moim korpusie** (który obejmuje ustawę o nabywaniu nieruchomości przez cudzoziemców, ustawę deweloperską i raporty NBP o cenach). W dokumentach nie ma informacji o podatku PCC. Zalecam weryfikację na stronie Ministerstwa Finansów lub u notariusza. To jest informacja ogólna, nie porada prawna.",
+     "type": "text"
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": "(Automatic check of your answer) Your answer uses no citation although the search returned documents. If it relies on them, put the ref after every fact; if they do not contain the answer, say so plainly."
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "text": "You are right — let me be transparent about this.\n\nThe search results I retrieved **did not contain any information about podatek PCC** (tax on civil law transactions). The documents returned were:\n- Reports on housing prices from NBP [D009#102], [D009#61], [D009#37], [D009#36] — which cover market statistics, not tax rules.\n- Fragments of the Act on acquiring real estate by foreigners [D001#22], [D001#23], [D001#24], [D001#12] — which cover permit requirements, not PCC.\n\n**W dokumentach nie ma informacji o podatku PCC.** Szukałem fraz „podatek PCC zakup mieszkania rynek wtórny\" oraz „podatek od czynności cywilnoprawnych stawka nabycie nieruchomości\", ale żaden z dokumentów w korpusie nie zawiera przepisów ustawy o PCC.\n\nAby uzyskać rzetelną informację o stawce i zasadach podatku PCC, proszę skonsultować się z notariuszem lub sprawdzić informacje na stronie Ministerstwa Finansów (podatki.gov.pl). To jest informacja ogólna, nie porada prawna.",
+     "type": "text"
+    }
+   ]
+  }
+ ],
+ "memory": {
+  "profile": {},
+  "rules": []
+ },
+ "history": {
+  "pairs_sent": 0,
+  "pairs_dropped": 0
+ },
+ "confirm_asked": [],
+ "setup": [],
+ "setup_usd": 0,
+ "memory_after": {
+  "facts": {},
+  "rules": []
+ }
+}
