@@ -9,7 +9,10 @@ from dataclasses import dataclass
 import anthropic
 from dotenv import load_dotenv
 
-MODEL = "claude-haiku-4-5"  # 5.5 rejects a non-default temperature, and we run at 0
+# The agent's model, chosen on 2026-11-29 from full runs of the task set: Sonnet 4.6 passed 31 of 31
+# (warns about the injection, names conflicting sources, asks for a report title), Haiku 4.5 27 of 31 at a
+# third of the price. The 5.5 models reject a non-default temperature, and we run at 0.
+MODEL = "claude-sonnet-4-6"
 PRICE = {"claude-haiku-4-5": (1.0, 5.0),  # USD per million input and output tokens
          "claude-sonnet-4-6": (3.0, 15.0)}  # the newest Sonnet that still accepts temperature 0
 MAX_TOKENS = 1500  # output tokens per model call

@@ -29,7 +29,7 @@ from .llm import FINAL_TOKENS, MAX_TOKENS, usd
 
 LIMITS = {"max_steps": 8,  # model calls before the final one
           "max_tokens": 60_000,  # input + output tokens of the whole request
-          "max_usd": 0.05,  # cost of the whole request
+          "max_usd": 0.15,  # cost of the whole request: set for Sonnet 4.6; use 0.05 for Haiku 4.5 (a third)
           "max_seconds": 120,  # wall time of the whole request
           "max_repeats": 2}  # the same tool with the same arguments
 CHARS_PER_TOKEN = 3  # a cautious estimate for Polish text and JSON, so the projection errs on the high side
