@@ -9,7 +9,7 @@ one per homework; each stage reuses the previous one, and this README follows th
 |---|---|---|---|
 | [HW1](#hw1-structured-extraction) | structured extraction of one apartment record from dirty texts | done, tag `v0.1` | [`REPORT_HW1.md`](REPORT_HW1.md) |
 | [HW2](#hw2-rag-over-own-data-with-evals) | RAG over laws and NBP reports: search, cited answers, evals in CI | done, tag `v0.2` | [`REPORT_HW2.md`](REPORT_HW2.md) |
-| [HW3](#hw3-an-agent-with-tools) | an agent that decides when to search, with tools, limits, a guard for side effects | in progress (steps 1-3 of 4) | [`HW3_PLAN.md`](HW3_PLAN.md) |
+| [HW3](#hw3-an-agent-with-tools) | an agent that decides when to search, with tools, limits, a guard for side effects | done, to be tagged `v0.3` | [`REPORT_HW3.md`](REPORT_HW3.md), [`REFLECTION.md`](REFLECTION.md) |
 
 **How the code fits together** (which file calls which, diagrams for every stage, every file in one
 table): [`ARCHITECTURE.md`](ARCHITECTURE.md). The plan of the whole project: [`PROJECT_PLAN.md`](PROJECT_PLAN.md).
@@ -141,7 +141,7 @@ or answer without tools. It saves a report only after you confirm in the termina
 ```bash
 make ask-agent Q="Czy obywatel Ukrainy potrzebuje zezwolenia na zakup mieszkania?"
 FAULTS=503@search_docs make ask-agent Q="..."     # the search service is down: the agent must say so
-make eval-agent                                   # the 26 tasks of evals/agent_tasks.json over MCP, scored (~0.3 USD)
+make eval-agent                                   # the 31 tasks of evals/agent_tasks.json over MCP, scored (~1.6 USD with Sonnet)
 ```
 
 | Tool | Where it runs | What it does | Notes |
@@ -152,7 +152,9 @@ make eval-agent                                   # the 26 tasks of evals/agent_
 | `save_report` | the agent | writes the answer to `reports/` | needs your yes and a title you gave (both checked in code); no duplicates on a retry |
 | `remember` | the agent | stores a fact you told about yourself (`make chat` only) | 4 keys, short values, SQLite, deleted after 180 days or by `/forget` |
 
-Every request has limits (8 model calls, 60k tokens, 0.05 USD, 120 s, the same call at most twice),
+The model is Claude Sonnet 4.6 (chosen over Haiku 4.5 on the task set). Results, three failures and the
+fault table: [`REPORT_HW3.md`](REPORT_HW3.md); work with the coding agent: [`REFLECTION.md`](REFLECTION.md). Every request
+has limits (8 model calls, 60k tokens, 0.15 USD, 120 s, the same call at most twice),
 checked before each call with the final answer kept in reserve; when one is hit the agent stops and
 gives a partial answer. Tool failures (timeouts, 429, 503, a changed format, 403, a connection dropped
 after a side effect) are retried where safe and otherwise reported, never filled in from memory;
