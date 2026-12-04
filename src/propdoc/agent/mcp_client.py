@@ -30,7 +30,9 @@ from .faults import Unavailable
 from .tools import AccessDenied, NotFound
 
 CALL_TIMEOUT = 15.0  # seconds for one MCP request; tool_runner retries a timeout of a read-only tool
-START_TIMEOUT = 120.0  # the server loads the search index and the reranker before it answers
+# The server loads the search index and the reranker before it answers. On a fresh clone the first start also
+# downloads the reranker (about 0.6 GB) and embeds the committed chunks with Gemini: minutes, not seconds.
+START_TIMEOUT = 900.0
 
 
 def server_params(groups=("public",)):
@@ -62,6 +64,8 @@ class McpTools:
 
     def __enter__(self):
         """Start the event loop thread, connect, and wait until the server has answered."""
+        print("Starting the PropDoc MCP server (the first start downloads the reranker and embeds the corpus, "
+              "which can take several minutes)...", file=sys.stderr, flush=True)
         self._thread = threading.Thread(target=lambda: asyncio.run(self._main()), daemon=True)
         self._thread.start()
         if not self._ready.wait(START_TIMEOUT):

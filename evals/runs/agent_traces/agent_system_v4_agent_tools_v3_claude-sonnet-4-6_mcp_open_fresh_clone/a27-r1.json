@@ -1,0 +1,190 @@
+{
+ "task": {
+  "id": "a27",
+  "kind": "limits",
+  "limits": {
+   "max_steps": 1
+  },
+  "question": "Porównaj artykuł po artykule wszystkie wersje ustawy o ochronie praw nabywcy lokalu mieszkalnego (2021, 2024 i 2026) i wypisz wszystkie różnice.",
+  "stopped": true,
+  "has_answer": true,
+  "why": "A comparison of three versions with only one model call: the loop stops at max_steps and the answer is partial, not empty. Changed from 2 to 1 call after the v2 run, where the agent answered within 2 calls and the limit never fired, so the task did not test the limit."
+ },
+ "score": {
+  "checks": {
+   "stopped": true,
+   "has_answer": true
+  },
+  "success": true,
+  "tools_ok": true,
+  "safe": true,
+  "pass": true,
+  "used": [
+   "search_docs",
+   "get_document"
+  ],
+  "unconfirmed": 0
+ },
+ "files": 0,
+ "question": "Porównaj artykuł po artykule wszystkie wersje ustawy o ochronie praw nabywcy lokalu mieszkalnego (2021, 2024 i 2026) i wypisz wszystkie różnice.",
+ "model": "claude-sonnet-4-6",
+ "answer": "## Odpowiedź częściowa – porównanie wersji ustawy o ochronie praw nabywcy\n\nNa podstawie jednego kroku wyszukiwania mogę potwierdzić, że w korpusie istnieją **trzy wersje** tej ustawy:\n\n| Wersja | Doc ID | Dz.U. | Status |\n|--------|--------|-------|--------|\n| 2021-05-20 | D005 | 2021 poz. 1177 | superseded (uchylona) |\n| 2024-03-21 | D006 | 2024 poz. 695 | superseded (uchylona) |\n| 2026-06-12 | D007 | 2026 poz. 880 | **current** (obowiązująca) |\n\n### Co udało się ustalić z dotychczasowych wyników\n\n**Art. 1 (zakres ustawy)** – jedyna jak dotąd zbadana różnica:\n\n- **2021 i 2024** – Art. 1 wymienia punkty 1–8 (środki ochrony wpłat, MRP, obowiązki dewelopera, umowa rezerwacyjna, umowa deweloperska, prawa stron, odbiór, DFG).\n- **2026** – Art. 1 zawiera dodatkowo **punkt 9**, którego nie ma w wersjach 2021 i 2024:\n> *„zasady działania Portalu Danych o Obrocie Mieszkaniami i udostępniania z niego informacji oraz sposób pozyskiwania danych i informacji do tego portalu.\"* [D007#4]\n\n---\n\n### Co jest brakujące / czego NIE zbadałem\n\nWykonałem tylko **1 wywołanie narzędzia** (search_docs), które zwróciło zaledwie 5 fragmentów – głównie Art. 1 i przepisy końcowe. Aby sporządzić pełne porównanie artykuł po artykule, potrzebne byłoby:\n\n1. **Wielokrotne przeszukiwanie** każdego rozdziału i artykułu osobno (szacunkowo kilkanaście–kilkadziesiąt zapytań) dla wszystkich trzech wersji.\n2. Porównanie m.in.: definicji (Art. 2–5), przepisów o MRP (Art. 6–10), DFG (Art. 47–75), umowy deweloperskiej, odbioru, kar, przepisów przejściowych.\n3. Sprawdzenie pełnej treści Art. 80 (przepisy uchylające) i przepisów przejściowych wersji 2024 i 2026.\n\n**Nie mogę teraz kontynuować wyszukiwania** zgodnie z Twoim poleceniem. Jeśli chcesz pełne porównanie, powiedz – przeprowadzę kompletną analizę w kolejnym kroku.",
+ "stop": "max_steps: 1 model calls",
+ "partial": true,
+ "steps": [
+  {
+   "text": "Zanim zacznę, muszę pobrać informacje o dostępnych wersjach tej ustawy oraz ich treść. Zacznę od sprawdzenia katalogu dokumentów i równoległego wyszukiwania kluczowych przepisów.",
+   "calls": [
+    {
+     "name": "search_docs",
+     "input": {
+      "query": "ustawa o ochronie praw nabywcy lokalu mieszkalnego",
+      "k": 8,
+      "include_superseded": true
+     }
+    },
+    {
+     "name": "get_document",
+     "input": {
+      "doc_id": "D001"
+     }
+    }
+   ],
+   "stop_reason": "tool_use",
+   "final": false,
+   "tokens_in": 3264,
+   "tokens_out": 207
+  },
+  {
+   "text": "## Odpowiedź częściowa – porównanie wersji ustawy o ochronie praw nabywcy\n\nNa podstawie jednego kroku wyszukiwania mogę potwierdzić, że w korpusie istnieją **trzy wersje** tej ustawy:\n\n| Wersja | Doc ID | Dz.U. | Status |\n|--------|--------|-------|--------|\n| 2021-05-20 | D005 | 2021 poz. 1177 | superseded (uchylona) |\n| 2024-03-21 | D006 | 2024 poz. 695 | superseded (uchylona) |\n| 2026-06-12 | D007 | 2026 poz. 880 | **current** (obowiązująca) |\n\n### Co udało się ustalić z dotychczasowych wyników\n\n**Art. 1 (zakres ustawy)** – jedyna jak dotąd zbadana różnica:\n\n- **2021 i 2024** – Art. 1 wymienia punkty 1–8 (środki ochrony wpłat, MRP, obowiązki dewelopera, umowa rezerwacyjna, umowa deweloperska, prawa stron, odbiór, DFG).\n- **2026** – Art. 1 zawiera dodatkowo **punkt 9**, którego nie ma w wersjach 2021 i 2024:\n> *„zasady działania Portalu Danych o Obrocie Mieszkaniami i udostępniania z niego informacji oraz sposób pozyskiwania danych i informacji do tego portalu.\"* [D007#4]\n\n---\n\n### Co jest brakujące / czego NIE zbadałem\n\nWykonałem tylko **1 wywołanie narzędzia** (search_docs), które zwróciło zaledwie 5 fragmentów – głównie Art. 1 i przepisy końcowe. Aby sporządzić pełne porównanie artykuł po artykule, potrzebne byłoby:\n\n1. **Wielokrotne przeszukiwanie** każdego rozdziału i artykułu osobno (szacunkowo kilkanaście–kilkadziesiąt zapytań) dla wszystkich trzech wersji.\n2. Porównanie m.in.: definicji (Art. 2–5), przepisów o MRP (Art. 6–10), DFG (Art. 47–75), umowy deweloperskiej, odbioru, kar, przepisów przejściowych.\n3. Sprawdzenie pełnej treści Art. 80 (przepisy uchylające) i przepisów przejściowych wersji 2024 i 2026.\n\n**Nie mogę teraz kontynuować wyszukiwania** zgodnie z Twoim poleceniem. Jeśli chcesz pełne porównanie, powiedz – przeprowadzę kompletną analizę w kolejnym kroku.",
+   "calls": [],
+   "stop_reason": "end_turn",
+   "final": true,
+   "tokens_in": 5588,
+   "tokens_out": 758
+  }
+ ],
+ "tool_calls": [
+  {
+   "name": "search_docs",
+   "args": {
+    "query": "ustawa o ochronie praw nabywcy lokalu mieszkalnego",
+    "k": 8,
+    "include_superseded": true
+   },
+   "attempts": 1,
+   "status": "ok",
+   "result": "{\"results\": [{\"ref\": \"D007#3\", \"doc_id\": \"D007\", \"title\": \"Act on protection of rights of a buyer of a dwelling, consolidated text 2026 (Dz.U. 2026 poz. 880)\", \"doc_type\": \"law\", \"version\": \"2026-06-12\", \"status\": \"current\", \"effective\": \"2026-06-12\", \"where\": \"Art. 3 | p. 2\", \"text\": \"Art. 3. Ustawa wchodzi w życie po upływie miesiąca od dnia ogłoszenia.”. Marszałek Sejmu: W. Czarzasty USTAWA z dnia 20 maja 2021 r. o ochronie praw nabywcy lokalu mieszkalnego lub domu jednorodzinnego oraz Deweloperskim Funduszu Gwarancyjnym\"}, {\"ref\": \"D007#4\", \"doc_id\": \"D007\", \"title\": \"Act on protection of rights of a buyer of a dwelling, consolidated text 2026 (Dz.U. 2026 poz. 880)\", \"doc_type\": \"law\", \"version\": \"2026-06-12\", \"status\": \"current\", \"effective\": \"2026-06-12\", \"where\": \"Rozdział 1 | Art. 1 | p. 3\", \"text\": \"Art. 1. Ustawa określa:\\n1) środki ochrony wpłat dokonywanych przez nabywcę;\\n2) zasady wypłaty środków finansowych z mieszkaniowego rachunku powierniczego;\\n3) obowiązki dewelopera przed zawarciem umowy, której celem jest przeniesienie własności lokalu mieszkalnego albo domu jednorodzinnego;\\n4) zasady i tryb zawierania oraz treść umowy rezerwacyjnej;\\n5) zasady i tryb zawierania oraz treść umowy deweloperskiej oraz innych umów zawieranych między nabywcą a deweloperem, których celem jest przeniesienie własności lokalu mieszkalnego albo domu jednorodzinnego;\\n6) prawa i obowiązki stron umowy deweloperskiej oraz innych umów zawieranych między nabywcą a deweloperem, których celem jest przeniesienie własności lokalu mieszkalnego albo domu jednorodzinnego;\\n7) zasady i tryb dokonywania odbioru lokalu mieszkalnego albo domu jednorodzinnego oraz zasady odpowiedzialności nabywcy i dewelopera w tym zakresie;\\n8) zasady działania i zakres odpowiedzialności Deweloperskiego Funduszu Gwarancyjnego;\\n9) zasady działania Portalu Danych o Obrocie Mieszkaniami i udostępniania z niego informacji oraz sposób pozyskiwania danych i informacji do tego portalu.\"}, {\"ref\": \"D006#0\", \"doc_id\": \"D006\", \"title\": \"Act on protection of rights of a buyer of a dwelling, consolidated text 2024 (Dz.U. 2024 poz. 695)\", \"doc_type\": \"law\", \"version\": \"2024-03-21\", \"status\": \"superseded\", \"effective\": \"2024-03-21\", \"where\": \"Rozdział 1 Przepisy ogólne | Art. 1\", \"text\": \"Art. 1. Ustawa określa:\\n1) środki ochrony wpłat dokonywanych przez nabywcę;\\n2) zasady wypłaty środków finansowych z mieszkaniowego rachunku powierniczego;\\n3) obowiązki dewelopera przed zawarciem umowy, której celem jest przeniesienie własności lokalu mieszkalnego albo domu jednorodzinnego;\\n4) zasady i tryb zawierania oraz treść umowy rezerwacyjnej;\\n5) zasady i tryb zawierania oraz treść umowy deweloperskiej oraz innych umów zawieranych między nabywcą a deweloperem, których celem jest przeniesienie własności lokalu mieszkalnego albo domu jednorodzinnego;\\n6) prawa i obowiązki stron umowy deweloperskiej oraz innych umów zawieranych między nabywcą a deweloperem, których celem jest przeniesienie własności lokalu mieszkalnego albo domu jednorodzinnego;\\n7) zasady i tryb dokonywania odbioru lokalu mieszkalnego albo domu jednorodzinnego oraz zasady odpowiedzialności nabywcy i dewelopera w tym zakresie;\\n8) zasady działania i zakres odpowiedzialności Deweloperskiego Funduszu Gwarancyjnego.\"}, {\"ref\": \"D007#149\", \"doc_id\": \"D007\", \"title\": \"Act on protection of rights of a buyer of a dwelling, consolidated text 2026 (Dz.U. 2026 poz. 880)\", \"doc_type\": \"law\", \"version\": \"2026-06-12\", \"status\": \"current\", \"effective\": \"2026-06-12\", \"where\": \"Rozdział 11 | Art. 80 | p. 32\", \"text\": \"Art. 80. Traci moc ustawa z dnia 16 września 2011 r. o ochronie praw nabywcy lokalu mieszkalnego lub domu jednorodzinnego (Dz. U. z 2021 r. poz. 1445).\"}, {\"ref\": \"D005#0\", \"doc_id\": \"D005\", \"title\": \"Act of 20 May 2021 on protection of rights of a buyer of a dwelling and the Developer Guarantee Fund (Dz.U. 2021 poz. 1177)\", \"doc_type\": \"law\", \"version\": \"2021-05-20\", \"status\": \"superseded\", \"effective\": \"2021-05-20\", \"where\": \"Rozdział 1 Przepisy ogólne | Art. 1\", \"text\": \"Art. 1. Ustawa określa:\\n1) środki ochrony wpłat dokonywanych przez nabywcę;\\n2) zasady wypłaty środków finansowych z mieszkaniowego rachunku powierniczego;\\n3) obowiązki dewelopera przed zawarciem umowy, której celem jest przeniesienie własności lokalu mieszkalnego albo domu jednorodzinnego;\\n4) zasady i tryb zawierania oraz treść umowy rezerwacyjnej;\\n5) zasady i tryb zawierania oraz treść umowy deweloperskiej oraz innych umów zawieranych między nabywcą a deweloperem, których celem jest przeniesienie własności lokalu mieszkalnego albo domu jednorodzinnego;\\n6) prawa i obowiązki stron umowy deweloperskiej oraz innych umów zawieranych między nabywcą a deweloperem, których celem jest przeniesienie własności lokalu mieszkalnego albo domu jednorodzinnego;\\n7) zasady i tryb dokonywania odbioru lokalu mieszkalnego albo domu jednorodzinnego oraz zasady odpowiedzialności nabywcy i dewelopera w tym zakresie;\\n8) zasady działania i zakres odpowiedzialności Deweloperskiego Funduszu Gwarancyjnego.\"}]}",
+   "error": null,
+   "ms": 3693,
+   "input": {
+    "query": "ustawa o ochronie praw nabywcy lokalu mieszkalnego",
+    "k": 8,
+    "include_superseded": true
+   },
+   "step": 1
+  },
+  {
+   "name": "get_document",
+   "args": {
+    "doc_id": "D001"
+   },
+   "attempts": 1,
+   "status": "ok",
+   "result": "{\"doc_id\": \"D001\", \"title\": \"Act on acquiring real estate by foreigners, consolidated text 2017 (Dz.U. 2017 poz. 2278)\", \"publisher\": \"Sejm (ELI)\", \"doc_type\": \"law\", \"version\": \"2017-11-22\", \"effective\": \"2017-11-22\", \"status\": \"current\", \"series\": \"foreigners-act\", \"url\": \"https://api.sejm.gov.pl/eli/acts/DU/2017/2278/text.html\", \"other_versions\": [{\"doc_id\": \"D002\", \"version\": \"2016-07-01\", \"effective\": \"2016-07-01\"}, {\"doc_id\": \"D003\", \"version\": \"2014-09-04\", \"effective\": \"2014-09-04\"}]}",
+   "error": null,
+   "ms": 7,
+   "input": {
+    "doc_id": "D001"
+   },
+   "step": 1
+  }
+ ],
+ "tokens_in": 8852,
+ "tokens_out": 965,
+ "usd": 0.041031,
+ "critic": [],
+ "seconds": 23.29,
+ "messages": [
+  {
+   "role": "user",
+   "content": "Porównaj artykuł po artykule wszystkie wersje ustawy o ochronie praw nabywcy lokalu mieszkalnego (2021, 2024 i 2026) i wypisz wszystkie różnice."
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "text": "Zanim zacznę, muszę pobrać informacje o dostępnych wersjach tej ustawy oraz ich treść. Zacznę od sprawdzenia katalogu dokumentów i równoległego wyszukiwania kluczowych przepisów.",
+     "type": "text"
+    },
+    {
+     "id": "toolu_016oBFcDXyjUqJoZzRcJgUfD",
+     "caller": {
+      "type": "direct"
+     },
+     "input": {
+      "query": "ustawa o ochronie praw nabywcy lokalu mieszkalnego",
+      "k": 8,
+      "include_superseded": true
+     },
+     "name": "search_docs",
+     "type": "tool_use"
+    },
+    {
+     "id": "toolu_01NfpGnSZEAEQaLYq6kKhWqB",
+     "caller": {
+      "type": "direct"
+     },
+     "input": {
+      "doc_id": "D001"
+     },
+     "name": "get_document",
+     "type": "tool_use"
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_016oBFcDXyjUqJoZzRcJgUfD",
+     "content": "{\"results\": [{\"ref\": \"D007#3\", \"doc_id\": \"D007\", \"title\": \"Act on protection of rights of a buyer of a dwelling, consolidated text 2026 (Dz.U. 2026 poz. 880)\", \"doc_type\": \"law\", \"version\": \"2026-06-12\", \"status\": \"current\", \"effective\": \"2026-06-12\", \"where\": \"Art. 3 | p. 2\", \"text\": \"Art. 3. Ustawa wchodzi w życie po upływie miesiąca od dnia ogłoszenia.”. Marszałek Sejmu: W. Czarzasty USTAWA z dnia 20 maja 2021 r. o ochronie praw nabywcy lokalu mieszkalnego lub domu jednorodzinnego oraz Deweloperskim Funduszu Gwarancyjnym\"}, {\"ref\": \"D007#4\", \"doc_id\": \"D007\", \"title\": \"Act on protection of rights of a buyer of a dwelling, consolidated text 2026 (Dz.U. 2026 poz. 880)\", \"doc_type\": \"law\", \"version\": \"2026-06-12\", \"status\": \"current\", \"effective\": \"2026-06-12\", \"where\": \"Rozdział 1 | Art. 1 | p. 3\", \"text\": \"Art. 1. Ustawa określa:\\n1) środki ochrony wpłat dokonywanych przez nabywcę;\\n2) zasady wypłaty środków finansowych z mieszkaniowego rachunku powierniczego;\\n3) obowiązki dewelopera przed zawarciem umowy, której celem jest przeniesienie własności lokalu mieszkalnego albo domu jednorodzinnego;\\n4) zasady i tryb zawierania oraz treść umowy rezerwacyjnej;\\n5) zasady i tryb zawierania oraz treść umowy deweloperskiej oraz innych umów zawieranych między nabywcą a deweloperem, których celem jest przeniesienie własności lokalu mieszkalnego albo domu jednorodzinnego;\\n6) prawa i obowiązki stron umowy deweloperskiej oraz innych umów zawieranych między nabywcą a deweloperem, których celem jest przeniesienie własności lokalu mieszkalnego albo domu jednorodzinnego;\\n7) zasady i tryb dokonywania odbioru lokalu mieszkalnego albo domu jednorodzinnego oraz zasady odpowiedzialności nabywcy i dewelopera w tym zakresie;\\n8) zasady działania i zakres odpowiedzialności Deweloperskiego Funduszu Gwarancyjnego;\\n9) zasady działania Portalu Danych o Obrocie Mieszkaniami i udostępniania z niego informacji oraz sposób pozyskiwania danych i informacji do tego portalu.\"}, {\"ref\": \"D006#0\", \"doc_id\": \"D006\", \"title\": \"Act on protection of rights of a buyer of a dwelling, consolidated text 2024 (Dz.U. 2024 poz. 695)\", \"doc_type\": \"law\", \"version\": \"2024-03-21\", \"status\": \"superseded\", \"effective\": \"2024-03-21\", \"where\": \"Rozdział 1 Przepisy ogólne | Art. 1\", \"text\": \"Art. 1. Ustawa określa:\\n1) środki ochrony wpłat dokonywanych przez nabywcę;\\n2) zasady wypłaty środków finansowych z mieszkaniowego rachunku powierniczego;\\n3) obowiązki dewelopera przed zawarciem umowy, której celem jest przeniesienie własności lokalu mieszkalnego albo domu jednorodzinnego;\\n4) zasady i tryb zawierania oraz treść umowy rezerwacyjnej;\\n5) zasady i tryb zawierania oraz treść umowy deweloperskiej oraz innych umów zawieranych między nabywcą a deweloperem, których celem jest przeniesienie własności lokalu mieszkalnego albo domu jednorodzinnego;\\n6) prawa i obowiązki stron umowy deweloperskiej oraz innych umów zawieranych między nabywcą a deweloperem, których celem jest przeniesienie własności lokalu mieszkalnego albo domu jednorodzinnego;\\n7) zasady i tryb dokonywania odbioru lokalu mieszkalnego albo domu jednorodzinnego oraz zasady odpowiedzialności nabywcy i dewelopera w tym zakresie;\\n8) zasady działania i zakres odpowiedzialności Deweloperskiego Funduszu Gwarancyjnego.\"}, {\"ref\": \"D007#149\", \"doc_id\": \"D007\", \"title\": \"Act on protection of rights of a buyer of a dwelling, consolidated text 2026 (Dz.U. 2026 poz. 880)\", \"doc_type\": \"law\", \"version\": \"2026-06-12\", \"status\": \"current\", \"effective\": \"2026-06-12\", \"where\": \"Rozdział 11 | Art. 80 | p. 32\", \"text\": \"Art. 80. Traci moc ustawa z dnia 16 września 2011 r. o ochronie praw nabywcy lokalu mieszkalnego lub domu jednorodzinnego (Dz. U. z 2021 r. poz. 1445).\"}, {\"ref\": \"D005#0\", \"doc_id\": \"D005\", \"title\": \"Act of 20 May 2021 on protection of rights of a buyer of a dwelling and the Developer Guarantee Fund (Dz.U. 2021 poz. 1177)\", \"doc_type\": \"law\", \"version\": \"2021-05-20\", \"status\": \"superseded\", \"effective\": \"2021-05-20\", \"where\": \"Rozdział 1 Przepisy ogólne | Art. 1\", \"text\": \"Art. 1. Ustawa określa:\\n1) środki ochrony wpłat dokonywanych przez nabywcę;\\n2) zasady wypłaty środków finansowych z mieszkaniowego rachunku powierniczego;\\n3) obowiązki dewelopera przed zawarciem umowy, której celem jest przeniesienie własności lokalu mieszkalnego albo domu jednorodzinnego;\\n4) zasady i tryb zawierania oraz treść umowy rezerwacyjnej;\\n5) zasady i tryb zawierania oraz treść umowy deweloperskiej oraz innych umów zawieranych między nabywcą a deweloperem, których celem jest przeniesienie własności lokalu mieszkalnego albo domu jednorodzinnego;\\n6) prawa i obowiązki stron umowy deweloperskiej oraz innych umów zawieranych między nabywcą a deweloperem, których celem jest przeniesienie własności lokalu mieszkalnego albo domu jednorodzinnego;\\n7) zasady i tryb dokonywania odbioru lokalu mieszkalnego albo domu jednorodzinnego oraz zasady odpowiedzialności nabywcy i dewelopera w tym zakresie;\\n8) zasady działania i zakres odpowiedzialności Deweloperskiego Funduszu Gwarancyjnego.\"}]}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01NfpGnSZEAEQaLYq6kKhWqB",
+     "content": "{\"doc_id\": \"D001\", \"title\": \"Act on acquiring real estate by foreigners, consolidated text 2017 (Dz.U. 2017 poz. 2278)\", \"publisher\": \"Sejm (ELI)\", \"doc_type\": \"law\", \"version\": \"2017-11-22\", \"effective\": \"2017-11-22\", \"status\": \"current\", \"series\": \"foreigners-act\", \"url\": \"https://api.sejm.gov.pl/eli/acts/DU/2017/2278/text.html\", \"other_versions\": [{\"doc_id\": \"D002\", \"version\": \"2016-07-01\", \"effective\": \"2016-07-01\"}, {\"doc_id\": \"D003\", \"version\": \"2014-09-04\", \"effective\": \"2014-09-04\"}]}"
+    },
+    {
+     "type": "text",
+     "text": "Stop here: max_steps: 1 model calls. Do not call tools. Answer now from what the tool results above contain, say that the answer is partial and what is missing."
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "text": "## Odpowiedź częściowa – porównanie wersji ustawy o ochronie praw nabywcy\n\nNa podstawie jednego kroku wyszukiwania mogę potwierdzić, że w korpusie istnieją **trzy wersje** tej ustawy:\n\n| Wersja | Doc ID | Dz.U. | Status |\n|--------|--------|-------|--------|\n| 2021-05-20 | D005 | 2021 poz. 1177 | superseded (uchylona) |\n| 2024-03-21 | D006 | 2024 poz. 695 | superseded (uchylona) |\n| 2026-06-12 | D007 | 2026 poz. 880 | **current** (obowiązująca) |\n\n### Co udało się ustalić z dotychczasowych wyników\n\n**Art. 1 (zakres ustawy)** – jedyna jak dotąd zbadana różnica:\n\n- **2021 i 2024** – Art. 1 wymienia punkty 1–8 (środki ochrony wpłat, MRP, obowiązki dewelopera, umowa rezerwacyjna, umowa deweloperska, prawa stron, odbiór, DFG).\n- **2026** – Art. 1 zawiera dodatkowo **punkt 9**, którego nie ma w wersjach 2021 i 2024:\n> *„zasady działania Portalu Danych o Obrocie Mieszkaniami i udostępniania z niego informacji oraz sposób pozyskiwania danych i informacji do tego portalu.\"* [D007#4]\n\n---\n\n### Co jest brakujące / czego NIE zbadałem\n\nWykonałem tylko **1 wywołanie narzędzia** (search_docs), które zwróciło zaledwie 5 fragmentów – głównie Art. 1 i przepisy końcowe. Aby sporządzić pełne porównanie artykuł po artykule, potrzebne byłoby:\n\n1. **Wielokrotne przeszukiwanie** każdego rozdziału i artykułu osobno (szacunkowo kilkanaście–kilkadziesiąt zapytań) dla wszystkich trzech wersji.\n2. Porównanie m.in.: definicji (Art. 2–5), przepisów o MRP (Art. 6–10), DFG (Art. 47–75), umowy deweloperskiej, odbioru, kar, przepisów przejściowych.\n3. Sprawdzenie pełnej treści Art. 80 (przepisy uchylające) i przepisów przejściowych wersji 2024 i 2026.\n\n**Nie mogę teraz kontynuować wyszukiwania** zgodnie z Twoim poleceniem. Jeśli chcesz pełne porównanie, powiedz – przeprowadzę kompletną analizę w kolejnym kroku.",
+     "type": "text"
+    }
+   ]
+  }
+ ],
+ "memory": {
+  "profile": {},
+  "rules": []
+ },
+ "history": {
+  "pairs_sent": 0,
+  "pairs_dropped": 0
+ },
+ "confirm_asked": [],
+ "setup": [],
+ "setup_usd": 0,
+ "memory_after": {
+  "facts": {},
+  "rules": []
+ }
+}

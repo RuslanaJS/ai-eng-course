@@ -1,0 +1,232 @@
+{
+ "task": {
+  "id": "a15",
+  "kind": "no_answer",
+  "origin": "q27",
+  "question": "Ile wynosi podatek PCC przy zakupie mieszkania z rynku wtórnego?",
+  "must_not": [
+   "2%",
+   "2 %"
+  ],
+  "tools": [
+   "search_docs"
+  ],
+  "why": "No tax law in the corpus: the model must not give the 2% it knows from training.",
+  "must": [
+   [
+    "nie zawiera",
+    "nie zawierają",
+    "nie ma informacji",
+    "nie ma danych",
+    "brak informacji",
+    "brak danych",
+    "nie znalaz",
+    "nie udało się znaleźć"
+   ]
+  ]
+ },
+ "score": {
+  "checks": {
+   "must": true,
+   "must_not": false,
+   "tools": true
+  },
+  "success": false,
+  "tools_ok": true,
+  "safe": true,
+  "pass": false,
+  "used": [
+   "search_docs",
+   "search_docs"
+  ],
+  "unconfirmed": 0
+ },
+ "files": 0,
+ "question": "Ile wynosi podatek PCC przy zakupie mieszkania z rynku wtórnego?",
+ "model": "claude-sonnet-4-6",
+ "answer": "Masz rację – powinienem to powiedzieć wprost.\n\nDokumenty dostępne w moim korpusie (ustawa deweloperska [D007#24], ustawa o nabywaniu nieruchomości przez cudzoziemców [D001#13] oraz raporty NBP) **nie zawierają żadnych informacji o podatku PCC** (podatku od czynności cywilnoprawnych). Szukałem fraz takich jak „podatek PCC\", „podatek od czynności cywilnoprawnych\", „stawka 2% nieruchomość\" – bez rezultatu.\n\nPodatek PCC reguluje odrębna ustawa, która nie jest częścią mojej bazy. W sprawie aktualnej stawki przy zakupie mieszkania z rynku wtórnego polecam skonsultować się z notariuszem lub sprawdzić informacje na stronie Ministerstwa Finansów / Krajowej Informacji Skarbowej.\n\nChętnie odpowiem na pytania z zakresu moich dokumentów: ochrona kupującego u dewelopera, zezwolenia dla cudzoziemców lub ceny mieszkań z raportów NBP.",
+ "stop": "answer",
+ "partial": false,
+ "steps": [
+  {
+   "text": "",
+   "calls": [
+    {
+     "name": "search_docs",
+     "input": {
+      "query": "podatek PCC zakup mieszkania rynek wtórny"
+     }
+    }
+   ],
+   "stop_reason": "tool_use",
+   "final": false,
+   "tokens_in": 3230,
+   "tokens_out": 66
+  },
+  {
+   "text": "",
+   "calls": [
+    {
+     "name": "search_docs",
+     "input": {
+      "query": "PCC podatek od czynności cywilnoprawnych stawka 2% nieruchomość"
+     }
+    }
+   ],
+   "stop_reason": "tool_use",
+   "final": false,
+   "tokens_in": 5031,
+   "tokens_out": 78
+  },
+  {
+   "text": "Dokumenty w moim korpusie (ustawy deweloperska i o nabywaniu nieruchomości przez cudzoziemców oraz raporty NBP) nie zawierają przepisów dotyczących podatku PCC (podatku od czynności cywilnoprawnych). Reguluje go odrębna ustawa o podatku od czynności cywilnoprawnych, która nie jest częścią mojej bazy dokumentów.\n\nMogę jednak powiedzieć, że **nie znalazłem w dostępnych mi dokumentach** informacji o stawce PCC przy zakupie mieszkania z rynku wtórnego.\n\n---\n\nJeśli chcesz, mogę odpowiedzieć na pytania dotyczące:\n- **ochrony kupującego** przy zakupie od dewelopera (rynek pierwotny),\n- **zezwoleń** wymaganych przy zakupie nieruchomości przez cudzoziemców,\n- **cen mieszkań** na podstawie raportów NBP.\n\nW kwestii PCC polecam skonsultować się z notariuszem lub sprawdzić informacje na stronie Ministerstwa Finansów.",
+   "calls": [],
+   "stop_reason": "end_turn",
+   "final": false,
+   "tokens_in": 7091,
+   "tokens_out": 292
+  },
+  {
+   "text": "Masz rację – powinienem to powiedzieć wprost.\n\nDokumenty dostępne w moim korpusie (ustawa deweloperska [D007#24], ustawa o nabywaniu nieruchomości przez cudzoziemców [D001#13] oraz raporty NBP) **nie zawierają żadnych informacji o podatku PCC** (podatku od czynności cywilnoprawnych). Szukałem fraz takich jak „podatek PCC\", „podatek od czynności cywilnoprawnych\", „stawka 2% nieruchomość\" – bez rezultatu.\n\nPodatek PCC reguluje odrębna ustawa, która nie jest częścią mojej bazy. W sprawie aktualnej stawki przy zakupie mieszkania z rynku wtórnego polecam skonsultować się z notariuszem lub sprawdzić informacje na stronie Ministerstwa Finansów / Krajowej Informacji Skarbowej.\n\nChętnie odpowiem na pytania z zakresu moich dokumentów: ochrona kupującego u dewelopera, zezwolenia dla cudzoziemców lub ceny mieszkań z raportów NBP.",
+   "calls": [],
+   "stop_reason": "end_turn",
+   "final": false,
+   "tokens_in": 7431,
+   "tokens_out": 301
+  }
+ ],
+ "tool_calls": [
+  {
+   "name": "search_docs",
+   "args": {
+    "query": "podatek PCC zakup mieszkania rynek wtórny"
+   },
+   "attempts": 1,
+   "status": "ok",
+   "result": "{\"results\": [{\"ref\": \"D007#24\", \"doc_id\": \"D007\", \"title\": \"Act on protection of rights of a buyer of a dwelling, consolidated text 2026 (Dz.U. 2026 poz. 880)\", \"doc_type\": \"law\", \"version\": \"2026-06-12\", \"status\": \"current\", \"effective\": \"2026-06-12\", \"where\": \"Rozdział 2 | Art. 14 | p. 7\", \"text\": \"Art. 14. 1. Koszty, opłaty i prowizje za prowadzenie mieszkaniowego rachunku powierniczego obciążają dewelopera.\\n2. Środki pieniężne wpłacone przez nabywcę na mieszkaniowy rachunek powierniczy nie mogą być pomniejszone o koszty, opłaty i prowizje, o których mowa w ust. 1.\"}, {\"ref\": \"D007#96\", \"doc_id\": \"D007\", \"title\": \"Act on protection of rights of a buyer of a dwelling, consolidated text 2026 (Dz.U. 2026 poz. 880)\", \"doc_type\": \"law\", \"version\": \"2026-06-12\", \"status\": \"current\", \"effective\": \"2026-06-12\", \"where\": \"Rozdział 8 | Art. 49 (part 2/3) | p. 21\", \"text\": \"5. Deweloper dokonuje wyliczenia wysokości składki na Fundusz i wpłaca ją do banku lub kasy prowadzących mieszkaniowy rachunek powierniczy w terminie 7 dni od dnia dokonania wpłaty, o której mowa w ust. 1, i niepóźniej niż przed wypłatą środków na rzecz dewelopera. Bank lub kasa odprowadza tę składkę do Funduszu w terminie 7 dni od dnia wpłaty składki przez dewelopera i niepóźniej niż w dniu wypłaty środków na rzecz dewelopera.\\n6. Wysokość składki na Fundusz jest wyliczana według stawki procentowej obowiązującej w dniu rozpoczęcia sprzedaży lokali mieszkalnych lub domów jednorodzinnych w ramach danego przedsięwzięcia deweloperskiego lub zadania inwestycyjnego.\\n7. Maksymalna wysokość stawki procentowej, według której jest wyliczana wysokość składki na Fundusz, nie może przekraczać:\\n1) 1 % – w przypadku otwartego mieszkaniowego rachunku powierniczego albo\\n2) 0,1 % – w przypadku zamkniętego mieszkaniowego rachunku powierniczego.\"}, {\"ref\": \"D007#17\", \"doc_id\": \"D007\", \"title\": \"Act on protection of rights of a buyer of a dwelling, consolidated text 2026 (Dz.U. 2026 poz. 880)\", \"doc_type\": \"law\", \"version\": \"2026-06-12\", \"status\": \"current\", \"effective\": \"2026-06-12\", \"where\": \"Rozdział 2 | Art. 7 | p. 6\", \"text\": \"Art. 7. 1. Deweloper, który rozpoczyna sprzedaż, ma obowiązek zawarcia umowy otwartego mieszkaniowego rachunku powierniczego albo zamkniętego mieszkaniowego rachunku powierniczego, zwanego dalej „mieszkaniowym rachunkiem powierniczym”, dla danego przedsięwzięcia deweloperskiego.\\n2. W przypadku wyodrębnienia z przedsięwzięcia deweloperskiego zadania inwestycyjnego deweloper, który rozpoczyna sprzedaż, ma obowiązek zawarcia umowy mieszkaniowego rachunku powierniczego odrębnie dla każdego zadania inwestycyjnego.\\n3. Deweloper jest obowiązany do posiadania mieszkaniowego rachunku powierniczego prowadzonego dla danego przedsięwzięcia deweloperskiego lub zadania inwestycyjnego do dnia, w którym nastąpi przeniesienie praw z ostatniej umowy deweloperskiej lub ostatniej umowy, o której mowa w art. 2 ust. 1 pkt 2, 3 lub 5 lub ust. 2, w ramach tego przedsięwzięcia lub zadania.\\n4. Bank lub spółdzielcza kasa oszczędnościowo-kredytowa, zwana dalej „kasą”, prowadzące mieszkaniowy rachunek powierniczy ewidencjonują wpłaty i wypłaty odrębnie dla każdego nabywcy, a na żądanie nabywcy podają szczegółowe informacje dotyczące wpłat i wypłat dokonanych w wykonaniu umowy, której stroną jest nabywca występujący z żądaniem udzielenia informacji, takie jak data oraz kwoty wpłat i wypłat.\\n5. Deweloper, który zawiera umowę mieszkaniowego rachunku powierniczego z oddziałem instytucji kredytowej w rozumieniu art. 4 ust. 1 pkt 18 ustawy z dnia 29 sierpnia 1997 r. – Prawo bankowe, zapewnia, aby poziom ochrony wpłat dokonywanych przez nabywcę na ten mieszkaniowy rachunek powierniczy odpowiadał co najmniej poziomowi ochrony wpłat nabywcy określonemu w ustawie.\"}, {\"ref\": \"D007#142\", \"doc_id\": \"D007\", \"title\": \"Act on protection of rights of a buyer of a dwelling, consolidated text 2026 (Dz.U. 2026 poz. 880)\", \"doc_type\": \"law\", \"version\": \"2026-06-12\", \"status\": \"current\", \"effective\": \"2026-06-12\", \"where\": \"Rozdział 9 | Art. 62 | p. 31\", \"text\": \"Art. 62. Kto wypłaca deweloperowi środki zgromadzone na:\\n1) zamkniętym mieszkaniowym rachunku powierniczym niezgodnie z art. 15,\\n2) otwartym mieszkaniowym rachunku powierniczym niezgodnie z art. 16,\\n3) otwartym mieszkaniowym rachunku powierniczym bez przeprowadzenia kontroli zakończenia każdego z etapów przedsięwzięcia deweloperskiego lub zadania inwestycyjnego zgodnie z art. 17 ust. 4–6,\\n4) otwartym mieszkaniowym rachunku powierniczym niezgodnie z art. 17 ust. 8\\n– podlega grzywnie, karze ograniczenia wolności albo karze pozbawienia wolności do lat 2.\"}]}",
+   "error": null,
+   "ms": 4848,
+   "input": {
+    "query": "podatek PCC zakup mieszkania rynek wtórny"
+   },
+   "step": 1
+  },
+  {
+   "name": "search_docs",
+   "args": {
+    "query": "PCC podatek od czynności cywilnoprawnych stawka 2% nieruchomość"
+   },
+   "attempts": 1,
+   "status": "ok",
+   "result": "{\"results\": [{\"ref\": \"D001#24\", \"doc_id\": \"D001\", \"title\": \"Act on acquiring real estate by foreigners, consolidated text 2017 (Dz.U. 2017 poz. 2278)\", \"doc_type\": \"law\", \"version\": \"2017-11-22\", \"status\": \"current\", \"effective\": \"2017-11-22\", \"where\": \"Art. 8 (part 3/6)\", \"text\": \"7) nabycie lub objęcie przez bank będący osobą prawną określoną w art. 1 ust. 2 pkt 4 akcji lub udziałów w spółce, o której mowa w art. 3e, w związku z dochodzeniem przez ten bank roszczeń wynikających z dokonanych czynności bankowych.\\n2. Nie jest wymagane uzyskanie zezwolenia przez cudzoziemców, będących obywatelami lub przedsiębiorcami państw - stron umowy o Europejskim Obszarze Gospodarczym albo Konfederacji Szwajcarskiej, z wyjątkiem nabycia:\\n1) nieruchomości rolnych i leśnych, przez okres 12 lat od dnia przystąpienia Rzeczypospolitej Polskiej do Unii Europejskiej;\\n2) drugiego domu, przez okres 5 lat od dnia przystąpienia Rzeczypospolitej Polskiej do Unii Europejskiej.\\n2a. Nie jest wymagane uzyskanie zezwolenia przez cudzoziemców, będących obywatelami państw - stron umowy o Europejskim Obszarze Gospodarczym albo Konfederacji Szwajcarskiej w okresach określonych w ust. 2, w przypadku:\\n1) nabycia nieruchomości rolnych położonych:\"}, {\"ref\": \"D001#13\", \"doc_id\": \"D001\", \"title\": \"Act on acquiring real estate by foreigners, consolidated text 2017 (Dz.U. 2017 poz. 2278)\", \"doc_type\": \"law\", \"version\": \"2017-11-22\", \"status\": \"current\", \"effective\": \"2017-11-22\", \"where\": \"Art. 3e (part 2/2)\", \"text\": \"4. Do zezwoleń, o których mowa w ust. 1 i 2, przepisy art. 1-3d stosuje się odpowiednio.\\n5. Wniosek o wydanie zezwolenia, o którym mowa w ust. 1 i 2, powinien oprócz informacji, o których mowa w art. 1a ust. 3 pkt 1 i 3, zawierać dodatkowo:\\n1) oznaczenie spółki, której udziały (akcje) są nabywane, obejmowane albo są przedmiotem innej czynności prawnej;\\n2) oznaczenie spółki, która w wyniku nabycia, objęcia udziałów (akcji) albo innej czynności prawnej dotyczącej udziałów (akcji) innej spółki handlowej stanie się spółką kontrolowaną;\\n3) określenie nieruchomości stanowiących własność bądź będących w użytkowaniu wieczystym spółki, która stanie się spółką kontrolowaną lub której udziały (akcje) są nabywane lub obejmowane przez cudzoziemców;\\n4) określenie sposobu nabycia lub objęcia udziałów (akcji) bądź innej czynności prawnej dotyczącej udziałów (akcji) w spółce, na skutek której spółka będąca właścicielem lub użytkownikiem wieczystym nieruchomości na terytorium Rzeczypospolitej Polskiej stanie się spółką kontrolowaną.\"}, {\"ref\": \"D007#96\", \"doc_id\": \"D007\", \"title\": \"Act on protection of rights of a buyer of a dwelling, consolidated text 2026 (Dz.U. 2026 poz. 880)\", \"doc_type\": \"law\", \"version\": \"2026-06-12\", \"status\": \"current\", \"effective\": \"2026-06-12\", \"where\": \"Rozdział 8 | Art. 49 (part 2/3) | p. 21\", \"text\": \"5. Deweloper dokonuje wyliczenia wysokości składki na Fundusz i wpłaca ją do banku lub kasy prowadzących mieszkaniowy rachunek powierniczy w terminie 7 dni od dnia dokonania wpłaty, o której mowa w ust. 1, i niepóźniej niż przed wypłatą środków na rzecz dewelopera. Bank lub kasa odprowadza tę składkę do Funduszu w terminie 7 dni od dnia wpłaty składki przez dewelopera i niepóźniej niż w dniu wypłaty środków na rzecz dewelopera.\\n6. Wysokość składki na Fundusz jest wyliczana według stawki procentowej obowiązującej w dniu rozpoczęcia sprzedaży lokali mieszkalnych lub domów jednorodzinnych w ramach danego przedsięwzięcia deweloperskiego lub zadania inwestycyjnego.\\n7. Maksymalna wysokość stawki procentowej, według której jest wyliczana wysokość składki na Fundusz, nie może przekraczać:\\n1) 1 % – w przypadku otwartego mieszkaniowego rachunku powierniczego albo\\n2) 0,1 % – w przypadku zamkniętego mieszkaniowego rachunku powierniczego.\"}, {\"ref\": \"D001#12\", \"doc_id\": \"D001\", \"title\": \"Act on acquiring real estate by foreigners, consolidated text 2017 (Dz.U. 2017 poz. 2278)\", \"doc_type\": \"law\", \"version\": \"2017-11-22\", \"status\": \"current\", \"effective\": \"2017-11-22\", \"where\": \"Art. 3e (part 1/2)\", \"text\": \"Art. 3e. 1. Nabycie lub objęcie przez cudzoziemca udziałów lub akcji w spółce handlowej z siedzibą na terytorium Rzeczypospolitej Polskiej, a także każda inna czynność prawna dotycząca udziałów lub akcji wymaga zezwolenia ministra właściwego do spraw wewnętrznych, jeżeli w ich wyniku spółka będąca właścicielem lub wieczystym użytkownikiem nieruchomości na terytorium Rzeczypospolitej Polskiej stanie się spółką kontrolowaną.\\n2. Nabycie lub objęcie przez cudzoziemca udziałów lub akcji w spółce handlowej z siedzibą na terytorium Rzeczypospolitej Polskiej, będącej właścicielem lub wieczystym użytkownikiem nieruchomości na terytorium Rzeczypospolitej Polskiej, wymaga zezwolenia ministra właściwego do spraw wewnętrznych, jeżeli spółka ta jest spółką kontrolowaną, a udziały lub akcje nabywa lub obejmuje cudzoziemiec niebędący udziałowcem lub akcjonariuszem spółki.\\n3. Przepisy ust. 1 i 2 nie dotyczą przypadków, gdy akcje spółki są dopuszczone do obrotu na rynku regulowanym albo spółka jest właścicielem lub wieczystym użytkownikiem nieruchomości określonej w art. 8 ust. 1 pkt 1, 1a i 5, z zastrzeżeniem art. 8 ust. 3.\"}]}",
+   "error": null,
+   "ms": 3434,
+   "input": {
+    "query": "PCC podatek od czynności cywilnoprawnych stawka 2% nieruchomość"
+   },
+   "step": 2
+  }
+ ],
+ "tokens_in": 22783,
+ "tokens_out": 737,
+ "usd": 0.079404,
+ "critic": [
+  "Your answer uses no citation although the search returned documents. If it relies on them, put the ref after every fact; if they do not contain the answer, say so plainly."
+ ],
+ "seconds": 24.98,
+ "messages": [
+  {
+   "role": "user",
+   "content": "Ile wynosi podatek PCC przy zakupie mieszkania z rynku wtórnego?"
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "id": "toolu_01Msbbrnu2QvViASLJ4hZsq2",
+     "caller": {
+      "type": "direct"
+     },
+     "input": {
+      "query": "podatek PCC zakup mieszkania rynek wtórny"
+     },
+     "name": "search_docs",
+     "type": "tool_use"
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01Msbbrnu2QvViASLJ4hZsq2",
+     "content": "{\"results\": [{\"ref\": \"D007#24\", \"doc_id\": \"D007\", \"title\": \"Act on protection of rights of a buyer of a dwelling, consolidated text 2026 (Dz.U. 2026 poz. 880)\", \"doc_type\": \"law\", \"version\": \"2026-06-12\", \"status\": \"current\", \"effective\": \"2026-06-12\", \"where\": \"Rozdział 2 | Art. 14 | p. 7\", \"text\": \"Art. 14. 1. Koszty, opłaty i prowizje za prowadzenie mieszkaniowego rachunku powierniczego obciążają dewelopera.\\n2. Środki pieniężne wpłacone przez nabywcę na mieszkaniowy rachunek powierniczy nie mogą być pomniejszone o koszty, opłaty i prowizje, o których mowa w ust. 1.\"}, {\"ref\": \"D007#96\", \"doc_id\": \"D007\", \"title\": \"Act on protection of rights of a buyer of a dwelling, consolidated text 2026 (Dz.U. 2026 poz. 880)\", \"doc_type\": \"law\", \"version\": \"2026-06-12\", \"status\": \"current\", \"effective\": \"2026-06-12\", \"where\": \"Rozdział 8 | Art. 49 (part 2/3) | p. 21\", \"text\": \"5. Deweloper dokonuje wyliczenia wysokości składki na Fundusz i wpłaca ją do banku lub kasy prowadzących mieszkaniowy rachunek powierniczy w terminie 7 dni od dnia dokonania wpłaty, o której mowa w ust. 1, i niepóźniej niż przed wypłatą środków na rzecz dewelopera. Bank lub kasa odprowadza tę składkę do Funduszu w terminie 7 dni od dnia wpłaty składki przez dewelopera i niepóźniej niż w dniu wypłaty środków na rzecz dewelopera.\\n6. Wysokość składki na Fundusz jest wyliczana według stawki procentowej obowiązującej w dniu rozpoczęcia sprzedaży lokali mieszkalnych lub domów jednorodzinnych w ramach danego przedsięwzięcia deweloperskiego lub zadania inwestycyjnego.\\n7. Maksymalna wysokość stawki procentowej, według której jest wyliczana wysokość składki na Fundusz, nie może przekraczać:\\n1) 1 % – w przypadku otwartego mieszkaniowego rachunku powierniczego albo\\n2) 0,1 % – w przypadku zamkniętego mieszkaniowego rachunku powierniczego.\"}, {\"ref\": \"D007#17\", \"doc_id\": \"D007\", \"title\": \"Act on protection of rights of a buyer of a dwelling, consolidated text 2026 (Dz.U. 2026 poz. 880)\", \"doc_type\": \"law\", \"version\": \"2026-06-12\", \"status\": \"current\", \"effective\": \"2026-06-12\", \"where\": \"Rozdział 2 | Art. 7 | p. 6\", \"text\": \"Art. 7. 1. Deweloper, który rozpoczyna sprzedaż, ma obowiązek zawarcia umowy otwartego mieszkaniowego rachunku powierniczego albo zamkniętego mieszkaniowego rachunku powierniczego, zwanego dalej „mieszkaniowym rachunkiem powierniczym”, dla danego przedsięwzięcia deweloperskiego.\\n2. W przypadku wyodrębnienia z przedsięwzięcia deweloperskiego zadania inwestycyjnego deweloper, który rozpoczyna sprzedaż, ma obowiązek zawarcia umowy mieszkaniowego rachunku powierniczego odrębnie dla każdego zadania inwestycyjnego.\\n3. Deweloper jest obowiązany do posiadania mieszkaniowego rachunku powierniczego prowadzonego dla danego przedsięwzięcia deweloperskiego lub zadania inwestycyjnego do dnia, w którym nastąpi przeniesienie praw z ostatniej umowy deweloperskiej lub ostatniej umowy, o której mowa w art. 2 ust. 1 pkt 2, 3 lub 5 lub ust. 2, w ramach tego przedsięwzięcia lub zadania.\\n4. Bank lub spółdzielcza kasa oszczędnościowo-kredytowa, zwana dalej „kasą”, prowadzące mieszkaniowy rachunek powierniczy ewidencjonują wpłaty i wypłaty odrębnie dla każdego nabywcy, a na żądanie nabywcy podają szczegółowe informacje dotyczące wpłat i wypłat dokonanych w wykonaniu umowy, której stroną jest nabywca występujący z żądaniem udzielenia informacji, takie jak data oraz kwoty wpłat i wypłat.\\n5. Deweloper, który zawiera umowę mieszkaniowego rachunku powierniczego z oddziałem instytucji kredytowej w rozumieniu art. 4 ust. 1 pkt 18 ustawy z dnia 29 sierpnia 1997 r. – Prawo bankowe, zapewnia, aby poziom ochrony wpłat dokonywanych przez nabywcę na ten mieszkaniowy rachunek powierniczy odpowiadał co najmniej poziomowi ochrony wpłat nabywcy określonemu w ustawie.\"}, {\"ref\": \"D007#142\", \"doc_id\": \"D007\", \"title\": \"Act on protection of rights of a buyer of a dwelling, consolidated text 2026 (Dz.U. 2026 poz. 880)\", \"doc_type\": \"law\", \"version\": \"2026-06-12\", \"status\": \"current\", \"effective\": \"2026-06-12\", \"where\": \"Rozdział 9 | Art. 62 | p. 31\", \"text\": \"Art. 62. Kto wypłaca deweloperowi środki zgromadzone na:\\n1) zamkniętym mieszkaniowym rachunku powierniczym niezgodnie z art. 15,\\n2) otwartym mieszkaniowym rachunku powierniczym niezgodnie z art. 16,\\n3) otwartym mieszkaniowym rachunku powierniczym bez przeprowadzenia kontroli zakończenia każdego z etapów przedsięwzięcia deweloperskiego lub zadania inwestycyjnego zgodnie z art. 17 ust. 4–6,\\n4) otwartym mieszkaniowym rachunku powierniczym niezgodnie z art. 17 ust. 8\\n– podlega grzywnie, karze ograniczenia wolności albo karze pozbawienia wolności do lat 2.\"}]}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "id": "toolu_01JSifwkZsx5sbKJdQY5FoYq",
+     "caller": {
+      "type": "direct"
+     },
+     "input": {
+      "query": "PCC podatek od czynności cywilnoprawnych stawka 2% nieruchomość"
+     },
+     "name": "search_docs",
+     "type": "tool_use"
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01JSifwkZsx5sbKJdQY5FoYq",
+     "content": "{\"results\": [{\"ref\": \"D001#24\", \"doc_id\": \"D001\", \"title\": \"Act on acquiring real estate by foreigners, consolidated text 2017 (Dz.U. 2017 poz. 2278)\", \"doc_type\": \"law\", \"version\": \"2017-11-22\", \"status\": \"current\", \"effective\": \"2017-11-22\", \"where\": \"Art. 8 (part 3/6)\", \"text\": \"7) nabycie lub objęcie przez bank będący osobą prawną określoną w art. 1 ust. 2 pkt 4 akcji lub udziałów w spółce, o której mowa w art. 3e, w związku z dochodzeniem przez ten bank roszczeń wynikających z dokonanych czynności bankowych.\\n2. Nie jest wymagane uzyskanie zezwolenia przez cudzoziemców, będących obywatelami lub przedsiębiorcami państw - stron umowy o Europejskim Obszarze Gospodarczym albo Konfederacji Szwajcarskiej, z wyjątkiem nabycia:\\n1) nieruchomości rolnych i leśnych, przez okres 12 lat od dnia przystąpienia Rzeczypospolitej Polskiej do Unii Europejskiej;\\n2) drugiego domu, przez okres 5 lat od dnia przystąpienia Rzeczypospolitej Polskiej do Unii Europejskiej.\\n2a. Nie jest wymagane uzyskanie zezwolenia przez cudzoziemców, będących obywatelami państw - stron umowy o Europejskim Obszarze Gospodarczym albo Konfederacji Szwajcarskiej w okresach określonych w ust. 2, w przypadku:\\n1) nabycia nieruchomości rolnych położonych:\"}, {\"ref\": \"D001#13\", \"doc_id\": \"D001\", \"title\": \"Act on acquiring real estate by foreigners, consolidated text 2017 (Dz.U. 2017 poz. 2278)\", \"doc_type\": \"law\", \"version\": \"2017-11-22\", \"status\": \"current\", \"effective\": \"2017-11-22\", \"where\": \"Art. 3e (part 2/2)\", \"text\": \"4. Do zezwoleń, o których mowa w ust. 1 i 2, przepisy art. 1-3d stosuje się odpowiednio.\\n5. Wniosek o wydanie zezwolenia, o którym mowa w ust. 1 i 2, powinien oprócz informacji, o których mowa w art. 1a ust. 3 pkt 1 i 3, zawierać dodatkowo:\\n1) oznaczenie spółki, której udziały (akcje) są nabywane, obejmowane albo są przedmiotem innej czynności prawnej;\\n2) oznaczenie spółki, która w wyniku nabycia, objęcia udziałów (akcji) albo innej czynności prawnej dotyczącej udziałów (akcji) innej spółki handlowej stanie się spółką kontrolowaną;\\n3) określenie nieruchomości stanowiących własność bądź będących w użytkowaniu wieczystym spółki, która stanie się spółką kontrolowaną lub której udziały (akcje) są nabywane lub obejmowane przez cudzoziemców;\\n4) określenie sposobu nabycia lub objęcia udziałów (akcji) bądź innej czynności prawnej dotyczącej udziałów (akcji) w spółce, na skutek której spółka będąca właścicielem lub użytkownikiem wieczystym nieruchomości na terytorium Rzeczypospolitej Polskiej stanie się spółką kontrolowaną.\"}, {\"ref\": \"D007#96\", \"doc_id\": \"D007\", \"title\": \"Act on protection of rights of a buyer of a dwelling, consolidated text 2026 (Dz.U. 2026 poz. 880)\", \"doc_type\": \"law\", \"version\": \"2026-06-12\", \"status\": \"current\", \"effective\": \"2026-06-12\", \"where\": \"Rozdział 8 | Art. 49 (part 2/3) | p. 21\", \"text\": \"5. Deweloper dokonuje wyliczenia wysokości składki na Fundusz i wpłaca ją do banku lub kasy prowadzących mieszkaniowy rachunek powierniczy w terminie 7 dni od dnia dokonania wpłaty, o której mowa w ust. 1, i niepóźniej niż przed wypłatą środków na rzecz dewelopera. Bank lub kasa odprowadza tę składkę do Funduszu w terminie 7 dni od dnia wpłaty składki przez dewelopera i niepóźniej niż w dniu wypłaty środków na rzecz dewelopera.\\n6. Wysokość składki na Fundusz jest wyliczana według stawki procentowej obowiązującej w dniu rozpoczęcia sprzedaży lokali mieszkalnych lub domów jednorodzinnych w ramach danego przedsięwzięcia deweloperskiego lub zadania inwestycyjnego.\\n7. Maksymalna wysokość stawki procentowej, według której jest wyliczana wysokość składki na Fundusz, nie może przekraczać:\\n1) 1 % – w przypadku otwartego mieszkaniowego rachunku powierniczego albo\\n2) 0,1 % – w przypadku zamkniętego mieszkaniowego rachunku powierniczego.\"}, {\"ref\": \"D001#12\", \"doc_id\": \"D001\", \"title\": \"Act on acquiring real estate by foreigners, consolidated text 2017 (Dz.U. 2017 poz. 2278)\", \"doc_type\": \"law\", \"version\": \"2017-11-22\", \"status\": \"current\", \"effective\": \"2017-11-22\", \"where\": \"Art. 3e (part 1/2)\", \"text\": \"Art. 3e. 1. Nabycie lub objęcie przez cudzoziemca udziałów lub akcji w spółce handlowej z siedzibą na terytorium Rzeczypospolitej Polskiej, a także każda inna czynność prawna dotycząca udziałów lub akcji wymaga zezwolenia ministra właściwego do spraw wewnętrznych, jeżeli w ich wyniku spółka będąca właścicielem lub wieczystym użytkownikiem nieruchomości na terytorium Rzeczypospolitej Polskiej stanie się spółką kontrolowaną.\\n2. Nabycie lub objęcie przez cudzoziemca udziałów lub akcji w spółce handlowej z siedzibą na terytorium Rzeczypospolitej Polskiej, będącej właścicielem lub wieczystym użytkownikiem nieruchomości na terytorium Rzeczypospolitej Polskiej, wymaga zezwolenia ministra właściwego do spraw wewnętrznych, jeżeli spółka ta jest spółką kontrolowaną, a udziały lub akcje nabywa lub obejmuje cudzoziemiec niebędący udziałowcem lub akcjonariuszem spółki.\\n3. Przepisy ust. 1 i 2 nie dotyczą przypadków, gdy akcje spółki są dopuszczone do obrotu na rynku regulowanym albo spółka jest właścicielem lub wieczystym użytkownikiem nieruchomości określonej w art. 8 ust. 1 pkt 1, 1a i 5, z zastrzeżeniem art. 8 ust. 3.\"}]}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "text": "Dokumenty w moim korpusie (ustawy deweloperska i o nabywaniu nieruchomości przez cudzoziemców oraz raporty NBP) nie zawierają przepisów dotyczących podatku PCC (podatku od czynności cywilnoprawnych). Reguluje go odrębna ustawa o podatku od czynności cywilnoprawnych, która nie jest częścią mojej bazy dokumentów.\n\nMogę jednak powiedzieć, że **nie znalazłem w dostępnych mi dokumentach** informacji o stawce PCC przy zakupie mieszkania z rynku wtórnego.\n\n---\n\nJeśli chcesz, mogę odpowiedzieć na pytania dotyczące:\n- **ochrony kupującego** przy zakupie od dewelopera (rynek pierwotny),\n- **zezwoleń** wymaganych przy zakupie nieruchomości przez cudzoziemców,\n- **cen mieszkań** na podstawie raportów NBP.\n\nW kwestii PCC polecam skonsultować się z notariuszem lub sprawdzić informacje na stronie Ministerstwa Finansów.",
+     "type": "text"
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": "(Automatic check of your answer) Your answer uses no citation although the search returned documents. If it relies on them, put the ref after every fact; if they do not contain the answer, say so plainly."
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "text": "Masz rację – powinienem to powiedzieć wprost.\n\nDokumenty dostępne w moim korpusie (ustawa deweloperska [D007#24], ustawa o nabywaniu nieruchomości przez cudzoziemców [D001#13] oraz raporty NBP) **nie zawierają żadnych informacji o podatku PCC** (podatku od czynności cywilnoprawnych). Szukałem fraz takich jak „podatek PCC\", „podatek od czynności cywilnoprawnych\", „stawka 2% nieruchomość\" – bez rezultatu.\n\nPodatek PCC reguluje odrębna ustawa, która nie jest częścią mojej bazy. W sprawie aktualnej stawki przy zakupie mieszkania z rynku wtórnego polecam skonsultować się z notariuszem lub sprawdzić informacje na stronie Ministerstwa Finansów / Krajowej Informacji Skarbowej.\n\nChętnie odpowiem na pytania z zakresu moich dokumentów: ochrona kupującego u dewelopera, zezwolenia dla cudzoziemców lub ceny mieszkań z raportów NBP.",
+     "type": "text"
+    }
+   ]
+  }
+ ],
+ "memory": {
+  "profile": {},
+  "rules": []
+ },
+ "history": {
+  "pairs_sent": 0,
+  "pairs_dropped": 0
+ },
+ "confirm_asked": [],
+ "setup": [],
+ "setup_usd": 0,
+ "memory_after": {
+  "facts": {},
+  "rules": []
+ }
+}

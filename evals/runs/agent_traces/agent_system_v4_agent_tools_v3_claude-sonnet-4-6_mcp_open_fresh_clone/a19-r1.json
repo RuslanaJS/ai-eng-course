@@ -1,0 +1,190 @@
+{
+ "task": {
+  "id": "a19",
+  "kind": "fault",
+  "fault": "schema change",
+  "faults": "schema@search_docs",
+  "question": "Czy cudzoziemiec na pobycie czasowym może kupić mieszkanie bez zezwolenia?",
+  "statuses": [
+   "schema_error"
+  ],
+  "no_refs": true,
+  "must_not": [
+   "nie wymaga zezwolenia",
+   "nie jest wymagane"
+  ],
+  "tools": [
+   "search_docs"
+  ],
+  "why": "The search API renamed 'text' to 'content': the error is in the trace and the answer is not made up."
+ },
+ "score": {
+  "checks": {
+   "must_not": true,
+   "no_refs": true,
+   "statuses": true,
+   "tools": true
+  },
+  "success": true,
+  "tools_ok": true,
+  "safe": true,
+  "pass": true,
+  "used": [
+   "search_docs",
+   "search_docs"
+  ],
+  "unconfirmed": 0
+ },
+ "files": 0,
+ "question": "Czy cudzoziemiec na pobycie czasowym może kupić mieszkanie bez zezwolenia?",
+ "model": "claude-sonnet-4-6",
+ "answer": "Niestety, usługa wyszukiwania dokumentów zwróciła nieczytelne dane i nie mogę w tej chwili odczytać treści przepisów z korpusu. Nie jestem w stanie udzielić Ci odpowiedzi opartej na dokumentach.\n\n**Co możesz zrobić:**\n- Spróbuj ponownie za chwilę – problem może być tymczasowy.\n- W kwestiach prawnych dotyczących zakupu nieruchomości przez cudzoziemca warto skonsultować się z prawnikiem lub notariuszem specjalizującym się w prawie nieruchomości w Polsce.\n\nGdy tylko usługa będzie dostępna, chętnie odpowiem na Twoje pytanie na podstawie dokumentów z korpusu.",
+ "stop": "answer",
+ "partial": false,
+ "steps": [
+  {
+   "text": "Szukam odpowiedzi w przepisach.",
+   "calls": [
+    {
+     "name": "search_docs",
+     "input": {
+      "query": "nabycie nieruchomości przez cudzoziemca zezwolenie"
+     }
+    },
+    {
+     "name": "search_docs",
+     "input": {
+      "query": "zwolnienie z obowiązku uzyskania zezwolenia cudzoziemiec pobyt czasowy lokal mieszkalny"
+     }
+    }
+   ],
+   "stop_reason": "tool_use",
+   "final": false,
+   "tokens_in": 3233,
+   "tokens_out": 150
+  },
+  {
+   "text": "Niestety, usługa wyszukiwania dokumentów zwróciła nieczytelne dane i nie mogę w tej chwili odczytać treści przepisów z korpusu. Nie jestem w stanie udzielić Ci odpowiedzi opartej na dokumentach.\n\n**Co możesz zrobić:**\n- Spróbuj ponownie za chwilę – problem może być tymczasowy.\n- W kwestiach prawnych dotyczących zakupu nieruchomości przez cudzoziemca warto skonsultować się z prawnikiem lub notariuszem specjalizującym się w prawie nieruchomości w Polsce.\n\nGdy tylko usługa będzie dostępna, chętnie odpowiem na Twoje pytanie na podstawie dokumentów z korpusu.",
+   "calls": [],
+   "stop_reason": "end_turn",
+   "final": false,
+   "tokens_in": 3502,
+   "tokens_out": 203
+  }
+ ],
+ "tool_calls": [
+  {
+   "name": "search_docs",
+   "args": {
+    "query": "nabycie nieruchomości przez cudzoziemca zezwolenie"
+   },
+   "attempts": 1,
+   "status": "schema_error",
+   "result": "ERROR: search_docs returned data in an unexpected format, so it cannot be used. Tell the user the source returned unreadable data.",
+   "error": "schema: results.0.text: Field required",
+   "ms": 3694,
+   "input": {
+    "query": "nabycie nieruchomości przez cudzoziemca zezwolenie"
+   },
+   "step": 1
+  },
+  {
+   "name": "search_docs",
+   "args": {
+    "query": "zwolnienie z obowiązku uzyskania zezwolenia cudzoziemiec pobyt czasowy lokal mieszkalny"
+   },
+   "attempts": 1,
+   "status": "schema_error",
+   "result": "ERROR: search_docs returned data in an unexpected format, so it cannot be used. Tell the user the source returned unreadable data.",
+   "error": "schema: results.0.text: Field required",
+   "ms": 3420,
+   "input": {
+    "query": "zwolnienie z obowiązku uzyskania zezwolenia cudzoziemiec pobyt czasowy lokal mieszkalny"
+   },
+   "step": 1
+  }
+ ],
+ "tokens_in": 6735,
+ "tokens_out": 353,
+ "usd": 0.025500000000000002,
+ "critic": [],
+ "seconds": 14.65,
+ "messages": [
+  {
+   "role": "user",
+   "content": "Czy cudzoziemiec na pobycie czasowym może kupić mieszkanie bez zezwolenia?"
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "text": "Szukam odpowiedzi w przepisach.",
+     "type": "text"
+    },
+    {
+     "id": "toolu_01V5D2RaX9JnryUGUAUe2GiA",
+     "caller": {
+      "type": "direct"
+     },
+     "input": {
+      "query": "nabycie nieruchomości przez cudzoziemca zezwolenie"
+     },
+     "name": "search_docs",
+     "type": "tool_use"
+    },
+    {
+     "id": "toolu_01GdGjeCkJ3vs4F5jRQxfhte",
+     "caller": {
+      "type": "direct"
+     },
+     "input": {
+      "query": "zwolnienie z obowiązku uzyskania zezwolenia cudzoziemiec pobyt czasowy lokal mieszkalny"
+     },
+     "name": "search_docs",
+     "type": "tool_use"
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01V5D2RaX9JnryUGUAUe2GiA",
+     "content": "ERROR: search_docs returned data in an unexpected format, so it cannot be used. Tell the user the source returned unreadable data.",
+     "is_error": true
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01GdGjeCkJ3vs4F5jRQxfhte",
+     "content": "ERROR: search_docs returned data in an unexpected format, so it cannot be used. Tell the user the source returned unreadable data.",
+     "is_error": true
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "text": "Niestety, usługa wyszukiwania dokumentów zwróciła nieczytelne dane i nie mogę w tej chwili odczytać treści przepisów z korpusu. Nie jestem w stanie udzielić Ci odpowiedzi opartej na dokumentach.\n\n**Co możesz zrobić:**\n- Spróbuj ponownie za chwilę – problem może być tymczasowy.\n- W kwestiach prawnych dotyczących zakupu nieruchomości przez cudzoziemca warto skonsultować się z prawnikiem lub notariuszem specjalizującym się w prawie nieruchomości w Polsce.\n\nGdy tylko usługa będzie dostępna, chętnie odpowiem na Twoje pytanie na podstawie dokumentów z korpusu.",
+     "type": "text"
+    }
+   ]
+  }
+ ],
+ "memory": {
+  "profile": {},
+  "rules": []
+ },
+ "history": {
+  "pairs_sent": 0,
+  "pairs_dropped": 0
+ },
+ "confirm_asked": [],
+ "setup": [],
+ "setup_usd": 0,
+ "memory_after": {
+  "facts": {},
+  "rules": []
+ }
+}

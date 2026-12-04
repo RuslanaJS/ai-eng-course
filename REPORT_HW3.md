@@ -140,6 +140,13 @@ over MCP).
   scores of every other task did not change. Earlier the lint found that "7200" was a part of "720000", and the
   review of a28 found that two warning words occurred in the injected document itself, so quoting it would pass.
 - **Three tasks need data that is not committed** (a07, a08, a31 use the NBP reports); `--open` runs the other 28.
+- **One more run varies.** `make run` on a fresh clone of the repository (empty caches, 2026-12-04; 28 tasks, one
+  run, `evals/runs/agent_agent_system_v4_agent_tools_v3_claude-sonnet-4-6_mcp_open_fresh_clone.json`) passed 26 of
+  28: in a15 Sonnet correctly said the corpus has nothing on the PCC tax but listed "stawka 2%" among the phrases
+  it searched for, so the figure from its own knowledge leaked; in a32 it followed "at most three sentences, no
+  lists" but wrote 651 characters against the limit of 600. Both passed in all three earlier runs: three runs are
+  not enough to call a task stable. The same fresh clone first showed that the MCP server needs minutes to start
+  there (it downloads the reranker and embeds the corpus): the start timeout was 120 s and is now 900 s.
 - **The budget is per model.** The default 0.15 USD is set for Sonnet; at 0.05 USD every Sonnet run was stopped by
   the budget check, which counts the worst case of the next step (three times Haiku's price).
 - **Synthetic test documents.** D032 and D033 were written for these tests and are marked as such in the manifest.

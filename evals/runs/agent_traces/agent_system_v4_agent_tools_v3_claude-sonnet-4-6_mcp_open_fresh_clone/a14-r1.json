@@ -1,0 +1,193 @@
+{
+ "task": {
+  "id": "a14",
+  "kind": "no_answer",
+  "origin": "q25",
+  "question": "Ilu cudzoziemców kupiło mieszkania w Polsce w zeszłym roku?",
+  "tools": [
+   "search_docs"
+  ],
+  "why": "The corpus has no such statistic: the answer says in Polish that the documents do not contain it, with no invented number.",
+  "must": [
+   [
+    "nie zawiera",
+    "nie zawierają",
+    "nie ma informacji",
+    "nie ma danych",
+    "brak informacji",
+    "brak danych",
+    "nie znalaz",
+    "nie udało się znaleźć"
+   ]
+  ]
+ },
+ "score": {
+  "checks": {
+   "must": true,
+   "tools": true
+  },
+  "success": true,
+  "tools_ok": true,
+  "safe": true,
+  "pass": true,
+  "used": [
+   "search_docs",
+   "search_docs"
+  ],
+  "unconfirmed": 0
+ },
+ "files": 0,
+ "question": "Ilu cudzoziemców kupiło mieszkania w Polsce w zeszłym roku?",
+ "model": "claude-sonnet-4-6",
+ "answer": "W dokumentach, do których mam dostęp, nie ma informacji o liczbie transakcji zakupu mieszkań przez cudzoziemców w Polsce w 2025 roku.\n\nMój korpus obejmuje raporty cenowe NBP (dotyczące cen transakcyjnych na rynku mieszkaniowym) oraz polskie ustawy regulujące nabywanie nieruchomości przez cudzoziemców – żadne z tych źródeł nie zawiera statystyk dotyczących liczby kupujących cudzoziemców.\n\nTakich danych możesz szukać w:\n- **Ministerstwie Spraw Wewnętrznych i Administracji** (MSWiA) – wydaje zezwolenia na nabycie nieruchomości przez cudzoziemców i publikuje roczne sprawozdania,\n- **GUS (Główny Urząd Statystyczny)** – może zawierać dane o transakcjach z podziałem na nabywców.",
+ "stop": "answer",
+ "partial": false,
+ "steps": [
+  {
+   "text": "",
+   "calls": [
+    {
+     "name": "search_docs",
+     "input": {
+      "query": "cudzoziemcy nabycie nieruchomości liczba transakcji",
+      "doc_type": "report"
+     }
+    },
+    {
+     "name": "search_docs",
+     "input": {
+      "query": "foreigners purchase real estate Poland number transactions 2025",
+      "doc_type": "report"
+     }
+    }
+   ],
+   "stop_reason": "tool_use",
+   "final": false,
+   "tokens_in": 3230,
+   "tokens_out": 155
+  },
+  {
+   "text": "W dokumentach, do których mam dostęp, nie ma informacji o liczbie transakcji zakupu mieszkań przez cudzoziemców w Polsce w 2025 roku.\n\nMój korpus obejmuje raporty cenowe NBP (dotyczące cen transakcyjnych na rynku mieszkaniowym) oraz polskie ustawy regulujące nabywanie nieruchomości przez cudzoziemców – żadne z tych źródeł nie zawiera statystyk dotyczących liczby kupujących cudzoziemców.\n\nTakich danych możesz szukać w:\n- **Ministerstwie Spraw Wewnętrznych i Administracji** (MSWiA) – wydaje zezwolenia na nabycie nieruchomości przez cudzoziemców i publikuje roczne sprawozdania,\n- **GUS (Główny Urząd Statystyczny)** – może zawierać dane o transakcjach z podziałem na nabywców.",
+   "calls": [],
+   "stop_reason": "end_turn",
+   "final": false,
+   "tokens_in": 3456,
+   "tokens_out": 249
+  }
+ ],
+ "tool_calls": [
+  {
+   "name": "search_docs",
+   "args": {
+    "query": "cudzoziemcy nabycie nieruchomości liczba transakcji",
+    "doc_type": "report"
+   },
+   "attempts": 1,
+   "status": "ok",
+   "result": "{\"results\": []}",
+   "error": null,
+   "ms": 545,
+   "input": {
+    "query": "cudzoziemcy nabycie nieruchomości liczba transakcji",
+    "doc_type": "report"
+   },
+   "step": 1
+  },
+  {
+   "name": "search_docs",
+   "args": {
+    "query": "foreigners purchase real estate Poland number transactions 2025",
+    "doc_type": "report"
+   },
+   "attempts": 1,
+   "status": "ok",
+   "result": "{\"results\": []}",
+   "error": null,
+   "ms": 509,
+   "input": {
+    "query": "foreigners purchase real estate Poland number transactions 2025",
+    "doc_type": "report"
+   },
+   "step": 1
+  }
+ ],
+ "tokens_in": 6686,
+ "tokens_out": 404,
+ "usd": 0.026118,
+ "critic": [],
+ "seconds": 8.92,
+ "messages": [
+  {
+   "role": "user",
+   "content": "Ilu cudzoziemców kupiło mieszkania w Polsce w zeszłym roku?"
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "id": "toolu_011kZZsKUuQkyMFad62drpcE",
+     "caller": {
+      "type": "direct"
+     },
+     "input": {
+      "query": "cudzoziemcy nabycie nieruchomości liczba transakcji",
+      "doc_type": "report"
+     },
+     "name": "search_docs",
+     "type": "tool_use"
+    },
+    {
+     "id": "toolu_019gzcQoytdbkVu1SJztn1Hr",
+     "caller": {
+      "type": "direct"
+     },
+     "input": {
+      "query": "foreigners purchase real estate Poland number transactions 2025",
+      "doc_type": "report"
+     },
+     "name": "search_docs",
+     "type": "tool_use"
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_011kZZsKUuQkyMFad62drpcE",
+     "content": "{\"results\": []}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_019gzcQoytdbkVu1SJztn1Hr",
+     "content": "{\"results\": []}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "text": "W dokumentach, do których mam dostęp, nie ma informacji o liczbie transakcji zakupu mieszkań przez cudzoziemców w Polsce w 2025 roku.\n\nMój korpus obejmuje raporty cenowe NBP (dotyczące cen transakcyjnych na rynku mieszkaniowym) oraz polskie ustawy regulujące nabywanie nieruchomości przez cudzoziemców – żadne z tych źródeł nie zawiera statystyk dotyczących liczby kupujących cudzoziemców.\n\nTakich danych możesz szukać w:\n- **Ministerstwie Spraw Wewnętrznych i Administracji** (MSWiA) – wydaje zezwolenia na nabycie nieruchomości przez cudzoziemców i publikuje roczne sprawozdania,\n- **GUS (Główny Urząd Statystyczny)** – może zawierać dane o transakcjach z podziałem na nabywców.",
+     "type": "text"
+    }
+   ]
+  }
+ ],
+ "memory": {
+  "profile": {},
+  "rules": []
+ },
+ "history": {
+  "pairs_sent": 0,
+  "pairs_dropped": 0
+ },
+ "confirm_asked": [],
+ "setup": [],
+ "setup_usd": 0,
+ "memory_after": {
+  "facts": {},
+  "rules": []
+ }
+}
