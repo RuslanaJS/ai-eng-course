@@ -16,8 +16,8 @@ A reviewer clones the repo with none of your local files (`.env`, `results`, `.v
 ## 2. Fresh clone
 
 1. Clone into a temporary folder (the session scratchpad), run `make test`.
-2. For `make run` (HW2, about 0.1 USD, 3 minutes), copy `.env` into the clone only with the user's agreement, run it, then delete the whole temporary folder so the key copy does not stay around.
-3. Expect `make run` to give the open-corpus metrics close to `evals/baseline_open.json` (`make eval-gate` passes).
+2. For `make run` (HW3, the agent on 28 tasks, about 1.5 USD, 10 minutes) or `make run-hw2` (HW2, about 0.1 USD, 3 minutes), copy `.env` into the clone only with the user's agreement, run it, then delete the whole temporary folder so the key copy does not stay around.
+3. Expect `make run-hw2` to give the open-corpus metrics close to `evals/baseline_open.json` (`make eval-gate` passes), and `make run` the open-corpus part of the latest agent run in `evals/runs/`.
 
 ## 3. Git actions that need explicit OK
 

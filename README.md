@@ -43,7 +43,7 @@ per 1000 documents. The full comparison is in [`REPORT_HW1.md`](REPORT_HW1.md).
 ### Run
 
 ```bash
-make run                 # the bot on the 23 test questions the committed corpus can answer, then metrics
+make run-hw2             # the bot on the 23 test questions the committed corpus can answer, then metrics
                          # (~3 min the first time, ~0.1 USD)
 make ask Q="Czy cudzoziemiec potrzebuje zezwolenia na zakup mieszkania?"   # one question
 ```
@@ -54,14 +54,14 @@ embeds the 522 law chunks with Gemini; both are cached in `data/cache/`, later r
 **What is and is not in the repository.** The laws (8 documents, open: Polish law excludes legal acts
 from copyright) are committed as chunks in `data/processed/chunks.jsonl`. The NBP and market reports (22
 documents) do not allow redistribution, so only their list with URLs and checksums is committed
-(`data/manifest.csv`); `make fetch` and `make ingest` rebuild them locally. Without them, `make run`
+(`data/manifest.csv`); `make fetch` and `make ingest` rebuild them locally. Without them, `make run-hw2`
 and CI use the law questions only; the full numbers in `REPORT_HW2.md` were measured locally with the reports.
 
 Other commands:
 
 | Command | What it does |
 |---|---|
-| `make eval-gate` | `make run` compared with `evals/baseline_open.json`, exit 1 if worse (what CI runs) |
+| `make eval-gate` | `make run-hw2` compared with `evals/baseline_open.json`, exit 1 if worse (what CI runs) |
 | `make eval-answers` | all 29 questions, 3 runs each (needs the local reports, ~0.3 USD) |
 | `make eval-retrieval` | recall@5 and MRR of every search configuration |
 | `make judge`, `make calibrate` | LLM judge on the last full run, and its agreement with the manual labels |
@@ -139,6 +139,8 @@ corpus (and with which query, and whether to search again), look up a document's
 or answer without tools. It saves a report only after you confirm in the terminal.
 
 ```bash
+make run                                          # the agent on its task set over MCP: 28 tasks the committed corpus
+                                                  # can answer, one run, metrics (~10 min, ~1.5 USD with Sonnet 4.6)
 make ask-agent Q="Czy obywatel Ukrainy potrzebuje zezwolenia na zakup mieszkania?"
 FAULTS=503@search_docs make ask-agent Q="..."     # the search service is down: the agent must say so
 make eval-agent                                   # the 31 tasks of evals/agent_tasks.json over MCP, scored (~1.6 USD with Sonnet)

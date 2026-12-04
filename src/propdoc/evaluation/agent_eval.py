@@ -326,7 +326,8 @@ def main(argv=None):
     else:  # one MCP server for the whole run; search_docs and get_document are called on it
         mcp = stack.enter_context(McpTools())
         specs, remote = merge(specs, {"search_docs": None, "get_document": None}, mcp)
-    tag = f"{args.system}_{args.tools}" + ("" if args.model == MODEL else f"_{args.model}") + \
+    # Runs before 2026-11-29 used Haiku without naming it; every other model is named, so no run overwrites another
+    tag = f"{args.system}_{args.tools}" + ("" if args.model == "claude-haiku-4-5" else f"_{args.model}") + \
         ("" if args.no_mcp else "_mcp") + ("" if args.max_usd == LIMITS["max_usd"] else f"_usd{args.max_usd}") + ("_open" if args.open else "") + \
         (f"_only-{args.only.replace(',', '-')}" if args.only else "")  # a partial run never overwrites a full one
     trace_dir = RUNS / "agent_traces" / tag
