@@ -65,14 +65,24 @@ class Claude:
         if self.own_client:
             await self.client.close()
 
-    async def chat(self, system, messages, tools, final=False):
+    async def chat(self, system, messages, tools, final=False, on_text=None):
         """Send the conversation and the tool specs, return a Reply. final=True forbids tool calls
         (tool_choice none) and caps the output at FINAL_TOKENS: used for the last call after a limit, so the
         model must answer in text within the budget kept for it.
+        on_text: an async function that gets every piece of text as the model writes it (the API streams
+        the reply); without it the reply comes in one piece. The Reply is the same either way. If the
+        caller is cancelled (the user closed the page), leaving the stream closes the connection to the API.
         Temperature 0 goes through extra_body because the SDK has no temperature argument."""
-        response = await self.client.messages.create(
-            model=self.model, max_tokens=FINAL_TOKENS if final else MAX_TOKENS, system=system,
-            messages=messages, tools=tools, tool_choice={"type": "none"} if final else {"type": "auto"},
-            extra_body={"temperature": 0})
+        request = {"model": self.model, "max_tokens": FINAL_TOKENS if final else MAX_TOKENS, "system": system,
+                   "messages": messages, "tools": tools,
+                   "tool_choice": {"type": "none"} if final else {"type": "auto"},
+                   "extra_body": {"temperature": 0}}
+        if on_text is None:
+            response = await self.client.messages.create(**request)
+        else:
+            async with self.client.messages.stream(**request) as stream:
+                async for text in stream.text_stream:
+                    await on_text(text)
+                response = await stream.get_final_message()
         blocks = [b.model_dump(mode="json", exclude_none=True) for b in response.content]
         return Reply(blocks, response.stop_reason, response.usage.input_tokens, response.usage.output_tokens)

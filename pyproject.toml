@@ -18,10 +18,15 @@ dependencies = [
     "qdrant-client>=1.20.0",
     "rank-bm25>=0.2.2",
     "mcp>=2.3",
+    "fastapi>=0.135",
+    "uvicorn>=0.30",
+    "redis>=5.0",
+    "arq>=0.26",
 ]
 
 [dependency-groups]
 dev = [
+    "fakeredis>=2.41.0",
     "pytest>=8.0",
     "ruff>=0.6",
     "tiktoken>=0.14.0",

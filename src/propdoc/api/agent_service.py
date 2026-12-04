@@ -1,0 +1,77 @@
+"""The HW3 agent as a long-lived service: built once when the API starts, used by every request.
+
+    service = await AgentService.start(stack)      # in the API's lifespan: one model client, one MCP connection
+    trace = await service.answer("Czy ...?")        # one question, as `make ask-agent` would answer it
+    trace = await service.answer(q, on_event=send)  # the same, with events for a stream (see agent_loop)
+
+What is shared between requests: the AsyncAnthropic client (its connections are reused) and the MCP
+connection (search_docs, get_document on the PropDoc MCP server; PROPDOC_MCP_URL in docker compose).
+What is new for every request: the tool runner (its fault counters, its guard) and the system prompt (it
+carries today's date).
+
+What the API agent may do: search, read the catalogue and calculate. save_report and remember are not
+offered yet: a side effect needs a person's yes, which the API will ask for with a separate approval
+request (HW4 step 3); until then the runner is read_only, so even a call the model makes is refused in code.
+
+Who uses it: api/app.py builds it in the lifespan and api/deps.py hands it to the endpoints; tests replace
+it with a fake through app.dependency_overrides.
+"""
+
+import re
+
+import anthropic
+
+from ..agent.agent_loop import LIMITS, run_agent
+from ..agent.faults import Faults
+from ..agent.llm import MODEL, Claude
+from ..agent.mcp_client import McpTools, merge
+from ..agent.prompts import SYSTEM, TOOLS, load_tool_specs, system_prompt
+from ..agent.tool_runner import make_runner
+from ..agent.tools import calculate
+from .schemas import AgentOut, ToolCallOut
+
+REF = re.compile(r"\bD\d{3}#\d+")
+REMOTE = ("search_docs", "get_document")  # served by the MCP server
+LOCAL = {"calculate": calculate}  # run in this process
+
+
+def no_person(name, args):
+    """The confirm() of the API runner: nobody is asked yet, so the answer is always no."""
+    return False
+
+
+def to_answer(trace, trace_id):
+    """The API answer (schemas.AgentOut) from the agent's trace."""
+    sources = list(dict.fromkeys(REF.findall(trace["answer"] or "")))
+    tools = [ToolCallOut(name=c["name"], status=c["status"], ms=c["ms"]) for c in trace["tool_calls"]]
+    return AgentOut(answer=trace["answer"], sources=sources, stop=trace["stop"], partial=trace["partial"],
+                    tools=tools, model=trace["model"], usd=round(trace["usd"], 6), seconds=trace["seconds"],
+                    trace_id=trace_id)
+
+
+class AgentService:
+    """The agent with everything it needs between requests."""
+
+    def __init__(self, llm, specs, tools, system=SYSTEM, limits=None):
+        """llm: agent.llm.Claude (or a fake); specs: tool specs for the model; tools: {name: function};
+        system: the name of the system prompt version; limits: overrides of agent_loop.LIMITS."""
+        self.llm, self.specs, self.tools = llm, specs, tools
+        self.system, self.limits = system, {**LIMITS, **(limits or {})}
+
+    @classmethod
+    async def start(cls, stack, model=MODEL, mcp_target=None):
+        """Create the shared model client and connect to the MCP server; both are closed by `stack`
+        (a contextlib.AsyncExitStack that the API's lifespan closes on shutdown)."""
+        client = anthropic.AsyncAnthropic(timeout=60.0, max_retries=3)
+        stack.push_async_callback(client.close)
+        mcp = await stack.enter_async_context(McpTools(mcp_target))
+        specs = load_tool_specs(TOOLS, names=[*REMOTE, *LOCAL])
+        specs, tools = merge(specs, {**dict.fromkeys(REMOTE), **LOCAL}, mcp)
+        return cls(Claude(model, client=client), specs, tools)
+
+    async def answer(self, question, on_event=None):
+        """Answer one question and return the agent's trace. Errors of the model API (anthropic.APIError)
+        are not caught here: the endpoint turns them into an answer for the client."""
+        runner = make_runner(self.tools, "read_only", no_person, Faults.from_env(), user_text=lambda: question)
+        return await run_agent(self.llm, question, self.specs, runner, system_prompt(self.system), self.limits,
+                               on_event=on_event)

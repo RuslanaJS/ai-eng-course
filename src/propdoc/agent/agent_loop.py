@@ -13,6 +13,12 @@ partial answer from what was found; the trace records which limit stopped it (st
 The final answer is budgeted in advance: a step that asks for many tool calls at once has the calls
 that would not leave room for it skipped (status "skipped").
 
+on_event (optional, async) hears the request as it happens, for a streaming API: {"type": "step"} before
+each model call, {"type": "token", "text"} for every piece of text the model writes, {"type": "tool"} after
+each tool call (name, status, time), {"type": "critic"} when an answer is sent back, {"type": "limit"} when
+a limit stops the loop. Text streamed in a step that ends in tool calls, or that the critic sends back, is
+not the answer: the answer is only trace["answer"] at the end.
+
 The trace (a dict) records everything: every model step with its tokens, every tool call with its
 status and result, the answer, the stop reason, the cost and the time. Evals score it later.
 
@@ -110,14 +116,16 @@ def critic(answer, seen, searched):
     return None
 
 
-async def run_agent(llm, question, specs, run_tool, system, limits=LIMITS, history=None, use_critic=True):
+async def run_agent(llm, question, specs, run_tool, system, limits=LIMITS, history=None, use_critic=True,
+                    on_event=None):
     """Answer one question and return its trace.
 
     llm: an object with an async chat() (llm.Claude, or a fake in tests); specs: from
     prompts.load_tool_specs(); run_tool(name, args): a coroutine that returns a tool_runner record;
     system: the system prompt; limits: overrides of LIMITS;
     history: earlier messages of the conversation (session.py keeps them within a budget);
-    use_critic: check the answer's citations with critic() and send it back once if they are wrong."""
+    use_critic: check the answer's citations with critic() and send it back once if they are wrong;
+    on_event: an async function that gets the events above (None: nothing is streamed)."""
     limits = {**LIMITS, **(limits or {})}
     messages = list(history or []) + [{"role": "user", "content": question}]
     trace = {"question": question, "model": getattr(llm, "model", "?"), "answer": None, "stop": None,
@@ -125,9 +133,20 @@ async def run_agent(llm, question, specs, run_tool, system, limits=LIMITS, histo
              "critic": []}
     started = time.perf_counter()
 
+    async def emit(event):
+        """Pass one event to on_event, if there is a listener."""
+        if on_event is not None:
+            await on_event(event)
+
+    async def on_text(text):
+        """Stream one piece of the model's text as a token event."""
+        await emit({"type": "token", "step": len(trace["steps"]) + 1, "text": text})
+
     async def call(final=False):
         """One model call: send the messages, count tokens and cost, record the step, keep the reply."""
-        reply = await llm.chat(system, messages, specs, final=final)
+        await emit({"type": "step", "step": len(trace["steps"]) + 1, "final": final})
+        reply = await llm.chat(system, messages, specs, final=final,
+                               **({"on_text": on_text} if on_event is not None else {}))
         trace["tokens_in"] += reply.tokens_in
         trace["tokens_out"] += reply.tokens_out
         trace["usd"] += usd(trace["model"], reply.tokens_in, reply.tokens_out)
@@ -143,6 +162,7 @@ async def run_agent(llm, question, specs, run_tool, system, limits=LIMITS, histo
         reason = check_limits(trace, limits, time.perf_counter() - started)
         if reason:
             trace["stop"], trace["partial"] = reason, True
+            await emit({"type": "limit", "reason": reason})
             if messages[-1]["role"] == "user" and isinstance(messages[-1]["content"], list):
                 messages[-1]["content"].append({"type": "text", "text": FINAL.format(reason=reason)})
             else:
@@ -157,6 +177,7 @@ async def run_agent(llm, question, specs, run_tool, system, limits=LIMITS, histo
             verdict = critic(reply.text, seen, searched) if use_critic else None
             if verdict and len(trace["critic"]) < CRITIC_RETRIES:
                 trace["critic"].append(verdict)
+                await emit({"type": "critic", "reason": verdict})
                 messages.append({"role": "user", "content": f"(Automatic check of your answer) {verdict}"})
                 continue
             trace["stop"] = "answer" if reply.stop_reason == "end_turn" else reply.stop_reason
@@ -175,6 +196,8 @@ async def run_agent(llm, question, specs, run_tool, system, limits=LIMITS, histo
             else:
                 rec = await run_tool(c["name"], c["input"])
             trace["tool_calls"].append({**rec, "input": c["input"], "step": len(trace["steps"])})
+            await emit({"type": "tool", "step": len(trace["steps"]), "name": c["name"], "status": rec["status"],
+                        "ms": rec["ms"]})
             results.append({"type": "tool_result", "tool_use_id": c["id"], "content": rec["result"],
                             **({"is_error": True} if rec["status"] != "ok" else {})})
         messages.append({"role": "user", "content": results})

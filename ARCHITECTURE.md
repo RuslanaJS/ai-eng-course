@@ -8,7 +8,7 @@ and each homework reuses the previous one:
 | HW1 | extract one apartment record from a dirty text | `src/propdoc/extraction/` | `make run-hw1` |
 | HW2 | a corpus of laws and reports, search, cited answers, evals | `ingest/`, `retrieval/`, `answering/`, `evaluation/` | `make run`, `make ask` |
 | HW3 | an agent that decides when to search, with tools, limits and a guard; its search runs on an MCP server; memory and feedback | `agent/`, `mcp_server/` | `make ask-agent`, `make chat`, `make mcp` |
-| HW4 (in progress) | the agent becomes asynchronous; the MCP server also speaks streamable HTTP; then the API, guardrails, observability (plan: `HW4_PLAN.md`) | `agent/`, `mcp_server/` | `make mcp-http` |
+| HW4 (in progress) | the agent becomes asynchronous; the MCP server also speaks streamable HTTP; an HTTP API over the agent; then cache, limits, guardrails, observability (plan: `HW4_PLAN.md`) | `api/`, `agent/`, `mcp_server/` | `make api`, `make mcp-http` |
 
 Everything is one Python package, `src/propdoc/`. A command such as `make ask` runs
 `uv run python -m propdoc.answering.ask "..."`, which starts the `main()` function at the bottom of
@@ -40,6 +40,29 @@ flowchart LR
 
 HW1 is separate: it reads short apartment texts and writes records; HW2 and HW3 share the corpus and
 the search.
+
+## HW4: the API
+
+```mermaid
+flowchart LR
+    C["client<br/>curl, page"] -->|"X-API-Key, JSON"| APP["api/app.py<br/>/agent, /agent/stream, /health"]
+    APP --> SCH["api/schemas.py<br/>AgentIn, AgentOut: 422"]
+    APP --> DEP["api/deps.py<br/>require_key: 401<br/>get_service"]
+    DEP --> KEYS["api/keys.py<br/>PROPDOC_API_KEYS"]
+    DEP --> SVC["api/agent_service.py<br/>AgentService.answer()"]
+    SVC --> LOOP["agent/agent_loop.py<br/>run_agent(on_event=...)"]
+    LOOP --> LLM["agent/llm.py<br/>AsyncAnthropic, streamed text"]
+    LOOP --> RUN["agent/tool_runner.py"]
+    RUN --> MC["agent/mcp_client.py"] --> MS["mcp_server/server.py"]
+```
+
+`app.py` builds the app in `create_app()`. Its `lifespan()` runs once at start-up: it loads the keys and calls
+`AgentService.start()`, which creates one `AsyncAnthropic` client and one MCP connection for the whole process
+(closed on shutdown). For every request `deps.require_key` checks the key and `deps.get_service` hands the
+service to the endpoint; tests replace `get_service` with `app.dependency_overrides`. `/agent/stream` runs the
+agent in its own task with an `on_event` function that puts events into a queue; the endpoint is a generator
+that sends each event as a Server-Sent Event. If the client leaves, the generator is cancelled, cancels the
+agent task, and the stream from the model API is closed.
 
 ## HW3: the agent
 
@@ -244,6 +267,12 @@ flowchart LR
 
 | File | What it does | Started by / called from |
 |---|---|---|
+| **api/** (HW4) | | |
+| `app.py` | the FastAPI app: lifespan, `/health`, `/agent`, `/agent/stream` | `make api` (uvicorn) |
+| `schemas.py` | request and response shapes (Pydantic): 422 for a bad body | `app.py`, `agent_service.py` |
+| `deps.py` | `require_key` (401) and `get_service`: what tests override | `app.py` |
+| `keys.py` | API keys from `PROPDOC_API_KEYS`, compared in constant time | `deps.py` |
+| `agent_service.py` | the agent built once per process: model client, MCP connection, read-only runner | `app.py` (lifespan) |
 | **agent/** (HW3) | | |
 | `cli.py` | builds the agent, asks one question, prints and saves the trace | `make ask-agent` |
 | `agent_loop.py` | the loop model -> tools -> model, limits, trace | `cli.py` |

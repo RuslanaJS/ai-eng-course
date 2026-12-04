@@ -229,12 +229,16 @@ class FakeLLM:
     def __init__(self, script, tokens_in=1000):
         self.script, self.seen, self.tokens_in = list(script), [], tokens_in
 
-    async def chat(self, system, messages, tools, final=False):
+    async def chat(self, system, messages, tools, final=False, on_text=None):
         self.seen.append({"final": final, "last": json.loads(json.dumps(messages[-1]))})
         step = self.script.pop(0) if self.script else "done"
         if final:
             step = step if isinstance(step, str) else "partial answer"
         if isinstance(step, str):
+            if on_text is not None:  # stream the answer in two pieces, as the API would
+                half = len(step) // 2
+                await on_text(step[:half])
+                await on_text(step[half:])
             return Reply([{"type": "text", "text": step}], "end_turn", self.tokens_in, 100)
         calls = [{"type": "tool_use", "id": f"t{len(self.seen)}{i}", "name": n, "input": a}
                  for i, (n, a) in enumerate(step)]

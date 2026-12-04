@@ -249,6 +249,36 @@ be reviewed and turned into a task of the eval set. `/up` is only acknowledged. 
 of session 2 and were not there before.
 
 
+## HW4: the agent as a service (in progress)
+
+The plan is in [`HW4_PLAN.md`](HW4_PLAN.md); this section grows with each step.
+
+### The API
+
+`src/propdoc/api/` serves the HW3 agent over HTTP with FastAPI. Every call except `/health` needs a key in the
+`X-API-Key` header; the keys are `name:key` pairs in `PROPDOC_API_KEYS` in `.env` (see `.env.example`).
+
+```bash
+make api                                          # http://127.0.0.1:8000, documentation on /docs
+curl -s localhost:8000/agent -H "X-API-Key: $KEY" -H "Content-Type: application/json" \
+     -d '{"question": "Czy obywatel Ukrainy potrzebuje zezwolenia na zakup mieszkania?"}'
+curl -N localhost:8000/agent/stream -H "X-API-Key: $KEY" -H "Content-Type: application/json" \
+     -d '{"question": "Czy obywatel Ukrainy potrzebuje zezwolenia na zakup mieszkania?"}'
+```
+
+| Endpoint | What it returns |
+|---|---|
+| `GET /health` | the process is up, the model, whether the agent is ready (no key) |
+| `POST /agent` | the answer, the refs it cites, the tools it called with their status, the cost, a `trace_id` |
+| `POST /agent/stream` | the same as Server-Sent Events: `start`, then `step`, `token`, `tool`, `critic`, `limit` while the agent works, then `done` (the answer) or `error` |
+
+A body that does not fit the schema is a 422, an unknown key a 401, a failing model API a 502 with a reason
+(in a stream, an `error` event: the status 200 is already sent). The model client (`AsyncAnthropic`) and the
+connection to the MCP server are created once when the API starts and shared by all requests; nothing blocking
+runs inside an endpoint. For now the API agent can search, read the catalogue and calculate; saving a report
+needs a person's approval, which comes with a later step. Tests never call the model: they replace the agent
+with `app.dependency_overrides` (`tests/test_api.py`).
+
 ## Working with Claude Code
 
 `CLAUDE.md` holds the project rules and `.claude/skills/` three task skills (`run-experiment`,
