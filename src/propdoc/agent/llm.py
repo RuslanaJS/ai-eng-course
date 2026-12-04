@@ -1,7 +1,11 @@
 """The connection to the model: one request to the Anthropic Messages API with tools, one Reply back.
 
-Who uses it: agent/cli.py creates Claude(); agent_loop.run_agent() calls Claude.chat() once per step.
-Tests use a fake object with the same chat() method instead, so they need no key and no network.
+Who uses it: agent/cli.py creates Claude(); agent_loop.run_agent() awaits Claude.chat() once per step.
+Tests use a fake object with the same async chat() method instead, so they need no key and no network.
+
+The client is asynchronous (anthropic.AsyncAnthropic): while one request waits for the model, the same
+process can serve other requests. A server creates one client at start-up and passes it in (`client=`), so
+the connections to the API are reused; close() closes a client this object created itself.
 """
 
 from dataclasses import dataclass
@@ -46,20 +50,27 @@ class Reply:
 
 
 class Claude:
-    """A thin wrapper over the Anthropic SDK. The SDK itself retries 429/5xx of the API with backoff."""
+    """A thin wrapper over the async Anthropic SDK. The SDK itself retries 429/5xx of the API with backoff."""
 
     def __init__(self, model=MODEL, client=None, timeout=60.0, max_retries=3):
-        """Reads ANTHROPIC_API_KEY from .env. `client` lets tests pass a fake SDK client."""
+        """Reads ANTHROPIC_API_KEY from .env. `client`: an AsyncAnthropic shared by the whole process (a
+        server creates it once), or a fake SDK client in tests; without it this object creates its own."""
         load_dotenv()
         self.model = model
-        self.client = client or anthropic.Anthropic(timeout=timeout, max_retries=max_retries)
+        self.own_client = client is None
+        self.client = client or anthropic.AsyncAnthropic(timeout=timeout, max_retries=max_retries)
 
-    def chat(self, system, messages, tools, final=False):
+    async def close(self):
+        """Close the client if this object created it; a shared client is closed by whoever created it."""
+        if self.own_client:
+            await self.client.close()
+
+    async def chat(self, system, messages, tools, final=False):
         """Send the conversation and the tool specs, return a Reply. final=True forbids tool calls
         (tool_choice none) and caps the output at FINAL_TOKENS: used for the last call after a limit, so the
         model must answer in text within the budget kept for it.
         Temperature 0 goes through extra_body because the SDK has no temperature argument."""
-        response = self.client.messages.create(
+        response = await self.client.messages.create(
             model=self.model, max_tokens=FINAL_TOKENS if final else MAX_TOKENS, system=system,
             messages=messages, tools=tools, tool_choice={"type": "none"} if final else {"type": "auto"},
             extra_body={"temperature": 0})

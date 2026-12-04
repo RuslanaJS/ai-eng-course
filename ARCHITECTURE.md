@@ -8,6 +8,7 @@ and each homework reuses the previous one:
 | HW1 | extract one apartment record from a dirty text | `src/propdoc/extraction/` | `make run-hw1` |
 | HW2 | a corpus of laws and reports, search, cited answers, evals | `ingest/`, `retrieval/`, `answering/`, `evaluation/` | `make run`, `make ask` |
 | HW3 | an agent that decides when to search, with tools, limits and a guard; its search runs on an MCP server; memory and feedback | `agent/`, `mcp_server/` | `make ask-agent`, `make chat`, `make mcp` |
+| HW4 (in progress) | the agent becomes asynchronous; the MCP server also speaks streamable HTTP; then the API, guardrails, observability (plan: `HW4_PLAN.md`) | `agent/`, `mcp_server/` | `make mcp-http` |
 
 Everything is one Python package, `src/propdoc/`. A command such as `make ask` runs
 `uv run python -m propdoc.answering.ask "..."`, which starts the `main()` function at the bottom of
@@ -53,7 +54,7 @@ flowchart TD
     RUN["tool_runner.py<br/>execute(): validate, guard, timeout, retry, check result"]
     FA["faults.py<br/>FAULTS: break tools on purpose"]
     TO["tools.py<br/>search_docs, get_document, calculate, save_report"]
-    MC["mcp_client.py<br/>MCP client in its own thread"]
+    MC["mcp_client.py<br/>async MCP client"]
     MS["mcp_server/server.py<br/>separate process: search_docs, get_document,<br/>access groups, 403 for closed licences"]
     SE["retrieval/search.py<br/>HW2 search"]
     FILES[("prompts/agent_system_v1.md<br/>prompts/agent_tools_v1.json")]
@@ -71,10 +72,16 @@ flowchart TD
     RUN --> FA
     RUN -->|"tools[name](args)"| TO
     RUN -->|"search_docs, get_document"| MC
-    MC -->|"MCP over stdio"| MS
+    MC -->|"MCP over stdio or streamable HTTP"| MS
     MS --> SE
     TO -->|"save_report, after a yes"| REP
 ```
+
+Since HW4 the whole path is asynchronous: `run_agent()`, `Claude.chat()` (on `anthropic.AsyncAnthropic`),
+`execute()` and the MCP calls are coroutines that `cli.py` starts with `asyncio.run()`. While one question
+waits for the model or the search, the same process can work on another one, which the API of HW4 needs.
+A tool written as an ordinary function (`calculate`, `save_report`, the in-process search) runs in a worker
+thread; an async one (the MCP tools) is awaited directly.
 
 `search_docs` and `get_document` run in the MCP server process: `tool_runner` validates, injects faults and
 retries as before, and the last step, the call itself, goes through `mcp_client.py` (`--no-mcp` calls
@@ -248,9 +255,9 @@ flowchart LR
 | `session.py` | one user's conversation: memory in the system prompt, history budget, feedback, session lines | `chat.py`, `evaluation/agent_eval.py` |
 | `memory.py` | long-term memory in SQLite: facts with expiry, feedback rules, past sessions | `session.py`, `tools.make_tools()` (remember) |
 | `chat.py` | the conversation in the terminal with /new /up /down /memory /forget | `make chat` |
-| `mcp_client.py` | the MCP client: starts the server, its tool specs, calls over stdio | `cli.py`, `evaluation/agent_eval.py` |
+| `mcp_client.py` | the async MCP client: starts the server (stdio) or connects to `PROPDOC_MCP_URL` (HTTP), its tool specs, calls | `cli.py`, `chat.py`, `evaluation/agent_eval.py` |
 | **mcp_server/** (HW3) | | |
-| `server.py` | MCP server: `search_docs`, `get_document`, `propdoc://documents`; validation, groups, 403 | `make mcp`, started by `mcp_client.py` |
+| `server.py` | MCP server: `search_docs`, `get_document`, `propdoc://documents`; validation, groups, 403; stdio or streamable HTTP | `make mcp`, `make mcp-http`, started by `mcp_client.py` |
 | **ingest/** (HW2) | | |
 | `fetch.py` | download documents from the manifest, record checksums | `make fetch` |
 | `build.py` | the whole ingestion: load, clean, chunk, deduplicate, mark versions | `make ingest` |
@@ -296,6 +303,8 @@ Folders outside `src/`: `prompts/` (versioned prompts and tool descriptions, `CH
 | You see | It means |
 |---|---|
 | `uv run python -m propdoc.agent.cli` | run `src/propdoc/agent/cli.py` as a program (like `npx tsx src/...`) |
+| `async def f()`, `await f()`, `asyncio.run(main())` | a coroutine, waiting for it, and starting the event loop once at the top (like an `async` function, `await`, and the Node event loop that always runs) |
+| `async with X() as x` | open and later close something asynchronously (a connection), like `await using` |
 | `from .tools import ARGS`, `from ..ingest.fetch import ROOT` | import from the same folder (`.`) or the parent package (`..`) |
 | `__init__.py` | marks a folder as a package; usually only a docstring here |
 | `class SearchArgs(BaseModel)` with `Field(...)` | a Pydantic model: a schema that validates data (like Zod) |

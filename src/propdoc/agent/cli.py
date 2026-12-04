@@ -4,10 +4,12 @@
     uv run python -m propdoc.agent.cli "..." --autonomy read_only    # side effects are blocked
     FAULTS=503@search_docs make ask-agent Q="..."                    # the search service is down
     uv run python -m propdoc.agent.cli "..." --no-mcp                 # search in this process, not over MCP
+    PROPDOC_MCP_URL=http://127.0.0.1:8765/mcp make ask-agent Q="..."  # use a running server (make mcp-http)
 
-What happens: main() builds everything once (tools, guard, model, prompts) and starts the PropDoc MCP
-server (mcp_server/server.py) as a subprocess: search_docs and get_document are called on it,
-calls agent_loop.run_agent(), prints the steps and the answer, and writes the full trace to
+What happens: main() runs ask() in an event loop (asyncio.run): ask() builds everything once (tools,
+guard, model, prompts), starts the PropDoc MCP server (mcp_server/server.py) as a subprocess or connects
+to the one in PROPDOC_MCP_URL (search_docs and get_document are called on it), awaits
+agent_loop.run_agent(), prints the steps and the answer, and writes the full trace to
 evals/runs/agent_traces/ask-<time>.json. When the agent wants a side effect (save_report),
 ask_person() asks you in the terminal before anything is written.
 
@@ -24,6 +26,7 @@ How the agent files fit together:
 """
 
 import argparse
+import asyncio
 import contextlib
 import json
 import time
@@ -32,7 +35,7 @@ import uuid
 from ..ingest.fetch import ROOT
 from .agent_loop import LIMITS, run_agent
 from .llm import MODEL, Claude
-from .mcp_client import McpTools, merge, server_params
+from .mcp_client import McpTools, default_target, merge
 from .prompts import SYSTEM, TOOLS, load_tool_specs, system_prompt
 from .tool_runner import make_runner
 from .tools import SIDE_EFFECTS, Corpus, Reports, make_tools
@@ -40,10 +43,12 @@ from .tools import SIDE_EFFECTS, Corpus, Reports, make_tools
 TRACES = ROOT / "evals" / "runs" / "agent_traces"
 
 
-def ask_person(name, args):
-    """The confirm() of the guard: show the side effect and ask y/N in the terminal."""
+async def ask_person(name, args):
+    """The confirm() of the guard: show the side effect and ask y/N in the terminal. input() waits for
+    the keyboard, so it runs in a thread and the event loop keeps serving the MCP connection meanwhile."""
     print(f"\n  The agent wants to run {name}({json.dumps(args, ensure_ascii=False)[:300]})")
-    return input("  Allow? [y/N] ").strip().lower() in ("y", "yes", "т", "так")
+    answer = await asyncio.to_thread(input, "  Allow? [y/N] ")
+    return answer.strip().lower() in ("y", "yes", "т", "так")
 
 
 def show(trace):
@@ -57,8 +62,8 @@ def show(trace):
           f"{trace['tokens_in'] + trace['tokens_out']} tokens | ${trace['usd']:.4f} | {trace['seconds']} s")
 
 
-def main(argv=None):
-    """Read the arguments, build the agent, answer the question, print it and save the trace."""
+def parse_args(argv=None):
+    """The command line options of one question."""
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("question")
     parser.add_argument("--model", default=MODEL)
@@ -69,10 +74,15 @@ def main(argv=None):
     parser.add_argument("--max-usd", type=float, default=LIMITS["max_usd"])
     parser.add_argument("--conversation", default=None, help="idempotency scope of save_report")
     parser.add_argument("--no-mcp", action="store_true", help="search in this process instead of the MCP server")
-    parser.add_argument("--groups", default="public", help="access groups of this client on the MCP server")
-    args = parser.parse_args(argv)
+    parser.add_argument("--groups", default="public", help="access groups of this client on a subprocess MCP server")
+    return parser.parse_args(argv)
 
-    with contextlib.ExitStack() as stack:
+
+async def ask(args):
+    """Build the agent, answer args.question and return (trace, limits)."""
+    llm = Claude(args.model)
+    async with contextlib.AsyncExitStack() as stack:
+        stack.push_async_callback(llm.close)
         corpus = Corpus()
         specs = load_tool_specs(args.tools)
         if args.autonomy == "read_only":
@@ -81,12 +91,19 @@ def main(argv=None):
         specs = [s for s in specs if s["name"] in tools]  # remember needs a memory: make chat
         if args.no_mcp:
             corpus.search  # noqa: B018 - load the index and the reranker before the clock starts
-        else:  # search_docs and get_document go to the MCP server, started here for this client's groups
-            mcp = stack.enter_context(McpTools(server_params(tuple(args.groups.split(",")))))
+        else:  # search_docs and get_document go to the MCP server of this client's groups
+            mcp = await stack.enter_async_context(McpTools(default_target(tuple(args.groups.split(",")))))
             specs, tools = merge(specs, tools, mcp)
         runner = make_runner(tools, args.autonomy, ask_person, user_text=lambda: args.question)
         limits = {**LIMITS, "max_steps": args.max_steps, "max_usd": args.max_usd}
-        trace = run_agent(Claude(args.model), args.question, specs, runner, system_prompt(args.system), limits)
+        trace = await run_agent(llm, args.question, specs, runner, system_prompt(args.system), limits)
+    return trace, limits
+
+
+def main(argv=None):
+    """Read the arguments, answer the question in an event loop, print it and save the trace."""
+    args = parse_args(argv)
+    trace, limits = asyncio.run(ask(args))
     show(trace)
     TRACES.mkdir(parents=True, exist_ok=True)
     path = TRACES / f"ask-{time.strftime('%Y%m%d-%H%M%S')}.json"

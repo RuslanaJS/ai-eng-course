@@ -1,5 +1,6 @@
 """HW3 step 3 without a network: SQLite memory, the session with its history budget, feedback, the critic."""
 
+import asyncio
 from datetime import datetime, timedelta
 
 import pytest
@@ -88,7 +89,7 @@ def test_the_critic_sends_a_bad_answer_back_once(tmp_path):
     llm = FakeLLM([[("search_docs", {"query": "zwrot"})], "Zwrot bez źródła.", "Zwrot wpłat [D007#1]."])
     session = Session("u", MemoryStore(":memory:"), llm, load_tool_specs(), "system",
                       lambda said: make_runner(tools, "confirm", lambda n, a: False, user_text=lambda: said))
-    trace = session.ask("Czy deweloper zwraca wpłaty?")
+    trace = asyncio.run(session.ask("Czy deweloper zwraca wpłaty?"))
     assert trace["answer"] == "Zwrot wpłat [D007#1]." and len(trace["critic"]) == 1
 
 
@@ -100,18 +101,18 @@ def test_remember_and_feedback_reach_the_next_session(tmp_path):
     seen = []
     llm_chat = llm.chat
 
-    def spy(system, messages, specs, final=False):
+    async def spy(system, messages, specs, final=False):
         seen.append(system)
-        return llm_chat(system, messages, specs, final)
+        return await llm_chat(system, messages, specs, final)
 
     llm.chat = spy
     session = Session("u", store, llm, load_tool_specs(), "SYSTEM",
                       lambda said: make_runner(tools, "confirm", lambda n, a: False, user_text=lambda: said))
-    session.ask("Jestem obywatelem Ukrainy.")
+    asyncio.run(session.ask("Jestem obywatelem Ukrainy."))
     session.feedback("down", "Odpowiadaj krócej.")
     assert "Memory about this user" not in seen[0]  # before: nothing is known
     session.end_session()
-    session.ask("Czy potrzebuję zezwolenia?")
+    asyncio.run(session.ask("Czy potrzebuję zezwolenia?"))
     after = seen[-1]
     assert "citizenship (eu / non_eu): non_eu" in after and "Odpowiadaj krócej." in after and "session 1" in after
 
@@ -123,7 +124,7 @@ def test_a_task_with_earlier_sessions_is_scored_on_the_memory(tmp_path):
     task = {"id": "t", "kind": "memory", "question": "Czy mogę kupić dom?",
             "before": [[{"user": "Mam kartę czasowego pobytu.", "feedback": ["down", "Krócej."]}]],
             "facts": {"residence": "temporary"}, "rule_stored": True, "max_chars": 100, "cite": ["D007"]}
-    trace, files = run_task(llm, task, corpus, load_tool_specs(), "system", 1)
+    trace, files = asyncio.run(run_task(llm, task, corpus, load_tool_specs(), "system", 1))
     s = score(trace, task, files)
     assert s["pass"], s["checks"]
     assert trace["setup"][0]["tools"] == ["remember"] and trace["memory_after"]["rules"] == ["Krócej."]

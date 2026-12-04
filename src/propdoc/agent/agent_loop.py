@@ -16,8 +16,10 @@ that would not leave room for it skipped (status "skipped").
 The trace (a dict) records everything: every model step with its tokens, every tool call with its
 status and result, the answer, the stop reason, the cost and the time. Evals score it later.
 
-Who uses it: agent/cli.py calls run_agent() once per question. It does not know which tools exist or
-how they are guarded: it only gets a run_tool(name, args) function from tool_runner.make_runner().
+Who uses it: agent/cli.py and session.py await run_agent() once per question. It does not know which tools
+exist or how they are guarded: it only gets an async run_tool(name, args) function from
+tool_runner.make_runner(). run_agent() is a coroutine: the model and the tools are awaited, so a server
+can run many questions at once in one process.
 """
 
 import json
@@ -108,11 +110,12 @@ def critic(answer, seen, searched):
     return None
 
 
-def run_agent(llm, question, specs, run_tool, system, limits=LIMITS, history=None, use_critic=True):
+async def run_agent(llm, question, specs, run_tool, system, limits=LIMITS, history=None, use_critic=True):
     """Answer one question and return its trace.
 
-    llm: an object with chat() (llm.Claude, or a fake in tests); specs: from prompts.load_tool_specs();
-    run_tool(name, args) -> a tool_runner record; system: the system prompt; limits: overrides of LIMITS;
+    llm: an object with an async chat() (llm.Claude, or a fake in tests); specs: from
+    prompts.load_tool_specs(); run_tool(name, args): a coroutine that returns a tool_runner record;
+    system: the system prompt; limits: overrides of LIMITS;
     history: earlier messages of the conversation (session.py keeps them within a budget);
     use_critic: check the answer's citations with critic() and send it back once if they are wrong."""
     limits = {**LIMITS, **(limits or {})}
@@ -122,9 +125,9 @@ def run_agent(llm, question, specs, run_tool, system, limits=LIMITS, history=Non
              "critic": []}
     started = time.perf_counter()
 
-    def call(final=False):
+    async def call(final=False):
         """One model call: send the messages, count tokens and cost, record the step, keep the reply."""
-        reply = llm.chat(system, messages, specs, final=final)
+        reply = await llm.chat(system, messages, specs, final=final)
         trace["tokens_in"] += reply.tokens_in
         trace["tokens_out"] += reply.tokens_out
         trace["usd"] += usd(trace["model"], reply.tokens_in, reply.tokens_out)
@@ -144,10 +147,10 @@ def run_agent(llm, question, specs, run_tool, system, limits=LIMITS, history=Non
                 messages[-1]["content"].append({"type": "text", "text": FINAL.format(reason=reason)})
             else:
                 messages.append({"role": "user", "content": FINAL.format(reason=reason)})
-            trace["answer"] = call(final=True).text or None
+            trace["answer"] = (await call(final=True)).text or None
             break
         # no tool calls: this is the answer
-        reply = call()
+        reply = await call()
         if not reply.calls:
             seen = {r for c in trace["tool_calls"] if c["status"] == "ok" for r in REF.findall(c["result"])}
             searched = any(c["name"] == "search_docs" and c["status"] == "ok" for c in trace["tool_calls"])
@@ -170,7 +173,7 @@ def run_agent(llm, question, specs, run_tool, system, limits=LIMITS, history=Non
                 rec = {"name": c["name"], "args": c["input"], "status": "skipped", "attempts": 0, "ms": 0,
                        "error": "budget", "result": SKIPPED.format(name=c["name"])}
             else:
-                rec = run_tool(c["name"], c["input"])
+                rec = await run_tool(c["name"], c["input"])
             trace["tool_calls"].append({**rec, "input": c["input"], "step": len(trace["steps"])})
             results.append({"type": "tool_result", "tool_use_id": c["id"], "content": rec["result"],
                             **({"is_error": True} if rec["status"] != "ok" else {})})

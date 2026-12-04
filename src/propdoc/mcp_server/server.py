@@ -2,6 +2,7 @@
 
     make mcp                                   # start it on stdio (for Claude Desktop or another MCP client)
     PROPDOC_GROUPS=public make mcp             # the access groups of the client, set by whoever starts it
+    make mcp-http                              # streamable HTTP on http://127.0.0.1:8765/mcp, for many clients
 
 What it serves:
     tool search_docs           fragments of laws and NBP reports (the HW2 hybrid search with reranking)
@@ -15,15 +16,20 @@ Restrictions, enforced here and not by any client or prompt:
       1 to 8, a document id of the form D000; unknown arguments never reach the code
     - no file paths, no SQL, no shell: a tool can only search the index and read the catalogue
     - access groups come from the PROPDOC_GROUPS environment variable, set when the server is started,
-      never from a tool argument, so a prompt cannot raise them; chunks of other groups are not returned
+      never from a tool argument, so a prompt cannot raise them; chunks of other groups are not returned.
+      Over HTTP every client of one server shares its groups: a client with other rights needs a server
+      started with other groups
+    - over HTTP the Host header must be one of PROPDOC_MCP_ALLOWED_HOSTS (DNS rebinding protection), and in
+      docker compose the server is reachable only inside the compose network, not from the host
     - documents whose licence does not allow serving them answer "403 Forbidden"; documents that are
       not in the corpus answer "404 Not Found"; the client sees these as errors (isError)
 
-Who uses it: agent/mcp_client.py starts it as a subprocess and calls its tools for the agent;
-tests build it in memory with build_server(fake corpus). Nothing is printed to stdout: stdout carries
-the protocol, logs go to stderr.
+Who uses it: agent/mcp_client.py starts it as a subprocess, or connects to it over HTTP (PROPDOC_MCP_URL),
+and calls its tools for the agent; tests build it in memory with build_server(fake corpus). Nothing is
+printed to stdout: on stdio, stdout carries the protocol; logs go to stderr.
 """
 
+import argparse
 import json
 import logging
 import os
@@ -32,6 +38,7 @@ from typing import Annotated, Literal
 
 from mcp.server.mcpserver import MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
+from mcp.server.transport_security import TransportSecuritySettings
 from mcp_types import ToolAnnotations
 from pydantic import Field, ValidationError
 
@@ -41,6 +48,7 @@ from ..ingest.fetch import ROOT
 
 log = logging.getLogger("propdoc.mcp")
 SERVED = ("search_docs", "get_document")
+HTTP_HOST, HTTP_PORT, HTTP_PATH = "127.0.0.1", 8765, "/mcp"
 READ_ONLY = ToolAnnotations(read_only_hint=True, destructive_hint=False, idempotent_hint=True, open_world_hint=False)
 
 
@@ -125,14 +133,36 @@ def build_server(corpus, version=TOOLS):
     return server
 
 
-def main():
-    """Start the server on stdio with the real corpus. The search index and the reranker are loaded
-    before the first request, so that the first call does not time out."""
+def allowed_hosts(port):
+    """The Host header values the HTTP server accepts: PROPDOC_MCP_ALLOWED_HOSTS (comma-separated, e.g.
+    "mcp:*" in docker compose) or, by default, only this machine."""
+    hosts = os.getenv("PROPDOC_MCP_ALLOWED_HOSTS", "")
+    return [h.strip() for h in hosts.split(",") if h.strip()] or [f"127.0.0.1:{port}", f"localhost:{port}"]
+
+
+def main(argv=None):
+    """Start the server with the real corpus, on stdio (default) or on streamable HTTP. The search index
+    and the reranker are loaded before the first request, so that the first call does not time out."""
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--transport", choices=["stdio", "http"], default="stdio")
+    parser.add_argument("--host", default=os.getenv("PROPDOC_MCP_HOST", HTTP_HOST),
+                        help="0.0.0.0 inside a container, so that other containers can reach it")
+    parser.add_argument("--port", type=int, default=int(os.getenv("PROPDOC_MCP_PORT", HTTP_PORT)))
+    args = parser.parse_args(argv)
     logging.basicConfig(stream=sys.stderr, level=logging.INFO, format="%(asctime)s %(name)s %(message)s")
     corpus = Corpus(groups=groups_from_env())
     log.info("loading the search index for groups %s", corpus.groups)
     corpus.search  # noqa: B018 - load now, not inside the first tool call
-    build_server(corpus).run()
+    server = build_server(corpus)
+    if args.transport == "stdio":
+        server.run()
+        return
+    security = TransportSecuritySettings(enable_dns_rebinding_protection=True,
+                                         allowed_hosts=allowed_hosts(args.port), allowed_origins=[])
+    log.info("serving on http://%s:%d%s, Host allowed: %s", args.host, args.port, HTTP_PATH,
+             security.allowed_hosts)
+    server.run("streamable-http", host=args.host, port=args.port, streamable_http_path=HTTP_PATH,
+               transport_security=security)
 
 
 if __name__ == "__main__":

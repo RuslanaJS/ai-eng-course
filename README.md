@@ -165,14 +165,17 @@ after a side effect) are retried where safe and otherwise reported, never filled
 
 ### The MCP server
 
-`src/propdoc/mcp_server/server.py` serves `search_docs` and `get_document` over MCP (stdio). The agent
-starts it as a subprocess and works as an MCP client: it takes the tool names, descriptions and schemas
+`src/propdoc/mcp_server/server.py` serves `search_docs` and `get_document` over MCP, on stdio or (since HW4)
+on streamable HTTP. The agent starts it as a subprocess, or connects to a running one when `PROPDOC_MCP_URL`
+is set, and works as an MCP client: it takes the tool names, descriptions and schemas
 from the server (`tools/list`) and calls them there (`agent/mcp_client.py`); `--no-mcp` searches in the
 same process instead. The server also offers the resource `propdoc://documents`, the catalogue with what
 the client may read.
 
 ```bash
 make mcp                                          # the server alone, for another MCP client
+make mcp-http                                     # the same on http://127.0.0.1:8765/mcp, for many clients
+PROPDOC_MCP_URL=http://127.0.0.1:8765/mcp make ask-agent Q="..."   # the agent uses that running server
 ```
 
 For Claude Desktop, add to `claude_desktop_config.json` (the path is this repository):

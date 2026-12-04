@@ -1,6 +1,7 @@
 """The agent as an MCP client: the tools search_docs and get_document come from the PropDoc MCP server.
 
-    with McpTools() as mcp:                 # starts mcp_server/server.py as a subprocess (stdio)
+    async with McpTools() as mcp:           # PROPDOC_MCP_URL set: connect over streamable HTTP;
+                                            # otherwise start mcp_server/server.py as a subprocess (stdio)
         specs = mcp.specs()                 # tools/list: names, descriptions, schemas from the server
         tools = {**make_tools(...), **mcp.functions()}
         ...                                 # the agent runs as before; these two tools now go over MCP
@@ -10,18 +11,21 @@ the result format; only the last step, "call the tool", becomes an MCP request. 
 map back to the same exceptions as the local tools: "403 Forbidden" -> AccessDenied, "404 Not Found"
 -> NotFound, a timeout -> TimeoutError (retried by the runner), a lost connection -> Unavailable.
 
-The MCP SDK is asynchronous and the agent loop is not, so the client lives in its own thread with its
-own event loop; call() hands a request to that loop and waits for the answer.
+Three ways to reach a server (the `target`):
+    a URL "http://mcp:8765/mcp"      a running server over streamable HTTP (docker compose, make mcp-http)
+    StdioServerParameters            a subprocess for this client only (make ask-agent, make eval-agent)
+    an MCPServer object              in memory, in the tests
+One connection serves many requests at once: the agent loop and the API await calls concurrently.
 
-Who uses it: agent/cli.py and evaluation/agent_eval.py (unless --no-mcp); tests pass an in-memory server.
+Who uses it: agent/cli.py, agent/chat.py and evaluation/agent_eval.py (unless --no-mcp); tests pass an
+in-memory server.
 """
 
-import asyncio
+import contextlib
 import json
 import os
 import re
 import sys
-import threading
 
 from mcp import Client, StdioServerParameters
 
@@ -30,16 +34,20 @@ from .faults import Unavailable
 from .tools import AccessDenied, NotFound
 
 CALL_TIMEOUT = 15.0  # seconds for one MCP request; tool_runner retries a timeout of a read-only tool
-# The server loads the search index and the reranker before it answers. On a fresh clone the first start also
-# downloads the reranker (about 0.6 GB) and embeds the committed chunks with Gemini: minutes, not seconds.
-START_TIMEOUT = 900.0
+URL_ENV = "PROPDOC_MCP_URL"  # set it to use a running server over HTTP instead of a subprocess
 
 
 def server_params(groups=("public",)):
-    """How to start the PropDoc server: this Python, the server module, and the client's access groups.
-    The groups are set here, by the application, never by the model."""
+    """How to start the PropDoc server as a subprocess: this Python, the server module, and the client's
+    access groups. The groups are set here, by the application, never by the model."""
     return StdioServerParameters(command=sys.executable, args=["-m", "propdoc.mcp_server.server"],
                                  env={**os.environ, "PROPDOC_GROUPS": ",".join(groups)}, cwd=str(ROOT))
+
+
+def default_target(groups=("public",)):
+    """The server to use: the URL in PROPDOC_MCP_URL if it is set (its groups were set when that server
+    was started), otherwise a subprocess for these groups."""
+    return os.getenv(URL_ENV) or server_params(groups)
 
 
 def error_from(name, text):
@@ -53,49 +61,33 @@ def error_from(name, text):
 
 
 class McpTools:
-    """A running connection to an MCP server, usable from synchronous code."""
+    """An open connection to an MCP server: `async with McpTools(target) as mcp`."""
 
     def __init__(self, target=None, timeout=CALL_TIMEOUT):
-        """target: StdioServerParameters (default: the PropDoc server for the public group) or an
-        MCPServer object (tests, in memory)."""
-        self.target, self.timeout = target or server_params(), timeout
-        self._loop = self._client = self._stop = None
-        self._ready, self._error = threading.Event(), None
+        """target: a URL, StdioServerParameters or an MCPServer object (see the module docstring);
+        default: default_target()."""
+        self.target, self.timeout = target or default_target(), timeout
+        self._stack = self._client = None
+        self._tools = []
 
-    def __enter__(self):
-        """Start the event loop thread, connect, and wait until the server has answered."""
-        print("Starting the PropDoc MCP server (the first start downloads the reranker and embeds the corpus, "
-              "which can take several minutes)...", file=sys.stderr, flush=True)
-        self._thread = threading.Thread(target=lambda: asyncio.run(self._main()), daemon=True)
-        self._thread.start()
-        if not self._ready.wait(START_TIMEOUT):
-            raise TimeoutError(f"the MCP server did not start in {START_TIMEOUT} s")
-        if self._error:
-            raise RuntimeError(f"could not connect to the MCP server: {self._error}") from self._error
+    async def __aenter__(self):
+        """Connect (a subprocess first loads the search index, which can take minutes on a fresh clone)
+        and read the server's tool list."""
+        if isinstance(self.target, StdioServerParameters):
+            print("Starting the PropDoc MCP server (the first start downloads the reranker and embeds the "
+                  "corpus, which can take several minutes)...", file=sys.stderr, flush=True)
+        self._stack = contextlib.AsyncExitStack()
+        try:
+            self._client = await self._stack.enter_async_context(Client(self.target))
+            self._tools = (await self._client.list_tools()).tools
+        except Exception as e:
+            await self._stack.aclose()
+            raise RuntimeError(f"could not connect to the MCP server: {type(e).__name__}: {e}") from e
         return self
 
-    def __exit__(self, *exc):
-        """Close the connection; the server subprocess ends with it."""
-        if self._loop and self._stop:
-            self._loop.call_soon_threadsafe(self._stop.set)
-            self._thread.join(10)
-
-    async def _main(self):
-        """The thread's whole life: open the client, signal ready, wait for the stop signal."""
-        self._loop, self._stop = asyncio.get_running_loop(), asyncio.Event()
-        try:
-            async with Client(self.target) as client:
-                self._client = client
-                self._tools = (await client.list_tools()).tools
-                self._ready.set()
-                await self._stop.wait()
-        except Exception as e:  # noqa: BLE001 - reported to the caller of __enter__
-            self._error = e
-            self._ready.set()
-
-    def _run(self, coro, timeout):
-        """Run a coroutine on the client's loop and wait for its result."""
-        return asyncio.run_coroutine_threadsafe(coro, self._loop).result(timeout)
+    async def __aexit__(self, *exc):
+        """Close the connection; a subprocess server ends with it."""
+        await self._stack.aclose()
 
     def specs(self):
         """The server's tools as tool specs for the Claude API: name, description and input schema exactly
@@ -103,12 +95,11 @@ class McpTools:
         return [{"name": t.name, "description": t.description or "", "input_schema": t.input_schema}
                 for t in self._tools]
 
-    def call(self, name, arguments):
+    async def call(self, name, arguments):
         """Call one tool on the server and return its result as a dict. Raises AccessDenied, NotFound,
         TimeoutError, Unavailable (connection lost) or ValueError (any other error answer)."""
         try:
-            result = self._run(self._client.call_tool(name, arguments, read_timeout_seconds=self.timeout),
-                               self.timeout + 5)
+            result = await self._client.call_tool(name, arguments, read_timeout_seconds=self.timeout)
         except TimeoutError:
             raise
         except Exception as e:
@@ -122,11 +113,19 @@ class McpTools:
             return result.structured_content
         return json.loads(text)
 
+    async def read(self, uri):
+        """The text of one resource of the server, e.g. the catalogue propdoc://documents."""
+        result = await self._client.read_resource(uri)
+        return result.contents[0].text
+
     def functions(self):
-        """{tool name: function(args model) -> dict} for every server tool, to replace the local ones in
-        the table that tool_runner.execute() calls."""
+        """{tool name: async function(args model) -> dict} for every server tool, to replace the local ones
+        in the table that tool_runner.execute() calls."""
         def make(name):
-            return lambda args: self.call(name, args.model_dump(mode="json", exclude_none=True))
+            async def call(args):
+                """Send the validated arguments of this tool to the server."""
+                return await self.call(name, args.model_dump(mode="json", exclude_none=True))
+            return call
         return {t.name: make(t.name) for t in self._tools}
 
 

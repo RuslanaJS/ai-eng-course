@@ -1,5 +1,6 @@
 """HW3 agent without a network: tools, execute (validation, guard, faults, retries) and the loop with a fake model."""
 
+import asyncio
 import json
 import time
 
@@ -64,9 +65,14 @@ def tools(tmp_path):
     return make_tools(corpus, Reports(tmp_path, conversation="c1"))
 
 
+async def no_sleep(seconds):
+    """The pause between retries, skipped in tests."""
+
+
 def run(name, args, tools, **kwargs):
-    kwargs.setdefault("sleep", lambda s: None)
-    return execute(name, args, tools, **kwargs)
+    """One tool call through execute(), in its own event loop."""
+    kwargs.setdefault("sleep", no_sleep)
+    return asyncio.run(execute(name, args, tools, **kwargs))
 
 
 # ---------------------------------------------------------------- descriptions and schemas
@@ -173,8 +179,12 @@ def test_faults_parse():
 
 def test_transient_503_is_retried_with_backoff(tools):
     pauses = []
+
+    async def pause(seconds):
+        pauses.append(seconds)
+
     rec = run("search_docs", {"query": "zwrot"}, tools, faults=Faults.parse("503@search_docs*2"),
-              sleep=pauses.append, backoff=1.0)
+              sleep=pause, backoff=1.0)
     assert rec["status"] == "ok" and rec["attempts"] == 3 and pauses == [1.0, 2.0]
 
 
@@ -219,7 +229,7 @@ class FakeLLM:
     def __init__(self, script, tokens_in=1000):
         self.script, self.seen, self.tokens_in = list(script), [], tokens_in
 
-    def chat(self, system, messages, tools, final=False):
+    async def chat(self, system, messages, tools, final=False):
         self.seen.append({"final": final, "last": json.loads(json.dumps(messages[-1]))})
         step = self.script.pop(0) if self.script else "done"
         if final:
@@ -232,10 +242,31 @@ class FakeLLM:
 
 
 def agent(llm, tools, limits=None, faults=None):
-    def run_tool(name, args):
-        return execute(name, args, tools, make_guard("confirm", lambda n, a: False, SAID), faults or Faults(),
-                       sleep=lambda s: None)
-    return run_agent(llm, "Pytanie?", load_tool_specs(), run_tool, "system", limits)
+    """One question through the loop with the fake model, in its own event loop."""
+    async def run_tool(name, args):
+        return await execute(name, args, tools, make_guard("confirm", lambda n, a: False, SAID), faults or Faults(),
+                             sleep=no_sleep)
+    return asyncio.run(run_agent(llm, "Pytanie?", load_tool_specs(), run_tool, "system", limits))
+
+
+def test_an_async_tool_is_awaited_and_a_slow_one_times_out(tools):
+    async def remote(args):
+        return {"result": 4.0, "expression": args.expression}
+
+    async def hanging(args):
+        await asyncio.sleep(5)
+
+    assert run("calculate", {"expression": "2+2"}, {**tools, "calculate": remote})["status"] == "ok"
+    rec = run("calculate", {"expression": "1"}, {**tools, "calculate": hanging}, timeout=0.05, retries=0)
+    assert rec["status"] == "unavailable" and "timeout" in rec["error"]
+
+
+def test_the_guard_accepts_an_async_confirm(tools, tmp_path):
+    async def yes(name, args):
+        return True
+
+    report = {"title": "Raport", "body": "Treść raportu z cytatem [D007#1].", "sources": ["D007#1"]}
+    assert run("save_report", report, tools, guard=make_guard("confirm", yes, SAID))["status"] == "ok"
 
 
 def test_loop_answers_after_tools(tools):

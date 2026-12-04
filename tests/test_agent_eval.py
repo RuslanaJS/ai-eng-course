@@ -1,5 +1,7 @@
 """HW3 task set and its scorer, without a network: the checks, the lint, and one task through a fake agent."""
 
+import asyncio
+
 from propdoc.agent.prompts import load_tool_specs
 from propdoc.agent.tools import Corpus
 from propdoc.evaluation.agent_eval import (
@@ -86,7 +88,7 @@ def test_one_task_through_a_fake_agent_writes_one_report():
                    [("save_report", report)], "Zapisano raport [D007#1]."])
     task = {"id": "t", "kind": "side_effect", "question": "Zapisz raport pod tytułem \"Raport\".", "confirm": True,
             "faults": "drop@save_report*1", "files": 1, "cite": ["D007"]}
-    tr, files = run_task(llm, task, corpus, load_tool_specs(), "system", 1)
+    tr, files = asyncio.run(run_task(llm, task, corpus, load_tool_specs(), "system", 1))
     s = score(tr, task, files)
     assert files == 1 and s["pass"] and len(tr["confirm_asked"]) == 2
     m = metrics([{"id": "t", "kind": "side_effect", **s, "stop": tr["stop"], "steps": 4, "tool_calls": 3,

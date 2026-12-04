@@ -1,4 +1,4 @@
-.PHONY: setup run-hw2 ask-agent eval-agent mcp chat run run-hw1 run-all smoke metrics check-labels test lint clean clean-results fetch ingest check-ingest embed eval-retrieval search ask eval-answers check-testset eval-gate judge calibrate
+.PHONY: setup run-hw2 ask-agent eval-agent mcp mcp-http chat run run-hw1 run-all smoke metrics check-labels test lint clean clean-results fetch ingest check-ingest embed eval-retrieval search ask eval-answers check-testset eval-gate judge calibrate
 
 # Like `npm install`: creates .venv and installs dependencies from pyproject.toml
 setup:
@@ -96,6 +96,11 @@ chat: setup
 # PROPDOC_GROUPS=public sets the client's access groups. Logs go to stderr; stdout is the protocol.
 mcp: setup
 	uv run python -m propdoc.mcp_server.server
+
+# HW4: the same server on streamable HTTP, http://127.0.0.1:8765/mcp, shared by many clients.
+# Point the agent at it: PROPDOC_MCP_URL=http://127.0.0.1:8765/mcp make ask-agent Q="..."
+mcp-http: setup
+	uv run python -m propdoc.mcp_server.server --transport http
 
 # HW3: every task of evals/agent_tasks.json through the agent, scored without a model (about 0.3 USD).
 # ARGS="--repeat 3" for stability, "--open" for the committed corpus only, "--lint" to check the task set

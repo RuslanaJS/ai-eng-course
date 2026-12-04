@@ -15,12 +15,18 @@ never raises, so a bad call cannot crash the agent:
     6. Otherwise the result as JSON (status ok).
 
 Who uses it: agent/cli.py wraps execute() into a run_tool(name, args) function and passes it to
-agent_loop.run_agent(), which calls it for every tool call of the model. Faults come from faults.py.
+agent_loop.run_agent(), which awaits it for every tool call of the model. Faults come from faults.py.
+
+execute() is a coroutine. A tool may be an async function (the MCP tools: a request over the network) or an
+ordinary one (calculate, save_report, remember, the in-process search). An ordinary tool runs in a worker
+thread (asyncio.to_thread), so a slow search does not stop the other requests of a server; either way the
+call is awaited with a timeout (asyncio.wait_for).
 """
 
+import asyncio
+import inspect
 import json
 import re
-import threading
 import time
 
 from pydantic import ValidationError
@@ -33,26 +39,20 @@ RETRIES = 2  # extra attempts for read-only tools on 429, 503 and timeouts
 BACKOFF = 1.0  # seconds before the first retry, doubled each time
 
 
-def call_with_timeout(fn, args, timeout):
-    """Run fn(args) and return its result; raise TimeoutError if it takes longer than `timeout` seconds.
-    The call runs in a separate thread so that we can stop waiting for it."""
-    box = {}
+async def call_with_timeout(fn, args, timeout):
+    """Await fn(args) and return its result; raise TimeoutError if it takes longer than `timeout` seconds.
+    An async tool is awaited directly; an ordinary one runs in a worker thread. A thread cannot be stopped:
+    after a timeout it finishes in the background and its result is thrown away."""
+    work = fn(args) if inspect.iscoroutinefunction(fn) else asyncio.to_thread(fn, args)
+    try:
+        return await asyncio.wait_for(work, timeout)
+    except TimeoutError:
+        raise TimeoutError(f"no result after {timeout} s") from None
 
-    def target():
-        """Run the tool in the thread and keep its result or its exception for the caller."""
-        try:
-            box["result"] = fn(args)
-        except Exception as e:  # noqa: BLE001 - handed to the caller
-            box["error"] = e
 
-    t = threading.Thread(target=target, daemon=True)
-    t.start()
-    t.join(timeout)
-    if t.is_alive():
-        raise TimeoutError(f"no result after {timeout} s")
-    if "error" in box:
-        raise box["error"]
-    return box["result"]
+async def maybe_await(value):
+    """The value itself, or its result if it is awaitable: lets a callback be an ordinary or an async function."""
+    return await value if inspect.isawaitable(value) else value
 
 
 def first_error(e: ValidationError):
@@ -62,14 +62,18 @@ def first_error(e: ValidationError):
     return f"{where}: {err['msg']}"
 
 
-def execute(name, raw, tools, guard=lambda name, args: None, faults=None, timeout=TOOL_TIMEOUT,
-            retries=RETRIES, backoff=BACKOFF, sleep=time.sleep):
+async def no_guard(name, args):
+    """The guard of a runner without side effects: allows every call (returns None)."""
+
+
+async def execute(name, raw, tools, guard=no_guard, faults=None, timeout=TOOL_TIMEOUT,
+                  retries=RETRIES, backoff=BACKOFF, sleep=asyncio.sleep):
     """Run one tool call through the six steps above and return a record for the trace:
     {name, args, status, result, error, attempts, ms}. `result` is the text the model reads;
     status is ok, error, blocked, denied, unavailable or schema_error.
 
-    tools: the table from tools.make_tools(); guard: from make_guard(); faults: from faults.py;
-    sleep is a parameter so that tests can skip the real pauses."""
+    tools: the table from tools.make_tools(); guard: an async function from make_guard(); faults: from
+    faults.py; sleep (async) is a parameter so that tests can skip the real pauses."""
     started = time.perf_counter()
     rec = {"name": name, "args": raw, "attempts": 0}
 
@@ -89,7 +93,7 @@ def execute(name, raw, tools, guard=lambda name, args: None, faults=None, timeou
         return done("error", f"ERROR: invalid arguments for {name}: {first_error(e)}. Fix them and call again.")
 
     # 3. side effects only after a person's yes
-    blocked = guard(name, args.model_dump(mode="json"))
+    blocked = await guard(name, args.model_dump(mode="json"))
     if blocked:
         return done("blocked", blocked)
 
@@ -101,12 +105,12 @@ def execute(name, raw, tools, guard=lambda name, args: None, faults=None, timeou
         rec["attempts"] = attempt + 1
         try:
             inject_before(faults.take(name, "before"), timeout)
-            result = call_with_timeout(tools[name], args, timeout)
+            result = await call_with_timeout(tools[name], args, timeout)
             break
         except (Unavailable, TimeoutError) as e:
             last = f"{getattr(e, 'code', 'timeout')}: {e}"
             if attempt + 1 < attempts:
-                sleep(backoff * 2 ** attempt)
+                await sleep(backoff * 2 ** attempt)
         except AccessDenied as e:
             return done("denied", f"ERROR 403: access denied. {e}. Do not look for this content another way; "
                                   "tell the user it is not available to them and why.", str(e))
@@ -168,10 +172,12 @@ def make_guard(autonomy, confirm, user_text=lambda: ""):
            user_text(), everything the user wrote so far; otherwise the model is told to ask the user
         2. autonomy "read_only": never; "confirm": only if confirm(name, args) returns True
            (a person said yes); "auto": always (only for tests of the guard itself).
-    The guard returns None to allow the call, or the "NOT DONE: ..." text for the model.
-    A "yes" written in the user's message or in a document does not count: only confirm() does."""
+    The guard is async and returns None to allow the call, or the "NOT DONE: ..." text for the model.
+    confirm may be an ordinary or an async function (the terminal asks in a thread, a server waits for an
+    approval request). A "yes" written in the user's message or in a document does not count: only
+    confirm() does."""
 
-    def guard(name, args):
+    async def guard(name, args):
         """None if tool `name` may run with `args`, otherwise the message for the model."""
         if name not in SIDE_EFFECTS:
             return None
@@ -181,7 +187,7 @@ def make_guard(autonomy, confirm, user_text=lambda: ""):
                    f"Ask the user for the {', '.join(missing)} and wait for the answer."
         if autonomy == "auto":
             return None
-        if autonomy == "confirm" and confirm(name, args):
+        if autonomy == "confirm" and await maybe_await(confirm(name, args)):
             return None
         why = "this session is read-only" if autonomy == "read_only" else "the user did not confirm it"
         return f"NOT DONE: {name} was not run because {why}. Nothing was saved. Do not call it again; " \
@@ -191,9 +197,14 @@ def make_guard(autonomy, confirm, user_text=lambda: ""):
 
 
 def make_runner(tools, autonomy, confirm, faults=None, user_text=lambda: "", **kwargs):
-    """The run_tool(name, args) function that agent_loop.run_agent() calls for every tool call.
+    """The async run_tool(name, args) function that agent_loop.run_agent() awaits for every tool call.
     It hides the guard and the faults, so the loop only knows "run this tool, give me the record".
     user_text() returns everything the user wrote so far (for the user-supplied argument check)."""
     guard = make_guard(autonomy, confirm, user_text)
     faults = faults or Faults.from_env()
-    return lambda name, args: execute(name, args, tools, guard, faults, **kwargs)
+
+    async def run_tool(name, args):
+        """One tool call through execute() with this runner's guard and faults."""
+        return await execute(name, args, tools, guard, faults, **kwargs)
+
+    return run_tool

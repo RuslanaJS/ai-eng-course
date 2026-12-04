@@ -11,13 +11,15 @@ Commands inside the chat:
     /forget             delete everything the agent remembers about you
     /quit               leave
 
-What happens: main() starts the MCP server and builds the tools as agent/cli.py does, adds the remember
+What happens: main() runs converse() in an event loop. converse() starts the MCP server (or connects to
+PROPDOC_MCP_URL) and builds the tools as agent/cli.py does, adds the remember
 tool for this user, and passes every question to session.Session, which puts the memory into the system
 prompt and keeps the conversation within its budget. A thumbs-down with a comment is also appended to
 evals/feedback_candidates.jsonl, so that it can be reviewed and turned into a task of the eval set.
 """
 
 import argparse
+import asyncio
 import contextlib
 import json
 import time
@@ -26,7 +28,7 @@ import uuid
 from ..ingest.fetch import ROOT
 from .cli import ask_person, show
 from .llm import MODEL, Claude
-from .mcp_client import McpTools, merge, server_params
+from .mcp_client import McpTools, merge
 from .memory import DB_PATH, MemoryStore
 from .prompts import SYSTEM, TOOLS, load_tool_specs, system_prompt
 from .session import Session
@@ -44,31 +46,25 @@ def save_candidate(trace, comment, path=CANDIDATES):
         f.write(json.dumps(row, ensure_ascii=False) + "\n")
 
 
-def main(argv=None):
-    """Read the arguments, build the agent once, then answer questions and commands until /quit."""
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--user", default="me")
-    parser.add_argument("--memory", default=str(DB_PATH), help="SQLite file of the long-term memory")
-    parser.add_argument("--model", default=MODEL)
-    parser.add_argument("--no-mcp", action="store_true")
-    args = parser.parse_args(argv)
-
-    store = MemoryStore(args.memory)
-    with contextlib.ExitStack() as stack:
+async def converse(args, store):
+    """Build the agent once, then answer questions and commands until /quit or the end of input."""
+    llm = Claude(args.model)
+    async with contextlib.AsyncExitStack() as stack:
+        stack.push_async_callback(llm.close)
         corpus = Corpus()
         tools = make_tools(corpus, Reports(conversation=uuid.uuid4().hex[:8]), store, args.user)
         specs = [s for s in load_tool_specs(TOOLS) if s["name"] in tools]
         if args.no_mcp:
             corpus.search  # noqa: B018 - load the index before the first question
         else:
-            specs, tools = merge(specs, tools, stack.enter_context(McpTools(server_params())))
-        session = Session(args.user, store, Claude(args.model), specs, system_prompt(SYSTEM),
+            specs, tools = merge(specs, tools, await stack.enter_async_context(McpTools()))
+        session = Session(args.user, store, llm, specs, system_prompt(SYSTEM),
                           lambda said: make_runner(tools, "confirm", ask_person, user_text=lambda: said))
         print(f"PropDoc chat, user {args.user}, session {session.number}. /new /up /down <comment> /memory "
               "/forget /quit")
         while True:
             try:
-                line = input("\n> ").strip()
+                line = (await asyncio.to_thread(input, "\n> ")).strip()
             except EOFError:
                 break
             if not line:
@@ -91,9 +87,23 @@ def main(argv=None):
                     save_candidate(session.traces[-1], comment)
                 print("  noted, the next answers will follow it" if stored else "  thanks, noted")
             else:
-                show(session.ask(line))
+                show(await session.ask(line))
         session.end_session()
-    store.close()
+
+
+def main(argv=None):
+    """Read the arguments, then run the conversation in an event loop."""
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--user", default="me")
+    parser.add_argument("--memory", default=str(DB_PATH), help="SQLite file of the long-term memory")
+    parser.add_argument("--model", default=MODEL)
+    parser.add_argument("--no-mcp", action="store_true")
+    args = parser.parse_args(argv)
+    store = MemoryStore(args.memory)
+    try:
+        asyncio.run(converse(args, store))
+    finally:
+        store.close()
     return 0
 
 

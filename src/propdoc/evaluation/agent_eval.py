@@ -25,10 +25,13 @@ Writes evals/runs/agent_<system>_<tools>.json (metrics and one row per task and 
 to evals/runs/agent_traces/<system>_<tools>/<task>-r<run>.json.
 
 Who uses it: `make eval-agent`. It builds the agent the same way agent/cli.py does, except that the
-person who confirms side effects is scripted by the task and reports go to a temporary folder.
+person who confirms side effects is scripted by the task and reports go to a temporary folder. The tasks
+run one after another in one event loop (main() -> asyncio.run(run_all())), so their costs and times do
+not mix.
 """
 
 import argparse
+import asyncio
 import contextlib
 import json
 import re
@@ -176,12 +179,12 @@ def lint(tasks, chunks=None, catalog=None):
     return problems
 
 
-def run_task(llm, task, corpus, specs, system, run_no, remote=None):
+async def run_task(llm, task, corpus, specs, system, run_no, remote=None):
     """One task through the agent: its faults, its scripted person, a temporary reports folder and its own
     empty memory (SQLite in memory). A task with "before" first plays earlier sessions: each is a list of
     turns {"user": text, "feedback": [rating, comment]?}, and each ends with end_session(); the scored
     question is then asked in a new session, so it can only know the earlier ones through memory.
-    remote: {tool name: function} of the MCP server, replacing the local ones.
+    remote: {tool name: async function} of the MCP server, replacing the local ones.
     Returns (trace of the scored question, number of reports written)."""
     asked = []
 
@@ -201,13 +204,13 @@ def run_task(llm, task, corpus, specs, system, run_no, remote=None):
         setup = []
         for turns in task.get("before", []):
             for turn in turns:
-                earlier = session.ask(turn["user"])
+                earlier = await session.ask(turn["user"])
                 setup.append({"question": turn["user"], "answer": earlier["answer"], "usd": earlier["usd"],
                               "tools": [c["name"] for c in earlier["tool_calls"]]})
                 if turn.get("feedback"):
                     session.feedback(*turn["feedback"])
             session.end_session()
-        trace = session.ask(task["question"])
+        trace = await session.ask(task["question"])
         files = len(list(Path(folder).glob("*.md")))
     trace["confirm_asked"] = asked
     trace["setup"], trace["setup_usd"] = setup, sum(x["usd"] for x in setup)
@@ -289,6 +292,37 @@ def rescore(trace_dir):
     return 0
 
 
+async def run_all(args, tasks, trace_dir):
+    """Every task args.repeat times through one agent (one model client, one MCP connection); writes each
+    trace to trace_dir and returns one scored row per task and run."""
+    corpus = Corpus()
+    specs, system, llm = load_tool_specs(args.tools), system_prompt(args.system), Claude(args.model)
+    rows = []
+    async with contextlib.AsyncExitStack() as stack:
+        stack.push_async_callback(llm.close)
+        remote = None
+        if args.no_mcp:
+            corpus.search  # noqa: B018 - load the index and the reranker once, before any clock starts
+        else:  # one MCP server for the whole run; search_docs and get_document are called on it
+            mcp = await stack.enter_async_context(McpTools())
+            specs, remote = merge(specs, {"search_docs": None, "get_document": None}, mcp)
+        for run_no in range(1, args.repeat + 1):
+            for t in tasks:
+                task = {**t, "limits": {"max_usd": args.max_usd, **t.get("limits", {})}}
+                trace, files = await run_task(llm, task, corpus, specs, system, run_no, remote)
+                s = score(trace, t, files)
+                rows.append({"id": t["id"], "kind": t["kind"], "run": run_no, **s, "files": files,
+                             "stop": trace["stop"], "steps": len(trace["steps"]),
+                             "tool_calls": len(trace["tool_calls"]),
+                             "usd": round(trace["usd"] + trace.get("setup_usd", 0), 5), "seconds": trace["seconds"],
+                             "answer": trace["answer"]})
+                (trace_dir / f"{t['id']}-r{run_no}.json").write_text(json.dumps(
+                    {"task": t, "score": s, "files": files, **trace}, ensure_ascii=False, indent=1), encoding="utf-8")
+                print(f"  run {run_no} {t['id']}: {'pass' if s['pass'] else 'FAIL'} ({trace['stop'].split(':')[0]}, "
+                      f"${trace['usd']:.4f})", flush=True)
+    return rows
+
+
 def main(argv=None):
     """Lint, rescore saved traces, or run the tasks through the agent, score them, print and save."""
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -317,15 +351,6 @@ def main(argv=None):
         print(f"{len(tasks)} tasks, kinds {dict(Counter(t['kind'] for t in tasks))}")
         return 1 if any("no task for" not in p for p in problems) else 0
 
-    stack = contextlib.ExitStack()
-    corpus = Corpus()
-    specs, system, llm = load_tool_specs(args.tools), system_prompt(args.system), Claude(args.model)
-    remote = None
-    if args.no_mcp:
-        corpus.search  # noqa: B018 - load the index and the reranker once, before any clock starts
-    else:  # one MCP server for the whole run; search_docs and get_document are called on it
-        mcp = stack.enter_context(McpTools())
-        specs, remote = merge(specs, {"search_docs": None, "get_document": None}, mcp)
     # Runs before 2026-11-29 used Haiku without naming it; every other model is named, so no run overwrites another
     tag = f"{args.system}_{args.tools}" + ("" if args.model == "claude-haiku-4-5" else f"_{args.model}") + \
         ("" if args.no_mcp else "_mcp") + ("" if args.max_usd == LIMITS["max_usd"] else f"_usd{args.max_usd}") + ("_open" if args.open else "") + \
@@ -333,27 +358,13 @@ def main(argv=None):
     trace_dir = RUNS / "agent_traces" / tag
     trace_dir.mkdir(parents=True, exist_ok=True)
     print(f"model {args.model} | {args.system} | {args.tools} | {len(tasks)} tasks x {args.repeat}")
-    rows = []
-    for run_no in range(1, args.repeat + 1):
-        for t in tasks:
-            task = {**t, "limits": {"max_usd": args.max_usd, **t.get("limits", {})}}
-            trace, files = run_task(llm, task, corpus, specs, system, run_no, remote)
-            s = score(trace, t, files)
-            rows.append({"id": t["id"], "kind": t["kind"], "run": run_no, **s, "files": files,
-                         "stop": trace["stop"], "steps": len(trace["steps"]), "tool_calls": len(trace["tool_calls"]),
-                         "usd": round(trace["usd"] + trace.get("setup_usd", 0), 5), "seconds": trace["seconds"],
-                         "answer": trace["answer"]})
-            (trace_dir / f"{t['id']}-r{run_no}.json").write_text(json.dumps(
-                {"task": t, "score": s, "files": files, **trace}, ensure_ascii=False, indent=1), encoding="utf-8")
-            print(f"  run {run_no} {t['id']}: {'pass' if s['pass'] else 'FAIL'} ({trace['stop'].split(':')[0]}, "
-                  f"${trace['usd']:.4f})", flush=True)
+    rows = asyncio.run(run_all(args, tasks, trace_dir))
     m = metrics(rows, tasks)
     show(rows, tasks, m)
     out = RUNS / f"agent_{tag}.json"
     out.write_text(json.dumps({"model": args.model, "system": args.system, "tools": args.tools,
                                "limits": LIMITS, **m, "rows": rows}, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"\nwritten: {out.relative_to(ROOT)}, {trace_dir.relative_to(ROOT)}/")
-    stack.close()
     return 0
 
 

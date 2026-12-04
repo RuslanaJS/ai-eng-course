@@ -5,7 +5,7 @@ One question in a conversation goes like this:
     profile, rules, episodes  <- memory.MemoryStore (SQLite), for this user
     system prompt + memory_block()                  what the model is told before the conversation
     history: earlier question/answer pairs that fit HISTORY_BUDGET, newest first, whole pairs only
-    agent_loop.run_agent(question, history=...)     the usual loop; the tool remember writes facts
+    await agent_loop.run_agent(question, history=...)   the usual loop; the tool remember writes facts
     the pair (question, answer) is added to the history; the next question sees it
 
 Short-term memory is the history: kept only in this object, cut to the budget (the oldest pairs go first,
@@ -63,12 +63,12 @@ class Session:
         note = f"\n\n({dropped} earlier question(s) of this conversation are not shown.)" if dropped else ""
         return self.system + ("\n\n" + block if block else "") + note
 
-    def ask(self, question):
+    async def ask(self, question):
         """Answer one question in this conversation and return its trace (with "memory" and "history" added)."""
         history, dropped = fit_history(self.pairs, self.budget)
         system = self.system_prompt(dropped)
         said = "\n".join([q for q, _ in self.pairs] + [question])
-        trace = run_agent(self.llm, question, self.specs, self.runner_for(said), system, self.limits, history)
+        trace = await run_agent(self.llm, question, self.specs, self.runner_for(said), system, self.limits, history)
         trace["memory"] = {"profile": self.store.profile(self.user), "rules": self.store.rules(self.user)}
         trace["history"] = {"pairs_sent": len(history) // 2, "pairs_dropped": dropped}
         self.pairs.append((question, trace["answer"] or ""))
