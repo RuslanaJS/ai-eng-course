@@ -72,6 +72,10 @@ service to the endpoint; tests replace `get_service` with `app.dependency_overri
 (`limits.py`), and the endpoint looks the question up in the cache (`cache.py`); after the run the
 reservation becomes the real cost and a good answer is stored.
 
+In docker compose (`compose.yaml`) the pieces are separate containers of one image: `api` (uvicorn), `worker`
+(arq), `mcp` (the MCP server on streamable HTTP, `PROPDOC_MCP_URL=http://mcp:8765/mcp` for the other two) and
+`redis` (with a volume). Only `api` is published to the host.
+
 Background jobs go through Redis only: the API writes the job (`jobs.create_job`) and puts its id into the arq
 queue; the worker process (`worker.py`, `make worker`) builds its own AgentService at start-up and runs
 `jobs.run_checklist()` for every job it takes. Each answered question is written to the job at once, so a
@@ -261,7 +265,8 @@ flowchart LR
     RQ[(evals/retrieval_questions.json)] -->|"make eval-retrieval"| ER["evaluation/retrieval.py<br/>recall@5, MRR"]
 ```
 
-CI (`.github/workflows/`): `ci.yml` runs ruff, pytest and `answers --lint` on every pull request;
+CI (`.github/workflows/`): `ci.yml` runs ruff, pytest (with a Redis service container), both test set lints
+and a check of `compose.yaml` on every push and pull request;
 `evals.yml` runs `answers --open --gate` when the prompt, search or test set changes.
 
 ## HW1: extraction

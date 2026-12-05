@@ -1,0 +1,74 @@
+# PropDoc as a service, one command:   docker compose up --build      (API on http://localhost:8000)
+# Needs a .env with ANTHROPIC_API_KEY, GEMINI_API_KEY and PROPDOC_API_KEYS (see .env.example).
+#
+#   api     FastAPI (src/propdoc/api/app.py): keys, limits, cache, /agent, /agent/stream, /jobs
+#   worker  arq worker (src/propdoc/api/worker.py): background jobs from the queue in Redis
+#   mcp     the PropDoc MCP server on streamable HTTP: search and catalogue; reachable only inside this network
+#   redis   cache, rate limits, budgets, job queue and job states; its data survives restarts (volume)
+#
+# The first start of mcp embeds the committed chunks with Gemini (minutes); the vectors stay in the volume
+# "embeddings", so later starts take seconds. api and worker wait until mcp and redis answer.
+
+x-propdoc: &propdoc  # api, worker and mcp run the same image with different commands
+  build: .
+  image: propdoc:local
+  env_file: .env
+  restart: unless-stopped
+
+services:
+  api:
+    <<: *propdoc
+    ports: ["8000:8000"]
+    environment:
+      REDIS_URL: redis://redis:6379/0
+      PROPDOC_MCP_URL: http://mcp:8765/mcp
+    depends_on:
+      redis: {condition: service_healthy}
+      mcp: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  worker:
+    <<: *propdoc
+    command: ["arq", "propdoc.api.worker.WorkerSettings"]
+    environment:
+      REDIS_URL: redis://redis:6379/0
+      PROPDOC_MCP_URL: http://mcp:8765/mcp
+    depends_on:
+      redis: {condition: service_healthy}
+      mcp: {condition: service_healthy}
+    stop_grace_period: 30s  # arq cancels the running job on SIGTERM; it is run again later
+
+  mcp:
+    <<: *propdoc
+    command: ["python", "-m", "propdoc.mcp_server.server", "--transport", "http", "--host", "0.0.0.0", "--port", "8765"]
+    environment:
+      PROPDOC_GROUPS: public
+      PROPDOC_MCP_ALLOWED_HOSTS: mcp:8765
+    volumes:
+      - embeddings:/app/data/cache/embeddings
+    healthcheck:  # the port opens only after the index and the reranker are loaded
+      test: ["CMD", "python", "-c", "import socket; socket.create_connection(('localhost', 8765), 2)"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 15m
+
+  redis:
+    image: redis:8.12.1
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    restart: unless-stopped
+
+volumes:
+  embeddings:
+  redis-data:

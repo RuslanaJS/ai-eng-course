@@ -253,6 +253,36 @@ of session 2 and were not there before.
 
 The plan is in [`HW4_PLAN.md`](HW4_PLAN.md); this section grows with each step.
 
+### Run it with one command
+
+```bash
+cp .env.example .env      # ANTHROPIC_API_KEY, GEMINI_API_KEY, and PROPDOC_API_KEYS=me:<a long random key>
+docker compose up --build # API on http://localhost:8000 (documentation on /docs)
+```
+
+| Service | What it runs | Reachable |
+|---|---|---|
+| `api` | FastAPI: keys, limits, cache, `/agent`, `/agent/stream`, `/jobs` | `localhost:8000` |
+| `worker` | the arq worker for background jobs | inside the network |
+| `mcp` | the PropDoc MCP server on streamable HTTP (search, catalogue) | inside the network only |
+| `redis` | cache, rate limits, budgets, job queue and states; data in the volume `redis-data` | inside the network |
+
+All three Python services run one image (`Dockerfile`); the reranker of the search is downloaded when the image
+is built, not when a container starts. The first start of `mcp` embeds the committed chunks with Gemini, which
+takes minutes; the vectors are kept in the volume `embeddings`, so later starts take seconds. `api` and
+`worker` wait until `mcp` and `redis` answer. The keys come only from `.env`, which is never copied into the
+image (`.dockerignore`).
+
+Checked on 2026-12-05 (Docker Desktop on an M1 Mac): the image is 3.2 GB (most of it the reranker and ONNX
+runtime); `mcp` was healthy 23 s after the start, the first question took 40 s and 0.042 USD, the same one
+again 0.02 s from the cache; a one-question job came from the cache; `mcp` is not reachable from the host;
+after `docker compose restart api redis` the job and the cached answer were still there (Redis append-only file
+in its volume).
+
+CI (`.github/workflows/ci.yml`) runs on every push: ruff, all unit tests without a model key (the model is a
+fake, put in with `dependency_overrides`), the tests against a real Redis started as a service container
+(`tests/test_redis_live.py`), the lint of both test sets, and a check that `compose.yaml` is valid.
+
 ### The API
 
 `src/propdoc/api/` serves the HW3 agent over HTTP with FastAPI. Every call except `/health` needs a key in the

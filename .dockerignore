@@ -1,0 +1,22 @@
+# What never goes into the image: secrets, local-only documents and caches, results, git
+.env
+.env.*
+!.env.example
+.git
+.github
+.venv
+**/__pycache__
+.pytest_cache
+.ruff_cache
+.claude/settings.local.json
+WORKING_NOTES.md
+reports/
+data/texts/
+data/raw/
+data/cache/
+data/memory.sqlite3
+data/processed/chunks_local.jsonl
+data/processed/chunks_fixed_local.jsonl
+evals/runs/
+results/
+.DS_Store

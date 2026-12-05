@@ -1,8 +1,9 @@
 name: CI
 
+# Every push to any branch, every pull request. No model keys: the model is a fake (dependency_overrides),
+# Redis is a service container for the tests that need a real one (tests/test_redis_live.py).
 on:
   push:
-    branches: [main]
   pull_request:
   workflow_dispatch:
 
@@ -12,6 +13,12 @@ permissions:
 jobs:
   lint-and-test:
     runs-on: ubuntu-latest
+    services:
+      redis:
+        image: redis:8.12.1
+        ports: ["6379:6379"]
+        options: >-
+          --health-cmd "redis-cli ping" --health-interval 5s --health-timeout 3s --health-retries 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -30,8 +37,16 @@ jobs:
       - name: Lint
         run: uv run ruff check src tests
 
-      - name: Unit tests (no network)
+      - name: Unit tests (no network; Redis from the service container)
         run: uv run pytest
+        env:
+          REDIS_URL: redis://localhost:6379/15
 
       - name: Test set lint (no model calls)
         run: uv run python -m propdoc.evaluation.answers --lint --open
+
+      - name: Agent task set lint (no model calls)
+        run: uv run python -m propdoc.evaluation.agent_eval --lint --open
+
+      - name: The compose file is valid
+        run: touch .env && docker compose config -q
