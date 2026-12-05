@@ -283,6 +283,27 @@ CI (`.github/workflows/ci.yml`) runs on every push: ruff, all unit tests without
 fake, put in with `dependency_overrides`), the tests against a real Redis started as a service container
 (`tests/test_redis_live.py`), the lint of both test sets, and a check that `compose.yaml` is valid.
 
+### The price table
+
+`make prices` builds `data/prices/transactions.csv` from the GUS Local Data Bank (Bank Danych Lokalnych, API at
+`bdl.stat.gov.pl`): **transaction prices** of flats from notarial deeds, for Warszawa, Kraków, Wrocław, Poznań,
+Gdańsk and Łódź, every quarter from 2010 Q1 to 2025 Q4 (the latest GUS has; 2026 is not published yet), for the
+whole market, the primary market (new flats from developers) and the secondary market: the median and the mean
+price per m2 and the number of flats sold. 1152 rows; licence CC BY 4.0, "Źródło: GUS, Bank Danych Lokalnych";
+provenance in `data/prices/sources.json`.
+
+The table is a committed CSV, not a database file: its changes are readable in a diff, and CI and a fresh clone
+have it without a download. `src/propdoc/prices/query.py` loads it into an in-memory DuckDB and answers
+`price_stats(cities, metric, market, from_quarter, to_quarter)` with parameterised SQL: only the six cities,
+three measures, three markets and quarters like `2025-Q4` are accepted, every row carries its source, and the
+answer says the latest quarter the source has. A value GUS has not published yet (72 numbers of sales in 2025)
+or keeps secret (4) is listed as missing with the reason, never as 0. Next: the same tool on the MCP server,
+the developers' offer prices from dane.gov.pl, widgets.
+
+Without a key the GUS API allows 1000 requests in 12 hours; a free key (`GUS_BDL_KEY` in `.env`) allows 5000.
+A build needs about 20 requests; the answers are cached in `data/raw/prices/` (`make prices ARGS=--refresh`
+asks again).
+
 ### The API
 
 `src/propdoc/api/` serves the HW3 agent over HTTP with FastAPI. Every call except `/health` needs a key in the

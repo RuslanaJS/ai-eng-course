@@ -1,0 +1,30 @@
+{
+ "gus_bdl": {
+  "name": "GUS, Bank Danych Lokalnych: rynkowa sprzedaż lokali mieszkalnych (dane kwartalne)",
+  "publisher": "Główny Urząd Statystyczny (Statistics Poland)",
+  "url": "https://bdl.stat.gov.pl/bdl/dane/podgrup/temat/K48",
+  "api": "https://bdl.stat.gov.pl/api/v1",
+  "licence": "CC BY 4.0",
+  "attribution": "Źródło: GUS, Bank Danych Lokalnych",
+  "what": "transaction prices of flats from notarial deeds: median and mean PLN per m2, number of sales",
+  "subjects": {
+   "P3793": "median price of 1 m2",
+   "P3794": "mean price of 1 m2",
+   "P3789": "number of flats sold"
+  },
+  "cities": {
+   "Warszawa": "071412865000",
+   "Kraków": "011212161000",
+   "Wrocław": "030210564000",
+   "Poznań": "023016264000",
+   "Gdańsk": "042214361000",
+   "Łódź": "051011661000"
+  },
+  "rows": 1152,
+  "first_quarter": "2010-Q1",
+  "last_quarter": "2025-Q4",
+  "built_at": "2026-12-05T21:47:39Z",
+  "file": "data/prices/transactions.csv",
+  "sha256": "0e1803a7ca4b468e5bf5f9a7fd33021c2d1bfd53c7a951e459ca08fcc2e557ce"
+ }
+}

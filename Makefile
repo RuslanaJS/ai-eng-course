@@ -1,4 +1,4 @@
-.PHONY: setup run-hw2 ask-agent eval-agent mcp mcp-http api worker chat run run-hw1 run-all smoke metrics check-labels test lint clean clean-results fetch ingest check-ingest embed eval-retrieval search ask eval-answers check-testset eval-gate judge calibrate
+.PHONY: setup prices run-hw2 ask-agent eval-agent mcp mcp-http api worker chat run run-hw1 run-all smoke metrics check-labels test lint clean clean-results fetch ingest check-ingest embed eval-retrieval search ask eval-answers check-testset eval-gate judge calibrate
 
 # Like `npm install`: creates .venv and installs dependencies from pyproject.toml
 setup:
@@ -8,6 +8,11 @@ setup:
 # then the metrics. About 10 minutes and 1.5 USD with Sonnet 4.6 (needs ANTHROPIC_API_KEY and GEMINI_API_KEY).
 run: setup
 	uv run python -m propdoc.evaluation.agent_eval --open
+
+# HW4: the price table data/prices/transactions.csv from the GUS BDL API (GUS_BDL_KEY in .env raises the limits);
+# the API answers are cached in data/raw/prices/, ARGS=--refresh asks again
+prices: setup
+	uv run python -m propdoc.prices.build $(ARGS)
 
 # HW2: the RAG bot on the test questions that the committed corpus (the laws) can answer, then the metrics.
 # About 3 minutes and 0.1 USD the first time (needs ANTHROPIC_API_KEY and GEMINI_API_KEY).

@@ -288,6 +288,10 @@ flowchart LR
 
 | File | What it does | Started by / called from |
 |---|---|---|
+| **prices/** (HW4) | | |
+| `gus.py` | GUS BDL API: transaction prices per m2 by city, quarter and market; value attributes; cache | `build.py` |
+| `build.py` | writes `data/prices/transactions.csv` and `sources.json` | `make prices` |
+| `query.py` | `PriceArgs` (white lists) and `PriceTable.price_stats()` over DuckDB in memory | the price_stats tool (next) |
 | **api/** (HW4) | | |
 | `app.py` | the FastAPI app: lifespan, `/health`, `/agent`, `/agent/stream` | `make api` (uvicorn) |
 | `schemas.py` | request and response shapes (Pydantic): 422 for a bad body | `app.py`, `agent_service.py` |
