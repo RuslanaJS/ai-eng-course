@@ -272,12 +272,41 @@ curl -N localhost:8000/agent/stream -H "X-API-Key: $KEY" -H "Content-Type: appli
 | `POST /agent` | the answer, the refs it cites, the tools it called with their status, the cost, a `trace_id` |
 | `POST /agent/stream` | the same as Server-Sent Events: `start`, then `step`, `token`, `tool`, `critic`, `limit` while the agent works, then `done` (the answer) or `error` |
 
-A body that does not fit the schema is a 422, an unknown key a 401, a failing model API a 502 with a reason
-(in a stream, an `error` event: the status 200 is already sent). The model client (`AsyncAnthropic`) and the
+A body that does not fit the schema is a 422, an unknown key a 401, a key over its limits a 429 with
+`Retry-After`, a failing model API a 502 with a reason (in a stream, an `error` event: the status 200 is
+already sent). The API needs Redis (`REDIS_URL`, default `redis://localhost:6379/0`); without it requests are
+refused with 503, because nothing would protect the budget. The model client (`AsyncAnthropic`) and the
 connection to the MCP server are created once when the API starts and shared by all requests; nothing blocking
 runs inside an endpoint. For now the API agent can search, read the catalogue and calculate; saving a report
 needs a person's approval, which comes with a later step. Tests never call the model: they replace the agent
-with `app.dependency_overrides` (`tests/test_api.py`).
+with `app.dependency_overrides` and Redis with fakeredis (`tests/test_api.py`).
+
+#### Cache, rate limit and daily budget
+
+| What | How | Setting |
+|---|---|---|
+| Answer cache | the same question to the same agent is answered once, then served from Redis (`cached: true`, cost 0) | `PROPDOC_CACHE_TTL`, 24 h |
+| Requests per key | a counter per key and minute, `INCR` and `EXPIRE` in one transaction; over it: 429, `Retry-After` = the rest of the minute | `PROPDOC_RATE_PER_MINUTE`, 10 |
+| Dollars per key | before a run the most it may cost is reserved from today's budget and given to the agent as its limit; afterwards the reservation becomes the real cost; over it: 429 until midnight UTC | `PROPDOC_DAILY_USD`, 1.0 |
+
+The cache key is a hash of everything the answer depends on: the question (Unicode NFC, lower case, single
+spaces), the model, the prompt and tool description versions, a hash of the corpus files, and the access groups
+of the MCP server. A new prompt version or a re-built corpus therefore never gets an old answer.
+
+What is not cached, and why:
+
+- **Errors and cut answers**: a minute when the search or the model is down would become a day of errors, and
+  an answer stopped by a budget limit is partial by definition.
+- **Runs with `FAULTS`**: the answer was made under a broken tool on purpose.
+- **Answers that use a user's memory** (`make chat`, not in the API yet): they depend on who asks, and the key
+  does not; one user would get an answer built for another.
+- **Questions with personal data** (planned with the PII step): the cache must not keep a phone number or a
+  tax number for a day.
+- **Saving a report**: a side effect must happen when the user asks, not be skipped because an answer exists.
+
+Measured on 2026-12-05 with Redis 8 in Docker and Sonnet 4.6, one question about the reservation fee: 19.4 s
+and 0.049 USD from the agent, 0.015 s and 0 USD from the cache; the fifth request of a minute with a limit of 4
+got 429 with `Retry-After: 20`; Redis held the budget `0.048615` and the cache entry with a TTL of 86400 s.
 
 ## Working with Claude Code
 

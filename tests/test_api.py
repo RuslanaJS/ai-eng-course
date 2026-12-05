@@ -1,9 +1,11 @@
 """HW4 step 1: the API without a network. The real AgentService and agent loop run with the fake model of
-test_agent.py and a fake corpus; the app gets them through dependency_overrides, as the assignment asks."""
+test_agent.py and a fake corpus; the app gets them through dependency_overrides, as the assignment asks.
+Redis is fakeredis: the same commands in memory, including MULTI/EXEC and INCRBYFLOAT."""
 
 import json
 
 import anthropic
+import fakeredis
 import httpx
 import pytest
 from fastapi.testclient import TestClient
@@ -30,10 +32,17 @@ def service(script):
 
 
 @pytest.fixture
-def api(monkeypatch):
-    """A test client of an app without the real agent; each test puts its own service in."""
+def server():
+    """One in-memory Redis server for a test; server.connected = False makes it unreachable."""
+    return fakeredis.FakeServer()
+
+
+@pytest.fixture
+def api(monkeypatch, server):
+    """A test client of an app without the real agent and with fakeredis; each test puts its own service in."""
     monkeypatch.setenv("PROPDOC_API_KEYS", "tester:k-test-1,other:k-test-2")
-    app = create_app(start=False)
+    monkeypatch.delenv("FAULTS", raising=False)
+    app = create_app(start=False, redis=fakeredis.FakeAsyncRedis(server=server, decode_responses=True))
     with TestClient(app) as client:
         client.use = lambda svc: app.dependency_overrides.__setitem__(get_service, lambda: svc)
         yield client
@@ -71,7 +80,7 @@ def test_a_missing_or_unknown_key_is_401(api):
 
 def test_no_keys_configured_refuses_everyone(monkeypatch):
     monkeypatch.setenv("PROPDOC_API_KEYS", "")
-    app = create_app(start=False)
+    app = create_app(start=False, redis=fakeredis.FakeAsyncRedis(decode_responses=True))
     with TestClient(app) as client:
         app.dependency_overrides[get_service] = lambda: service(["x"])
         r = client.post("/agent", json=QUESTION, headers=KEY)
@@ -143,3 +152,118 @@ def test_the_stream_checks_the_key_and_the_body_before_it_starts(api):
     api.use(service(["x"]))
     assert api.post("/agent/stream", json=QUESTION).status_code == 401
     assert api.post("/agent/stream", json={"question": ""}, headers=KEY).status_code == 422
+
+
+# ---------------------------------------------------------------- cache
+
+ANSWERED = [[("search_docs", {"query": "zwrot wpłat"})], "Deweloper zwraca wpłaty [D007#1]."]
+
+
+def test_the_same_question_is_answered_once_then_from_the_cache(api):
+    svc = service(ANSWERED)
+    api.use(svc)
+    first = api.post("/agent", json=QUESTION, headers=KEY).json()
+    again = api.post("/agent", json={"question": "  czy DEWELOPER   zwraca wpłaty? "}, headers=KEY).json()
+    assert not first["cached"] and first["usd"] > 0
+    assert again["cached"] and again["usd"] == 0 and again["answer"] == first["answer"]
+    assert again["trace_id"] != first["trace_id"] and len(svc.llm.seen) == 2  # the model was not called again
+
+
+def test_a_changed_prompt_or_model_misses_the_cache(api):
+    svc = service(ANSWERED + ANSWERED)
+    api.use(svc)
+    api.post("/agent", json=QUESTION, headers=KEY)
+    svc.system = "agent_system_v3"  # another prompt version
+    assert api.post("/agent", json=QUESTION, headers=KEY).json()["cached"] is False
+
+
+def test_errors_and_cut_answers_are_not_cached(api, monkeypatch):
+    svc = service([[("search_docs", {"query": "x", "k": 99})], "Nie udało się.", "Druga odpowiedź."])
+    api.use(svc)
+    assert api.post("/agent", json=QUESTION, headers=KEY).json()["tools"][0]["status"] == "error"
+    assert api.post("/agent", json=QUESTION, headers=KEY).json()["cached"] is False
+    monkeypatch.setenv("FAULTS", "503@search_docs")
+    svc = service(ANSWERED)
+    api.use(svc)
+    assert api.post("/agent", json={"question": "Inne pytanie?"}, headers=KEY).json()["cached"] is False
+
+
+def test_a_cached_answer_streams_as_one_token_and_done(api):
+    api.use(service(ANSWERED))
+    api.post("/agent", json=QUESTION, headers=KEY)
+    got = events(api.post("/agent/stream", json=QUESTION, headers=KEY))
+    assert [k for k, _ in got] == ["start", "token", "done"] and got[-1][1]["cached"] is True
+
+
+def test_the_cache_key_holds_what_the_answer_depends_on():
+    from propdoc.api.cache import cache_key, normalise, should_cache
+    assert normalise(" Czy  MOGĘ\tkupić? ") == "czy mogę kupić?"
+    fp = {"model": "m", "system": "s", "tools": "t", "corpus": "c", "groups": "public"}
+    assert cache_key("Czy mogę?", fp) == cache_key("czy  mogę?", fp)
+    assert cache_key("Czy mogę?", fp) != cache_key("Czy mogę?", {**fp, "corpus": "c2"})
+    ok = {"stop": "answer", "partial": False, "answer": "Tak [D001#1].", "tool_calls": [{"status": "ok"}]}
+    assert should_cache(ok)
+    assert not should_cache({**ok, "partial": True, "stop": "max_usd: ..."})
+    assert not should_cache({**ok, "tool_calls": [{"status": "unavailable"}]})
+
+
+# ---------------------------------------------------------------- rate limit and budget
+
+def test_over_the_request_limit_is_429_with_retry_after(api):
+    api.use(service(ANSWERED * 5))
+    api.app.state.limits.per_minute = 2
+    codes = [api.post("/agent", json=QUESTION, headers=KEY).status_code for _ in range(3)]
+    assert codes == [200, 200, 429]
+    r = api.post("/agent", json=QUESTION, headers=KEY)
+    assert 1 <= int(r.headers["Retry-After"]) <= 60 and "requests a minute" in r.json()["detail"]
+    assert api.post("/agent", json=QUESTION, headers={"X-API-Key": "k-test-2"}).status_code == 200  # per key
+
+
+def test_the_daily_budget_is_reserved_then_settled_to_the_real_cost(api, server):
+    from datetime import UTC, datetime
+    api.use(service(ANSWERED))
+    body = api.post("/agent", json=QUESTION, headers=KEY).json()
+    day = datetime.now(UTC).date().isoformat()
+    spent = float(fakeredis.FakeRedis(server=server).get(f"budget:tester:{day}"))
+    assert spent == pytest.approx(body["usd"])  # the 0.15 reserved before the run became the real cost
+
+
+def test_an_exhausted_budget_is_429_until_midnight(api):
+    api.use(service(ANSWERED))
+    api.app.state.limits.daily_usd = 0.03
+    first = api.post("/agent", json=QUESTION, headers=KEY)  # may spend up to 0.03: the agent's budget is cut to it
+    assert first.status_code == 200 and first.json()["usd"] <= 0.03
+    api.app.state.limits.daily_usd = 0.01  # less than a request needs is left
+    r = api.post("/agent", json={"question": "Inne pytanie?"}, headers=KEY)
+    assert r.status_code == 429 and "daily budget" in r.json()["detail"] and int(r.headers["Retry-After"]) > 0
+
+
+def test_the_agent_gets_the_reserved_amount_as_its_budget(api):
+    seen = {}
+    svc = service(ANSWERED)
+    answer = svc.answer
+
+    async def spy(question, on_event=None, max_usd=None):
+        seen["max_usd"] = max_usd
+        return await answer(question, on_event=on_event, max_usd=max_usd)
+
+    svc.answer = spy
+    api.use(svc)
+    api.app.state.limits.daily_usd = 0.05
+    api.post("/agent", json=QUESTION, headers=KEY)
+    assert seen["max_usd"] == pytest.approx(0.05)
+
+
+def test_without_redis_requests_are_refused_not_unlimited(api, server):
+    api.use(service(ANSWERED))
+    server.connected = False
+    r = api.post("/agent", json=QUESTION, headers=KEY)
+    assert r.status_code == 503 and r.headers["Retry-After"] == "30"
+    assert api.get("/health").json()["redis"] is False
+
+
+def test_seconds_to_midnight():
+    from datetime import UTC, datetime
+
+    from propdoc.api.limits import seconds_to_midnight
+    assert seconds_to_midnight(datetime(2026, 12, 5, 23, 59, 30, tzinfo=UTC)) == 30

@@ -1,9 +1,11 @@
 """FastAPI dependencies: what an endpoint gets from outside through Depends(...).
 
     require_key   the client name of a valid X-API-Key, or 401
+    admit         count the request and reserve its budget: 429 over a limit, 503 without Redis
     get_service   the AgentService built in the lifespan
+    get_cache     the AnswerCache over the Redis of the lifespan
 
-Everything that talks to the outside world (the model, the MCP server, later Redis) reaches the endpoints
+Everything that talks to the outside world (the model, the MCP server, Redis) reaches the endpoints
 only through these functions, so a test replaces it with one line and never touches the network:
     app.dependency_overrides[get_service] = lambda: FakeService()
 
@@ -16,6 +18,7 @@ from fastapi import Depends, HTTPException, Request
 from fastapi.security import APIKeyHeader
 
 from .keys import client_for
+from .limits import LimitExceeded, LimitsUnavailable
 
 # auto_error=False: a missing header reaches require_key, which answers with our 401 message
 key_header = APIKeyHeader(name="X-API-Key", auto_error=False, description="The client's API key")
@@ -37,3 +40,24 @@ def require_key(request: Request, key: Annotated[str | None, Depends(key_header)
 def get_service(request: Request):
     """The AgentService of this process (api/agent_service.py), created in the lifespan."""
     return request.app.state.service
+
+
+async def admit(request: Request, client: Annotated[str, Depends(require_key)]):
+    """Let one request of `client` in: count it against the per-minute limit and reserve the most it may cost
+    from today's budget (api/limits.py). Returns (client, Reservation); the endpoint settles the reservation
+    with the real cost. Runs before a stream starts, so a refused stream is a plain 429, not an event."""
+    limits = request.app.state.limits
+    try:
+        await limits.count_request(client)
+        reservation = await limits.reserve(client, request.app.state.max_usd)
+    except LimitExceeded as e:
+        raise HTTPException(429, str(e), headers={"Retry-After": str(e.retry_after)}) from None
+    except LimitsUnavailable:
+        raise HTTPException(503, "the rate limiter is unavailable, try again later",
+                            headers={"Retry-After": "30"}) from None
+    return client, reservation
+
+
+def get_cache(request: Request):
+    """The answer cache (api/cache.py) of this process."""
+    return request.app.state.cache

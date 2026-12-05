@@ -17,6 +17,9 @@ Who uses it: api/app.py builds it in the lifespan and api/deps.py hands it to th
 it with a fake through app.dependency_overrides.
 """
 
+import functools
+import hashlib
+import os
 import re
 
 import anthropic
@@ -28,11 +31,27 @@ from ..agent.mcp_client import McpTools, merge
 from ..agent.prompts import SYSTEM, TOOLS, load_tool_specs, system_prompt
 from ..agent.tool_runner import make_runner
 from ..agent.tools import calculate
+from ..ingest.fetch import ROOT
 from .schemas import AgentOut, ToolCallOut
 
 REF = re.compile(r"\bD\d{3}#\d+")
 REMOTE = ("search_docs", "get_document")  # served by the MCP server
 LOCAL = {"calculate": calculate}  # run in this process
+
+
+CHUNK_FILES = ("chunks.jsonl", "chunks_local.jsonl")  # what the search reads, when present
+
+
+@functools.cache
+def corpus_version():
+    """A short hash of the chunk files the search reads: a re-built corpus gets a new version, and the
+    cached answers of the old one stop matching. Computed once per process."""
+    digest = hashlib.sha256()
+    for name in CHUNK_FILES:
+        path = ROOT / "data" / "processed" / name
+        if path.exists():
+            digest.update(name.encode() + path.read_bytes())
+    return digest.hexdigest()[:16]
 
 
 def no_person(name, args):
@@ -46,17 +65,24 @@ def to_answer(trace, trace_id):
     tools = [ToolCallOut(name=c["name"], status=c["status"], ms=c["ms"]) for c in trace["tool_calls"]]
     return AgentOut(answer=trace["answer"], sources=sources, stop=trace["stop"], partial=trace["partial"],
                     tools=tools, model=trace["model"], usd=round(trace["usd"], 6), seconds=trace["seconds"],
-                    trace_id=trace_id)
+                    cached=False, trace_id=trace_id)
 
 
 class AgentService:
     """The agent with everything it needs between requests."""
 
-    def __init__(self, llm, specs, tools, system=SYSTEM, limits=None):
+    def __init__(self, llm, specs, tools, system=SYSTEM, limits=None, tool_version=TOOLS):
         """llm: agent.llm.Claude (or a fake); specs: tool specs for the model; tools: {name: function};
-        system: the name of the system prompt version; limits: overrides of agent_loop.LIMITS."""
+        system: the name of the system prompt version; limits: overrides of agent_loop.LIMITS;
+        tool_version: the version of the tool descriptions (for the cache key)."""
         self.llm, self.specs, self.tools = llm, specs, tools
-        self.system, self.limits = system, {**LIMITS, **(limits or {})}
+        self.system, self.limits, self.tool_version = system, {**LIMITS, **(limits or {})}, tool_version
+
+    def fingerprint(self):
+        """Everything an answer depends on besides the question, for the cache key (api/cache.py): the
+        model, the prompt versions, the corpus version and the access groups of the MCP server."""
+        return {"model": self.llm.model, "system": self.system, "tools": self.tool_version,
+                "corpus": corpus_version(), "groups": os.getenv("PROPDOC_GROUPS", "public")}
 
     @classmethod
     async def start(cls, stack, model=MODEL, mcp_target=None):
@@ -69,9 +95,12 @@ class AgentService:
         specs, tools = merge(specs, {**dict.fromkeys(REMOTE), **LOCAL}, mcp)
         return cls(Claude(model, client=client), specs, tools)
 
-    async def answer(self, question, on_event=None):
-        """Answer one question and return the agent's trace. Errors of the model API (anthropic.APIError)
-        are not caught here: the endpoint turns them into an answer for the client."""
+    async def answer(self, question, on_event=None, max_usd=None):
+        """Answer one question and return the agent's trace. max_usd: what this request may cost at most
+        (the money reserved from the client's daily budget), if less than the agent's own limit.
+        Errors of the model API (anthropic.APIError) are not caught here: the endpoint turns them into an
+        answer for the client."""
+        limits = {**self.limits, "max_usd": min(self.limits["max_usd"], max_usd or self.limits["max_usd"])}
         runner = make_runner(self.tools, "read_only", no_person, Faults.from_env(), user_text=lambda: question)
-        return await run_agent(self.llm, question, self.specs, runner, system_prompt(self.system), self.limits,
+        return await run_agent(self.llm, question, self.specs, runner, system_prompt(self.system), limits,
                                on_event=on_event)

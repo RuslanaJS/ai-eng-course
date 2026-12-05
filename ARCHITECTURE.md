@@ -49,6 +49,10 @@ flowchart LR
     APP --> SCH["api/schemas.py<br/>AgentIn, AgentOut: 422"]
     APP --> DEP["api/deps.py<br/>require_key: 401<br/>get_service"]
     DEP --> KEYS["api/keys.py<br/>PROPDOC_API_KEYS"]
+    DEP --> LIM["api/limits.py<br/>admit: per minute, USD per day: 429"]
+    APP --> CA["api/cache.py<br/>answers by key and TTL"]
+    LIM --> R[(Redis)]
+    CA --> R
     DEP --> SVC["api/agent_service.py<br/>AgentService.answer()"]
     SVC --> LOOP["agent/agent_loop.py<br/>run_agent(on_event=...)"]
     LOOP --> LLM["agent/llm.py<br/>AsyncAnthropic, streamed text"]
@@ -56,10 +60,14 @@ flowchart LR
     RUN --> MC["agent/mcp_client.py"] --> MS["mcp_server/server.py"]
 ```
 
-`app.py` builds the app in `create_app()`. Its `lifespan()` runs once at start-up: it loads the keys and calls
+`app.py` builds the app in `create_app()`. Its `lifespan()` runs once at start-up: it loads the keys, connects
+to Redis (the limits and the cache share it) and calls
 `AgentService.start()`, which creates one `AsyncAnthropic` client and one MCP connection for the whole process
 (closed on shutdown). For every request `deps.require_key` checks the key and `deps.get_service` hands the
-service to the endpoint; tests replace `get_service` with `app.dependency_overrides`. `/agent/stream` runs the
+service to the endpoint; tests replace `get_service` with `app.dependency_overrides`. Before the agent runs,
+`deps.admit` counts the request and reserves the most it may cost from the client's daily budget
+(`limits.py`), and the endpoint looks the question up in the cache (`cache.py`); after the run the
+reservation becomes the real cost and a good answer is stored. `/agent/stream` runs the
 agent in its own task with an `on_event` function that puts events into a queue; the endpoint is a generator
 that sends each event as a Server-Sent Event. If the client leaves, the generator is cancelled, cancels the
 agent task, and the stream from the model API is closed.
@@ -270,8 +278,10 @@ flowchart LR
 | **api/** (HW4) | | |
 | `app.py` | the FastAPI app: lifespan, `/health`, `/agent`, `/agent/stream` | `make api` (uvicorn) |
 | `schemas.py` | request and response shapes (Pydantic): 422 for a bad body | `app.py`, `agent_service.py` |
-| `deps.py` | `require_key` (401) and `get_service`: what tests override | `app.py` |
+| `deps.py` | `require_key` (401), `admit` (429, 503), `get_service`, `get_cache`: what tests override | `app.py` |
 | `keys.py` | API keys from `PROPDOC_API_KEYS`, compared in constant time | `deps.py` |
+| `limits.py` | requests per minute and USD per day per key in Redis: 429, reservation, settle | `deps.admit`, `app.py` |
+| `cache.py` | the answer cache: key from the question and the agent's fingerprint, TTL, what is never cached | `app.py` |
 | `agent_service.py` | the agent built once per process: model client, MCP connection, read-only runner | `app.py` (lifespan) |
 | **agent/** (HW3) | | |
 | `cli.py` | builds the agent, asks one question, prints and saves the trace | `make ask-agent` |

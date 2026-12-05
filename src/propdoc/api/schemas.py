@@ -33,12 +33,13 @@ class AgentOut(BaseModel):
     partial: bool = Field(description="True when a limit stopped the agent and the answer may be incomplete.")
     tools: list[ToolCallOut]
     model: str
-    usd: float
+    usd: float = Field(description="What this request cost: 0 when the answer came from the cache.")
     seconds: float
+    cached: bool = Field(description="True when the answer was served from the cache, without the model.")
     trace_id: str
 
 
 class ErrorOut(BaseModel):
-    """The body of every error answer of ours (401, 502); FastAPI's own 422 has its own shape."""
+    """The body of every error answer of ours (401, 429, 502, 503); FastAPI's own 422 has its own shape."""
 
     detail: str
