@@ -10,6 +10,8 @@ Endpoints:
     POST /agent          one question -> schemas.AgentOut (JSON)
     POST /agent/stream   the same question as Server-Sent Events: step, token, tool, critic, limit, then
                          done (the AgentOut) or error
+    POST /jobs/checklist up to 10 questions answered in the background -> 202 {job_id, status_url}
+    GET  /jobs/{job_id}  the state of such a job and the answers so far (api/jobs.py, api/worker.py)
 
 How a request goes, in this order:
     1. FastAPI validates the body                 422 if it does not fit schemas.AgentIn
@@ -23,12 +25,12 @@ How a request goes, in this order:
 In a stream the status 200 is already sent when the agent fails, so the failure is an `error` event.
 
 What lives for the whole process (created once in lifespan(), closed on shutdown): the API keys, the Redis
-client, the AsyncAnthropic client and the MCP connection (the last two inside AgentService). Nothing
+client, the arq queue, the AsyncAnthropic client and the MCP connection (the last two inside AgentService). Nothing
 blocking runs inside the endpoints: the model, Redis and the MCP server are awaited, ordinary tools run in
 worker threads.
 
 Who uses it: `make api` (uvicorn propdoc.api.app:app); tests build their own app with
-create_app(start=False, redis=fakeredis).
+create_app(start=False, redis=fakeredis, queue=a fake queue).
 """
 
 import asyncio
@@ -42,6 +44,8 @@ from typing import Annotated
 
 import anthropic
 import redis.asyncio as aioredis
+from arq import create_pool
+from arq.connections import RedisSettings
 from dotenv import load_dotenv
 from fastapi import Depends, FastAPI, HTTPException
 from fastapi.sse import EventSourceResponse, ServerSentEvent
@@ -52,10 +56,11 @@ from ..agent.llm import MODEL
 from .agent_service import AgentService, to_answer
 from .cache import TTL as CACHE_TTL
 from .cache import AnswerCache, cache_key, should_cache
-from .deps import admit, get_cache, get_service
+from .deps import admit, get_cache, get_queue, get_service, require_key
+from .jobs import create_job, read_job
 from .keys import load_keys
 from .limits import Limits
-from .schemas import AgentIn, AgentOut, ErrorOut
+from .schemas import AgentIn, AgentOut, ChecklistIn, ErrorOut, JobAccepted, JobOut
 
 log = logging.getLogger("propdoc.api")
 REDIS_URL = "redis://localhost:6379/0"  # docker compose sets REDIS_URL to the redis service
@@ -63,6 +68,8 @@ ERRORS = {code: {"model": ErrorOut} for code in (401, 429, 502, 503)}
 Admitted = Annotated[tuple, Depends(admit)]  # (client name, budget reservation); 401/429/503 before the endpoint
 Service = Annotated[AgentService, Depends(get_service)]
 Cache = Annotated[AnswerCache, Depends(get_cache)]
+Client = Annotated[str, Depends(require_key)]
+Queue = Annotated[object, Depends(get_queue)]
 
 
 def model_error(e):
@@ -77,11 +84,12 @@ def from_cache(stored, trace_id, started):
                        "seconds": round(time.perf_counter() - started, 3)})
 
 
-def create_app(start=True, redis=None):
+def create_app(start=True, redis=None, queue=None):
     """Build the FastAPI application.
     start=False skips the agent and the MCP connection in the lifespan: tests put a fake service in with
     dependency_overrides. redis: a ready client (fakeredis in tests); by default one is created from
-    REDIS_URL at start-up."""
+    REDIS_URL at start-up. queue: an object with enqueue_job() (a fake in tests); by default the arq queue
+    on the same Redis."""
 
     @contextlib.asynccontextmanager
     async def lifespan(app):
@@ -90,11 +98,15 @@ def create_app(start=True, redis=None):
         load_dotenv()
         app.state.keys = load_keys()
         async with contextlib.AsyncExitStack() as stack:
-            client = redis
+            client, jobs = redis, queue
+            url = os.getenv("REDIS_URL", REDIS_URL)
             if client is None:
-                client = aioredis.from_url(os.getenv("REDIS_URL", REDIS_URL), decode_responses=True)
+                client = aioredis.from_url(url, decode_responses=True)
                 stack.push_async_callback(client.aclose)
-            app.state.redis = client
+            if jobs is None and redis is None:
+                jobs = await create_pool(RedisSettings.from_dsn(url))
+                stack.push_async_callback(jobs.aclose)
+            app.state.redis, app.state.queue = client, jobs
             app.state.limits = Limits.from_env(client)
             app.state.cache = AnswerCache(client, int(os.getenv("PROPDOC_CACHE_TTL", str(CACHE_TTL))))
             app.state.max_usd = LIMITS["max_usd"]  # what one request may reserve from a daily budget
@@ -195,6 +207,32 @@ def create_app(start=True, redis=None):
             task.cancel()
             if not settled:  # an error or a client that left: the cost is unknown, give the reservation back
                 await asyncio.shield(settle(reservation, 0.0))
+
+    @app.post("/jobs/checklist", status_code=202, response_model=JobAccepted, responses=ERRORS)
+    async def checklist(body: ChecklistIn, admitted: Admitted, queue: Queue):
+        """Answer up to 10 questions in the background. Returns at once with the job id; the answers appear
+        at GET /jobs/{job_id} as the worker writes them. The request counts once against the per-minute limit;
+        each question is charged to the daily budget when the worker answers it."""
+        client, reservation = admitted
+        await settle(reservation, 0.0)  # admitted only to check there is budget left; questions pay their own
+        job_id = uuid.uuid4().hex
+        try:
+            await create_job(app.state.redis, job_id, client, body.questions)
+            await queue.enqueue_job("buyer_checklist", job_id, _job_id=job_id)
+        except RedisError:
+            raise HTTPException(503, "the job queue is unavailable, try again later",
+                                headers={"Retry-After": "30"}) from None
+        log.info("job %s client %s: %d questions queued", job_id, client, len(body.questions))
+        return JobAccepted(job_id=job_id, status_url=f"/jobs/{job_id}")
+
+    @app.get("/jobs/{job_id}", response_model=JobOut, responses={**ERRORS, 404: {"model": ErrorOut}})
+    async def job(job_id: str, client: Client):
+        """The state of a background job and the answers written so far. 404 for an unknown job and for a job
+        of another client."""
+        found = await read_job(app.state.redis, job_id, client)
+        if found is None:
+            raise HTTPException(404, "no such job")
+        return found
 
     return app
 

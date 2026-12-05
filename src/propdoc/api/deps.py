@@ -4,6 +4,7 @@
     admit         count the request and reserve its budget: 429 over a limit, 503 without Redis
     get_service   the AgentService built in the lifespan
     get_cache     the AnswerCache over the Redis of the lifespan
+    get_queue     the arq queue that background jobs go to
 
 Everything that talks to the outside world (the model, the MCP server, Redis) reaches the endpoints
 only through these functions, so a test replaces it with one line and never touches the network:
@@ -61,3 +62,8 @@ async def admit(request: Request, client: Annotated[str, Depends(require_key)]):
 def get_cache(request: Request):
     """The answer cache (api/cache.py) of this process."""
     return request.app.state.cache
+
+
+def get_queue(request: Request):
+    """The arq queue (api/worker.py takes the jobs from it); tests replace it with a fake."""
+    return request.app.state.queue

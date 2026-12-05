@@ -2,10 +2,11 @@
 them and answers 422 with the reason when it does not fit, before any code of ours runs; the same models
 describe the API on /docs.
 
-Who uses it: api/app.py (request bodies and response models), api/agent_service.py (to_answer()).
+Who uses it: api/app.py (request bodies and response models), api/agent_service.py (to_answer()),
+api/jobs.py (the state of a background job).
 """
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 
 class AgentIn(BaseModel):
@@ -43,3 +44,49 @@ class ErrorOut(BaseModel):
     """The body of every error answer of ours (401, 429, 502, 503); FastAPI's own 422 has its own shape."""
 
     detail: str
+
+
+class ChecklistIn(BaseModel):
+    """A buyer's checklist: several questions answered in the background (POST /jobs/checklist)."""
+
+    model_config = ConfigDict(extra="forbid")
+    questions: list[str] = Field(min_length=1, max_length=10,
+                                 description="1 to 10 questions; each is answered as POST /agent would answer it.")
+
+    @field_validator("questions")
+    @classmethod
+    def each_question_fits(cls, questions):
+        """Every question has the same length limits as AgentIn.question."""
+        for q in questions:
+            if not 2 <= len(q.strip()) <= 2000:
+                raise ValueError("every question must have 2 to 2000 characters")
+        return questions
+
+
+class JobAccepted(BaseModel):
+    """The answer to POST /jobs/checklist (202): where to ask for the result."""
+
+    job_id: str
+    status_url: str
+
+
+class JobItem(BaseModel):
+    """One question of a job and what happened to it."""
+
+    question: str
+    status: str = Field(description="done, budget (today's budget ran out) or error")
+    answer: AgentOut | None = None
+    detail: str | None = None
+
+
+class JobOut(BaseModel):
+    """The state of a background job (GET /jobs/{id})."""
+
+    job_id: str
+    status: str = Field(description="queued, running, done or failed")
+    total: int
+    processed: int
+    usd: float = Field(description="What the answered questions cost together.")
+    items: list[JobItem] = Field(description="The questions answered so far, in the order they were asked.")
+    created_at: str
+    finished_at: str | None = None

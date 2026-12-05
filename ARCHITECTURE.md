@@ -53,6 +53,9 @@ flowchart LR
     APP --> CA["api/cache.py<br/>answers by key and TTL"]
     LIM --> R[(Redis)]
     CA --> R
+    APP -->|"POST /jobs/checklist:<br/>job state + arq queue"| R
+    R -->|"arq"| W["api/worker.py<br/>separate process"]
+    W --> J["api/jobs.py<br/>run_checklist(): cache, budget, agent<br/>per question"]
     DEP --> SVC["api/agent_service.py<br/>AgentService.answer()"]
     SVC --> LOOP["agent/agent_loop.py<br/>run_agent(on_event=...)"]
     LOOP --> LLM["agent/llm.py<br/>AsyncAnthropic, streamed text"]
@@ -67,7 +70,12 @@ to Redis (the limits and the cache share it) and calls
 service to the endpoint; tests replace `get_service` with `app.dependency_overrides`. Before the agent runs,
 `deps.admit` counts the request and reserves the most it may cost from the client's daily budget
 (`limits.py`), and the endpoint looks the question up in the cache (`cache.py`); after the run the
-reservation becomes the real cost and a good answer is stored. `/agent/stream` runs the
+reservation becomes the real cost and a good answer is stored.
+
+Background jobs go through Redis only: the API writes the job (`jobs.create_job`) and puts its id into the arq
+queue; the worker process (`worker.py`, `make worker`) builds its own AgentService at start-up and runs
+`jobs.run_checklist()` for every job it takes. Each answered question is written to the job at once, so a
+job that arq runs again after a stopped worker skips what is done. `/agent/stream` runs the
 agent in its own task with an `on_event` function that puts events into a queue; the endpoint is a generator
 that sends each event as a Server-Sent Event. If the client leaves, the generator is cancelled, cancels the
 agent task, and the stream from the model API is closed.
@@ -278,10 +286,12 @@ flowchart LR
 | **api/** (HW4) | | |
 | `app.py` | the FastAPI app: lifespan, `/health`, `/agent`, `/agent/stream` | `make api` (uvicorn) |
 | `schemas.py` | request and response shapes (Pydantic): 422 for a bad body | `app.py`, `agent_service.py` |
-| `deps.py` | `require_key` (401), `admit` (429, 503), `get_service`, `get_cache`: what tests override | `app.py` |
+| `deps.py` | `require_key` (401), `admit` (429, 503), `get_service`, `get_cache`, `get_queue`: what tests override | `app.py` |
 | `keys.py` | API keys from `PROPDOC_API_KEYS`, compared in constant time | `deps.py` |
 | `limits.py` | requests per minute and USD per day per key in Redis: 429, reservation, settle | `deps.admit`, `app.py` |
-| `cache.py` | the answer cache: key from the question and the agent's fingerprint, TTL, what is never cached | `app.py` |
+| `cache.py` | the answer cache: key from the question and the agent's fingerprint, TTL, what is never cached | `app.py`, `jobs.py` |
+| `jobs.py` | background jobs: state in Redis, one question as /agent answers it, a checklist safe to run again | `app.py`, `worker.py` |
+| `worker.py` | the arq worker process: its own agent, startup and shutdown in one task, retries | `make worker` (arq) |
 | `agent_service.py` | the agent built once per process: model client, MCP connection, read-only runner | `app.py` (lifespan) |
 | **agent/** (HW3) | | |
 | `cli.py` | builds the agent, asks one question, prints and saves the trace | `make ask-agent` |

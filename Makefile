@@ -1,4 +1,4 @@
-.PHONY: setup run-hw2 ask-agent eval-agent mcp mcp-http api chat run run-hw1 run-all smoke metrics check-labels test lint clean clean-results fetch ingest check-ingest embed eval-retrieval search ask eval-answers check-testset eval-gate judge calibrate
+.PHONY: setup run-hw2 ask-agent eval-agent mcp mcp-http api worker chat run run-hw1 run-all smoke metrics check-labels test lint clean clean-results fetch ingest check-ingest embed eval-retrieval search ask eval-answers check-testset eval-gate judge calibrate
 
 # Like `npm install`: creates .venv and installs dependencies from pyproject.toml
 setup:
@@ -106,6 +106,10 @@ mcp-http: setup
 # GEMINI_API_KEY in .env; it starts its own MCP server unless PROPDOC_MCP_URL points to a running one.
 api: setup
 	uv run uvicorn propdoc.api.app:app --port 8000
+
+# HW4: the worker that answers background jobs (POST /jobs/checklist) from the arq queue in Redis
+worker: setup
+	uv run arq propdoc.api.worker.WorkerSettings
 
 # HW3: every task of evals/agent_tasks.json through the agent, scored without a model (about 0.3 USD).
 # ARGS="--repeat 3" for stability, "--open" for the committed corpus only, "--lint" to check the task set

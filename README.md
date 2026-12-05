@@ -260,6 +260,7 @@ The plan is in [`HW4_PLAN.md`](HW4_PLAN.md); this section grows with each step.
 
 ```bash
 make api                                          # http://127.0.0.1:8000, documentation on /docs
+make worker                                       # the worker for background jobs (another terminal)
 curl -s localhost:8000/agent -H "X-API-Key: $KEY" -H "Content-Type: application/json" \
      -d '{"question": "Czy obywatel Ukrainy potrzebuje zezwolenia na zakup mieszkania?"}'
 curl -N localhost:8000/agent/stream -H "X-API-Key: $KEY" -H "Content-Type: application/json" \
@@ -271,6 +272,8 @@ curl -N localhost:8000/agent/stream -H "X-API-Key: $KEY" -H "Content-Type: appli
 | `GET /health` | the process is up, the model, whether the agent is ready (no key) |
 | `POST /agent` | the answer, the refs it cites, the tools it called with their status, the cost, a `trace_id` |
 | `POST /agent/stream` | the same as Server-Sent Events: `start`, then `step`, `token`, `tool`, `critic`, `limit` while the agent works, then `done` (the answer) or `error` |
+| `POST /jobs/checklist` | 1 to 10 questions answered in the background: 202 with a `job_id` |
+| `GET /jobs/{job_id}` | the job's status (`queued`, `running`, `done`, `failed`), how many questions are answered, the answers so far |
 
 A body that does not fit the schema is a 422, an unknown key a 401, a key over its limits a 429 with
 `Retry-After`, a failing model API a 502 with a reason (in a stream, an `error` event: the status 200 is
@@ -303,6 +306,35 @@ What is not cached, and why:
 - **Questions with personal data** (planned with the PII step): the cache must not keep a phone number or a
   tax number for a day.
 - **Saving a report**: a side effect must happen when the user asks, not be skipped because an answer exists.
+
+#### Background jobs
+
+A buyer's checklist of several questions takes minutes, longer than an HTTP client should wait, so
+`POST /jobs/checklist` only writes the job to Redis, puts it into an [arq](https://arq-docs.helpmanual.io/)
+queue and answers 202 at once. A separate worker process (`make worker`, `src/propdoc/api/worker.py`) takes
+it from the queue and answers the questions one by one, each the same way as `POST /agent` (cache, budget,
+agent), writing every answer to Redis as soon as it is ready; the client reads them at `GET /jobs/{job_id}`.
+
+Why a queue with a worker and not FastAPI's `BackgroundTasks`: a `BackgroundTasks` job lives in the memory of
+the API process, so a restart or a deploy loses it, and its status stays `running` for ever. What happens on a
+restart here:
+
+- **The API restarts**: nothing is lost, the job is in Redis and the worker does not depend on the API.
+- **The worker stops in the middle** (a deploy, `SIGTERM`): arq cancels the job and runs it again when a worker
+  is back. The answered questions are already in Redis and are skipped; the question in progress is asked again
+  (the API agent has no side effects, so a repeat is safe), and its budget reservation is given back.
+- **A job keeps failing**: arq tries 3 times, then the job is marked `failed`.
+- **Redis is lost** (no volume): the queue and the job states are gone. In docker compose Redis is the one
+  piece that must keep its data for jobs to survive.
+
+Checked on 2026-12-05 with Redis 8 in Docker and Sonnet 4.6: a checklist of 3 questions, `queued 0/3` while no
+worker ran; the worker was stopped with `SIGTERM` after the first answer (`running 1/3`, arq: "cancelled, will
+be run again"); a new worker ran it as try 2, answered only questions 2 and 3, and the job ended `done 3/3`,
+0.13 USD. That run found two bugs, now fixed and covered by tests: the MCP connection failed to close when arq
+stopped the worker (it was opened and closed in different tasks), and the reservation of the interrupted
+question was not given back (the budget showed 0.28 USD instead of 0.13).
+
+#### Measurements
 
 Measured on 2026-12-05 with Redis 8 in Docker and Sonnet 4.6, one question about the reservation fee: 19.4 s
 and 0.049 USD from the agent, 0.015 s and 0 USD from the cache; the fifth request of a minute with a limit of 4
