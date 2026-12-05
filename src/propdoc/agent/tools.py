@@ -1,4 +1,4 @@
-"""The agent's four tools and the data shapes they accept and return.
+"""The agent's tools and the data shapes they accept and return.
 
 What is here:
     search_docs    finds fragments of laws and NBP reports (uses the HW2 search)
@@ -6,6 +6,7 @@ What is here:
     calculate      exact arithmetic, so the model never computes in its head
     save_report    writes the answer to reports/ (a side effect: a person confirms it)
     remember       stores a fact the user told about themselves (memory.py keeps it in SQLite)
+    price_stats    transaction prices per m2 and numbers of sales by city and quarter (HW4: prices/query.py)
 
 Who uses it:
     tool_runner.execute() calls the tool functions by name, after checking the arguments
@@ -30,6 +31,7 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field
 
 from ..ingest.fetch import ROOT
+from ..prices.query import PriceArgs, PriceResult, price_stats
 
 MANIFEST = ROOT / "data" / "manifest.csv"
 REPORTS = ROOT / "reports"
@@ -316,23 +318,25 @@ class Reports:
 # ---------------------------------------------------------------- the registry
 
 ARGS = {"search_docs": SearchArgs, "get_document": DocArgs, "calculate": CalcArgs, "save_report": ReportArgs,
-        "remember": RememberArgs}
+        "remember": RememberArgs, "price_stats": PriceArgs}
 RESULTS = {"search_docs": SearchResult, "get_document": DocResult, "calculate": CalcResult,
-           "save_report": ReportResult, "remember": RememberResult}
+           "save_report": ReportResult, "remember": RememberResult, "price_stats": PriceResult}
 SIDE_EFFECTS = {"save_report"}  # change something outside the conversation: confirmation in code, no retries
 USER_SUPPLIED = {"save_report": ["title"]}  # arguments the user must have said; the model may not invent them
 
 
-def make_tools(corpus=None, reports=None, memory=None, user="cli"):
+def make_tools(corpus=None, reports=None, memory=None, user="cli", prices=None):
     """The table {tool name: function} that tool_runner.execute() calls by name.
 
     Pass corpus and reports to control them (tests pass fakes and a temporary folder);
     without them the real corpus and the reports/ folder are used. remember is there only when a
-    memory.MemoryStore is given; it writes the facts of `user`."""
+    memory.MemoryStore is given; it writes the facts of `user`. prices: a prices.query.PriceTable (tests
+    pass a small one); by default the committed table, loaded on the first call."""
     corpus = corpus or Corpus()
     reports = reports or Reports()
     tools = {"search_docs": corpus.search_docs, "get_document": corpus.get_document,
-             "calculate": calculate, "save_report": reports.save_report}
+             "calculate": calculate, "save_report": reports.save_report,
+             "price_stats": prices.price_stats if prices is not None else price_stats}
     if memory is not None:
         tools["remember"] = lambda args: {"status": memory.remember(user, args.key, args.value)}
     return tools

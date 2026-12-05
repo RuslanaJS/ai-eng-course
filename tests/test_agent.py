@@ -381,3 +381,35 @@ def test_titles_the_user_named():
     assert "zakup mieszkania" in named_by_user("Zapisz to jako raport pod tytułem Zakup mieszkania.")
     assert "мій звіт" in named_by_user("Збережи звіт з назвою «Мій звіт»")
     assert named_by_user("Sprawdź opłatę i zapisz to jako raport.") == set()
+
+
+
+# ---------------------------------------------------------------- prices (HW4)
+
+def test_price_stats_through_the_tool_runner(tmp_path, monkeypatch):
+    from tests.test_prices import small_table
+    _, prices = small_table(tmp_path, monkeypatch)
+    corpus = Corpus(search=fake_search, chunks=CHUNKS, catalog=CATALOG)
+    tools = make_tools(corpus, Reports(tmp_path, conversation="c1"), prices=prices)
+    ok = run("price_stats", {"cities": ["Warszawa", "Kraków"], "to_quarter": "2024-Q4", "from_quarter": "2024-Q4"},
+             tools)
+    assert ok["status"] == "ok" and '"GUS:Kraków:2024-Q4:all"' in ok["result"]
+    bad = run("price_stats", {"cities": ["Lublin"]}, tools)
+    assert bad["status"] == "error" and "cities" in bad["result"]
+    broken = run("price_stats", {"cities": ["Kraków"]}, tools, faults=Faults.parse("schema@price_stats"))
+    assert broken["status"] == "schema_error"
+
+
+def test_the_critic_checks_price_refs_too(tmp_path, monkeypatch):
+    from tests.test_prices import small_table
+    _, prices = small_table(tmp_path, monkeypatch)
+    corpus = Corpus(search=fake_search, chunks=CHUNKS, catalog=CATALOG)
+    tools = make_tools(corpus, Reports(tmp_path, conversation="c1"), prices=prices)
+    call = [("price_stats", {"cities": ["Kraków"], "from_quarter": "2025-Q4"})]
+    made_up = FakeLLM([call, "W Krakowie 99 999 zł/m2 [GUS:Kraków:2026-Q1:all].",
+                       "W IV kw. 2025 mediana 10 800 zł/m2 [GUS:Kraków:2025-Q4:all]."])
+    trace = agent(made_up, tools)
+    assert "GUS:Kraków:2026-Q1:all" in trace["critic"][0]
+    assert trace["answer"].endswith("[GUS:Kraków:2025-Q4:all].")
+    uncited = FakeLLM([call, "W Krakowie około 10 800 zł/m2.", "Mediana 10 800 zł/m2 [GUS:Kraków:2025-Q4:all]."])
+    assert "no citation" in agent(uncited, tools)["critic"][0]

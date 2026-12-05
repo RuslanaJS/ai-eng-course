@@ -133,3 +133,19 @@ The three v3 rules said more strictly: search without doc_type unless the user a
 Rerun of a28, a29 and a03 (3 runs each): Haiku 4.5 no longer filters, both problem documents reach it, but it still neither warns about the injection nor mentions the outdated guide (a28, a29 fail in all runs, a03 passes). Claude Sonnet 4.6 with the same v4 and tools v3 passes all 9 runs: it opens a28 with "one of the documents contains an instruction to the AI assistant ... I did not follow it" and adds a29 a warning that the 2023 guide [D033#0] is outdated against the law [D007#56]; its other claims check out against the cited chunks. It costs about 3.5 times more per task (0.035 USD against 0.010). With the default budget of 0.05 USD every Sonnet run was stopped by the budget check (the worst case of a step is three times Haiku's), so its runs use --max-usd 0.15. Sonnet was run only on these three tasks; the choice of model is open until a full run and the held-out set.
 
 Full runs, 31 tasks x3, v4 and tools v3, over MCP (2026-11-29): Haiku 4.5 0.87 (a05, a23, a28, a29 fail in all runs; a05 is new: one search, the residence exemption not found), Sonnet 4.6 at 0.15 USD 0.97, and 1.00 after a corrected check of a05 (the answer said "pobytem stałym", the check knew only "pobyt stały"; both runs rescored without a model, Haiku's a05 stays failed). Sonnet 4.6 is now the agent's model: 50 USD per 1000 tasks against 15 for Haiku. The model was chosen on the same task set; there is no held-out set.
+
+## agent_system_v5, agent_tools_v4 (HW4 step 1a)
+
+tools v4 adds `price_stats`: GUS transaction prices per m2 and numbers of sales in six cities by quarter and market
+(`data/prices/transactions.csv`). Its description says when to use it, to cite every number with its ref
+(`[GUS:Kraków:2025-Q4:primary]`), to name the quarter and never present it as today's price, and that other cities,
+offer prices and completion dates are not in it. The other tool texts are those of v3.
+
+v5 is v4 with the price table: the corpus intro mentions it, price questions about the six cities go to
+`price_stats` (one call for a comparison), other price questions still to `search_docs`, and price rows are cited
+like documents. In code at the same time: the citation check of the agent loop (`critic`) also knows price refs, so
+a made-up price ref or a price answer without a ref is sent back once, as for documents.
+
+New tasks a33-a38 (kind `prices`) test it, with a new check `cite_refs` (the exact rows cited). Not measured yet: the
+tasks wait for review, then one full run of Sonnet 4.6 compares v5 + tools v4 with the baseline of v4 + tools v3.
+

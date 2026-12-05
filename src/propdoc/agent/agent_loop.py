@@ -42,7 +42,7 @@ LIMITS = {"max_steps": 8,  # model calls before the final one
           "max_repeats": 2}  # the same tool with the same arguments
 CHARS_PER_TOKEN = 3  # a cautious estimate for Polish text and JSON, so the projection errs on the high side
 CRITIC_RETRIES = 1  # how many times an answer may be sent back for its citations
-REF = re.compile(r"\bD\d{3}#\d+")
+REF = re.compile(r"\bD\d{3}#\d+|\bGUS:[^\s:\]]+:\d{4}-Q[1-4]:(?:all|primary|secondary)")  # a document or a price
 SKIPPED = "NOT RUN: running {name} would leave no budget for the answer. Answer with what you already have."
 FINAL = ("Stop here: {reason}. Do not call tools. Answer now from what the tool results above contain, "
          "say that the answer is partial and what is missing.")
@@ -173,7 +173,7 @@ async def run_agent(llm, question, specs, run_tool, system, limits=LIMITS, histo
         reply = await call()
         if not reply.calls:
             seen = {r for c in trace["tool_calls"] if c["status"] == "ok" for r in REF.findall(c["result"])}
-            searched = any(c["name"] == "search_docs" and c["status"] == "ok" for c in trace["tool_calls"])
+            searched = any(c["name"] in ("search_docs", "price_stats") and c["status"] == "ok" for c in trace["tool_calls"])
             verdict = critic(reply.text, seen, searched) if use_critic else None
             if verdict and len(trace["critic"]) < CRITIC_RETRIES:
                 trace["critic"].append(verdict)

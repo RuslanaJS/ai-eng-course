@@ -20,11 +20,10 @@ it with a fake through app.dependency_overrides.
 import functools
 import hashlib
 import os
-import re
 
 import anthropic
 
-from ..agent.agent_loop import LIMITS, run_agent
+from ..agent.agent_loop import LIMITS, REF, run_agent
 from ..agent.faults import Faults
 from ..agent.llm import MODEL, Claude
 from ..agent.mcp_client import McpTools, merge
@@ -34,8 +33,7 @@ from ..agent.tools import calculate
 from ..ingest.fetch import ROOT
 from .schemas import AgentOut, ToolCallOut
 
-REF = re.compile(r"\bD\d{3}#\d+")
-REMOTE = ("search_docs", "get_document")  # served by the MCP server
+REMOTE = ("search_docs", "get_document", "price_stats")  # served by the MCP server
 LOCAL = {"calculate": calculate}  # run in this process
 
 

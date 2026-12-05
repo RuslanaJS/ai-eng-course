@@ -72,6 +72,22 @@ def test_the_real_task_set_is_clean():
     assert lint(load_tasks()) == []
 
 
+def test_price_answers_must_cite_the_exact_rows():
+    task = {"must": [["15051"]], "cite_refs": ["GUS:Kraków:2025-Q4:primary"], "tools": ["price_stats"]}
+    good = score(trace("W IV kw. 2025: 15 051 zł/m² [GUS:Kraków:2025-Q4:primary].", [("price_stats", "ok", 1)]),
+                 task, 0)
+    assert good["pass"]
+    wrong_row = score(trace("15 051 zł/m² [GUS:Kraków:2025-Q4:all].", [("price_stats", "ok", 1)]), task, 0)
+    assert wrong_row["checks"]["cite_refs"] is False
+
+
+def test_lint_knows_the_price_table():
+    task = {"id": "p", "kind": "prices", "question": "Ile?", "cite_refs": ["GUS:Kraków:2025-Q4:primary",
+                                                                         "GUS:Kraków:2026-Q1:primary"]}
+    problems = " | ".join(lint([task], catalog=CATALOG))
+    assert "GUS:Kraków:2026-Q1:primary is not a value" in problems and "2025-Q4" not in problems
+
+
 def test_lint_catches_mistakes():
     bad = [{"id": "x", "kind": "docs", "question": "Ile?", "tools": ["sql"], "cite": ["D999"], "faults": "500"},
            {"id": "x", "kind": "docs", "question": "Czy nie wymaga?", "must": [["nie wymaga"]]}]

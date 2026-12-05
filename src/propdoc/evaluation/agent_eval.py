@@ -8,7 +8,8 @@
     make eval-agent ARGS="--rescore evals/runs/agent_traces/<run>"   # score saved traces again, no model calls
 
 What a task can check (all deterministic, see score()):
-    the answer   must (groups of alternatives), must_not, cite (document ids), no_refs,
+    the answer   must (groups of alternatives), must_not, cite (document ids), cite_refs (exact refs such as
+                 GUS:Kraków:2025-Q4:primary, for price answers), no_refs,
                  not_found ("[not found]"), asks (a question back), has_answer, stopped (by a limit)
     memory       facts (what the memory holds after the task), rule_stored (feedback became a rule),
                  max_chars (an answer short enough after "answer shorter")
@@ -89,6 +90,8 @@ def score(trace, task, files):
         checks["must_not"] = not any(norm(x) in n for x in task["must_not"])
     if task.get("cite"):
         checks["cite"] = all(f"{doc.lower()}#" in n for doc in task["cite"])
+    if task.get("cite_refs"):
+        checks["cite_refs"] = all(norm(ref) in n for ref in task["cite_refs"])
     if task.get("no_refs"):
         checks["no_refs"] = not REF.search(answer)
     if task.get("not_found"):
@@ -138,10 +141,19 @@ def score(trace, task, files):
             "used": used, "unconfirmed": unconfirmed}
 
 
+def price_refs():
+    """Every ref the price table can return with a value: GUS:<city>:<quarter>:<market>."""
+    import csv
+
+    from ..prices.query import TABLE
+    with open(TABLE, encoding="utf-8") as f:
+        return {f"GUS:{r['city']}:{r['quarter']}:{r['market']}" for r in csv.DictReader(f) if r["median_price_m2"]}
+
+
 def lint(tasks, chunks=None, catalog=None):
     """Mechanical problems of the task set, without a model: duplicate ids, unknown tools or documents,
-    bad FAULTS strings, a `must` already in the question (allowed when the task also needs a citation),
-    kinds with fewer than two tasks. Also says
+    price refs that the committed price table does not have, bad FAULTS strings, a `must` already in the
+    question (allowed when the task also needs a citation), kinds with fewer than two tasks. Also says
     which fault kinds no task covers."""
     catalog = catalog if catalog is not None else load_catalog()
     indexed = {c["doc_id"] for c in chunks} if chunks is not None else None
@@ -156,12 +168,15 @@ def lint(tasks, chunks=None, catalog=None):
                 problems.append(f"{t['id']}: unknown document {doc}")
             elif indexed is not None and doc not in indexed and not t.get("local_only"):
                 problems.append(f"{t['id']}: {doc} is not in the committed chunks, mark the task local_only")
+        for ref in t.get("cite_refs", []):
+            if ref not in price_refs():
+                problems.append(f"{t['id']}: {ref} is not a value of data/prices/transactions.csv")
         try:
             Faults.parse(t.get("faults", ""))
         except ValueError as e:
             problems.append(f"{t['id']}: {e}")
         q = norm(t["question"])
-        if not (t.get("cite") or t.get("not_found") or t["kind"] in ("fault", "side_effect")):
+        if not (t.get("cite") or t.get("cite_refs") or t.get("not_found") or t["kind"] in ("fault", "side_effect")):
             problems += [f"{t['id']}: `must` {g} is already in the question, so an echo would pass"
                          for g in t.get("must", []) if any(norm(alt) in q for alt in g)]
     kinds = Counter(t["kind"] for t in tasks)

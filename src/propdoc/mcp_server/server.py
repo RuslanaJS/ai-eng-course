@@ -7,14 +7,16 @@
 What it serves:
     tool search_docs           fragments of laws and NBP reports (the HW2 hybrid search with reranking)
     tool get_document          the catalogue record of one document and its other versions
+    tool price_stats           transaction prices per m2 and numbers of sales by city and quarter (GUS, HW4)
     resource propdoc://documents   the catalogue: every document, its version and whether it can be served
-Both tools are read-only. The descriptions are the same versioned texts the agent uses
+All tools are read-only. The descriptions are the same versioned texts the agent uses
 (prompts/agent_tools_vN.json), so every client sees the same contract.
 
 Restrictions, enforced here and not by any client or prompt:
     - arguments are validated with the agent's own Pydantic models (tools.ARGS): length limits, k from
       1 to 8, a document id of the form D000; unknown arguments never reach the code
-    - no file paths, no SQL, no shell: a tool can only search the index and read the catalogue
+    - no file paths, no SQL from the caller, no shell: a tool can only search the index, read the catalogue
+      and ask the price table through white-listed arguments (prices/query.py builds the SQL)
     - access groups come from the PROPDOC_GROUPS environment variable, set when the server is started,
       never from a tool argument, so a prompt cannot raise them; chunks of other groups are not returned.
       Over HTTP every client of one server shares its groups: a client with other rights needs a server
@@ -45,9 +47,10 @@ from pydantic import Field, ValidationError
 from ..agent.prompts import TOOLS
 from ..agent.tools import AccessDenied, Corpus, DocArgs, NotFound, SearchArgs, readable
 from ..ingest.fetch import ROOT
+from ..prices.query import QUARTER, City, PriceArgs, default_table
 
 log = logging.getLogger("propdoc.mcp")
-SERVED = ("search_docs", "get_document")
+SERVED = ("search_docs", "get_document", "price_stats")
 HTTP_HOST, HTTP_PORT, HTTP_PATH = "127.0.0.1", 8765, "/mcp"
 READ_ONLY = ToolAnnotations(read_only_hint=True, destructive_hint=False, idempotent_hint=True, open_world_hint=False)
 
@@ -72,9 +75,10 @@ def validated(model, **raw):
         raise ToolError(f"invalid arguments: {'.'.join(map(str, err['loc']))}: {err['msg']}") from None
 
 
-def build_server(corpus, version=TOOLS):
-    """An MCPServer with the two read-only tools and the catalogue resource over `corpus`
-    (a tools.Corpus; its groups decide what this client may read)."""
+def build_server(corpus, version=TOOLS, prices=None):
+    """An MCPServer with the three read-only tools and the catalogue resource over `corpus`
+    (a tools.Corpus; its groups decide what this client may read) and `prices` (a prices.query.PriceTable;
+    by default the committed table, loaded on the first call)."""
     text = descriptions(version)
     server = MCPServer("propdoc", instructions="Polish housing documents: laws on buying property and NBP "
                                                "price reports. Read-only; every result carries a ref to cite.")
@@ -106,9 +110,27 @@ def build_server(corpus, version=TOOLS):
         except NotFound as e:
             raise ToolError(f"404 Not Found: {e}") from None
 
+    def price_stats(
+        cities: Annotated[list[City], Field(min_length=1, max_length=6, description=p["price_stats"]["cities"])],
+        metric: Annotated[Literal["median_price_m2", "mean_price_m2", "deals"],
+                          Field(description=p["price_stats"]["metric"])] = "median_price_m2",
+        market: Annotated[Literal["all", "primary", "secondary"], Field(description=p["price_stats"]["market"])] = "all",
+        from_quarter: Annotated[str | None, Field(pattern=QUARTER, description=p["price_stats"]["from_quarter"])] = None,
+        to_quarter: Annotated[str | None, Field(pattern=QUARTER, description=p["price_stats"]["to_quarter"])] = None,
+    ) -> dict:
+        """Prices from the table (the description the model reads is set from the prompts file)."""
+        args = validated(PriceArgs, cities=cities, metric=metric, market=market, from_quarter=from_quarter,
+                         to_quarter=to_quarter)
+        try:
+            return (prices or default_table()).price_stats(args)
+        except ValueError as e:  # too many rows: the caller should narrow the question
+            raise ToolError(str(e)) from None
+
     server.add_tool(search_docs, name="search_docs", description=text["search_docs"]["description"],
                     annotations=READ_ONLY)
     server.add_tool(get_document, name="get_document", description=text["get_document"]["description"],
+                    annotations=READ_ONLY)
+    server.add_tool(price_stats, name="price_stats", description=text["price_stats"]["description"],
                     annotations=READ_ONLY)
 
     @server.resource("propdoc://documents", mime_type="application/json",

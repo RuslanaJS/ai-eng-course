@@ -291,7 +291,7 @@ flowchart LR
 | **prices/** (HW4) | | |
 | `gus.py` | GUS BDL API: transaction prices per m2 by city, quarter and market; value attributes; cache | `build.py` |
 | `build.py` | writes `data/prices/transactions.csv` and `sources.json` | `make prices` |
-| `query.py` | `PriceArgs` (white lists) and `PriceTable.price_stats()` over DuckDB in memory | the price_stats tool (next) |
+| `query.py` | `PriceArgs` (white lists), `PriceResult`, `PriceTable.price_stats()` over DuckDB in memory | `agent/tools.py` (price_stats), `mcp_server/server.py` |
 | **api/** (HW4) | | |
 | `app.py` | the FastAPI app: lifespan, `/health`, `/agent`, `/agent/stream` | `make api` (uvicorn) |
 | `schemas.py` | request and response shapes (Pydantic): 422 for a bad body | `app.py`, `agent_service.py` |
@@ -309,13 +309,13 @@ flowchart LR
 | `prompts.py` | system prompt and tool specs from `prompts/` | `cli.py` |
 | `tool_runner.py` | one tool call: validation, guard, timeout, retries, result check | `agent_loop.py` through `run_tool` |
 | `faults.py` | the `FAULTS` variable: make tools fail on purpose | `tool_runner.py` |
-| `tools.py` | the four tools and their argument and result shapes | `tool_runner.py`, `mcp_server/server.py` |
+| `tools.py` | the tools (with `price_stats` since HW4) and their argument and result shapes | `tool_runner.py`, `mcp_server/server.py` |
 | `session.py` | one user's conversation: memory in the system prompt, history budget, feedback, session lines | `chat.py`, `evaluation/agent_eval.py` |
 | `memory.py` | long-term memory in SQLite: facts with expiry, feedback rules, past sessions | `session.py`, `tools.make_tools()` (remember) |
 | `chat.py` | the conversation in the terminal with /new /up /down /memory /forget | `make chat` |
 | `mcp_client.py` | the async MCP client: starts the server (stdio) or connects to `PROPDOC_MCP_URL` (HTTP), its tool specs, calls | `cli.py`, `chat.py`, `evaluation/agent_eval.py` |
 | **mcp_server/** (HW3) | | |
-| `server.py` | MCP server: `search_docs`, `get_document`, `propdoc://documents`; validation, groups, 403; stdio or streamable HTTP | `make mcp`, `make mcp-http`, started by `mcp_client.py` |
+| `server.py` | MCP server: `search_docs`, `get_document`, `price_stats`, `propdoc://documents`; validation, groups, 403; stdio or streamable HTTP | `make mcp`, `make mcp-http`, started by `mcp_client.py` |
 | **ingest/** (HW2) | | |
 | `fetch.py` | download documents from the manifest, record checksums | `make fetch` |
 | `build.py` | the whole ingestion: load, clean, chunk, deduplicate, mark versions | `make ingest` |

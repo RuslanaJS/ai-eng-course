@@ -37,10 +37,10 @@ async def mcp():
 
 
 @pytest.mark.anyio
-async def test_the_server_offers_two_read_only_tools_with_the_versioned_descriptions(mcp):
+async def test_the_server_offers_three_read_only_tools_with_the_versioned_descriptions(mcp):
     specs = {s["name"]: s for s in mcp.specs()}
     text = descriptions()
-    assert set(specs) == {"search_docs", "get_document"}
+    assert set(specs) == {"search_docs", "get_document", "price_stats"}
     for name, spec in specs.items():
         assert spec["description"] == text[name]["description"]
         for param, prop in spec["input_schema"]["properties"].items():
@@ -156,3 +156,20 @@ async def test_the_same_tools_over_streamable_http():
             assert foreign.status_code in (400, 403, 421)
         finally:
             server.should_exit = True
+
+
+@pytest.mark.anyio
+async def test_price_stats_over_mcp(tmp_path, monkeypatch):
+    from tests.test_prices import small_table
+    _, prices = small_table(tmp_path, monkeypatch)
+    corpus = Corpus(search=fake_search, chunks=CHUNKS, catalog=CATALOG)
+    async with McpTools(build_server(corpus, prices=prices)) as mcp:
+        result = await mcp.call("price_stats", {"cities": ["Kraków"], "market": "primary",
+                                                "from_quarter": "2025-Q4"})
+        assert result["rows"][0]["ref"] == "GUS:Kraków:2025-Q4:primary" and result["licence"] == "CC BY 4.0"
+        for bad in ({"cities": ["Lublin"]}, {"cities": ["Kraków"], "metric": "price"},
+                    {"cities": ["Kraków"], "from_quarter": "2025'; DROP TABLE transactions; --"}):
+            with pytest.raises(ValueError):
+                await mcp.call("price_stats", bad)
+        extra = await mcp.call("price_stats", {"cities": ["Kraków"], "query": "SELECT 1"})
+        assert extra == await mcp.call("price_stats", {"cities": ["Kraków"]})  # an extra argument never reaches the code

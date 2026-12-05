@@ -11,9 +11,11 @@ Every row of a result says where it came from (source, the GUS variables) and th
 quarter the source has, so the agent does not present 2025 prices as today's. A quarter without a value is
 listed in `missing` with the reason GUS gives ("not available yet"), never as 0.
 
-Who uses it: the MCP server will offer it as the price_stats tool; tests use a small CSV.
+Who uses it: agent/tools.py (the price_stats tool: PriceArgs, PriceResult, PriceTable) and the MCP server,
+which serves the tool; tests use a small CSV.
 """
 
+import functools
 from typing import Literal
 
 import duckdb
@@ -50,6 +52,40 @@ class PriceArgs(BaseModel):
         return self
 
 
+class PriceRow(BaseModel):
+    """One value of a price_stats result, with the ref to cite it by."""
+
+    ref: str
+    city: str
+    quarter: str
+    value: float
+
+
+class MissingRow(BaseModel):
+    """A quarter the source has no value for, and why."""
+
+    ref: str
+    city: str
+    quarter: str
+    reason: str
+
+
+class PriceResult(BaseModel):
+    """What price_stats returns; tool_runner checks every result against it."""
+
+    source: str
+    what: str
+    licence: str
+    attribution: str
+    latest_quarter_in_source: str
+    metric: str
+    unit: str
+    market: str
+    period: list[str]
+    rows: list[PriceRow]
+    missing: list[MissingRow]
+
+
 def previous_quarters(last, n):
     """The quarter n-1 quarters before `last` ("2025-Q4", 4 -> "2025-Q1")."""
     year, q = int(last[:4]), int(last[-1])
@@ -74,11 +110,13 @@ class PriceTable:
         from_q = args.from_quarter or previous_quarters(to_q, DEFAULT_QUARTERS)
         column = COLUMNS[args.metric]  # from a fixed table, never from the caller's text
         marks = ", ".join("?" for _ in args.cities)
-        rows = self.db.execute(
+        cursor = self.db.cursor()  # one cursor per call: tools run in worker threads, a DuckDB connection is not shared
+        rows = cursor.execute(
             f"SELECT city, quarter, {column}, notes, variables FROM transactions "
             f"WHERE market = ? AND city IN ({marks}) AND quarter BETWEEN ? AND ? "
             f"ORDER BY quarter, city LIMIT ?",
             [args.market, *args.cities, from_q, to_q, MAX_ROWS + 1]).fetchall()
+        cursor.close()
         if len(rows) > MAX_ROWS:
             raise ValueError(f"more than {MAX_ROWS} rows: ask for fewer cities or a shorter period")
         found, missing = [], []
@@ -94,3 +132,14 @@ class PriceTable:
                 "attribution": source["attribution"], "latest_quarter_in_source": self.latest,
                 "metric": args.metric, "unit": UNITS[args.metric], "market": args.market,
                 "period": [from_q, to_q], "rows": found, "missing": missing}
+
+
+@functools.cache
+def default_table():
+    """The table of data/prices/, loaded once per process the first time a tool needs it."""
+    return PriceTable()
+
+
+def price_stats(args: PriceArgs) -> dict:
+    """The price_stats tool over the committed table."""
+    return default_table().price_stats(args)

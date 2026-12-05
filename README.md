@@ -297,8 +297,10 @@ have it without a download. `src/propdoc/prices/query.py` loads it into an in-me
 `price_stats(cities, metric, market, from_quarter, to_quarter)` with parameterised SQL: only the six cities,
 three measures, three markets and quarters like `2025-Q4` are accepted, every row carries its source, and the
 answer says the latest quarter the source has. A value GUS has not published yet (72 numbers of sales in 2025)
-or keeps secret (4) is listed as missing with the reason, never as 0. Next: the same tool on the MCP server,
-the developers' offer prices from dane.gov.pl, widgets.
+or keeps secret (4) is listed as missing with the reason, never as 0. The agent reaches it as the tool
+`price_stats` on the MCP server (prompts `agent_system_v5` and `agent_tools_v4`) and cites every number with
+its row, e.g. `[GUS:Kraków:2025-Q4:primary]`; the citation check rejects a price ref no tool returned. Next: the
+developers' offer prices from dane.gov.pl, widgets.
 
 Without a key the GUS API allows 1000 requests in 12 hours; a free key (`GUS_BDL_KEY` in `.env`) allows 5000.
 A build needs about 20 requests; the answers are cached in `data/raw/prices/` (`make prices ARGS=--refresh`

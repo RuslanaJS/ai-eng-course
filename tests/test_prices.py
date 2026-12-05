@@ -54,12 +54,18 @@ def fake_get(path, params):
     return paged(results, params)
 
 
+def small_table(folder, monkeypatch):
+    """A price table of Warszawa and Kraków, 2024-2025, built from the fake API; returns (rows, PriceTable).
+    Other test files use it for the price_stats tool."""
+    monkeypatch.setattr(gus, "CITIES", {"Warszawa": "071412865000", "Kraków": "011212161000"})
+    rows = gus.transactions(get=fake_get, folder=folder / "raw")
+    write_transactions(rows, folder)
+    return rows, PriceTable(folder / "transactions.csv")
+
+
 @pytest.fixture
 def table(tmp_path, monkeypatch):
-    monkeypatch.setattr(gus, "CITIES", {"Warszawa": "071412865000", "Kraków": "011212161000"})
-    rows = gus.transactions(get=fake_get, folder=tmp_path / "raw")
-    write_transactions(rows, tmp_path)
-    return rows, PriceTable(tmp_path / "transactions.csv")
+    return small_table(tmp_path, monkeypatch)
 
 
 def test_only_the_all_sizes_variables_are_taken(tmp_path):
