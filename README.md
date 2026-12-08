@@ -279,6 +279,20 @@ again 0.02 s from the cache; a one-question job came from the cache; `mcp` is no
 after `docker compose restart api redis` the job and the cached answer were still there (Redis append-only file
 in its volume).
 
+**With the local reports.** The reports (NBP, GUS, CBRE and others) are not committed, and `.dockerignore`
+keeps their chunks out of the image. `compose.local.yaml` mounts `data/processed/chunks_local.jsonl` read-only
+into the services and the embeddings cache of the machine into `mcp`:
+
+```bash
+docker compose -f compose.yaml -f compose.local.yaml up --build
+```
+
+On Docker Desktop for Mac the project folder must be in Settings > Resources > File Sharing. Checked on
+2026-12-08 (M1, 8 GB, Docker VM 3.8 GB): it starts in seconds, but with 4210 chunks instead of 528 `mcp` takes
+2.8 GB and one search about 17 s instead of about 4 s outside Docker, so the 20 s tool timeout cuts it off.
+For a demo with the reports, run without Docker: `make mcp-http` and `make api` (each in its own terminal,
+with `PROPDOC_MCP_URL=http://127.0.0.1:8765/mcp` for the API).
+
 CI (`.github/workflows/ci.yml`) runs on every push: ruff, all unit tests without a model key (the model is a
 fake, put in with `dependency_overrides`), the tests against a real Redis started as a service container
 (`tests/test_redis_live.py`), the lint of both test sets, and a check that `compose.yaml` is valid.
@@ -299,8 +313,10 @@ three measures, three markets and quarters like `2025-Q4` are accepted, every ro
 answer says the latest quarter the source has. A value GUS has not published yet (72 numbers of sales in 2025)
 or keeps secret (4) is listed as missing with the reason, never as 0. The agent reaches it as the tool
 `price_stats` on the MCP server (prompts `agent_system_v5` and `agent_tools_v4`) and cites every number with
-its row, e.g. `[GUS:Kraków:2025-Q4:primary]`; the citation check rejects a price ref no tool returned. Next: the
-developers' offer prices from dane.gov.pl, widgets.
+its row, e.g. `[GUS:Kraków:2025-Q4:primary]`; the citation check rejects a price ref no tool returned. Offer
+prices of developers (dane.gov.pl) were measured and left out: the city is only inside each of about 20 000
+files, so a build reads all of them for about 36 rows; for "now" the agent has the NBP reports (in the local
+corpus only). Next: widgets.
 
 Without a key the GUS API allows 1000 requests in 12 hours; a free key (`GUS_BDL_KEY` in `.env`) allows 5000.
 A build needs about 20 requests; the answers are cached in `data/raw/prices/` (`make prices ARGS=--refresh`

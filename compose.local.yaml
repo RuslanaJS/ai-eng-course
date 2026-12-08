@@ -1,0 +1,27 @@
+# The same services with the local-only part of the corpus, for a demo on this machine:
+#
+#   docker compose -f compose.yaml -f compose.local.yaml up --build
+#
+# The NBP, GUS, CBRE and other reports are not committed (their terms do not allow redistribution), and
+# .dockerignore keeps their chunks out of the image. This file mounts them read-only from data/processed/,
+# so the search of mcp finds them and api and worker see the same corpus version (the answer cache key).
+# It also mounts the embeddings cache of this machine instead of the "embeddings" volume: the report chunks
+# are already embedded there, so the first start does not send them to Gemini again.
+# Without data/processed/chunks_local.jsonl (a fresh clone) use compose.yaml alone.
+# Docker Desktop for Mac: the project folder must be in Settings > Resources > File Sharing.
+# Measured 2026-12-08 on an 8 GB M1 (Docker VM 3.8 GB): mcp takes 2.8 GB and one search about 17 s, so the
+# 20 s tool timeout cuts searches off; for a demo with the reports run without Docker (README, HW4 section).
+
+services:
+  mcp:
+    volumes:
+      - ./data/processed/chunks_local.jsonl:/app/data/processed/chunks_local.jsonl:ro
+      - ./data/cache/embeddings:/app/data/cache/embeddings
+
+  api:
+    volumes:
+      - ./data/processed/chunks_local.jsonl:/app/data/processed/chunks_local.jsonl:ro
+
+  worker:
+    volumes:
+      - ./data/processed/chunks_local.jsonl:/app/data/processed/chunks_local.jsonl:ro
