@@ -6,12 +6,16 @@
     curl -N localhost:8000/agent/stream -H "X-API-Key: $KEY" -H "Content-Type: application/json" -d '{...}'
 
 Endpoints:
+    GET  /               the HTML page: a question, the streamed answer, the widget, approve/reject (static/index.html)
+    GET  /me             which client this key belongs to (the page checks a key with it; no model call)
     GET  /health         is the process up, which model, is the agent ready, does Redis answer (no key)
     POST /agent          one question -> schemas.AgentOut (JSON)
     POST /agent/stream   the same question as Server-Sent Events: step, token, tool, critic, limit, then
                          done (the AgentOut) or error
     POST /jobs/checklist up to 10 questions answered in the background -> 202 {job_id, status_url}
     GET  /jobs/{job_id}  the state of such a job and the answers so far (api/jobs.py, api/worker.py)
+    POST /actions/{id}/approve   run a side effect the agent proposed (save_report), once (api/actions.py)
+    POST /actions/{id}/reject    drop it
 
 How a request goes, in this order:
     1. FastAPI validates the body                 422 if it does not fit schemas.AgentIn
@@ -40,6 +44,7 @@ import os
 import time
 import uuid
 from collections.abc import AsyncIterable
+from pathlib import Path
 from typing import Annotated
 
 import anthropic
@@ -48,11 +53,13 @@ from arq import create_pool
 from arq.connections import RedisSettings
 from dotenv import load_dotenv
 from fastapi import Depends, FastAPI, HTTPException
+from fastapi.responses import FileResponse
 from fastapi.sse import EventSourceResponse, ServerSentEvent
 from redis.exceptions import RedisError
 
 from ..agent.agent_loop import LIMITS
 from ..agent.llm import MODEL
+from .actions import ActionError, Actions, propose_for
 from .agent_service import AgentService, to_answer
 from .cache import TTL as CACHE_TTL
 from .cache import AnswerCache, cache_key, should_cache
@@ -60,10 +67,11 @@ from .deps import admit, get_cache, get_queue, get_service, require_key
 from .jobs import create_job, read_job
 from .keys import load_keys
 from .limits import Limits
-from .schemas import AgentIn, AgentOut, ChecklistIn, ErrorOut, JobAccepted, JobOut
+from .schemas import ActionOut, AgentIn, AgentOut, ChecklistIn, ErrorOut, JobAccepted, JobOut
 
 log = logging.getLogger("propdoc.api")
 REDIS_URL = "redis://localhost:6379/0"  # docker compose sets REDIS_URL to the redis service
+PAGE = Path(__file__).parent / "static" / "index.html"
 ERRORS = {code: {"model": ErrorOut} for code in (401, 429, 502, 503)}
 Admitted = Annotated[tuple, Depends(admit)]  # (client name, budget reservation); 401/429/503 before the endpoint
 Service = Annotated[AgentService, Depends(get_service)]
@@ -109,6 +117,7 @@ def create_app(start=True, redis=None, queue=None):
             app.state.redis, app.state.queue = client, jobs
             app.state.limits = Limits.from_env(client)
             app.state.cache = AnswerCache(client, int(os.getenv("PROPDOC_CACHE_TTL", str(CACHE_TTL))))
+            app.state.actions = Actions(client)
             app.state.max_usd = LIMITS["max_usd"]  # what one request may reserve from a daily budget
             app.state.service = await AgentService.start(stack) if start else None
             yield
@@ -121,6 +130,12 @@ def create_app(start=True, redis=None, queue=None):
         """Replace a budget reservation with the real cost of the request."""
         await app.state.limits.settle(reservation, cost)
 
+    @app.get("/", include_in_schema=False)
+    async def page():
+        """The one HTML page of PropDoc. It needs no key itself: the key is typed into the page and sent with
+        each request to /agent/stream and /actions."""
+        return FileResponse(PAGE, media_type="text/html")
+
     @app.get("/health")
     async def health(service: Service):
         """Is the API up: the model, whether the agent (with its MCP connection) is ready, whether Redis answers."""
@@ -131,6 +146,11 @@ def create_app(start=True, redis=None, queue=None):
         return {"ok": service is not None and redis_ok,
                 "model": getattr(getattr(service, "llm", None), "model", MODEL),
                 "agent": service is not None, "redis": redis_ok}
+
+    @app.get("/me", responses={401: {"model": ErrorOut}})
+    async def me(client: Client):
+        """The client name of this key, or 401. Costs nothing: no model, no budget, not counted in the rate limit."""
+        return {"client": client}
 
     @app.post("/agent", response_model=AgentOut, responses=ERRORS)
     async def agent(body: AgentIn, admitted: Admitted, service: Service, cache: Cache):
@@ -143,15 +163,18 @@ def create_app(start=True, redis=None, queue=None):
             await settle(reservation, 0.0)
             log.info("trace %s client %s: cache hit", trace_id, client)
             return from_cache(stored, trace_id, started)
+        pending = []  # a save_report the agent proposes lands here, for the client to approve later
         try:
-            trace = await service.answer(body.question, max_usd=reservation.amount)
+            trace = await service.answer(body.question, max_usd=reservation.amount,
+                                         propose=propose_for(app.state.actions, client, pending))
         except anthropic.APIError as e:
             await settle(reservation, 0.0)
             log.warning("trace %s client %s: %s", trace_id, client, model_error(e))
             raise HTTPException(502, model_error(e)) from None
         await settle(reservation, trace["usd"])
+        trace["pending_actions"] = pending
         answer = to_answer(trace, trace_id)
-        if should_cache(trace):
+        if should_cache(trace):  # never an answer with a pending action: its save_report call was not "ok"
             await cache.put(key, answer.model_dump(exclude={"trace_id", "cached"}))
         log.info("trace %s client %s: %s, $%.4f, %.1f s", trace_id, client, trace["stop"].split(":")[0],
                  trace["usd"], time.perf_counter() - started)
@@ -182,7 +205,9 @@ def create_app(start=True, redis=None, queue=None):
             """Hand one event of the agent to the generator below."""
             await queue.put(event)
 
-        task = asyncio.create_task(service.answer(body.question, on_event=on_event, max_usd=reservation.amount))
+        pending = []
+        task = asyncio.create_task(service.answer(body.question, on_event=on_event, max_usd=reservation.amount,
+                                                  propose=propose_for(app.state.actions, client, pending)))
         task.add_done_callback(lambda _: queue.put_nowait(None))  # the end of the events
         settled = False
         try:
@@ -197,6 +222,7 @@ def create_app(start=True, redis=None, queue=None):
                 return
             await settle(reservation, trace["usd"])
             settled = True
+            trace["pending_actions"] = pending
             answer = to_answer(trace, trace_id)
             if should_cache(trace):
                 await cache.put(key, answer.model_dump(exclude={"trace_id", "cached"}))
@@ -233,6 +259,28 @@ def create_app(start=True, redis=None, queue=None):
         if found is None:
             raise HTTPException(404, "no such job")
         return found
+
+    action_errors = {401: {"model": ErrorOut}, 404: {"model": ErrorOut}, 409: {"model": ErrorOut}}
+
+    @app.post("/actions/{action_id}/approve", response_model=ActionOut, responses=action_errors)
+    async def approve(action_id: str, client: Client):
+        """Run a side effect the agent proposed in an earlier answer of this key (its pending_action), once.
+        No body: what runs is exactly what was proposed. 404 for an unknown, expired or another client's action;
+        409 for a rejected one or one that is running now."""
+        try:
+            done = await app.state.actions.approve(action_id, client)
+        except ActionError as e:
+            raise HTTPException(e.status, e.detail) from None
+        log.info("action %s client %s: %s approved", action_id, client, done["tool"])
+        return done
+
+    @app.post("/actions/{action_id}/reject", response_model=ActionOut, responses=action_errors)
+    async def reject(action_id: str, client: Client):
+        """Drop a proposed side effect. 409 if it was already approved."""
+        try:
+            return await app.state.actions.reject(action_id, client)
+        except ActionError as e:
+            raise HTTPException(e.status, e.detail) from None
 
     return app
 

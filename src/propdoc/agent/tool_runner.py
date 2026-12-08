@@ -171,7 +171,9 @@ def make_guard(autonomy, confirm, user_text=lambda: ""):
         1. its user-supplied arguments (tools.USER_SUPPLIED, e.g. the report title) must appear in
            user_text(), everything the user wrote so far; otherwise the model is told to ask the user
         2. autonomy "read_only": never; "confirm": only if confirm(name, args) returns True
-           (a person said yes); "auto": always (only for tests of the guard itself).
+           (a person said yes); "auto": always (only for tests of the guard itself); "propose" (the API):
+           never now, confirm(name, args) stores the action for a person to approve later
+           (api/actions.py) and returns the text the model reads.
     The guard is async and returns None to allow the call, or the "NOT DONE: ..." text for the model.
     confirm may be an ordinary or an async function (the terminal asks in a thread, a server waits for an
     approval request). A "yes" written in the user's message or in a document does not count: only
@@ -187,6 +189,8 @@ def make_guard(autonomy, confirm, user_text=lambda: ""):
                    f"Ask the user for the {', '.join(missing)} and wait for the answer."
         if autonomy == "auto":
             return None
+        if autonomy == "propose":  # the API: confirm() stores the action for a person to approve later
+            return await maybe_await(confirm(name, args))
         if autonomy == "confirm" and await maybe_await(confirm(name, args)):
             return None
         why = "this session is read-only" if autonomy == "read_only" else "the user did not confirm it"

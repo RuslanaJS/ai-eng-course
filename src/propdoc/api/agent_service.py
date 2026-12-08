@@ -9,9 +9,10 @@ connection (search_docs, get_document on the PropDoc MCP server; PROPDOC_MCP_URL
 What is new for every request: the tool runner (its fault counters, its guard) and the system prompt (it
 carries today's date).
 
-What the API agent may do: search, read the catalogue and calculate. save_report and remember are not
-offered yet: a side effect needs a person's yes, which the API will ask for with a separate approval
-request (HW4 step 3); until then the runner is read_only, so even a call the model makes is refused in code.
+What the API agent may do: search, read the catalogue and the price table, calculate, show a widget, and
+propose save_report. A side effect never runs inside a request: with propose (from api/actions.py) the guard
+stores it as a pending action that the client approves with a separate request; without propose (the
+background jobs) the runner is read_only and refuses it. remember is not offered.
 
 Who uses it: api/app.py builds it in the lifespan and api/deps.py hands it to the endpoints; tests replace
 it with a fake through app.dependency_overrides.
@@ -35,7 +36,8 @@ from ..widgets.spec import TOOL as WIDGET_TOOL
 from .schemas import AgentOut, ToolCallOut
 
 REMOTE = ("search_docs", "get_document", "price_stats")  # served by the MCP server
-LOCAL = {"calculate": calculate, WIDGET_TOOL: None}  # run in this process (show_widget by the agent loop)
+LOCAL = {"calculate": calculate, WIDGET_TOOL: None,  # run in this process (show_widget by the agent loop)
+         "save_report": None}  # never run by the runner: the guard stores it as a pending action (api/actions.py)
 
 
 CHUNK_FILES = ("chunks.jsonl", "chunks_local.jsonl")  # what the search reads, when present
@@ -62,8 +64,10 @@ def to_answer(trace, trace_id):
     """The API answer (schemas.AgentOut) from the agent's trace."""
     sources = list(dict.fromkeys(REF.findall(trace["answer"] or "")))
     tools = [ToolCallOut(name=c["name"], status=c["status"], ms=c["ms"]) for c in trace["tool_calls"]]
+    pending = trace.get("pending_actions") or []
     return AgentOut(answer=trace["answer"], sources=sources, stop=trace["stop"], partial=trace["partial"],
-                    tools=tools, widget=trace.get("widget"), model=trace["model"], usd=round(trace["usd"], 6), seconds=trace["seconds"],
+                    tools=tools, widget=trace.get("widget"), pending_action=pending[-1] if pending else None,
+                    model=trace["model"], usd=round(trace["usd"], 6), seconds=trace["seconds"],
                     cached=False, trace_id=trace_id)
 
 
@@ -94,12 +98,15 @@ class AgentService:
         specs, tools = merge(specs, {**dict.fromkeys(REMOTE), **LOCAL}, mcp)
         return cls(Claude(model, client=client), specs, tools)
 
-    async def answer(self, question, on_event=None, max_usd=None):
+    async def answer(self, question, on_event=None, max_usd=None, propose=None):
         """Answer one question and return the agent's trace. max_usd: what this request may cost at most
         (the money reserved from the client's daily budget), if less than the agent's own limit.
+        propose: an async function(name, args) that stores a side effect for approval (actions.propose_for);
+        without it side effects are refused (read_only).
         Errors of the model API (anthropic.APIError) are not caught here: the endpoint turns them into an
         answer for the client."""
         limits = {**self.limits, "max_usd": min(self.limits["max_usd"], max_usd or self.limits["max_usd"])}
-        runner = make_runner(self.tools, "read_only", no_person, Faults.from_env(), user_text=lambda: question)
+        autonomy, confirm = ("propose", propose) if propose else ("read_only", no_person)
+        runner = make_runner(self.tools, autonomy, confirm, Faults.from_env(), user_text=lambda: question)
         return await run_agent(self.llm, question, self.specs, runner, system_prompt(self.system), limits,
                                on_event=on_event)

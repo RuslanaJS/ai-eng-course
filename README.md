@@ -319,7 +319,8 @@ files, so a build reads all of them for about 36 rows; for "now" the agent also 
 corpus only) and leads with the newest quarter it finds. A comparison of cities or a change over quarters also
 gets a widget (`show_widget`, a bar, line or table spec in `widgets/spec.py`): the model picks the rows by their
 refs and the code takes every value from the price_stats result, so a widget never shows a number no tool
-returned. It comes with the answer of `/agent` and as a `widget` event of `/agent/stream`. Next: the HTML page.
+returned. It comes with the answer of `/agent` and as a `widget` event of `/agent/stream`, and the page on
+`GET /` draws it.
 
 Without a key the GUS API allows 1000 requests in 12 hours; a free key (`GUS_BDL_KEY` in `.env`) allows 5000.
 A build needs about 20 requests; the answers are cached in `data/raw/prices/` (`make prices ARGS=--refresh`
@@ -341,9 +342,13 @@ curl -N localhost:8000/agent/stream -H "X-API-Key: $KEY" -H "Content-Type: appli
 
 | Endpoint | What it returns |
 |---|---|
+| `GET /` | the PropDoc page: a question, the streamed answer, the tools called, the widget, the sources, and an approve button for a proposed report (no key to open it: the page first asks for the API key, checks it with `GET /me` and keeps it in the browser's localStorage only if the server accepts it; then the question form; "Zmień klucz" or a later 401 goes back to the key) |
+| `GET /me` | the client name of the key, or 401: a free key check (no model, no budget) |
 | `GET /health` | the process is up, the model, whether the agent is ready (no key) |
 | `POST /agent` | the answer, the refs it cites, the tools it called with their status, the cost, a `trace_id` |
-| `POST /agent/stream` | the same as Server-Sent Events: `start`, then `step`, `token`, `tool`, `critic`, `limit` while the agent works, then `done` (the answer) or `error` |
+| `POST /agent/stream` | the same as Server-Sent Events: `start`, then `step`, `token`, `tool`, `widget`, `critic`, `limit` while the agent works, then `done` (the answer) or `error` |
+| `POST /actions/{id}/approve` | runs a side effect the agent proposed in an earlier answer of the same key (`pending_action`), once |
+| `POST /actions/{id}/reject` | drops it |
 | `POST /jobs/checklist` | 1 to 10 questions answered in the background: 202 with a `job_id` |
 | `GET /jobs/{job_id}` | the job's status (`queued`, `running`, `done`, `failed`), how many questions are answered, the answers so far |
 
@@ -352,8 +357,12 @@ A body that does not fit the schema is a 422, an unknown key a 401, a key over i
 already sent). The API needs Redis (`REDIS_URL`, default `redis://localhost:6379/0`); without it requests are
 refused with 503, because nothing would protect the budget. The model client (`AsyncAnthropic`) and the
 connection to the MCP server are created once when the API starts and shared by all requests; nothing blocking
-runs inside an endpoint. For now the API agent can search, read the catalogue and calculate; saving a report
-needs a person's approval, which comes with a later step. Tests never call the model: they replace the agent
+runs inside an endpoint. The API agent can search, read the catalogue and the price table, calculate and show
+a widget. It can also propose `save_report`, but never run it: the guard stores the call in Redis as a pending
+action (`api/actions.py`, one hour), the answer carries `pending_action` with its id, and only
+`POST /actions/{id}/approve` with the same key runs it, once, with exactly the proposed arguments (approve
+takes no body). Text in a question or a document cannot approve anything, another key gets 404, and a report
+goes to `reports/<client>/`. The background jobs stay read-only. Tests never call the model: they replace the agent
 with `app.dependency_overrides` and Redis with fakeredis (`tests/test_api.py`).
 
 #### Cache, rate limit and daily budget

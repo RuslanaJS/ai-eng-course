@@ -298,7 +298,9 @@ flowchart LR
 | **widgets/** (HW4) | | |
 | `spec.py` | `WidgetArgs` (what the model sends: type, title, metric, refs), `Widget` (bar, line, table), `build()`: every value from a price_stats result of the same request, by ref | `agent/agent_loop.py` (show_widget), `agent/tools.py` (its schema), `api/schemas.py` |
 | **api/** (HW4) | | |
-| `app.py` | the FastAPI app: lifespan, `/health`, `/agent`, `/agent/stream` | `make api` (uvicorn) |
+| `app.py` | the FastAPI app: lifespan, `/` (the page), `/me`, `/health`, `/agent`, `/agent/stream`, `/jobs`, `/actions/{id}/approve` and `/reject` | `make api` (uvicorn) |
+| `actions.py` | side effects the agent proposes (save_report) wait in Redis; approve runs them once (SET NX claim), reject drops them; only the same key sees them | `app.py`, the guard of `agent/tool_runner.py` (autonomy `propose`) |
+| `static/index.html` | the page: the API key first (checked with `/me`), then a question, the streamed answer, tool chips, the widget (bar, line, table), approve and reject; plain HTML and JavaScript | `GET /` |
 | `schemas.py` | request and response shapes (Pydantic): 422 for a bad body | `app.py`, `agent_service.py` |
 | `deps.py` | `require_key` (401), `admit` (429, 503), `get_service`, `get_cache`, `get_queue`: what tests override | `app.py` |
 | `keys.py` | API keys from `PROPDOC_API_KEYS`, compared in constant time | `deps.py` |

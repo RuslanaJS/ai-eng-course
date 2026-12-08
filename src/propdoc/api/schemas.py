@@ -27,6 +27,24 @@ class ToolCallOut(BaseModel):
     ms: int
 
 
+class PendingActionOut(BaseModel):
+    """A side effect the agent proposed; it runs only after POST /actions/{id}/approve with the same key."""
+
+    id: str
+    tool: str = Field(description="What would run, e.g. save_report.")
+    title: str = Field(description="The title the user gave (for save_report).")
+    expires_in: int = Field(description="Seconds the action waits for approval.")
+
+
+class ActionOut(BaseModel):
+    """The state of a proposed action after approve or reject."""
+
+    id: str
+    tool: str
+    state: str = Field(description="done (it ran) or rejected")
+    result: dict | None = Field(default=None, description="What the tool returned, e.g. {status, file}.")
+
+
 class AgentOut(BaseModel):
     """The agent's answer and what it took to get it."""
 
@@ -37,6 +55,8 @@ class AgentOut(BaseModel):
     tools: list[ToolCallOut]
     widget: Widget | None = Field(default=None, description="A chart or table of price table rows that goes with "
                                   "the answer; every value carries the ref of its row.")
+    pending_action: PendingActionOut | None = Field(default=None, description="A side effect waiting for "
+                                                    "the client's approval (POST /actions/{id}/approve).")
     model: str
     usd: float = Field(description="What this request cost: 0 when the answer came from the cache.")
     seconds: float

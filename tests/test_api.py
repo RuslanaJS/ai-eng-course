@@ -243,9 +243,9 @@ def test_the_agent_gets_the_reserved_amount_as_its_budget(api):
     svc = service(ANSWERED)
     answer = svc.answer
 
-    async def spy(question, on_event=None, max_usd=None):
+    async def spy(question, on_event=None, max_usd=None, propose=None):
         seen["max_usd"] = max_usd
-        return await answer(question, on_event=on_event, max_usd=max_usd)
+        return await answer(question, on_event=on_event, max_usd=max_usd, propose=propose)
 
     svc.answer = spy
     api.use(svc)
@@ -283,3 +283,58 @@ def test_a_widget_comes_as_an_event_and_with_the_answer(api, tmp_path, monkeypat
     widget = next(d["widget"] for k, d in got if k == "widget")
     assert sorted(p["ref"] for p in widget["points"]) == refs
     assert got[-1][1]["widget"] == widget  # the done event carries the same widget, and the cache keeps it
+
+
+
+def reporting_service(tmp_path, script):
+    """The service with save_report offered, as in the API (the runner never calls it: the guard proposes it)."""
+    corpus = Corpus(search=fake_search, chunks=CHUNKS, catalog=CATALOG)
+    tools = {**{k: v for k, v in make_tools(corpus).items() if k == "search_docs"}, "save_report": None}
+    return AgentService(FakeLLM(script), load_tool_specs(names=list(tools)), tools)
+
+
+SAVE = {"question": 'Zapisz odpowiedź jako raport pod tytułem "Zwrot wpłat".'}
+REPORT = {"title": "Zwrot wpłat", "body": "Deweloper zwraca wpłaty [D007#1].", "sources": ["D007#1"]}
+
+
+def test_a_report_waits_for_approval_and_runs_once(api, tmp_path):
+    api.app.state.actions.reports = tmp_path
+    script = [[("search_docs", {"query": "zwrot wpłat"})], [("save_report", REPORT)],
+              "Raport czeka na Twoje zatwierdzenie [D007#1]."]
+    api.use(reporting_service(tmp_path, script))
+    body = api.post("/agent", json=SAVE, headers=KEY).json()
+    action = body["pending_action"]
+    assert action["tool"] == "save_report" and action["title"] == "Zwrot wpłat"
+    assert [t["status"] for t in body["tools"]] == ["ok", "blocked"] and not list(tmp_path.rglob("*.md"))
+    assert api.post(f"/actions/{action['id']}/approve", headers={"X-API-Key": "k-test-2"}).status_code == 404
+    first = api.post(f"/actions/{action['id']}/approve", headers=KEY).json()
+    again = api.post(f"/actions/{action['id']}/approve", headers=KEY).json()
+    assert first["state"] == "done" and first["result"]["status"] == "saved" and again == first
+    assert len(list((tmp_path / "tester").glob("*.md"))) == 1
+    assert api.post(f"/actions/{action['id']}/reject", headers=KEY).status_code == 409
+
+
+def test_a_rejected_action_never_runs(api, tmp_path):
+    api.app.state.actions.reports = tmp_path
+    api.use(reporting_service(tmp_path, [[("save_report", REPORT)], "Czeka na zatwierdzenie."]))
+    action = api.post("/agent", json=SAVE, headers=KEY).json()["pending_action"]
+    assert api.post(f"/actions/{action['id']}/reject", headers=KEY).json()["state"] == "rejected"
+    assert api.post(f"/actions/{action['id']}/approve", headers=KEY).status_code == 409
+    assert not list(tmp_path.rglob("*.md"))
+
+
+def test_a_title_the_user_did_not_give_is_not_even_proposed(api, tmp_path):
+    api.use(reporting_service(tmp_path, [[("save_report", REPORT)], "Podaj tytuł raportu."]))
+    body = api.post("/agent", json={"question": "Zapisz to jako raport."}, headers=KEY).json()
+    assert body["pending_action"] is None and body["tools"][0]["status"] == "blocked"
+
+
+def test_the_page_is_served_without_a_key(api):
+    r = api.get("/")
+    assert r.status_code == 200 and r.headers["content-type"].startswith("text/html")
+    assert "/agent/stream" in r.text and "/actions/" in r.text
+
+
+def test_me_names_the_client_of_a_key(api):
+    assert api.get("/me", headers=KEY).json() == {"client": "tester"}
+    assert api.get("/me", headers={"X-API-Key": "nope"}).status_code == 401

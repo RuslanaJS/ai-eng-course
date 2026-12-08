@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PropDoc</title>
+<!--
+The PropDoc page (HW4 step 1a): one question to POST /agent/stream, the answer as it is written, the tools the
+agent calls, the widget of price rows, the sources, and an approve button for a report the agent proposes.
+Served by GET / in api/app.py. No build step and no libraries: plain HTML, CSS and JavaScript.
+Everything that comes from the API is text: it is escaped before it joins HTML, and links in answers are not made
+clickable (an answer must not become a way out to another site).
+-->
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f7f4,#15171a);--card:light-dark(#fff,#1e2125);--ink:light-dark(#1b1f1d,#e9ece8);
+--muted:light-dark(#5d655f,#a2aaa4);--line:light-dark(#dfe3dc,#30353a);--accent:light-dark(#1f6f50,#6cc7a0);--accent-ink:light-dark(#fff,#0d1f17);
+--bar:light-dark(#2f8a64,#5ab88e);--warn:light-dark(#fff4d6,#3a3220);--warn-ink:light-dark(#6b4e00,#f1d68a);--err:light-dark(#a3261c,#ff8f86)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:880px;margin:0 auto;padding:clamp(16px,4vw,40px) 16px 64px}
+h1{font-size:28px;line-height:1.1;margin:0 0 4px}
+.sub{color:var(--muted);margin:0 0 20px}
+form{display:grid;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+label{font-size:14px;color:var(--muted)}
+textarea,input{width:100%;font:inherit;font-size:16px;line-height:1.4;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:8px;padding:10px}
+textarea{min-height:76px;resize:vertical}
+textarea:focus,input:focus,button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.row input{flex:1 1 220px}
+button{font:inherit;min-height:44px;padding:0 18px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+button.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+button:disabled{opacity:.55;cursor:default}
+.examples{display:flex;gap:8px;flex-wrap:wrap}
+.examples button{min-height:36px;font-size:14px;padding:0 12px}
+section{margin-top:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.steps{display:flex;gap:6px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin:0 0 10px}
+.chip{border:1px solid var(--line);border-radius:999px;padding:2px 10px;white-space:nowrap}
+.chip.bad{color:var(--err);border-color:var(--err)}
+.answer{overflow-wrap:anywhere}
+.answer table{border-collapse:collapse;margin:10px 0;font-size:14px;display:block;overflow-x:auto}
+.answer th,.answer td{border:1px solid var(--line);padding:4px 8px;text-align:left}
+.answer td.num,.answer th.num{text-align:right;white-space:nowrap}
+.answer blockquote{margin:8px 0;padding:4px 12px;border-left:3px solid var(--line);color:var(--muted)}
+.ref{font:12px ui-monospace,monospace;background:light-dark(#eef2ec,#262b2f);border-radius:4px;padding:1px 4px;white-space:nowrap}
+.streaming{white-space:pre-wrap}
+.widget h2{font-size:18px;margin:0 0 4px}
+.widget .meta{font-size:13px;color:var(--muted);margin:0 0 12px}
+.bars{display:grid;gap:8px}
+.bar{display:grid;grid-template-columns:minmax(90px,140px) minmax(0,1fr);gap:10px;align-items:center;font-size:14px}
+.bar .track{position:relative;height:26px}
+.bar .fill{height:100%;background:var(--bar);border-radius:4px}
+.bar .val{position:absolute;top:3px;font-size:13px;white-space:nowrap}
+.fig{position:relative;height:280px}
+.fig svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;margin-top:6px}
+.legend i{display:inline-block;width:12px;height:3px;vertical-align:middle;margin-right:5px}
+.wtable{border-collapse:collapse;font-size:14px;width:100%}
+.wtable th,.wtable td{border-bottom:1px solid var(--line);padding:5px 6px;text-align:left}
+.wtable td.num{text-align:right;white-space:nowrap}
+.pending{background:var(--warn);color:var(--warn-ink);border-radius:12px;padding:14px 16px}
+.pending p{margin:0 0 10px}
+.keyset{flex:1 1 220px;font-size:14px;color:var(--muted)}
+button.link{min-height:0;padding:0;border:0;color:var(--accent);text-decoration:underline;font-size:14px}
+.foot{font-size:13px;color:var(--muted);margin-top:10px}
+.error{color:var(--err)}
+@media (prefers-reduced-motion:no-preference){.bar .fill{transition:width .4s ease}}
+</style>
+</head>
+<body>
+<main>
+  <h1>PropDoc</h1>
+  <p class="sub">Pytania o zakup mieszkania w Polsce: prawo, raporty NBP i ceny GUS, z cytatami. To nie jest porada prawna.</p>
+
+  <form id="login" novalidate>
+    <label for="key">Klucz API</label>
+    <div class="row">
+      <input id="key" type="password" autocomplete="off" required placeholder="Klucz z PROPDOC_API_KEYS (część po dwukropku)">
+      <button class="primary" id="save" type="submit">Zapisz</button>
+    </div>
+    <p id="keyerr" class="error" role="alert" hidden></p>
+  </form>
+
+  <form id="ask" hidden>
+    <label for="q">Pytanie</label>
+    <textarea id="q" required minlength="2" maxlength="2000" placeholder="Porównaj ceny za m² nowych mieszkań w Krakowie, Wrocławiu i Poznaniu."></textarea>
+    <div class="examples" id="examples"></div>
+    <div class="row">
+      <span class="keyset" id="who"></span>
+      <button id="stop" type="button" hidden>Przerwij</button>
+      <button class="primary" id="go" type="submit">Zapytaj</button>
+    </div>
+  </form>
+
+  <section id="out" hidden>
+    <div class="card">
+      <div class="steps" id="steps"></div>
+      <div class="answer" id="answer"></div>
+      <div class="foot" id="foot"></div>
+    </div>
+  </section>
+  <section id="widget" hidden></section>
+  <section id="pending" hidden></section>
+</main>
+
+<script>
+{
+const EXAMPLES = [
+  "Porównaj ceny za m² nowych mieszkań w Krakowie, Wrocławiu i Poznaniu.",
+  "Як змінювалася медіана ціни квартир у Гданську за останні чотири квартали, за які є дані?",
+  "Czy obywatel Ukrainy potrzebuje zezwolenia na zakup mieszkania?",
+];
+const TOOL_NAMES = {search_docs: "wyszukiwanie", get_document: "dokument", price_stats: "ceny GUS",
+  calculate: "kalkulator", show_widget: "wykres", save_report: "raport"};
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+const num = v => Number(v).toLocaleString("pl-PL", {maximumFractionDigits: 2});
+let controller = null;
+
+// The key is entered first and checked with GET /me (no model call); only a key the server accepts is kept,
+// in this browser (localStorage, never in the URL). The page loads no other scripts, so nothing else on this
+// origin reads it. "Zmień klucz" or a 401 later goes back to the key form.
+const KEY = "propdoc-key";
+let key = "";
+function screen(name) {  // "login": the key form; "ask": the question form
+  $("login").hidden = name !== "login"; $("ask").hidden = name !== "ask";
+  if (name === "login") { $("out").hidden = $("widget").hidden = $("pending").hidden = true; $("key").focus(); }
+}
+function keyError(text) { $("keyerr").textContent = text; $("keyerr").hidden = !text; }
+async function useKey(candidate, remember) {
+  let r;
+  try { r = await fetch("/me", {headers: {"X-API-Key": candidate}}); }
+  catch (e) { keyError("Serwer nie odpowiada. Czy API działa?"); screen("login"); return; }
+  if (!r.ok) {
+    try { localStorage.removeItem(KEY); } catch (e) {}
+    keyError(r.status === 401 ? "Serwer nie zna tego klucza. Sprawdź, czy wklejasz tylko część po dwukropku." : `Błąd ${r.status}.`);
+    screen("login"); return;
+  }
+  key = candidate; keyError("");
+  if (remember) try { localStorage.setItem(KEY, key); } catch (e) {}
+  const {client} = await r.json();
+  $("who").innerHTML = `Klucz: ${esc(client)} · <button type="button" class="link" id="forget">Zmień klucz</button>`;
+  $("forget").onclick = () => { try { localStorage.removeItem(KEY); } catch (e) {} key = ""; $("key").value = ""; screen("login"); };
+  screen("ask"); $("q").focus();
+}
+$("login").onsubmit = e => {
+  e.preventDefault();
+  const candidate = $("key").value.trim();
+  if (!candidate) { keyError("Wpisz klucz API."); return; }
+  useKey(candidate, true);
+};
+let stored = "";
+try { stored = localStorage.getItem(KEY) || ""; } catch (e) {}
+if (stored) useKey(stored, false); else screen("login");
+$("examples").innerHTML = EXAMPLES.map((q, i) => `<button type="button" data-i="${i}">${esc(q.length > 48 ? q.slice(0, 46) + "…" : q)}</button>`).join("");
+$("examples").onclick = e => { const b = e.target.closest("button"); if (b) { $("q").value = EXAMPLES[b.dataset.i]; $("q").focus(); } };
+
+// --- a small Markdown renderer for answers: headings, bold, lists, tables, quotes; refs become chips
+function inline(text) {
+  return esc(text)
+    .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+    .replace(/\[((?:D\d{3}#\d+)|(?:GUS:[^\]\s]+))\]/g, '<span class="ref">$1</span>');
+}
+function markdown(src) {
+  const lines = String(src || "").split("\n"), out = [];
+  let list = null, para = [];
+  const flush = () => { if (para.length) { out.push(`<p>${para.map(inline).join("<br>")}</p>`); para = []; }
+                        if (list) { out.push(`</${list}>`); list = null; } };
+  for (let i = 0; i < lines.length; i++) {
+    const l = lines[i].trimEnd();
+    if (/^\|.*\|$/.test(l) && /^\|[\s:|-]+\|$/.test((lines[i + 1] || "").trim())) {
+      flush();
+      const cells = r => r.trim().replace(/^\||\|$/g, "").split("|").map(c => c.trim());
+      const head = cells(l), rows = [];
+      i += 2;
+      while (i < lines.length && /^\|.*\|$/.test(lines[i].trim())) rows.push(cells(lines[i++]));
+      i--;
+      const isNum = c => /^[−\-+]?[\d\s.,]+(%|\s?zł.*|\s?PLN.*)?$/.test(c.replace(/\*\*/g, ""));
+      out.push("<table><thead><tr>" + head.map(h => `<th>${inline(h)}</th>`).join("") + "</tr></thead><tbody>" +
+        rows.map(r => "<tr>" + r.map(c => `<td class="${isNum(c) ? "num" : ""}">${inline(c)}</td>`).join("") + "</tr>").join("") +
+        "</tbody></table>");
+      continue;
+    }
+    let m;
+    if (!l.trim()) { flush(); continue; }
+    if (/^-{3,}$/.test(l.trim())) { flush(); out.push("<hr>"); continue; }
+    if ((m = l.match(/^(#{1,4})\s+(.*)/))) { flush(); out.push(`<h3>${inline(m[2])}</h3>`); continue; }
+    if ((m = l.match(/^>\s?(.*)/))) { flush(); out.push(`<blockquote>${inline(m[1])}</blockquote>`); continue; }
+    if ((m = l.match(/^\s*(?:[-*]|(\d+)\.)\s+(.*)/))) {
+      const kind = m[1] ? "ol" : "ul";
+      if (para.length) { out.push(`<p>${para.map(inline).join("<br>")}</p>`); para = []; }
+      if (list !== kind) { if (list) out.push(`</${list}>`); out.push(`<${kind}>`); list = kind; }
+      out.push(`<li>${inline(m[2])}</li>`); continue;
+    }
+    if (list) { out.push(`</${list}>`); list = null; }
+    para.push(l);
+  }
+  flush();
+  return out.join("");
+}
+
+// --- the widget: bar (HTML rows), line (SVG), table
+const quarterLabel = q => q.replace(/^(\d{4})-Q(\d)$/, (_, y, n) => `${["I", "II", "III", "IV"][n - 1]} kw. ${y}`);
+function drawWidget(w) {
+  const box = $("widget");
+  const unit = w.unit === "PLN per m2" ? "zł/m²" : w.unit === "flats sold" ? "transakcji" : w.unit;
+  const head = `<h2>${esc(w.title)}</h2><p class="meta">${esc(unit)} · ${esc(w.attribution)}</p>`;
+  let body = "";
+  if (w.type === "bar") {
+    const max = Math.max(...w.points.map(p => p.value));
+    body = '<div class="bars">' + w.points.map(p => {
+      const pct = max > 0 ? p.value / max * 100 : 0;
+      return `<div class="bar" title="${esc(p.ref)}"><span>${esc(p.city)}</span><div class="track">
+        <div class="fill" style="width:${pct.toFixed(1)}%"></div>
+        <span class="val" style="${pct > 70 ? "right:calc(" + (100 - pct).toFixed(1) + "% + 6px);color:var(--accent-ink)" : "left:calc(" + pct.toFixed(1) + "% + 6px)"}">${esc(num(p.value))}</span></div></div>`;
+    }).join("") + "</div>";
+  } else if (w.type === "line") {
+    body = '<div class="fig"><svg id="chart" role="img" aria-label="' + esc(w.title) + '"></svg></div><div class="legend" id="legend"></div>';
+  }
+  const rows = w.points.map(p => `<tr><td>${esc(p.city)}</td><td>${esc(quarterLabel(p.quarter))}</td><td class="num">${esc(num(p.value))}</td><td><span class="ref">${esc(p.ref)}</span></td></tr>`).join("");
+  const table = `<table class="wtable"><thead><tr><th>Miasto</th><th>Kwartał</th><th class="num">${esc(unit)}</th><th>Źródło</th></tr></thead><tbody>${rows}</tbody></table>`;
+  box.innerHTML = `<div class="card widget">${head}${body}${w.type === "table" ? table : `<details style="margin-top:12px"><summary>Dane i źródła</summary>${table}</details>`}</div>`;
+  box.hidden = false;
+  if (w.type === "line") drawLine(w);
+}
+function drawLine(w) {
+  const svg = $("chart"), colours = ["var(--bar)", "#c2410c", "#2563eb", "#9333ea", "#b45309", "#0f766e"];
+  const quarters = [...new Set(w.points.map(p => p.quarter))].sort();
+  const cities = [...new Set(w.points.map(p => p.city))];
+  const values = w.points.map(p => p.value);
+  let lo = Math.min(...values), hi = Math.max(...values);
+  const pad = (hi - lo) * 0.12 || hi * 0.05 || 1;
+  const step = 10 ** Math.max(0, Math.floor(Math.log10((hi - lo + 2 * pad) / 4)));  // round axis labels
+  lo = Math.floor((lo - pad) / step) * step; hi = Math.ceil((hi + pad) / step) * step;
+  $("legend").innerHTML = cities.map((c, i) => `<span><i style="background:${colours[i % colours.length]}"></i>${esc(c)}</span>`).join("");
+  const draw = () => {
+    const W = svg.clientWidth, H = svg.clientHeight, L = 64, R = 16, T = 12, B = 28, narrow = W < 520;
+    const x = i => L + (quarters.length < 2 ? 0 : i * (W - L - R) / (quarters.length - 1));
+    const y = v => T + (hi - v) / (hi - lo) * (H - T - B);
+    let s = "";
+    for (let k = 0; k <= 4; k++) {
+      const v = lo + (hi - lo) * k / 4;
+      s += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/>` +
+           `<text x="${L - 8}" y="${y(v) + 4}" text-anchor="end" font-size="12" fill="var(--muted)">${esc(num(Math.round(v)))}</text>`;
+    }
+    quarters.forEach((q, i) => {
+      if (narrow && quarters.length > 6 && i % 2) return;
+      s += `<text x="${x(i)}" y="${H - 8}" text-anchor="middle" font-size="12" fill="var(--muted)">${esc(narrow ? q.slice(2) : q)}</text>`;
+    });
+    cities.forEach((c, ci) => {
+      const pts = w.points.filter(p => p.city === c).map(p => [x(quarters.indexOf(p.quarter)), y(p.value), p]);
+      const colour = colours[ci % colours.length];
+      s += `<polyline fill="none" stroke="${colour}" stroke-width="2.5" points="${pts.map(p => p[0] + "," + p[1]).join(" ")}"/>`;
+      s += pts.map(([px, py, p]) => `<circle cx="${px}" cy="${py}" r="4" fill="${colour}"><title>${esc(c)} ${esc(p.quarter)}: ${esc(num(p.value))} (${esc(p.ref)})</title></circle>`).join("");
+    });
+    svg.innerHTML = s;
+  };
+  const resize = new ResizeObserver(draw);
+  resize.observe(svg);
+}
+
+// --- a pending action: approve or reject with the same key
+function showPending(action) {
+  const box = $("pending");
+  box.innerHTML = `<div class="pending"><p>Agent chce zapisać raport „${esc(action.title)}”. Nic nie zostało zapisane: zrób to tylko, jeśli tego chcesz.</p>
+    <div class="row"><button class="primary" id="approve" type="button">Zatwierdź zapis</button><button id="reject" type="button">Odrzuć</button></div>
+    <p id="pstate" class="foot" aria-live="polite"></p></div>`;
+  box.hidden = false;
+  const act = async verb => {
+    $("approve").disabled = $("reject").disabled = true;
+    try {
+      const r = await fetch(`/actions/${encodeURIComponent(action.id)}/${verb}`, {method: "POST", headers: {"X-API-Key": key}});
+      const body = await r.json();
+      if (!r.ok) throw new Error(body.detail || r.status);
+      $("pstate").textContent = body.state === "done" ? `Zapisano: ${body.result?.file || ""}` : "Odrzucono. Nic nie zostało zapisane.";
+    } catch (e) {
+      $("pstate").textContent = `Nie udało się: ${e.message}`;
+      $("approve").disabled = $("reject").disabled = false;
+    }
+  };
+  $("approve").onclick = () => act("approve");
+  $("reject").onclick = () => act("reject");
+}
+
+// --- one question: POST /agent/stream, read the Server-Sent Events as they come
+async function ask(question) {
+  $("out").hidden = false; $("widget").hidden = true; $("pending").hidden = true;
+  $("steps").innerHTML = ""; $("foot").textContent = "";
+  const answer = $("answer");
+  answer.className = "answer streaming"; answer.textContent = "…";
+  let text = "", step = 0;
+  controller = new AbortController();
+  $("go").disabled = true; $("stop").hidden = false;
+  try {
+    const r = await fetch("/agent/stream", {method: "POST", signal: controller.signal,
+      headers: {"Content-Type": "application/json", "X-API-Key": key}, body: JSON.stringify({question})});
+    if (!r.ok) {
+      const body = await r.json().catch(() => ({}));
+      const detail = typeof body.detail === "string" ? body.detail : "invalid question";
+      if (r.status === 401) { try { localStorage.removeItem(KEY); } catch (e) {} keyError("Serwer nie przyjął już tego klucza. Wpisz go ponownie."); screen("login"); return; }
+      throw new Error(`${r.status}: ${detail}`);
+    }
+    const reader = r.body.pipeThrough(new TextDecoderStream()).getReader();
+    let buffer = "";
+    for (;;) {
+      const {value, done} = await reader.read();
+      if (done) break;
+      buffer += value.replace(/\r\n/g, "\n");
+      let cut;
+      while ((cut = buffer.indexOf("\n\n")) >= 0) {
+        const block = buffer.slice(0, cut); buffer = buffer.slice(cut + 2);
+        let kind = "message", data = "";
+        for (const line of block.split("\n")) {
+          if (line.startsWith("event:")) kind = line.slice(6).trim();
+          else if (line.startsWith("data:")) data += line.slice(5).trim();
+        }
+        const d = data ? JSON.parse(data) : {};
+        if (kind === "token") {
+          if (d.step !== step) { step = d.step; text = ""; }  // text of a step that ends in tools is not the answer
+          text += d.text; answer.textContent = text;
+        } else if (kind === "tool") {
+          const waits = d.status === "blocked";  // a side effect stopped by the guard: it waits for a person, not an error
+          $("steps").insertAdjacentHTML("beforeend", `<span class="chip ${d.status === "ok" || waits ? "" : "bad"}">${esc(TOOL_NAMES[d.name] || d.name)} · ${waits ? "czeka" : esc((d.ms / 1000).toFixed(1)) + " s"}</span>`);
+        } else if (kind === "widget") {
+          drawWidget(d.widget);
+        } else if (kind === "limit") {
+          $("steps").insertAdjacentHTML("beforeend", `<span class="chip bad">limit: ${esc(d.reason.split(":")[0])}</span>`);
+        } else if (kind === "done") {
+          answer.className = "answer"; answer.innerHTML = markdown(d.answer || "Brak odpowiedzi.");
+          if (d.widget) drawWidget(d.widget);
+          if (d.pending_action) showPending(d.pending_action);
+          $("foot").textContent = `${d.cached ? "z pamięci podręcznej · " : ""}${d.model} · ${d.usd.toFixed(4)} USD · ${d.seconds.toFixed(1)} s` +
+            (d.partial ? " · odpowiedź niepełna" : "");
+        } else if (kind === "error") {
+          throw new Error(d.detail);
+        }
+      }
+    }
+  } catch (e) {
+    if (e.name !== "AbortError") { answer.className = "answer error"; answer.textContent = `Błąd: ${e.message}`; }
+    else $("foot").textContent = "Przerwano.";
+  } finally {
+    $("go").disabled = false; $("stop").hidden = true; controller = null;
+  }
+}
+
+$("ask").onsubmit = e => { e.preventDefault(); const q = $("q").value.trim(); if (q.length >= 2) ask(q); };
+$("stop").onclick = () => controller && controller.abort();
+}
+</script>
+</body>
+</html>
