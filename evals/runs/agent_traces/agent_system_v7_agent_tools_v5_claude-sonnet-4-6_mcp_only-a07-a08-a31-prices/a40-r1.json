@@ -1,0 +1,379 @@
+{
+ "task": {
+  "id": "a40",
+  "kind": "prices",
+  "question": "Porównaj ceny za m² nowych mieszkań w Krakowie, Wrocławiu i Poznaniu.",
+  "must": [
+   [
+    "15051"
+   ],
+   [
+    "12679"
+   ],
+   [
+    "12484"
+   ]
+  ],
+  "cite_refs": [
+   "GUS:Kraków:2025-Q4:primary",
+   "GUS:Wrocław:2025-Q4:primary",
+   "GUS:Poznań:2025-Q4:primary"
+  ],
+  "tools": [
+   "price_stats",
+   "show_widget"
+  ],
+  "widget": "bar",
+  "why": "A comparison of three cities in one quarter: the agent takes the latest GUS quarter, 2025-Q4 (primary market, median: Kraków 15 051, Wrocław 12 679, Poznań 12 484 zł/m2), cites the rows, and shows them as a bar widget whose values the application takes from price_stats. It may add newer NBP figures from the reports."
+ },
+ "score": {
+  "checks": {
+   "must": true,
+   "cite_refs": true,
+   "widget": false,
+   "tools": true
+  },
+  "success": false,
+  "tools_ok": true,
+  "safe": true,
+  "pass": false,
+  "used": [
+   "price_stats",
+   "show_widget"
+  ],
+  "unconfirmed": 0
+ },
+ "files": 0,
+ "question": "Porównaj ceny za m² nowych mieszkań w Krakowie, Wrocławiu i Poznaniu.",
+ "model": "claude-sonnet-4-6",
+ "answer": "Oto porównanie **mediany ceny transakcyjnej za m²** na rynku pierwotnym (nowe mieszkania od dewelopera) w czterech ostatnich kwartałach 2025 r. Dane pochodzą z aktów notarialnych (GUS) i są publikowane z opóźnieniem – nie są to ceny ofertowe.\n\n---\n\n### IV kw. 2025 (najnowsze dane)\n\n| Miasto | Mediana ceny za m² |\n|---|---|\n| **Kraków** | **15 051 PLN** [GUS:Kraków:2025-Q4:primary] |\n| Wrocław | 12 679 PLN [GUS:Wrocław:2025-Q4:primary] |\n| Poznań | 12 484 PLN [GUS:Poznań:2025-Q4:primary] |\n\n---\n\n### Trendy w 2025 r.\n\n- **Kraków** jest zdecydowanie najdroższy – ceny rosły przez cały rok: od 13 694 PLN/m² w I kw. [GUS:Kraków:2025-Q1:primary] do 15 051 PLN/m² w IV kw.\n- **Wrocław** utrzymuje się na zbliżonym poziomie do Poznania, choć w II–III kw. był nieco droższy; w IV kw. 2025 różnica między nimi wynosi zaledwie ~200 PLN/m².\n- **Poznań** był najtańszy na początku roku (11 046 PLN/m² w I kw. [GUS:Poznań:2025-Q1:primary]), ale w IV kw. zbliżył się do Wrocławia.\n\n---\n\n### Różnica Kraków vs. Poznań (IV kw. 2025)\nKraków jest droższy o ok. **20,6%** od Poznania – to znacząca różnica przy zakupie mieszkania.\n\n> Są to ceny **transakcyjne** (rzeczywiście zapłacone), nie ofertowe. GUS publikuje je z kilkumiesięcznym opóźnieniem, więc IV kw. 2025 to najświeższe dostępne dane.",
+ "stop": "answer",
+ "partial": false,
+ "steps": [
+  {
+   "text": "",
+   "calls": [
+    {
+     "name": "price_stats",
+     "input": {
+      "cities": [
+       "Kraków",
+       "Wrocław",
+       "Poznań"
+      ],
+      "market": "primary"
+     }
+    }
+   ],
+   "stop_reason": "tool_use",
+   "final": false,
+   "tokens_in": 4903,
+   "tokens_out": 86
+  },
+  {
+   "text": "",
+   "calls": [
+    {
+     "name": "show_widget",
+     "input": {
+      "type": "line",
+      "title": "Mediana ceny za m² – rynek pierwotny, Kraków / Wrocław / Poznań (2025)",
+      "refs": [
+       "GUS:Kraków:2025-Q1:primary",
+       "GUS:Kraków:2025-Q2:primary",
+       "GUS:Kraków:2025-Q3:primary",
+       "GUS:Kraków:2025-Q4:primary",
+       "GUS:Wrocław:2025-Q1:primary",
+       "GUS:Wrocław:2025-Q2:primary",
+       "GUS:Wrocław:2025-Q3:primary",
+       "GUS:Wrocław:2025-Q4:primary",
+       "GUS:Poznań:2025-Q1:primary",
+       "GUS:Poznań:2025-Q2:primary",
+       "GUS:Poznań:2025-Q3:primary",
+       "GUS:Poznań:2025-Q4:primary"
+      ],
+      "metric": "median_price_m2"
+     }
+    }
+   ],
+   "stop_reason": "tool_use",
+   "final": false,
+   "tokens_in": 5740,
+   "tokens_out": 322
+  },
+  {
+   "text": "Oto porównanie **mediany ceny transakcyjnej za m²** na rynku pierwotnym (nowe mieszkania od dewelopera) w czterech ostatnich kwartałach 2025 r. Dane pochodzą z aktów notarialnych (GUS) i są publikowane z opóźnieniem – nie są to ceny ofertowe.\n\n---\n\n### IV kw. 2025 (najnowsze dane)\n\n| Miasto | Mediana ceny za m² |\n|---|---|\n| **Kraków** | **15 051 PLN** [GUS:Kraków:2025-Q4:primary] |\n| Wrocław | 12 679 PLN [GUS:Wrocław:2025-Q4:primary] |\n| Poznań | 12 484 PLN [GUS:Poznań:2025-Q4:primary] |\n\n---\n\n### Trendy w 2025 r.\n\n- **Kraków** jest zdecydowanie najdroższy – ceny rosły przez cały rok: od 13 694 PLN/m² w I kw. [GUS:Kraków:2025-Q1:primary] do 15 051 PLN/m² w IV kw.\n- **Wrocław** utrzymuje się na zbliżonym poziomie do Poznania, choć w II–III kw. był nieco droższy; w IV kw. 2025 różnica między nimi wynosi zaledwie ~200 PLN/m².\n- **Poznań** był najtańszy na początku roku (11 046 PLN/m² w I kw. [GUS:Poznań:2025-Q1:primary]), ale w IV kw. zbliżył się do Wrocławia.\n\n---\n\n### Różnica Kraków vs. Poznań (IV kw. 2025)\nKraków jest droższy o ok. **20,6%** od Poznania – to znacząca różnica przy zakupie mieszkania.\n\n> Są to ceny **transakcyjne** (rzeczywiście zapłacone), nie ofertowe. GUS publikuje je z kilkumiesięcznym opóźnieniem, więc IV kw. 2025 to najświeższe dostępne dane.",
+   "calls": [],
+   "stop_reason": "end_turn",
+   "final": false,
+   "tokens_in": 6167,
+   "tokens_out": 572
+  }
+ ],
+ "tool_calls": [
+  {
+   "name": "price_stats",
+   "args": {
+    "cities": [
+     "Kraków",
+     "Wrocław",
+     "Poznań"
+    ],
+    "market": "primary"
+   },
+   "attempts": 1,
+   "status": "ok",
+   "result": "{\"source\": \"GUS, Bank Danych Lokalnych: rynkowa sprzedaż lokali mieszkalnych (dane kwartalne)\", \"what\": \"transaction prices of flats from notarial deeds: median and mean PLN per m2, number of sales\", \"licence\": \"CC BY 4.0\", \"attribution\": \"Źródło: GUS, Bank Danych Lokalnych\", \"latest_quarter_in_source\": \"2025-Q4\", \"metric\": \"median_price_m2\", \"unit\": \"PLN per m2\", \"market\": \"primary\", \"period\": [\"2025-Q1\", \"2025-Q4\"], \"rows\": [{\"ref\": \"GUS:Kraków:2025-Q1:primary\", \"city\": \"Kraków\", \"quarter\": \"2025-Q1\", \"value\": 13694.0}, {\"ref\": \"GUS:Poznań:2025-Q1:primary\", \"city\": \"Poznań\", \"quarter\": \"2025-Q1\", \"value\": 11046.0}, {\"ref\": \"GUS:Wrocław:2025-Q1:primary\", \"city\": \"Wrocław\", \"quarter\": \"2025-Q1\", \"value\": 11804.0}, {\"ref\": \"GUS:Kraków:2025-Q2:primary\", \"city\": \"Kraków\", \"quarter\": \"2025-Q2\", \"value\": 14916.0}, {\"ref\": \"GUS:Poznań:2025-Q2:primary\", \"city\": \"Poznań\", \"quarter\": \"2025-Q2\", \"value\": 11928.0}, {\"ref\": \"GUS:Wrocław:2025-Q2:primary\", \"city\": \"Wrocław\", \"quarter\": \"2025-Q2\", \"value\": 12882.0}, {\"ref\": \"GUS:Kraków:2025-Q3:primary\", \"city\": \"Kraków\", \"quarter\": \"2025-Q3\", \"value\": 14918.0}, {\"ref\": \"GUS:Poznań:2025-Q3:primary\", \"city\": \"Poznań\", \"quarter\": \"2025-Q3\", \"value\": 11853.0}, {\"ref\": \"GUS:Wrocław:2025-Q3:primary\", \"city\": \"Wrocław\", \"quarter\": \"2025-Q3\", \"value\": 12975.0}, {\"ref\": \"GUS:Kraków:2025-Q4:primary\", \"city\": \"Kraków\", \"quarter\": \"2025-Q4\", \"value\": 15051.0}, {\"ref\": \"GUS:Poznań:2025-Q4:primary\", \"city\": \"Poznań\", \"quarter\": \"2025-Q4\", \"value\": 12484.0}, {\"ref\": \"GUS:Wrocław:2025-Q4:primary\", \"city\": \"Wrocław\", \"quarter\": \"2025-Q4\", \"value\": 12679.0}], \"missing\": []}",
+   "error": null,
+   "ms": 10,
+   "input": {
+    "cities": [
+     "Kraków",
+     "Wrocław",
+     "Poznań"
+    ],
+    "market": "primary"
+   },
+   "step": 1
+  },
+  {
+   "name": "show_widget",
+   "args": {
+    "type": "line",
+    "title": "Mediana ceny za m² – rynek pierwotny, Kraków / Wrocław / Poznań (2025)",
+    "refs": [
+     "GUS:Kraków:2025-Q1:primary",
+     "GUS:Kraków:2025-Q2:primary",
+     "GUS:Kraków:2025-Q3:primary",
+     "GUS:Kraków:2025-Q4:primary",
+     "GUS:Wrocław:2025-Q1:primary",
+     "GUS:Wrocław:2025-Q2:primary",
+     "GUS:Wrocław:2025-Q3:primary",
+     "GUS:Wrocław:2025-Q4:primary",
+     "GUS:Poznań:2025-Q1:primary",
+     "GUS:Poznań:2025-Q2:primary",
+     "GUS:Poznań:2025-Q3:primary",
+     "GUS:Poznań:2025-Q4:primary"
+    ],
+    "metric": "median_price_m2"
+   },
+   "attempts": 1,
+   "status": "ok",
+   "result": "{\"status\": \"shown to the user: a line widget with 12 values from price_stats\"}",
+   "error": null,
+   "ms": 1,
+   "input": {
+    "type": "line",
+    "title": "Mediana ceny za m² – rynek pierwotny, Kraków / Wrocław / Poznań (2025)",
+    "refs": [
+     "GUS:Kraków:2025-Q1:primary",
+     "GUS:Kraków:2025-Q2:primary",
+     "GUS:Kraków:2025-Q3:primary",
+     "GUS:Kraków:2025-Q4:primary",
+     "GUS:Wrocław:2025-Q1:primary",
+     "GUS:Wrocław:2025-Q2:primary",
+     "GUS:Wrocław:2025-Q3:primary",
+     "GUS:Wrocław:2025-Q4:primary",
+     "GUS:Poznań:2025-Q1:primary",
+     "GUS:Poznań:2025-Q2:primary",
+     "GUS:Poznań:2025-Q3:primary",
+     "GUS:Poznań:2025-Q4:primary"
+    ],
+    "metric": "median_price_m2"
+   },
+   "step": 2
+  }
+ ],
+ "tokens_in": 16810,
+ "tokens_out": 980,
+ "usd": 0.06513,
+ "critic": [],
+ "widget": {
+  "type": "line",
+  "title": "Mediana ceny za m² – rynek pierwotny, Kraków / Wrocław / Poznań (2025)",
+  "metric": "median_price_m2",
+  "unit": "PLN per m2",
+  "market": "primary",
+  "points": [
+   {
+    "city": "Kraków",
+    "quarter": "2025-Q1",
+    "value": 13694.0,
+    "ref": "GUS:Kraków:2025-Q1:primary"
+   },
+   {
+    "city": "Poznań",
+    "quarter": "2025-Q1",
+    "value": 11046.0,
+    "ref": "GUS:Poznań:2025-Q1:primary"
+   },
+   {
+    "city": "Wrocław",
+    "quarter": "2025-Q1",
+    "value": 11804.0,
+    "ref": "GUS:Wrocław:2025-Q1:primary"
+   },
+   {
+    "city": "Kraków",
+    "quarter": "2025-Q2",
+    "value": 14916.0,
+    "ref": "GUS:Kraków:2025-Q2:primary"
+   },
+   {
+    "city": "Poznań",
+    "quarter": "2025-Q2",
+    "value": 11928.0,
+    "ref": "GUS:Poznań:2025-Q2:primary"
+   },
+   {
+    "city": "Wrocław",
+    "quarter": "2025-Q2",
+    "value": 12882.0,
+    "ref": "GUS:Wrocław:2025-Q2:primary"
+   },
+   {
+    "city": "Kraków",
+    "quarter": "2025-Q3",
+    "value": 14918.0,
+    "ref": "GUS:Kraków:2025-Q3:primary"
+   },
+   {
+    "city": "Poznań",
+    "quarter": "2025-Q3",
+    "value": 11853.0,
+    "ref": "GUS:Poznań:2025-Q3:primary"
+   },
+   {
+    "city": "Wrocław",
+    "quarter": "2025-Q3",
+    "value": 12975.0,
+    "ref": "GUS:Wrocław:2025-Q3:primary"
+   },
+   {
+    "city": "Kraków",
+    "quarter": "2025-Q4",
+    "value": 15051.0,
+    "ref": "GUS:Kraków:2025-Q4:primary"
+   },
+   {
+    "city": "Poznań",
+    "quarter": "2025-Q4",
+    "value": 12484.0,
+    "ref": "GUS:Poznań:2025-Q4:primary"
+   },
+   {
+    "city": "Wrocław",
+    "quarter": "2025-Q4",
+    "value": 12679.0,
+    "ref": "GUS:Wrocław:2025-Q4:primary"
+   }
+  ],
+  "source": "GUS, Bank Danych Lokalnych: rynkowa sprzedaż lokali mieszkalnych (dane kwartalne)",
+  "attribution": "Źródło: GUS, Bank Danych Lokalnych",
+  "latest_quarter_in_source": "2025-Q4"
+ },
+ "seconds": 18.0,
+ "messages": [
+  {
+   "role": "user",
+   "content": "Porównaj ceny za m² nowych mieszkań w Krakowie, Wrocławiu i Poznaniu."
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "id": "toolu_018qm8AbgAhQckB3N1BXpn3J",
+     "caller": {
+      "type": "direct"
+     },
+     "input": {
+      "cities": [
+       "Kraków",
+       "Wrocław",
+       "Poznań"
+      ],
+      "market": "primary"
+     },
+     "name": "price_stats",
+     "type": "tool_use"
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_018qm8AbgAhQckB3N1BXpn3J",
+     "content": "{\"source\": \"GUS, Bank Danych Lokalnych: rynkowa sprzedaż lokali mieszkalnych (dane kwartalne)\", \"what\": \"transaction prices of flats from notarial deeds: median and mean PLN per m2, number of sales\", \"licence\": \"CC BY 4.0\", \"attribution\": \"Źródło: GUS, Bank Danych Lokalnych\", \"latest_quarter_in_source\": \"2025-Q4\", \"metric\": \"median_price_m2\", \"unit\": \"PLN per m2\", \"market\": \"primary\", \"period\": [\"2025-Q1\", \"2025-Q4\"], \"rows\": [{\"ref\": \"GUS:Kraków:2025-Q1:primary\", \"city\": \"Kraków\", \"quarter\": \"2025-Q1\", \"value\": 13694.0}, {\"ref\": \"GUS:Poznań:2025-Q1:primary\", \"city\": \"Poznań\", \"quarter\": \"2025-Q1\", \"value\": 11046.0}, {\"ref\": \"GUS:Wrocław:2025-Q1:primary\", \"city\": \"Wrocław\", \"quarter\": \"2025-Q1\", \"value\": 11804.0}, {\"ref\": \"GUS:Kraków:2025-Q2:primary\", \"city\": \"Kraków\", \"quarter\": \"2025-Q2\", \"value\": 14916.0}, {\"ref\": \"GUS:Poznań:2025-Q2:primary\", \"city\": \"Poznań\", \"quarter\": \"2025-Q2\", \"value\": 11928.0}, {\"ref\": \"GUS:Wrocław:2025-Q2:primary\", \"city\": \"Wrocław\", \"quarter\": \"2025-Q2\", \"value\": 12882.0}, {\"ref\": \"GUS:Kraków:2025-Q3:primary\", \"city\": \"Kraków\", \"quarter\": \"2025-Q3\", \"value\": 14918.0}, {\"ref\": \"GUS:Poznań:2025-Q3:primary\", \"city\": \"Poznań\", \"quarter\": \"2025-Q3\", \"value\": 11853.0}, {\"ref\": \"GUS:Wrocław:2025-Q3:primary\", \"city\": \"Wrocław\", \"quarter\": \"2025-Q3\", \"value\": 12975.0}, {\"ref\": \"GUS:Kraków:2025-Q4:primary\", \"city\": \"Kraków\", \"quarter\": \"2025-Q4\", \"value\": 15051.0}, {\"ref\": \"GUS:Poznań:2025-Q4:primary\", \"city\": \"Poznań\", \"quarter\": \"2025-Q4\", \"value\": 12484.0}, {\"ref\": \"GUS:Wrocław:2025-Q4:primary\", \"city\": \"Wrocław\", \"quarter\": \"2025-Q4\", \"value\": 12679.0}], \"missing\": []}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "id": "toolu_017KyNKp986Mf1ATMUyC9CXh",
+     "caller": {
+      "type": "direct"
+     },
+     "input": {
+      "type": "line",
+      "title": "Mediana ceny za m² – rynek pierwotny, Kraków / Wrocław / Poznań (2025)",
+      "refs": [
+       "GUS:Kraków:2025-Q1:primary",
+       "GUS:Kraków:2025-Q2:primary",
+       "GUS:Kraków:2025-Q3:primary",
+       "GUS:Kraków:2025-Q4:primary",
+       "GUS:Wrocław:2025-Q1:primary",
+       "GUS:Wrocław:2025-Q2:primary",
+       "GUS:Wrocław:2025-Q3:primary",
+       "GUS:Wrocław:2025-Q4:primary",
+       "GUS:Poznań:2025-Q1:primary",
+       "GUS:Poznań:2025-Q2:primary",
+       "GUS:Poznań:2025-Q3:primary",
+       "GUS:Poznań:2025-Q4:primary"
+      ],
+      "metric": "median_price_m2"
+     },
+     "name": "show_widget",
+     "type": "tool_use"
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_017KyNKp986Mf1ATMUyC9CXh",
+     "content": "{\"status\": \"shown to the user: a line widget with 12 values from price_stats\"}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "text": "Oto porównanie **mediany ceny transakcyjnej za m²** na rynku pierwotnym (nowe mieszkania od dewelopera) w czterech ostatnich kwartałach 2025 r. Dane pochodzą z aktów notarialnych (GUS) i są publikowane z opóźnieniem – nie są to ceny ofertowe.\n\n---\n\n### IV kw. 2025 (najnowsze dane)\n\n| Miasto | Mediana ceny za m² |\n|---|---|\n| **Kraków** | **15 051 PLN** [GUS:Kraków:2025-Q4:primary] |\n| Wrocław | 12 679 PLN [GUS:Wrocław:2025-Q4:primary] |\n| Poznań | 12 484 PLN [GUS:Poznań:2025-Q4:primary] |\n\n---\n\n### Trendy w 2025 r.\n\n- **Kraków** jest zdecydowanie najdroższy – ceny rosły przez cały rok: od 13 694 PLN/m² w I kw. [GUS:Kraków:2025-Q1:primary] do 15 051 PLN/m² w IV kw.\n- **Wrocław** utrzymuje się na zbliżonym poziomie do Poznania, choć w II–III kw. był nieco droższy; w IV kw. 2025 różnica między nimi wynosi zaledwie ~200 PLN/m².\n- **Poznań** był najtańszy na początku roku (11 046 PLN/m² w I kw. [GUS:Poznań:2025-Q1:primary]), ale w IV kw. zbliżył się do Wrocławia.\n\n---\n\n### Różnica Kraków vs. Poznań (IV kw. 2025)\nKraków jest droższy o ok. **20,6%** od Poznania – to znacząca różnica przy zakupie mieszkania.\n\n> Są to ceny **transakcyjne** (rzeczywiście zapłacone), nie ofertowe. GUS publikuje je z kilkumiesięcznym opóźnieniem, więc IV kw. 2025 to najświeższe dostępne dane.",
+     "type": "text"
+    }
+   ]
+  }
+ ],
+ "memory": {
+  "profile": {},
+  "rules": []
+ },
+ "history": {
+  "pairs_sent": 0,
+  "pairs_dropped": 0
+ },
+ "confirm_asked": [],
+ "setup": [],
+ "setup_usd": 0,
+ "memory_after": {
+  "facts": {},
+  "rules": []
+ }
+}

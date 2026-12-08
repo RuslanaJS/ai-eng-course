@@ -155,3 +155,12 @@ def test_rescore_uses_the_current_checks_on_saved_traces(tmp_path, monkeypatch):
     assert agent_eval.rescore(run_dir) == 0
     result = _json.loads((tmp_path / "agent_some_run_rescored.json").read_text(encoding="utf-8"))
     assert result["pass"] == 1.0 and result["rows"][0]["id"] == "a03"
+
+
+def test_the_widget_check():
+    bar = {**trace("ok"), "widget": {"type": "bar", "points": []}}
+    assert score(bar, {"id": "w", "widget": "bar"}, 0)["checks"]["widget"]
+    assert not score(bar, {"id": "w", "widget": "line"}, 0)["checks"]["widget"]
+    assert not score(bar, {"id": "w", "widget": False}, 0)["checks"]["widget"]
+    assert score(trace("ok"), {"id": "w", "widget": False}, 0)["checks"]["widget"]
+    assert score(bar, {"id": "w", "widget": ["bar", "line"]}, 0)["checks"]["widget"]

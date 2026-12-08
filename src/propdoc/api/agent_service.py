@@ -31,10 +31,11 @@ from ..agent.prompts import SYSTEM, TOOLS, load_tool_specs, system_prompt
 from ..agent.tool_runner import make_runner
 from ..agent.tools import calculate
 from ..ingest.fetch import ROOT
+from ..widgets.spec import TOOL as WIDGET_TOOL
 from .schemas import AgentOut, ToolCallOut
 
 REMOTE = ("search_docs", "get_document", "price_stats")  # served by the MCP server
-LOCAL = {"calculate": calculate}  # run in this process
+LOCAL = {"calculate": calculate, WIDGET_TOOL: None}  # run in this process (show_widget by the agent loop)
 
 
 CHUNK_FILES = ("chunks.jsonl", "chunks_local.jsonl")  # what the search reads, when present
@@ -62,7 +63,7 @@ def to_answer(trace, trace_id):
     sources = list(dict.fromkeys(REF.findall(trace["answer"] or "")))
     tools = [ToolCallOut(name=c["name"], status=c["status"], ms=c["ms"]) for c in trace["tool_calls"]]
     return AgentOut(answer=trace["answer"], sources=sources, stop=trace["stop"], partial=trace["partial"],
-                    tools=tools, model=trace["model"], usd=round(trace["usd"], 6), seconds=trace["seconds"],
+                    tools=tools, widget=trace.get("widget"), model=trace["model"], usd=round(trace["usd"], 6), seconds=trace["seconds"],
                     cached=False, trace_id=trace_id)
 
 

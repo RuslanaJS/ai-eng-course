@@ -15,12 +15,15 @@ that would not leave room for it skipped (status "skipped").
 
 on_event (optional, async) hears the request as it happens, for a streaming API: {"type": "step"} before
 each model call, {"type": "token", "text"} for every piece of text the model writes, {"type": "tool"} after
-each tool call (name, status, time), {"type": "critic"} when an answer is sent back, {"type": "limit"} when
-a limit stops the loop. Text streamed in a step that ends in tool calls, or that the critic sends back, is
+each tool call (name, status, time), {"type": "widget", "widget"} when show_widget made a widget,
+{"type": "critic"} when an answer is sent back, {"type": "limit"} when a limit stops the loop. Text streamed in a step that ends in tool calls, or that the critic sends back, is
 not the answer: the answer is only trace["answer"] at the end.
 
+show_widget is not run by tool_runner: it needs the price_stats results of this request, which only the trace
+has, so the loop runs it itself (widget_call) and keeps the last widget in trace["widget"].
+
 The trace (a dict) records everything: every model step with its tokens, every tool call with its
-status and result, the answer, the stop reason, the cost and the time. Evals score it later.
+status and result, the answer, the widget, the stop reason, the cost and the time. Evals score it later.
 
 Who uses it: agent/cli.py and session.py await run_agent() once per question. It does not know which tools
 exist or how they are guarded: it only gets an async run_tool(name, args) function from
@@ -33,6 +36,10 @@ import re
 import time
 from collections import Counter
 
+from pydantic import ValidationError
+
+from ..widgets.spec import TOOL as WIDGET_TOOL
+from ..widgets.spec import WidgetArgs, build
 from .llm import FINAL_TOKENS, MAX_TOKENS, usd
 
 LIMITS = {"max_steps": 8,  # model calls before the final one
@@ -116,6 +123,28 @@ def critic(answer, seen, searched):
     return None
 
 
+def widget_call(raw, tool_calls):
+    """Run show_widget: check the arguments, build the widget from this request's price_stats results.
+    Returns (a record in tool_runner's shape, the widget as a dict or None). Errors go back to the model as
+    text, as for any tool."""
+    started = time.perf_counter()
+
+    def record(status, text, error=None):
+        """A trace record like tool_runner.execute() makes."""
+        return {"name": WIDGET_TOOL, "args": raw, "attempts": 1, "status": status, "result": text, "error": error,
+                "ms": round((time.perf_counter() - started) * 1000)}
+
+    try:
+        args = WidgetArgs.model_validate(raw if isinstance(raw, dict) else json.loads(raw or "{}"))
+        widget = build(args, tool_calls).model_dump()
+    except (ValidationError, ValueError) as e:
+        detail = e.errors()[0]["msg"] if isinstance(e, ValidationError) else str(e)
+        return record("error", f"ERROR: {WIDGET_TOOL}: {detail}. Fix it and call again, or answer without it.",
+                      detail), None
+    shown = f"shown to the user: a {widget['type']} widget with {len(widget['points'])} values from price_stats"
+    return record("ok", json.dumps({"status": shown})), widget
+
+
 async def run_agent(llm, question, specs, run_tool, system, limits=LIMITS, history=None, use_critic=True,
                     on_event=None):
     """Answer one question and return its trace.
@@ -130,7 +159,7 @@ async def run_agent(llm, question, specs, run_tool, system, limits=LIMITS, histo
     messages = list(history or []) + [{"role": "user", "content": question}]
     trace = {"question": question, "model": getattr(llm, "model", "?"), "answer": None, "stop": None,
              "partial": False, "steps": [], "tool_calls": [], "tokens_in": 0, "tokens_out": 0, "usd": 0.0,
-             "critic": []}
+             "critic": [], "widget": None}
     started = time.perf_counter()
 
     async def emit(event):
@@ -193,6 +222,11 @@ async def run_agent(llm, question, specs, run_tool, system, limits=LIMITS, histo
             if over_budget(trace, limits, step_results + guess, next_step=False):
                 rec = {"name": c["name"], "args": c["input"], "status": "skipped", "attempts": 0, "ms": 0,
                        "error": "budget", "result": SKIPPED.format(name=c["name"])}
+            elif c["name"] == WIDGET_TOOL:
+                rec, widget = widget_call(c["input"], trace["tool_calls"])
+                if widget is not None:
+                    trace["widget"] = widget
+                    await emit({"type": "widget", "step": len(trace["steps"]), "widget": widget})
             else:
                 rec = await run_tool(c["name"], c["input"])
             trace["tool_calls"].append({**rec, "input": c["input"], "step": len(trace["steps"])})

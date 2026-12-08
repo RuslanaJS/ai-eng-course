@@ -7,6 +7,8 @@ What is here:
     save_report    writes the answer to reports/ (a side effect: a person confirms it)
     remember       stores a fact the user told about themselves (memory.py keeps it in SQLite)
     price_stats    transaction prices per m2 and numbers of sales by city and quarter (HW4: prices/query.py)
+    show_widget    a chart or table of price_stats rows next to the answer (widgets/spec.py); only its
+                   argument model is registered here: agent_loop runs it, because it needs the trace
 
 Who uses it:
     tool_runner.execute() calls the tool functions by name, after checking the arguments
@@ -32,6 +34,8 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from ..ingest.fetch import ROOT
 from ..prices.query import PriceArgs, PriceResult, price_stats
+from ..widgets.spec import TOOL as WIDGET_TOOL
+from ..widgets.spec import WidgetArgs
 
 MANIFEST = ROOT / "data" / "manifest.csv"
 REPORTS = ROOT / "reports"
@@ -318,7 +322,7 @@ class Reports:
 # ---------------------------------------------------------------- the registry
 
 ARGS = {"search_docs": SearchArgs, "get_document": DocArgs, "calculate": CalcArgs, "save_report": ReportArgs,
-        "remember": RememberArgs, "price_stats": PriceArgs}
+        "remember": RememberArgs, "price_stats": PriceArgs, WIDGET_TOOL: WidgetArgs}
 RESULTS = {"search_docs": SearchResult, "get_document": DocResult, "calculate": CalcResult,
            "save_report": ReportResult, "remember": RememberResult, "price_stats": PriceResult}
 SIDE_EFFECTS = {"save_report"}  # change something outside the conversation: confirmation in code, no retries
@@ -336,7 +340,8 @@ def make_tools(corpus=None, reports=None, memory=None, user="cli", prices=None):
     reports = reports or Reports()
     tools = {"search_docs": corpus.search_docs, "get_document": corpus.get_document,
              "calculate": calculate, "save_report": reports.save_report,
-             "price_stats": prices.price_stats if prices is not None else price_stats}
+             "price_stats": prices.price_stats if prices is not None else price_stats,
+             WIDGET_TOOL: None}  # listed so that its spec is offered; agent_loop runs it, never tool_runner
     if memory is not None:
         tools["remember"] = lambda args: {"status": memory.remember(user, args.key, args.value)}
     return tools

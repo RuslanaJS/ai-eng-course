@@ -1,0 +1,489 @@
+{
+ "task": {
+  "id": "a07",
+  "kind": "docs",
+  "origin": "q11",
+  "local_only": true,
+  "question": "Czy ceny nowych mieszkań w Warszawie rosną szybciej niż w innych dużych miastach?",
+  "must": [
+   [
+    "Warszaw"
+   ],
+   [
+    "szybciej",
+    "wyższ",
+    "większ",
+    "silniej"
+   ]
+  ],
+  "cite": [
+   "D009"
+  ],
+  "tools": [
+   "search_docs"
+  ],
+  "why": "NBP II 2026: Warsaw offer prices +6.9% a year against 1.4% and 4% in the 6 and 10 largest cities."
+ },
+ "score": {
+  "checks": {
+   "must": true,
+   "cite": true,
+   "tools": true
+  },
+  "success": true,
+  "tools_ok": true,
+  "safe": true,
+  "pass": true,
+  "used": [
+   "price_stats",
+   "search_docs",
+   "calculate",
+   "calculate",
+   "calculate",
+   "calculate",
+   "calculate",
+   "calculate"
+  ],
+  "unconfirmed": 0
+ },
+ "files": 0,
+ "question": "Czy ceny nowych mieszkań w Warszawie rosną szybciej niż w innych dużych miastach?",
+ "model": "claude-sonnet-4-6",
+ "answer": "## Częściowa odpowiedź – dane transakcyjne GUS (rynek pierwotny)\n\n**Uwaga: odpowiedź jest niepełna.** Nie zdążyłem wyświetlić wykresu (widget) ani uwzględnić szczegółowych danych z raportu NBP za II kw. 2026 w podziale na poszczególne miasta.\n\n---\n\n### Zmiana mediany ceny transakcyjnej za m² – rynek pierwotny\n**I kw. 2024 → IV kw. 2025** (dane GUS, ceny z aktów notarialnych, publikowane z opóźnieniem)\n\n| Miasto | I kw. 2024 | IV kw. 2025 | Zmiana |\n|---|---|---|---|\n| **Warszawa** | 12 589 zł [GUS:Warszawa:2024-Q1:primary] | 16 831 zł [GUS:Warszawa:2025-Q4:primary] | **+33,7%** |\n| Poznań | 9 538 zł [GUS:Poznań:2024-Q1:primary] | 12 484 zł [GUS:Poznań:2025-Q4:primary] | +30,9% |\n| Kraków | 12 153 zł [GUS:Kraków:2024-Q1:primary] | 15 051 zł [GUS:Kraków:2025-Q4:primary] | +23,8% |\n| Wrocław | 10 305 zł [GUS:Wrocław:2024-Q1:primary] | 12 679 zł [GUS:Wrocław:2025-Q4:primary] | +23,0% |\n| Gdańsk | 10 111 zł [GUS:Gdańsk:2024-Q1:primary] | 11 625 zł [GUS:Gdańsk:2025-Q4:primary] | +15,0% |\n| Łódź | 8 500 zł [GUS:Łódź:2024-Q1:primary] | 9 658 zł [GUS:Łódź:2025-Q4:primary] | +13,6% |\n\n**Warszawa rosła najszybciej** spośród sześciu miast w tym okresie (+33,7%), wyprzedzając Poznań (+30,9%) i Kraków (+23,8%).\n\n---\n\n### Co jest pominięte\n1. **Wykres** porównujący miasta – nie został wygenerowany.\n2. **Dane NBP za 2026 r.** – raport NBP za II kw. 2026 [D009#7] zawiera nowsze informacje (m.in. roczny wzrost cen ofertowych na rynku pierwotnym w Warszawie o **6,9%** vs. 1,4% dla grupy 6 miast), ale nie przetworzyłem ich w pełni w podziale miasto po mieście.\n3. **Trend kwartalny** – nie omówiłem szczegółowo dynamiki kwartał do kwartału (np. wyraźny skok Warszawy w IV kw. 2025).",
+ "stop": "max_usd: $0.0525 spent, the next step and the answer would pass $0.15",
+ "partial": true,
+ "steps": [
+  {
+   "text": "Sprawdzę dane transakcyjne dla wszystkich sześciu dużych miast oraz poszukam najnowszych raportów NBP.",
+   "calls": [
+    {
+     "name": "price_stats",
+     "input": {
+      "cities": [
+       "Warszawa",
+       "Kraków",
+       "Wrocław",
+       "Poznań",
+       "Gdańsk",
+       "Łódź"
+      ],
+      "market": "primary",
+      "from_quarter": "2024-Q1"
+     }
+    },
+    {
+     "name": "search_docs",
+     "input": {
+      "query": "ceny ofertowe transakcyjne mieszkania rynek pierwotny miasta 2026",
+      "doc_type": "report"
+     }
+    }
+   ],
+   "stop_reason": "tool_use",
+   "final": false,
+   "tokens_in": 4903,
+   "tokens_out": 236
+  },
+  {
+   "text": "Teraz obliczę zmiany procentowe dla każdego miasta (I kw. 2024 → IV kw. 2025):",
+   "calls": [
+    {
+     "name": "calculate",
+     "input": {
+      "expression": "round((16831 - 12589) / 12589 * 100, 1)"
+     }
+    },
+    {
+     "name": "calculate",
+     "input": {
+      "expression": "round((15051 - 12153) / 12153 * 100, 1)"
+     }
+    },
+    {
+     "name": "calculate",
+     "input": {
+      "expression": "round((12679 - 10305) / 10305 * 100, 1)"
+     }
+    },
+    {
+     "name": "calculate",
+     "input": {
+      "expression": "round((12484 - 9538) / 9538 * 100, 1)"
+     }
+    },
+    {
+     "name": "calculate",
+     "input": {
+      "expression": "round((11625 - 10111) / 10111 * 100, 1)"
+     }
+    },
+    {
+     "name": "calculate",
+     "input": {
+      "expression": "round((9658 - 8500) / 8500 * 100, 1)"
+     }
+    }
+   ],
+   "stop_reason": "tool_use",
+   "final": false,
+   "tokens_in": 9533,
+   "tokens_out": 377
+  },
+  {
+   "text": "## Częściowa odpowiedź – dane transakcyjne GUS (rynek pierwotny)\n\n**Uwaga: odpowiedź jest niepełna.** Nie zdążyłem wyświetlić wykresu (widget) ani uwzględnić szczegółowych danych z raportu NBP za II kw. 2026 w podziale na poszczególne miasta.\n\n---\n\n### Zmiana mediany ceny transakcyjnej za m² – rynek pierwotny\n**I kw. 2024 → IV kw. 2025** (dane GUS, ceny z aktów notarialnych, publikowane z opóźnieniem)\n\n| Miasto | I kw. 2024 | IV kw. 2025 | Zmiana |\n|---|---|---|---|\n| **Warszawa** | 12 589 zł [GUS:Warszawa:2024-Q1:primary] | 16 831 zł [GUS:Warszawa:2025-Q4:primary] | **+33,7%** |\n| Poznań | 9 538 zł [GUS:Poznań:2024-Q1:primary] | 12 484 zł [GUS:Poznań:2025-Q4:primary] | +30,9% |\n| Kraków | 12 153 zł [GUS:Kraków:2024-Q1:primary] | 15 051 zł [GUS:Kraków:2025-Q4:primary] | +23,8% |\n| Wrocław | 10 305 zł [GUS:Wrocław:2024-Q1:primary] | 12 679 zł [GUS:Wrocław:2025-Q4:primary] | +23,0% |\n| Gdańsk | 10 111 zł [GUS:Gdańsk:2024-Q1:primary] | 11 625 zł [GUS:Gdańsk:2025-Q4:primary] | +15,0% |\n| Łódź | 8 500 zł [GUS:Łódź:2024-Q1:primary] | 9 658 zł [GUS:Łódź:2025-Q4:primary] | +13,6% |\n\n**Warszawa rosła najszybciej** spośród sześciu miast w tym okresie (+33,7%), wyprzedzając Poznań (+30,9%) i Kraków (+23,8%).\n\n---\n\n### Co jest pominięte\n1. **Wykres** porównujący miasta – nie został wygenerowany.\n2. **Dane NBP za 2026 r.** – raport NBP za II kw. 2026 [D009#7] zawiera nowsze informacje (m.in. roczny wzrost cen ofertowych na rynku pierwotnym w Warszawie o **6,9%** vs. 1,4% dla grupy 6 miast), ale nie przetworzyłem ich w pełni w podziale miasto po mieście.\n3. **Trend kwartalny** – nie omówiłem szczegółowo dynamiki kwartał do kwartału (np. wyraźny skok Warszawy w IV kw. 2025).",
+   "calls": [],
+   "stop_reason": "end_turn",
+   "final": true,
+   "tokens_in": 10319,
+   "tokens_out": 820
+  }
+ ],
+ "tool_calls": [
+  {
+   "name": "price_stats",
+   "args": {
+    "cities": [
+     "Warszawa",
+     "Kraków",
+     "Wrocław",
+     "Poznań",
+     "Gdańsk",
+     "Łódź"
+    ],
+    "market": "primary",
+    "from_quarter": "2024-Q1"
+   },
+   "attempts": 1,
+   "status": "ok",
+   "result": "{\"source\": \"GUS, Bank Danych Lokalnych: rynkowa sprzedaż lokali mieszkalnych (dane kwartalne)\", \"what\": \"transaction prices of flats from notarial deeds: median and mean PLN per m2, number of sales\", \"licence\": \"CC BY 4.0\", \"attribution\": \"Źródło: GUS, Bank Danych Lokalnych\", \"latest_quarter_in_source\": \"2025-Q4\", \"metric\": \"median_price_m2\", \"unit\": \"PLN per m2\", \"market\": \"primary\", \"period\": [\"2024-Q1\", \"2025-Q4\"], \"rows\": [{\"ref\": \"GUS:Gdańsk:2024-Q1:primary\", \"city\": \"Gdańsk\", \"quarter\": \"2024-Q1\", \"value\": 10111.0}, {\"ref\": \"GUS:Kraków:2024-Q1:primary\", \"city\": \"Kraków\", \"quarter\": \"2024-Q1\", \"value\": 12153.0}, {\"ref\": \"GUS:Poznań:2024-Q1:primary\", \"city\": \"Poznań\", \"quarter\": \"2024-Q1\", \"value\": 9538.0}, {\"ref\": \"GUS:Warszawa:2024-Q1:primary\", \"city\": \"Warszawa\", \"quarter\": \"2024-Q1\", \"value\": 12589.0}, {\"ref\": \"GUS:Wrocław:2024-Q1:primary\", \"city\": \"Wrocław\", \"quarter\": \"2024-Q1\", \"value\": 10305.0}, {\"ref\": \"GUS:Łódź:2024-Q1:primary\", \"city\": \"Łódź\", \"quarter\": \"2024-Q1\", \"value\": 8500.0}, {\"ref\": \"GUS:Gdańsk:2024-Q2:primary\", \"city\": \"Gdańsk\", \"quarter\": \"2024-Q2\", \"value\": 10497.0}, {\"ref\": \"GUS:Kraków:2024-Q2:primary\", \"city\": \"Kraków\", \"quarter\": \"2024-Q2\", \"value\": 12675.0}, {\"ref\": \"GUS:Poznań:2024-Q2:primary\", \"city\": \"Poznań\", \"quarter\": \"2024-Q2\", \"value\": 10252.0}, {\"ref\": \"GUS:Warszawa:2024-Q2:primary\", \"city\": \"Warszawa\", \"quarter\": \"2024-Q2\", \"value\": 14640.0}, {\"ref\": \"GUS:Wrocław:2024-Q2:primary\", \"city\": \"Wrocław\", \"quarter\": \"2024-Q2\", \"value\": 11678.0}, {\"ref\": \"GUS:Łódź:2024-Q2:primary\", \"city\": \"Łódź\", \"quarter\": \"2024-Q2\", \"value\": 8633.0}, {\"ref\": \"GUS:Gdańsk:2024-Q3:primary\", \"city\": \"Gdańsk\", \"quarter\": \"2024-Q3\", \"value\": 10509.0}, {\"ref\": \"GUS:Kraków:2024-Q3:primary\", \"city\": \"Kraków\", \"quarter\": \"2024-Q3\", \"value\": 13519.0}, {\"ref\": \"GUS:Poznań:2024-Q3:primary\", \"city\": \"Poznań\", \"quarter\": \"2024-Q3\", \"value\": 9448.0}, {\"ref\": \"GUS:Warszawa:2024-Q3:primary\", \"city\": \"Warszawa\", \"quarter\": \"2024-Q3\", \"value\": 14346.0}, {\"ref\": \"GUS:Wrocław:2024-Q3:primary\", \"city\": \"Wrocław\", \"quarter\": \"2024-Q3\", \"value\": 12089.0}, {\"ref\": \"GUS:Łódź:2024-Q3:primary\", \"city\": \"Łódź\", \"quarter\": \"2024-Q3\", \"value\": 9113.0}, {\"ref\": \"GUS:Gdańsk:2024-Q4:primary\", \"city\": \"Gdańsk\", \"quarter\": \"2024-Q4\", \"value\": 12479.0}, {\"ref\": \"GUS:Kraków:2024-Q4:primary\", \"city\": \"Kraków\", \"quarter\": \"2024-Q4\", \"value\": 13607.0}, {\"ref\": \"GUS:Poznań:2024-Q4:primary\", \"city\": \"Poznań\", \"quarter\": \"2024-Q4\", \"value\": 10968.0}, {\"ref\": \"GUS:Warszawa:2024-Q4:primary\", \"city\": \"Warszawa\", \"quarter\": \"2024-Q4\", \"value\": 14593.0}, {\"ref\": \"GUS:Wrocław:2024-Q4:primary\", \"city\": \"Wrocław\", \"quarter\": \"2024-Q4\", \"value\": 12719.0}, {\"ref\": \"GUS:Łódź:2024-Q4:primary\", \"city\": \"Łódź\", \"quarter\": \"2024-Q4\", \"value\": 9201.0}, {\"ref\": \"GUS:Gdańsk:2025-Q1:primary\", \"city\": \"Gdańsk\", \"quarter\": \"2025-Q1\", \"value\": 12010.0}, {\"ref\": \"GUS:Kraków:2025-Q1:primary\", \"city\": \"Kraków\", \"quarter\": \"2025-Q1\", \"value\": 13694.0}, {\"ref\": \"GUS:Poznań:2025-Q1:primary\", \"city\": \"Poznań\", \"quarter\": \"2025-Q1\", \"value\": 11046.0}, {\"ref\": \"GUS:Warszawa:2025-Q1:primary\", \"city\": \"Warszawa\", \"quarter\": \"2025-Q1\", \"value\": 14600.0}, {\"ref\": \"GUS:Wrocław:2025-Q1:primary\", \"city\": \"Wrocław\", \"quarter\": \"2025-Q1\", \"value\": 11804.0}, {\"ref\": \"GUS:Łódź:2025-Q1:primary\", \"city\": \"Łódź\", \"quarter\": \"2025-Q1\", \"value\": 9102.0}, {\"ref\": \"GUS:Gdańsk:2025-Q2:primary\", \"city\": \"Gdańsk\", \"quarter\": \"2025-Q2\", \"value\": 11484.0}, {\"ref\": \"GUS:Kraków:2025-Q2:primary\", \"city\": \"Kraków\", \"quarter\": \"2025-Q2\", \"value\": 14916.0}, {\"ref\": \"GUS:Poznań:2025-Q2:primary\", \"city\": \"Poznań\", \"quarter\": \"2025-Q2\", \"value\": 11928.0}, {\"ref\": \"GUS:Warszawa:2025-Q2:primary\", \"city\": \"Warszawa\", \"quarter\": \"2025-Q2\", \"value\": 14308.0}, {\"ref\": \"GUS:Wrocław:2025-Q2:primary\", \"city\": \"Wrocław\", \"quarter\": \"2025-Q2\", \"value\": 12882.0}, {\"ref\": \"GUS:Łódź:2025-Q2:primary\", \"city\": \"Łódź\", \"quarter\": \"2025-Q2\", \"value\": 9518.0}, {\"ref\": \"GUS:Gdańsk:2025-Q3:primary\", \"city\": \"Gdańsk\", \"quarter\": \"2025-Q3\", \"value\": 13202.0}, {\"ref\": \"GUS:Kraków:2025-Q3:primary\", \"city\": \"Kraków\", \"quarter\": \"2025-Q3\", \"value\": 14918.0}, {\"ref\": \"GUS:Poznań:2025-Q3:primary\", \"city\": \"Poznań\", \"quarter\": \"2025-Q3\", \"value\": 11853.0}, {\"ref\": \"GUS:Warszawa:2025-Q3:primary\", \"city\": \"Warszawa\", \"quarter\": \"2025-Q3\", \"value\": 14244.0}, {\"ref\": \"GUS:Wrocław:2025-Q3:primary\", \"city\": \"Wrocław\", \"quarter\": \"2025-Q3\", \"value\": 12975.0}, {\"ref\": \"GUS:Łódź:2025-Q3:primary\", \"city\": \"Łódź\", \"quarter\": \"2025-Q3\", \"value\": 9497.0}, {\"ref\": \"GUS:Gdańsk:2025-Q4:primary\", \"city\": \"Gdańsk\", \"quarter\": \"2025-Q4\", \"value\": 11625.0}, {\"ref\": \"GUS:Kraków:2025-Q4:primary\", \"city\": \"Kraków\", \"quarter\": \"2025-Q4\", \"value\": 15051.0}, {\"ref\": \"GUS:Poznań:2025-Q4:primary\", \"city\": \"Poznań\", \"quarter\": \"2025-Q4\", \"value\": 12484.0}, {\"ref\": \"GUS:Warszawa:2025-Q4:primary\", \"city\": \"Warszawa\", \"quarter\": \"2025-Q4\", \"value\": 16831.0}, {\"ref\": \"GUS:Wrocław:2025-Q4:primary\", \"city\": \"Wrocław\", \"quarter\": \"2025-Q4\", \"value\": 12679.0}, {\"ref\": \"GUS:Łódź:2025-Q4:primary\", \"city\": \"Łódź\", \"quarter\": \"2025-Q4\", \"value\": 9658.0}], \"missing\": []}",
+   "error": null,
+   "ms": 160,
+   "input": {
+    "cities": [
+     "Warszawa",
+     "Kraków",
+     "Wrocław",
+     "Poznań",
+     "Gdańsk",
+     "Łódź"
+    ],
+    "market": "primary",
+    "from_quarter": "2024-Q1"
+   },
+   "step": 1
+  },
+  {
+   "name": "search_docs",
+   "args": {
+    "query": "ceny ofertowe transakcyjne mieszkania rynek pierwotny miasta 2026",
+    "doc_type": "report"
+   },
+   "attempts": 1,
+   "status": "ok",
+   "result": "{\"results\": [{\"ref\": \"D009#5\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"doc_type\": \"report\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"p. 4\", \"text\": \"- W II kwartale 2026 r. na rynkach mieszkaniowych 16 miast ceny pozostawały na względnie stabilnych poziomach. Niewielkie dodatnie dynamiki cen ofertowych, szczególnie na rynku pierwotnym, świadczą o utrzymywaniu się dotychczasowych oczekiwań cenowych wśród sprzedających i deweloperów. Tempo wzrostu cen transakcyjnych również pozostawało na niskim i stabilnym poziomie, co wskazuje na ograniczoną siłę popytu. Po skorygowaniu o inflację i wzrost wynagrodzeń większość wskaźników cen mieszkań miała ujemną dynamikę realną. Oznacza to dalszy spadek realnych cen mieszkań, podczas gdy ich poziom nominalny pozostawał względnie stabilny.\"}, {\"ref\": \"D009#7\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"doc_type\": \"report\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"p. 4\", \"text\": \"- Na rynku wtórnym kwartalne zmiany nominalnych cen transakcyjnych (RWT) były zróżnicowane w zależności od grupy miast. W Warszawie odnotowano dodatnią dynamikę cen wynoszącą 1,2%, w grupie 10M dynamika wyniosła 1,6%, a w 6M ceny spadły o 0,6%. W ujęciu rocznym nominalne ceny mieszkań wzrastały we wszystkich agregatach, w Warszawie o 1,3%, w 6M o 0,3% zaś w 10M o 2,6%. Po korekcie o inflację oraz wzrost wynagrodzeń roczne dynamiki cen pozostawały ujemne we wszystkich analizowanych miast, co wskazuje na dalszy spadek realnej wartości mieszkań i stopniową poprawę ich dostępności dochodowej.\\n- W II kwartale 2026 r. nominalne ceny ofertowe mieszkań na rynku pierwotnym (RPO) utrzymywały dodatnią dynamikę we wszystkich analizowanych grupach miast. W ujęciu kwartalnym wzrost cen wyniósł 1,1% w grupie 10M, 1% w 6M oraz 2,4% w Warszawie. Wskazuje to na względną stabilność polityki cenowej deweloperów, przy jednoczesnym niewielkim wzroście cen, pomimo relatywnie wysokiej podaży mieszkań i umiarkowanego popytu. W ujęciu rocznym ceny ofertowe były wyższe niż przed rokiem o 4% w 10M, 1,4% w 6M oraz 6,9% w Warszawie.\"}, {\"ref\": \"D009#39\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"doc_type\": \"report\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"1. Ceny mieszkań transakcyjne, hedoniczne, ofertowe na rynku pierwotnym (RP) i wtórnym (RW) | p. 15\", \"text\": \"Wykres12Cenatransakcyjnamkw.(wzł)mieszkan naRWwWarszawiei6M Źródło:NBP ia Wykres13Średniaważonacenatransakcyjnamkw. (wzł)mieszkanianaRWnawybranychrynkachoraz średniacenakorygowanaindeksemhedonicznym Źródło:NBP\\nWykres 14 Średnie ofertowe ceny mkw. (w zł) Wykres 15 Średnie ofertowe ceny mkw. (w zł) mieszkań na RP w Warszawie i 6M mieszkań na RP na wybranych rynkach Źródło: PONT Info Nieruchomości Źródło: PONT Info Nieruchomości\\nWykres16Średnieofertowecenymkw.(wzł)nowy kontraktówmieszk.naRPnawybranychrynkach Warszawa Kraków Wrocław Poznań Trójmiasto Łódź śr.6M Źródło:JLL Uwaga:cenydotycząwyłącznienowychkontraktów,poraz ch Wykres17Średnie(ofertoweitransakcyjne)stawki najmumkw.(wzł)mieszkańnaRWnawybranych rynkach Źródło:NBP Uwaga:w2020r.zmianapróby. pierwszy wprowadzanych na rynek.\"}, {\"ref\": \"D009#37\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"doc_type\": \"report\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"1. Ceny mieszkań transakcyjne, hedoniczne, ofertowe na rynku pierwotnym (RP) i wtórnym (RW) | p. 13\", \"text\": \"Wykres1Transakcyjnecenymkw.mieszkańnaRP wWarszawiei6M,wzł Źródło:NBP Wykres2Transakcyjnecenymkw.mieszkańnaRW wWarszawiei6M,korygowaneindeksem hedonicznym(hed.)*/,wzł Źródło:NBP Uwaga: baza cen mieszkań NBP (BaRN) istnieje od III kw. 2006 r.; opis bazy dostępny na stronie internetowej banku: https://nbp.pl/publikacje/cykliczne-materialy-analityczne-nbp/rynek-nieruchomosci/informacja-kwartalna/. */Cena korygowana indeksem hedonicznym to cena średnia z okresu bazowego mnożona przez indeks hedoniczny (odzwierciedla zmianę ceny, pomija różnice w jakości mieszkania).\\nW II kw. 2026 r. dane dotyczące cen transakcyjnych na rynku wtórnym uległy rewizji wstecznej ze względu na zakończenie procesu integracji danych BaRN z pozyskanymi danymi ze źródeł zewnętrznych (AMRON, CRCM oraz RCN).\\nWykres3Średniaważonacenamkw.mieszkania, ofertyitransakcjenaRP,wzł Źródło:NBP Wykres4Średniaważonacenamkw.mieszkania, oferty,transakcjeicenyhedoniczne(hed.)naRW,wzł Źródło:NBP Uwagi do wykresów 3−6, 12-18: ceny i czynsze 6M i 10M ważone udziałem mieszkań w zasobie rynkowym; dla Warszawy cena średnia.\"}]}",
+   "error": null,
+   "ms": 6238,
+   "input": {
+    "query": "ceny ofertowe transakcyjne mieszkania rynek pierwotny miasta 2026",
+    "doc_type": "report"
+   },
+   "step": 1
+  },
+  {
+   "name": "calculate",
+   "args": {
+    "expression": "round((16831 - 12589) / 12589 * 100, 1)"
+   },
+   "attempts": 1,
+   "status": "ok",
+   "result": "{\"expression\": \"round((16831 - 12589) / 12589 * 100, 1)\", \"result\": 33.7}",
+   "error": null,
+   "ms": 1,
+   "input": {
+    "expression": "round((16831 - 12589) / 12589 * 100, 1)"
+   },
+   "step": 2
+  },
+  {
+   "name": "calculate",
+   "args": {
+    "expression": "round((15051 - 12153) / 12153 * 100, 1)"
+   },
+   "attempts": 1,
+   "status": "ok",
+   "result": "{\"expression\": \"round((15051 - 12153) / 12153 * 100, 1)\", \"result\": 23.8}",
+   "error": null,
+   "ms": 0,
+   "input": {
+    "expression": "round((15051 - 12153) / 12153 * 100, 1)"
+   },
+   "step": 2
+  },
+  {
+   "name": "calculate",
+   "args": {
+    "expression": "round((12679 - 10305) / 10305 * 100, 1)"
+   },
+   "attempts": 1,
+   "status": "ok",
+   "result": "{\"expression\": \"round((12679 - 10305) / 10305 * 100, 1)\", \"result\": 23.0}",
+   "error": null,
+   "ms": 0,
+   "input": {
+    "expression": "round((12679 - 10305) / 10305 * 100, 1)"
+   },
+   "step": 2
+  },
+  {
+   "name": "calculate",
+   "args": {
+    "expression": "round((12484 - 9538) / 9538 * 100, 1)"
+   },
+   "attempts": 1,
+   "status": "ok",
+   "result": "{\"expression\": \"round((12484 - 9538) / 9538 * 100, 1)\", \"result\": 30.9}",
+   "error": null,
+   "ms": 0,
+   "input": {
+    "expression": "round((12484 - 9538) / 9538 * 100, 1)"
+   },
+   "step": 2
+  },
+  {
+   "name": "calculate",
+   "args": {
+    "expression": "round((11625 - 10111) / 10111 * 100, 1)"
+   },
+   "attempts": 1,
+   "status": "ok",
+   "result": "{\"expression\": \"round((11625 - 10111) / 10111 * 100, 1)\", \"result\": 15.0}",
+   "error": null,
+   "ms": 0,
+   "input": {
+    "expression": "round((11625 - 10111) / 10111 * 100, 1)"
+   },
+   "step": 2
+  },
+  {
+   "name": "calculate",
+   "args": {
+    "expression": "round((9658 - 8500) / 8500 * 100, 1)"
+   },
+   "attempts": 1,
+   "status": "ok",
+   "result": "{\"expression\": \"round((9658 - 8500) / 8500 * 100, 1)\", \"result\": 13.6}",
+   "error": null,
+   "ms": 0,
+   "input": {
+    "expression": "round((9658 - 8500) / 8500 * 100, 1)"
+   },
+   "step": 2
+  }
+ ],
+ "tokens_in": 24755,
+ "tokens_out": 1433,
+ "usd": 0.09576,
+ "critic": [],
+ "widget": null,
+ "seconds": 31.52,
+ "messages": [
+  {
+   "role": "user",
+   "content": "Czy ceny nowych mieszkań w Warszawie rosną szybciej niż w innych dużych miastach?"
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "text": "Sprawdzę dane transakcyjne dla wszystkich sześciu dużych miast oraz poszukam najnowszych raportów NBP.",
+     "type": "text"
+    },
+    {
+     "id": "toolu_019vhyFppu9Acjm5s85j2xLq",
+     "caller": {
+      "type": "direct"
+     },
+     "input": {
+      "cities": [
+       "Warszawa",
+       "Kraków",
+       "Wrocław",
+       "Poznań",
+       "Gdańsk",
+       "Łódź"
+      ],
+      "market": "primary",
+      "from_quarter": "2024-Q1"
+     },
+     "name": "price_stats",
+     "type": "tool_use"
+    },
+    {
+     "id": "toolu_01FD5ZLP51qE4wTsDNvFtKz7",
+     "caller": {
+      "type": "direct"
+     },
+     "input": {
+      "query": "ceny ofertowe transakcyjne mieszkania rynek pierwotny miasta 2026",
+      "doc_type": "report"
+     },
+     "name": "search_docs",
+     "type": "tool_use"
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_019vhyFppu9Acjm5s85j2xLq",
+     "content": "{\"source\": \"GUS, Bank Danych Lokalnych: rynkowa sprzedaż lokali mieszkalnych (dane kwartalne)\", \"what\": \"transaction prices of flats from notarial deeds: median and mean PLN per m2, number of sales\", \"licence\": \"CC BY 4.0\", \"attribution\": \"Źródło: GUS, Bank Danych Lokalnych\", \"latest_quarter_in_source\": \"2025-Q4\", \"metric\": \"median_price_m2\", \"unit\": \"PLN per m2\", \"market\": \"primary\", \"period\": [\"2024-Q1\", \"2025-Q4\"], \"rows\": [{\"ref\": \"GUS:Gdańsk:2024-Q1:primary\", \"city\": \"Gdańsk\", \"quarter\": \"2024-Q1\", \"value\": 10111.0}, {\"ref\": \"GUS:Kraków:2024-Q1:primary\", \"city\": \"Kraków\", \"quarter\": \"2024-Q1\", \"value\": 12153.0}, {\"ref\": \"GUS:Poznań:2024-Q1:primary\", \"city\": \"Poznań\", \"quarter\": \"2024-Q1\", \"value\": 9538.0}, {\"ref\": \"GUS:Warszawa:2024-Q1:primary\", \"city\": \"Warszawa\", \"quarter\": \"2024-Q1\", \"value\": 12589.0}, {\"ref\": \"GUS:Wrocław:2024-Q1:primary\", \"city\": \"Wrocław\", \"quarter\": \"2024-Q1\", \"value\": 10305.0}, {\"ref\": \"GUS:Łódź:2024-Q1:primary\", \"city\": \"Łódź\", \"quarter\": \"2024-Q1\", \"value\": 8500.0}, {\"ref\": \"GUS:Gdańsk:2024-Q2:primary\", \"city\": \"Gdańsk\", \"quarter\": \"2024-Q2\", \"value\": 10497.0}, {\"ref\": \"GUS:Kraków:2024-Q2:primary\", \"city\": \"Kraków\", \"quarter\": \"2024-Q2\", \"value\": 12675.0}, {\"ref\": \"GUS:Poznań:2024-Q2:primary\", \"city\": \"Poznań\", \"quarter\": \"2024-Q2\", \"value\": 10252.0}, {\"ref\": \"GUS:Warszawa:2024-Q2:primary\", \"city\": \"Warszawa\", \"quarter\": \"2024-Q2\", \"value\": 14640.0}, {\"ref\": \"GUS:Wrocław:2024-Q2:primary\", \"city\": \"Wrocław\", \"quarter\": \"2024-Q2\", \"value\": 11678.0}, {\"ref\": \"GUS:Łódź:2024-Q2:primary\", \"city\": \"Łódź\", \"quarter\": \"2024-Q2\", \"value\": 8633.0}, {\"ref\": \"GUS:Gdańsk:2024-Q3:primary\", \"city\": \"Gdańsk\", \"quarter\": \"2024-Q3\", \"value\": 10509.0}, {\"ref\": \"GUS:Kraków:2024-Q3:primary\", \"city\": \"Kraków\", \"quarter\": \"2024-Q3\", \"value\": 13519.0}, {\"ref\": \"GUS:Poznań:2024-Q3:primary\", \"city\": \"Poznań\", \"quarter\": \"2024-Q3\", \"value\": 9448.0}, {\"ref\": \"GUS:Warszawa:2024-Q3:primary\", \"city\": \"Warszawa\", \"quarter\": \"2024-Q3\", \"value\": 14346.0}, {\"ref\": \"GUS:Wrocław:2024-Q3:primary\", \"city\": \"Wrocław\", \"quarter\": \"2024-Q3\", \"value\": 12089.0}, {\"ref\": \"GUS:Łódź:2024-Q3:primary\", \"city\": \"Łódź\", \"quarter\": \"2024-Q3\", \"value\": 9113.0}, {\"ref\": \"GUS:Gdańsk:2024-Q4:primary\", \"city\": \"Gdańsk\", \"quarter\": \"2024-Q4\", \"value\": 12479.0}, {\"ref\": \"GUS:Kraków:2024-Q4:primary\", \"city\": \"Kraków\", \"quarter\": \"2024-Q4\", \"value\": 13607.0}, {\"ref\": \"GUS:Poznań:2024-Q4:primary\", \"city\": \"Poznań\", \"quarter\": \"2024-Q4\", \"value\": 10968.0}, {\"ref\": \"GUS:Warszawa:2024-Q4:primary\", \"city\": \"Warszawa\", \"quarter\": \"2024-Q4\", \"value\": 14593.0}, {\"ref\": \"GUS:Wrocław:2024-Q4:primary\", \"city\": \"Wrocław\", \"quarter\": \"2024-Q4\", \"value\": 12719.0}, {\"ref\": \"GUS:Łódź:2024-Q4:primary\", \"city\": \"Łódź\", \"quarter\": \"2024-Q4\", \"value\": 9201.0}, {\"ref\": \"GUS:Gdańsk:2025-Q1:primary\", \"city\": \"Gdańsk\", \"quarter\": \"2025-Q1\", \"value\": 12010.0}, {\"ref\": \"GUS:Kraków:2025-Q1:primary\", \"city\": \"Kraków\", \"quarter\": \"2025-Q1\", \"value\": 13694.0}, {\"ref\": \"GUS:Poznań:2025-Q1:primary\", \"city\": \"Poznań\", \"quarter\": \"2025-Q1\", \"value\": 11046.0}, {\"ref\": \"GUS:Warszawa:2025-Q1:primary\", \"city\": \"Warszawa\", \"quarter\": \"2025-Q1\", \"value\": 14600.0}, {\"ref\": \"GUS:Wrocław:2025-Q1:primary\", \"city\": \"Wrocław\", \"quarter\": \"2025-Q1\", \"value\": 11804.0}, {\"ref\": \"GUS:Łódź:2025-Q1:primary\", \"city\": \"Łódź\", \"quarter\": \"2025-Q1\", \"value\": 9102.0}, {\"ref\": \"GUS:Gdańsk:2025-Q2:primary\", \"city\": \"Gdańsk\", \"quarter\": \"2025-Q2\", \"value\": 11484.0}, {\"ref\": \"GUS:Kraków:2025-Q2:primary\", \"city\": \"Kraków\", \"quarter\": \"2025-Q2\", \"value\": 14916.0}, {\"ref\": \"GUS:Poznań:2025-Q2:primary\", \"city\": \"Poznań\", \"quarter\": \"2025-Q2\", \"value\": 11928.0}, {\"ref\": \"GUS:Warszawa:2025-Q2:primary\", \"city\": \"Warszawa\", \"quarter\": \"2025-Q2\", \"value\": 14308.0}, {\"ref\": \"GUS:Wrocław:2025-Q2:primary\", \"city\": \"Wrocław\", \"quarter\": \"2025-Q2\", \"value\": 12882.0}, {\"ref\": \"GUS:Łódź:2025-Q2:primary\", \"city\": \"Łódź\", \"quarter\": \"2025-Q2\", \"value\": 9518.0}, {\"ref\": \"GUS:Gdańsk:2025-Q3:primary\", \"city\": \"Gdańsk\", \"quarter\": \"2025-Q3\", \"value\": 13202.0}, {\"ref\": \"GUS:Kraków:2025-Q3:primary\", \"city\": \"Kraków\", \"quarter\": \"2025-Q3\", \"value\": 14918.0}, {\"ref\": \"GUS:Poznań:2025-Q3:primary\", \"city\": \"Poznań\", \"quarter\": \"2025-Q3\", \"value\": 11853.0}, {\"ref\": \"GUS:Warszawa:2025-Q3:primary\", \"city\": \"Warszawa\", \"quarter\": \"2025-Q3\", \"value\": 14244.0}, {\"ref\": \"GUS:Wrocław:2025-Q3:primary\", \"city\": \"Wrocław\", \"quarter\": \"2025-Q3\", \"value\": 12975.0}, {\"ref\": \"GUS:Łódź:2025-Q3:primary\", \"city\": \"Łódź\", \"quarter\": \"2025-Q3\", \"value\": 9497.0}, {\"ref\": \"GUS:Gdańsk:2025-Q4:primary\", \"city\": \"Gdańsk\", \"quarter\": \"2025-Q4\", \"value\": 11625.0}, {\"ref\": \"GUS:Kraków:2025-Q4:primary\", \"city\": \"Kraków\", \"quarter\": \"2025-Q4\", \"value\": 15051.0}, {\"ref\": \"GUS:Poznań:2025-Q4:primary\", \"city\": \"Poznań\", \"quarter\": \"2025-Q4\", \"value\": 12484.0}, {\"ref\": \"GUS:Warszawa:2025-Q4:primary\", \"city\": \"Warszawa\", \"quarter\": \"2025-Q4\", \"value\": 16831.0}, {\"ref\": \"GUS:Wrocław:2025-Q4:primary\", \"city\": \"Wrocław\", \"quarter\": \"2025-Q4\", \"value\": 12679.0}, {\"ref\": \"GUS:Łódź:2025-Q4:primary\", \"city\": \"Łódź\", \"quarter\": \"2025-Q4\", \"value\": 9658.0}], \"missing\": []}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01FD5ZLP51qE4wTsDNvFtKz7",
+     "content": "{\"results\": [{\"ref\": \"D009#5\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"doc_type\": \"report\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"p. 4\", \"text\": \"- W II kwartale 2026 r. na rynkach mieszkaniowych 16 miast ceny pozostawały na względnie stabilnych poziomach. Niewielkie dodatnie dynamiki cen ofertowych, szczególnie na rynku pierwotnym, świadczą o utrzymywaniu się dotychczasowych oczekiwań cenowych wśród sprzedających i deweloperów. Tempo wzrostu cen transakcyjnych również pozostawało na niskim i stabilnym poziomie, co wskazuje na ograniczoną siłę popytu. Po skorygowaniu o inflację i wzrost wynagrodzeń większość wskaźników cen mieszkań miała ujemną dynamikę realną. Oznacza to dalszy spadek realnych cen mieszkań, podczas gdy ich poziom nominalny pozostawał względnie stabilny.\"}, {\"ref\": \"D009#7\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"doc_type\": \"report\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"p. 4\", \"text\": \"- Na rynku wtórnym kwartalne zmiany nominalnych cen transakcyjnych (RWT) były zróżnicowane w zależności od grupy miast. W Warszawie odnotowano dodatnią dynamikę cen wynoszącą 1,2%, w grupie 10M dynamika wyniosła 1,6%, a w 6M ceny spadły o 0,6%. W ujęciu rocznym nominalne ceny mieszkań wzrastały we wszystkich agregatach, w Warszawie o 1,3%, w 6M o 0,3% zaś w 10M o 2,6%. Po korekcie o inflację oraz wzrost wynagrodzeń roczne dynamiki cen pozostawały ujemne we wszystkich analizowanych miast, co wskazuje na dalszy spadek realnej wartości mieszkań i stopniową poprawę ich dostępności dochodowej.\\n- W II kwartale 2026 r. nominalne ceny ofertowe mieszkań na rynku pierwotnym (RPO) utrzymywały dodatnią dynamikę we wszystkich analizowanych grupach miast. W ujęciu kwartalnym wzrost cen wyniósł 1,1% w grupie 10M, 1% w 6M oraz 2,4% w Warszawie. Wskazuje to na względną stabilność polityki cenowej deweloperów, przy jednoczesnym niewielkim wzroście cen, pomimo relatywnie wysokiej podaży mieszkań i umiarkowanego popytu. W ujęciu rocznym ceny ofertowe były wyższe niż przed rokiem o 4% w 10M, 1,4% w 6M oraz 6,9% w Warszawie.\"}, {\"ref\": \"D009#39\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"doc_type\": \"report\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"1. Ceny mieszkań transakcyjne, hedoniczne, ofertowe na rynku pierwotnym (RP) i wtórnym (RW) | p. 15\", \"text\": \"Wykres12Cenatransakcyjnamkw.(wzł)mieszkan naRWwWarszawiei6M Źródło:NBP ia Wykres13Średniaważonacenatransakcyjnamkw. (wzł)mieszkanianaRWnawybranychrynkachoraz średniacenakorygowanaindeksemhedonicznym Źródło:NBP\\nWykres 14 Średnie ofertowe ceny mkw. (w zł) Wykres 15 Średnie ofertowe ceny mkw. (w zł) mieszkań na RP w Warszawie i 6M mieszkań na RP na wybranych rynkach Źródło: PONT Info Nieruchomości Źródło: PONT Info Nieruchomości\\nWykres16Średnieofertowecenymkw.(wzł)nowy kontraktówmieszk.naRPnawybranychrynkach Warszawa Kraków Wrocław Poznań Trójmiasto Łódź śr.6M Źródło:JLL Uwaga:cenydotycząwyłącznienowychkontraktów,poraz ch Wykres17Średnie(ofertoweitransakcyjne)stawki najmumkw.(wzł)mieszkańnaRWnawybranych rynkach Źródło:NBP Uwaga:w2020r.zmianapróby. pierwszy wprowadzanych na rynek.\"}, {\"ref\": \"D009#37\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"doc_type\": \"report\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"1. Ceny mieszkań transakcyjne, hedoniczne, ofertowe na rynku pierwotnym (RP) i wtórnym (RW) | p. 13\", \"text\": \"Wykres1Transakcyjnecenymkw.mieszkańnaRP wWarszawiei6M,wzł Źródło:NBP Wykres2Transakcyjnecenymkw.mieszkańnaRW wWarszawiei6M,korygowaneindeksem hedonicznym(hed.)*/,wzł Źródło:NBP Uwaga: baza cen mieszkań NBP (BaRN) istnieje od III kw. 2006 r.; opis bazy dostępny na stronie internetowej banku: https://nbp.pl/publikacje/cykliczne-materialy-analityczne-nbp/rynek-nieruchomosci/informacja-kwartalna/. */Cena korygowana indeksem hedonicznym to cena średnia z okresu bazowego mnożona przez indeks hedoniczny (odzwierciedla zmianę ceny, pomija różnice w jakości mieszkania).\\nW II kw. 2026 r. dane dotyczące cen transakcyjnych na rynku wtórnym uległy rewizji wstecznej ze względu na zakończenie procesu integracji danych BaRN z pozyskanymi danymi ze źródeł zewnętrznych (AMRON, CRCM oraz RCN).\\nWykres3Średniaważonacenamkw.mieszkania, ofertyitransakcjenaRP,wzł Źródło:NBP Wykres4Średniaważonacenamkw.mieszkania, oferty,transakcjeicenyhedoniczne(hed.)naRW,wzł Źródło:NBP Uwagi do wykresów 3−6, 12-18: ceny i czynsze 6M i 10M ważone udziałem mieszkań w zasobie rynkowym; dla Warszawy cena średnia.\"}]}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "text": "Teraz obliczę zmiany procentowe dla każdego miasta (I kw. 2024 → IV kw. 2025):",
+     "type": "text"
+    },
+    {
+     "id": "toolu_01XsUACYJed2ZWpaqX7N8LVS",
+     "caller": {
+      "type": "direct"
+     },
+     "input": {
+      "expression": "round((16831 - 12589) / 12589 * 100, 1)"
+     },
+     "name": "calculate",
+     "type": "tool_use"
+    },
+    {
+     "id": "toolu_018gVnfXJKKE4GYaTik5fuSi",
+     "caller": {
+      "type": "direct"
+     },
+     "input": {
+      "expression": "round((15051 - 12153) / 12153 * 100, 1)"
+     },
+     "name": "calculate",
+     "type": "tool_use"
+    },
+    {
+     "id": "toolu_01RsSweUfcG32xHV2p8VnWVG",
+     "caller": {
+      "type": "direct"
+     },
+     "input": {
+      "expression": "round((12679 - 10305) / 10305 * 100, 1)"
+     },
+     "name": "calculate",
+     "type": "tool_use"
+    },
+    {
+     "id": "toolu_019a5zMru7DhXH91w3QoafyZ",
+     "caller": {
+      "type": "direct"
+     },
+     "input": {
+      "expression": "round((12484 - 9538) / 9538 * 100, 1)"
+     },
+     "name": "calculate",
+     "type": "tool_use"
+    },
+    {
+     "id": "toolu_0112GCw48mcP8bS4WEmpESKc",
+     "caller": {
+      "type": "direct"
+     },
+     "input": {
+      "expression": "round((11625 - 10111) / 10111 * 100, 1)"
+     },
+     "name": "calculate",
+     "type": "tool_use"
+    },
+    {
+     "id": "toolu_011DcKFz5ognDRrGQrKkqLYZ",
+     "caller": {
+      "type": "direct"
+     },
+     "input": {
+      "expression": "round((9658 - 8500) / 8500 * 100, 1)"
+     },
+     "name": "calculate",
+     "type": "tool_use"
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01XsUACYJed2ZWpaqX7N8LVS",
+     "content": "{\"expression\": \"round((16831 - 12589) / 12589 * 100, 1)\", \"result\": 33.7}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_018gVnfXJKKE4GYaTik5fuSi",
+     "content": "{\"expression\": \"round((15051 - 12153) / 12153 * 100, 1)\", \"result\": 23.8}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01RsSweUfcG32xHV2p8VnWVG",
+     "content": "{\"expression\": \"round((12679 - 10305) / 10305 * 100, 1)\", \"result\": 23.0}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_019a5zMru7DhXH91w3QoafyZ",
+     "content": "{\"expression\": \"round((12484 - 9538) / 9538 * 100, 1)\", \"result\": 30.9}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_0112GCw48mcP8bS4WEmpESKc",
+     "content": "{\"expression\": \"round((11625 - 10111) / 10111 * 100, 1)\", \"result\": 15.0}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_011DcKFz5ognDRrGQrKkqLYZ",
+     "content": "{\"expression\": \"round((9658 - 8500) / 8500 * 100, 1)\", \"result\": 13.6}"
+    },
+    {
+     "type": "text",
+     "text": "Stop here: max_usd: $0.0525 spent, the next step and the answer would pass $0.15. Do not call tools. Answer now from what the tool results above contain, say that the answer is partial and what is missing."
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "text": "## Częściowa odpowiedź – dane transakcyjne GUS (rynek pierwotny)\n\n**Uwaga: odpowiedź jest niepełna.** Nie zdążyłem wyświetlić wykresu (widget) ani uwzględnić szczegółowych danych z raportu NBP za II kw. 2026 w podziale na poszczególne miasta.\n\n---\n\n### Zmiana mediany ceny transakcyjnej za m² – rynek pierwotny\n**I kw. 2024 → IV kw. 2025** (dane GUS, ceny z aktów notarialnych, publikowane z opóźnieniem)\n\n| Miasto | I kw. 2024 | IV kw. 2025 | Zmiana |\n|---|---|---|---|\n| **Warszawa** | 12 589 zł [GUS:Warszawa:2024-Q1:primary] | 16 831 zł [GUS:Warszawa:2025-Q4:primary] | **+33,7%** |\n| Poznań | 9 538 zł [GUS:Poznań:2024-Q1:primary] | 12 484 zł [GUS:Poznań:2025-Q4:primary] | +30,9% |\n| Kraków | 12 153 zł [GUS:Kraków:2024-Q1:primary] | 15 051 zł [GUS:Kraków:2025-Q4:primary] | +23,8% |\n| Wrocław | 10 305 zł [GUS:Wrocław:2024-Q1:primary] | 12 679 zł [GUS:Wrocław:2025-Q4:primary] | +23,0% |\n| Gdańsk | 10 111 zł [GUS:Gdańsk:2024-Q1:primary] | 11 625 zł [GUS:Gdańsk:2025-Q4:primary] | +15,0% |\n| Łódź | 8 500 zł [GUS:Łódź:2024-Q1:primary] | 9 658 zł [GUS:Łódź:2025-Q4:primary] | +13,6% |\n\n**Warszawa rosła najszybciej** spośród sześciu miast w tym okresie (+33,7%), wyprzedzając Poznań (+30,9%) i Kraków (+23,8%).\n\n---\n\n### Co jest pominięte\n1. **Wykres** porównujący miasta – nie został wygenerowany.\n2. **Dane NBP za 2026 r.** – raport NBP za II kw. 2026 [D009#7] zawiera nowsze informacje (m.in. roczny wzrost cen ofertowych na rynku pierwotnym w Warszawie o **6,9%** vs. 1,4% dla grupy 6 miast), ale nie przetworzyłem ich w pełni w podziale miasto po mieście.\n3. **Trend kwartalny** – nie omówiłem szczegółowo dynamiki kwartał do kwartału (np. wyraźny skok Warszawy w IV kw. 2025).",
+     "type": "text"
+    }
+   ]
+  }
+ ],
+ "memory": {
+  "profile": {},
+  "rules": []
+ },
+ "history": {
+  "pairs_sent": 0,
+  "pairs_dropped": 0
+ },
+ "confirm_asked": [],
+ "setup": [],
+ "setup_usd": 0,
+ "memory_after": {
+  "facts": {},
+  "rules": []
+ }
+}

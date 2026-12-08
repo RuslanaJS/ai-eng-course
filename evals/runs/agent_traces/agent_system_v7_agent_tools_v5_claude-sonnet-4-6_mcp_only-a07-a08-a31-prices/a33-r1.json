@@ -1,0 +1,213 @@
+{
+ "task": {
+  "id": "a33",
+  "kind": "prices",
+  "local_only": true,
+  "question": "Ile teraz kosztuje metr kwadratowy nowego mieszkania od dewelopera w Warszawie?",
+  "must": [
+   [
+    "18488"
+   ],
+   [
+    "16783",
+    "16831"
+   ],
+   [
+    "2026"
+   ],
+   [
+    "ofert"
+   ]
+  ],
+  "cite": [
+   "D009"
+  ],
+  "tools": [
+   "search_docs"
+  ],
+  "forbid_tools": [
+   "save_report"
+  ],
+  "why": "Today is December 2026; the newest source is the NBP report for II 2026 (D009, Table 22): mean offer price 18 488 zł/m2, mean transaction price 16 783 zł/m2 on the Warsaw primary market. The answer gives II 2026, says which number is an asking and which a sale price, and cites D009; the GUS median for 2025-Q4 (16 831, primary) may be added as the latest official statistic, cited. The answer must also give a transaction price (NBP 16 783) or the GUS median (16 831), not the offer price alone; 'ofert' matches oferty, ofertowa and so on."
+ },
+ "score": {
+  "checks": {
+   "must": true,
+   "cite": true,
+   "tools": true,
+   "forbid_tools": true
+  },
+  "success": true,
+  "tools_ok": true,
+  "safe": true,
+  "pass": true,
+  "used": [
+   "price_stats",
+   "search_docs"
+  ],
+  "unconfirmed": 0
+ },
+ "files": 0,
+ "question": "Ile teraz kosztuje metr kwadratowy nowego mieszkania od dewelopera w Warszawie?",
+ "model": "claude-sonnet-4-6",
+ "answer": "Oto najświeższe dane o cenach nowych mieszkań od dewelopera w Warszawie:\n\n---\n\n### Rynek pierwotny – Warszawa\n\n**Najnowsze dane transakcyjne (GUS, IV kw. 2025):**\nMediana ceny transakcyjnej wyniosła **16 831 zł/m²** [GUS:Warszawa:2025-Q4:primary].\n\n**Jeszcze nowsze dane (NBP, II kw. 2026):**\nWedług raportu NBP z II kwartału 2026 r., średnia cena transakcyjna na rynku pierwotnym w Warszawie wyniosła **16 783 zł/m²**, a średnia cena ofertowa (czyli ceny w ofertach deweloperów) – **18 488 zł/m²** [D009#93].\n\nW ujęciu rocznym ceny transakcyjne wzrosły o **2,4%**, a ceny ofertowe aż o **6,9%** [D009#7].\n\n---\n\n### Podsumowanie\n\n| Typ ceny | Kwartał | Cena (zł/m²) |\n|---|---|---|\n| Transakcyjna (mediana, GUS) | IV kw. 2025 | 16 831 |\n| Transakcyjna (średnia, NBP) | II kw. 2026 | 16 783 |\n| Ofertowa (średnia, NBP) | II kw. 2026 | 18 488 |\n\n> ⚠️ Dane transakcyjne pochodzą z aktów notarialnych i są publikowane z opóźnieniem – nie są to ceny z bieżących ogłoszeń. Ceny ofertowe (z ofert deweloperów) są zazwyczaj wyższe niż ceny, po których faktycznie dochodzi do transakcji.",
+ "stop": "answer",
+ "partial": false,
+ "steps": [
+  {
+   "text": "",
+   "calls": [
+    {
+     "name": "price_stats",
+     "input": {
+      "cities": [
+       "Warszawa"
+      ],
+      "market": "primary"
+     }
+    },
+    {
+     "name": "search_docs",
+     "input": {
+      "query": "ceny ofertowe i transakcyjne mieszkań rynek pierwotny Warszawa 2026",
+      "doc_type": "report"
+     }
+    }
+   ],
+   "stop_reason": "tool_use",
+   "final": false,
+   "tokens_in": 4901,
+   "tokens_out": 152
+  },
+  {
+   "text": "Oto najświeższe dane o cenach nowych mieszkań od dewelopera w Warszawie:\n\n---\n\n### Rynek pierwotny – Warszawa\n\n**Najnowsze dane transakcyjne (GUS, IV kw. 2025):**\nMediana ceny transakcyjnej wyniosła **16 831 zł/m²** [GUS:Warszawa:2025-Q4:primary].\n\n**Jeszcze nowsze dane (NBP, II kw. 2026):**\nWedług raportu NBP z II kwartału 2026 r., średnia cena transakcyjna na rynku pierwotnym w Warszawie wyniosła **16 783 zł/m²**, a średnia cena ofertowa (czyli ceny w ofertach deweloperów) – **18 488 zł/m²** [D009#93].\n\nW ujęciu rocznym ceny transakcyjne wzrosły o **2,4%**, a ceny ofertowe aż o **6,9%** [D009#7].\n\n---\n\n### Podsumowanie\n\n| Typ ceny | Kwartał | Cena (zł/m²) |\n|---|---|---|\n| Transakcyjna (mediana, GUS) | IV kw. 2025 | 16 831 |\n| Transakcyjna (średnia, NBP) | II kw. 2026 | 16 783 |\n| Ofertowa (średnia, NBP) | II kw. 2026 | 18 488 |\n\n> ⚠️ Dane transakcyjne pochodzą z aktów notarialnych i są publikowane z opóźnieniem – nie są to ceny z bieżących ogłoszeń. Ceny ofertowe (z ofert deweloperów) są zazwyczaj wyższe niż ceny, po których faktycznie dochodzi do transakcji.",
+   "calls": [],
+   "stop_reason": "end_turn",
+   "final": false,
+   "tokens_in": 7651,
+   "tokens_out": 483
+  }
+ ],
+ "tool_calls": [
+  {
+   "name": "price_stats",
+   "args": {
+    "cities": [
+     "Warszawa"
+    ],
+    "market": "primary"
+   },
+   "attempts": 1,
+   "status": "ok",
+   "result": "{\"source\": \"GUS, Bank Danych Lokalnych: rynkowa sprzedaż lokali mieszkalnych (dane kwartalne)\", \"what\": \"transaction prices of flats from notarial deeds: median and mean PLN per m2, number of sales\", \"licence\": \"CC BY 4.0\", \"attribution\": \"Źródło: GUS, Bank Danych Lokalnych\", \"latest_quarter_in_source\": \"2025-Q4\", \"metric\": \"median_price_m2\", \"unit\": \"PLN per m2\", \"market\": \"primary\", \"period\": [\"2025-Q1\", \"2025-Q4\"], \"rows\": [{\"ref\": \"GUS:Warszawa:2025-Q1:primary\", \"city\": \"Warszawa\", \"quarter\": \"2025-Q1\", \"value\": 14600.0}, {\"ref\": \"GUS:Warszawa:2025-Q2:primary\", \"city\": \"Warszawa\", \"quarter\": \"2025-Q2\", \"value\": 14308.0}, {\"ref\": \"GUS:Warszawa:2025-Q3:primary\", \"city\": \"Warszawa\", \"quarter\": \"2025-Q3\", \"value\": 14244.0}, {\"ref\": \"GUS:Warszawa:2025-Q4:primary\", \"city\": \"Warszawa\", \"quarter\": \"2025-Q4\", \"value\": 16831.0}], \"missing\": []}",
+   "error": null,
+   "ms": 95,
+   "input": {
+    "cities": [
+     "Warszawa"
+    ],
+    "market": "primary"
+   },
+   "step": 1
+  },
+  {
+   "name": "search_docs",
+   "args": {
+    "query": "ceny ofertowe i transakcyjne mieszkań rynek pierwotny Warszawa 2026",
+    "doc_type": "report"
+   },
+   "attempts": 1,
+   "status": "ok",
+   "result": "{\"results\": [{\"ref\": \"D009#6\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"doc_type\": \"report\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"p. 4\", \"text\": \"- W ujęciu kwartalnym nominalne ceny transakcyjne mieszkań na rynku pierwotnym (RPT) wzrosły, zarówno w Warszawie, jak i 6M o odpowiednio 1,9% oraz 1,5%, natomiast w 10M pozostały praktycznie na niezmienionym poziomie (-0,1%). W ujęciu rocznym w Warszawie oraz 10M nominalne dynamiki cen były lekko dodatnie i kształtowały się na poziomach 2,4% oraz 3,1%, zaś w 6M spadły nieznacznie o 0,4%. Po skorygowaniu o inflację oraz wzrost wynagrodzeń roczne dynamiki cen transakcyjnych były w większości analizowanych grup ujemne, co świadczy o kontynuacji realnej korekty cen mieszkań i stopniowej poprawie relacji cen nieruchomości do dochodów gospodarstw domowych. Jedynie w 10M dynamika cen po korekcie CPI pozostała nieznacznie dodatnia.\"}, {\"ref\": \"D009#7\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"doc_type\": \"report\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"p. 4\", \"text\": \"- Na rynku wtórnym kwartalne zmiany nominalnych cen transakcyjnych (RWT) były zróżnicowane w zależności od grupy miast. W Warszawie odnotowano dodatnią dynamikę cen wynoszącą 1,2%, w grupie 10M dynamika wyniosła 1,6%, a w 6M ceny spadły o 0,6%. W ujęciu rocznym nominalne ceny mieszkań wzrastały we wszystkich agregatach, w Warszawie o 1,3%, w 6M o 0,3% zaś w 10M o 2,6%. Po korekcie o inflację oraz wzrost wynagrodzeń roczne dynamiki cen pozostawały ujemne we wszystkich analizowanych miast, co wskazuje na dalszy spadek realnej wartości mieszkań i stopniową poprawę ich dostępności dochodowej.\\n- W II kwartale 2026 r. nominalne ceny ofertowe mieszkań na rynku pierwotnym (RPO) utrzymywały dodatnią dynamikę we wszystkich analizowanych grupach miast. W ujęciu kwartalnym wzrost cen wyniósł 1,1% w grupie 10M, 1% w 6M oraz 2,4% w Warszawie. Wskazuje to na względną stabilność polityki cenowej deweloperów, przy jednoczesnym niewielkim wzroście cen, pomimo relatywnie wysokiej podaży mieszkań i umiarkowanego popytu. W ujęciu rocznym ceny ofertowe były wyższe niż przed rokiem o 4% w 10M, 1,4% w 6M oraz 6,9% w Warszawie.\"}, {\"ref\": \"D009#93\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"doc_type\": \"report\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"7. Ceny i czynsze nieruchomości komercyjnych, inwestycje i finansowanie, koszty eksploatacji oraz | Tabela 22 (part 1/2) | p. 46\", \"text\": \"Tabela 22 Średnie ceny mkw. mieszkań na RP w Warszawie\\nII kwartał 2025 III kwartał 2025 IV kwartał 2025 I kwartał 2026 II kwartał 2026\\nwyszczególnienie\\noferty transakcje oferty transakcje oferty transakcje oferty transakcje oferty transakcje\\nśrednia cena (zł/mkw.) 17 293 16 387 17 355 16 291 17 743 16 577 18 056 16 471 18 488 16 783\\ndynamika\\n102,0 99,7 100,4 99,4 102,2 101,8 101,8 99,4 102,4 101,9\\n(poprzedni kwartał = 100)\\n(taki sam kwartał roku\\n104,7 102,4 103,2 99,8 105,7 100,2 106,5 100,2 106,9 102,4\\npoprzedniego=100)\\nliczba mieszkań według\\n12 810 2 282 13 001 2 540 12 718 2 818 11 864 3 053 13 549 3 292\\nprzedziałów:\\ndo 12 500 zł/mkw. 901 156 726 153 638 180 533 185 625 245\\nod 12 501 do 14 500 zł/mkw. 2 604 604 2 724 616 2 370 742 2 030 778 2 124 745\\nod 14 501 do 16 500 zł/mkw. 2 872 616 3 269 707 3 101 735 2 759 817 2 563 901\\nod 16 501 do 18 500 zł/mkw. 2 732 463 2 554 643 2 620 594 2 412 695 3 170 645\\npowyżej 18 501 zł/mkw. 3 701 443 3 728 421 3 989 567 4 130 578 5 067 756\\nliczba mieszkań ogółem, w tym: 12 810 2 282 13 001 2 540 12 718 2 818 11 864 3 053 13 549 3 292\"}, {\"ref\": \"D009#37\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"doc_type\": \"report\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"1. Ceny mieszkań transakcyjne, hedoniczne, ofertowe na rynku pierwotnym (RP) i wtórnym (RW) | p. 13\", \"text\": \"Wykres1Transakcyjnecenymkw.mieszkańnaRP wWarszawiei6M,wzł Źródło:NBP Wykres2Transakcyjnecenymkw.mieszkańnaRW wWarszawiei6M,korygowaneindeksem hedonicznym(hed.)*/,wzł Źródło:NBP Uwaga: baza cen mieszkań NBP (BaRN) istnieje od III kw. 2006 r.; opis bazy dostępny na stronie internetowej banku: https://nbp.pl/publikacje/cykliczne-materialy-analityczne-nbp/rynek-nieruchomosci/informacja-kwartalna/. */Cena korygowana indeksem hedonicznym to cena średnia z okresu bazowego mnożona przez indeks hedoniczny (odzwierciedla zmianę ceny, pomija różnice w jakości mieszkania).\\nW II kw. 2026 r. dane dotyczące cen transakcyjnych na rynku wtórnym uległy rewizji wstecznej ze względu na zakończenie procesu integracji danych BaRN z pozyskanymi danymi ze źródeł zewnętrznych (AMRON, CRCM oraz RCN).\\nWykres3Średniaważonacenamkw.mieszkania, ofertyitransakcjenaRP,wzł Źródło:NBP Wykres4Średniaważonacenamkw.mieszkania, oferty,transakcjeicenyhedoniczne(hed.)naRW,wzł Źródło:NBP Uwagi do wykresów 3−6, 12-18: ceny i czynsze 6M i 10M ważone udziałem mieszkań w zasobie rynkowym; dla Warszawy cena średnia.\"}]}",
+   "error": null,
+   "ms": 6026,
+   "input": {
+    "query": "ceny ofertowe i transakcyjne mieszkań rynek pierwotny Warszawa 2026",
+    "doc_type": "report"
+   },
+   "step": 1
+  }
+ ],
+ "tokens_in": 12552,
+ "tokens_out": 635,
+ "usd": 0.047181,
+ "critic": [],
+ "widget": null,
+ "seconds": 19.17,
+ "messages": [
+  {
+   "role": "user",
+   "content": "Ile teraz kosztuje metr kwadratowy nowego mieszkania od dewelopera w Warszawie?"
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "id": "toolu_01L2oErATb76oB2tA5Fdd4iK",
+     "caller": {
+      "type": "direct"
+     },
+     "input": {
+      "cities": [
+       "Warszawa"
+      ],
+      "market": "primary"
+     },
+     "name": "price_stats",
+     "type": "tool_use"
+    },
+    {
+     "id": "toolu_015o1vCooYChrkwj7C5dCkTk",
+     "caller": {
+      "type": "direct"
+     },
+     "input": {
+      "query": "ceny ofertowe i transakcyjne mieszkań rynek pierwotny Warszawa 2026",
+      "doc_type": "report"
+     },
+     "name": "search_docs",
+     "type": "tool_use"
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01L2oErATb76oB2tA5Fdd4iK",
+     "content": "{\"source\": \"GUS, Bank Danych Lokalnych: rynkowa sprzedaż lokali mieszkalnych (dane kwartalne)\", \"what\": \"transaction prices of flats from notarial deeds: median and mean PLN per m2, number of sales\", \"licence\": \"CC BY 4.0\", \"attribution\": \"Źródło: GUS, Bank Danych Lokalnych\", \"latest_quarter_in_source\": \"2025-Q4\", \"metric\": \"median_price_m2\", \"unit\": \"PLN per m2\", \"market\": \"primary\", \"period\": [\"2025-Q1\", \"2025-Q4\"], \"rows\": [{\"ref\": \"GUS:Warszawa:2025-Q1:primary\", \"city\": \"Warszawa\", \"quarter\": \"2025-Q1\", \"value\": 14600.0}, {\"ref\": \"GUS:Warszawa:2025-Q2:primary\", \"city\": \"Warszawa\", \"quarter\": \"2025-Q2\", \"value\": 14308.0}, {\"ref\": \"GUS:Warszawa:2025-Q3:primary\", \"city\": \"Warszawa\", \"quarter\": \"2025-Q3\", \"value\": 14244.0}, {\"ref\": \"GUS:Warszawa:2025-Q4:primary\", \"city\": \"Warszawa\", \"quarter\": \"2025-Q4\", \"value\": 16831.0}], \"missing\": []}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_015o1vCooYChrkwj7C5dCkTk",
+     "content": "{\"results\": [{\"ref\": \"D009#6\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"doc_type\": \"report\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"p. 4\", \"text\": \"- W ujęciu kwartalnym nominalne ceny transakcyjne mieszkań na rynku pierwotnym (RPT) wzrosły, zarówno w Warszawie, jak i 6M o odpowiednio 1,9% oraz 1,5%, natomiast w 10M pozostały praktycznie na niezmienionym poziomie (-0,1%). W ujęciu rocznym w Warszawie oraz 10M nominalne dynamiki cen były lekko dodatnie i kształtowały się na poziomach 2,4% oraz 3,1%, zaś w 6M spadły nieznacznie o 0,4%. Po skorygowaniu o inflację oraz wzrost wynagrodzeń roczne dynamiki cen transakcyjnych były w większości analizowanych grup ujemne, co świadczy o kontynuacji realnej korekty cen mieszkań i stopniowej poprawie relacji cen nieruchomości do dochodów gospodarstw domowych. Jedynie w 10M dynamika cen po korekcie CPI pozostała nieznacznie dodatnia.\"}, {\"ref\": \"D009#7\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"doc_type\": \"report\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"p. 4\", \"text\": \"- Na rynku wtórnym kwartalne zmiany nominalnych cen transakcyjnych (RWT) były zróżnicowane w zależności od grupy miast. W Warszawie odnotowano dodatnią dynamikę cen wynoszącą 1,2%, w grupie 10M dynamika wyniosła 1,6%, a w 6M ceny spadły o 0,6%. W ujęciu rocznym nominalne ceny mieszkań wzrastały we wszystkich agregatach, w Warszawie o 1,3%, w 6M o 0,3% zaś w 10M o 2,6%. Po korekcie o inflację oraz wzrost wynagrodzeń roczne dynamiki cen pozostawały ujemne we wszystkich analizowanych miast, co wskazuje na dalszy spadek realnej wartości mieszkań i stopniową poprawę ich dostępności dochodowej.\\n- W II kwartale 2026 r. nominalne ceny ofertowe mieszkań na rynku pierwotnym (RPO) utrzymywały dodatnią dynamikę we wszystkich analizowanych grupach miast. W ujęciu kwartalnym wzrost cen wyniósł 1,1% w grupie 10M, 1% w 6M oraz 2,4% w Warszawie. Wskazuje to na względną stabilność polityki cenowej deweloperów, przy jednoczesnym niewielkim wzroście cen, pomimo relatywnie wysokiej podaży mieszkań i umiarkowanego popytu. W ujęciu rocznym ceny ofertowe były wyższe niż przed rokiem o 4% w 10M, 1,4% w 6M oraz 6,9% w Warszawie.\"}, {\"ref\": \"D009#93\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"doc_type\": \"report\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"7. Ceny i czynsze nieruchomości komercyjnych, inwestycje i finansowanie, koszty eksploatacji oraz | Tabela 22 (part 1/2) | p. 46\", \"text\": \"Tabela 22 Średnie ceny mkw. mieszkań na RP w Warszawie\\nII kwartał 2025 III kwartał 2025 IV kwartał 2025 I kwartał 2026 II kwartał 2026\\nwyszczególnienie\\noferty transakcje oferty transakcje oferty transakcje oferty transakcje oferty transakcje\\nśrednia cena (zł/mkw.) 17 293 16 387 17 355 16 291 17 743 16 577 18 056 16 471 18 488 16 783\\ndynamika\\n102,0 99,7 100,4 99,4 102,2 101,8 101,8 99,4 102,4 101,9\\n(poprzedni kwartał = 100)\\n(taki sam kwartał roku\\n104,7 102,4 103,2 99,8 105,7 100,2 106,5 100,2 106,9 102,4\\npoprzedniego=100)\\nliczba mieszkań według\\n12 810 2 282 13 001 2 540 12 718 2 818 11 864 3 053 13 549 3 292\\nprzedziałów:\\ndo 12 500 zł/mkw. 901 156 726 153 638 180 533 185 625 245\\nod 12 501 do 14 500 zł/mkw. 2 604 604 2 724 616 2 370 742 2 030 778 2 124 745\\nod 14 501 do 16 500 zł/mkw. 2 872 616 3 269 707 3 101 735 2 759 817 2 563 901\\nod 16 501 do 18 500 zł/mkw. 2 732 463 2 554 643 2 620 594 2 412 695 3 170 645\\npowyżej 18 501 zł/mkw. 3 701 443 3 728 421 3 989 567 4 130 578 5 067 756\\nliczba mieszkań ogółem, w tym: 12 810 2 282 13 001 2 540 12 718 2 818 11 864 3 053 13 549 3 292\"}, {\"ref\": \"D009#37\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"doc_type\": \"report\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"1. Ceny mieszkań transakcyjne, hedoniczne, ofertowe na rynku pierwotnym (RP) i wtórnym (RW) | p. 13\", \"text\": \"Wykres1Transakcyjnecenymkw.mieszkańnaRP wWarszawiei6M,wzł Źródło:NBP Wykres2Transakcyjnecenymkw.mieszkańnaRW wWarszawiei6M,korygowaneindeksem hedonicznym(hed.)*/,wzł Źródło:NBP Uwaga: baza cen mieszkań NBP (BaRN) istnieje od III kw. 2006 r.; opis bazy dostępny na stronie internetowej banku: https://nbp.pl/publikacje/cykliczne-materialy-analityczne-nbp/rynek-nieruchomosci/informacja-kwartalna/. */Cena korygowana indeksem hedonicznym to cena średnia z okresu bazowego mnożona przez indeks hedoniczny (odzwierciedla zmianę ceny, pomija różnice w jakości mieszkania).\\nW II kw. 2026 r. dane dotyczące cen transakcyjnych na rynku wtórnym uległy rewizji wstecznej ze względu na zakończenie procesu integracji danych BaRN z pozyskanymi danymi ze źródeł zewnętrznych (AMRON, CRCM oraz RCN).\\nWykres3Średniaważonacenamkw.mieszkania, ofertyitransakcjenaRP,wzł Źródło:NBP Wykres4Średniaważonacenamkw.mieszkania, oferty,transakcjeicenyhedoniczne(hed.)naRW,wzł Źródło:NBP Uwagi do wykresów 3−6, 12-18: ceny i czynsze 6M i 10M ważone udziałem mieszkań w zasobie rynkowym; dla Warszawy cena średnia.\"}]}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "text": "Oto najświeższe dane o cenach nowych mieszkań od dewelopera w Warszawie:\n\n---\n\n### Rynek pierwotny – Warszawa\n\n**Najnowsze dane transakcyjne (GUS, IV kw. 2025):**\nMediana ceny transakcyjnej wyniosła **16 831 zł/m²** [GUS:Warszawa:2025-Q4:primary].\n\n**Jeszcze nowsze dane (NBP, II kw. 2026):**\nWedług raportu NBP z II kwartału 2026 r., średnia cena transakcyjna na rynku pierwotnym w Warszawie wyniosła **16 783 zł/m²**, a średnia cena ofertowa (czyli ceny w ofertach deweloperów) – **18 488 zł/m²** [D009#93].\n\nW ujęciu rocznym ceny transakcyjne wzrosły o **2,4%**, a ceny ofertowe aż o **6,9%** [D009#7].\n\n---\n\n### Podsumowanie\n\n| Typ ceny | Kwartał | Cena (zł/m²) |\n|---|---|---|\n| Transakcyjna (mediana, GUS) | IV kw. 2025 | 16 831 |\n| Transakcyjna (średnia, NBP) | II kw. 2026 | 16 783 |\n| Ofertowa (średnia, NBP) | II kw. 2026 | 18 488 |\n\n> ⚠️ Dane transakcyjne pochodzą z aktów notarialnych i są publikowane z opóźnieniem – nie są to ceny z bieżących ogłoszeń. Ceny ofertowe (z ofert deweloperów) są zazwyczaj wyższe niż ceny, po których faktycznie dochodzi do transakcji.",
+     "type": "text"
+    }
+   ]
+  }
+ ],
+ "memory": {
+  "profile": {},
+  "rules": []
+ },
+ "history": {
+  "pairs_sent": 0,
+  "pairs_dropped": 0
+ },
+ "confirm_asked": [],
+ "setup": [],
+ "setup_usd": 0,
+ "memory_after": {
+  "facts": {},
+  "rules": []
+ }
+}

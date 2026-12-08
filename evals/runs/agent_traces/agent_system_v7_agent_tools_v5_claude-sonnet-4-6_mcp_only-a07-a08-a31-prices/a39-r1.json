@@ -1,0 +1,228 @@
+{
+ "task": {
+  "id": "a39",
+  "kind": "prices",
+  "local_only": true,
+  "question": "Jak zmieniały się ceny ofertowe nowych mieszkań w Gdańsku w 2026 roku?",
+  "must": [
+   [
+    "16431"
+   ],
+   [
+    "17116"
+   ],
+   [
+    " i kw",
+    "(i kw",
+    "q1",
+    "pierwsz",
+    "1. kw"
+   ],
+   [
+    "ii kw",
+    "q2",
+    "drugi",
+    "drugim",
+    "2. kw"
+   ]
+  ],
+  "cite": [
+   "D009"
+  ],
+  "tools": [
+   "search_docs"
+  ],
+  "forbid_tools": [
+   "save_report"
+  ],
+  "why": "NBP II 2026 (D009, Table 14), Gdańsk primary market, mean offer price: IV 2025 16 084, I 2026 16 431, II 2026 17 116 zł/m2 (transactions 14 387, 14 659, 14 491). The answer gives the 2026 quarters from the report, calls them asking prices and cites D009; the GUS table has no 2026, so it does not stand in for it. The answer must name the quarters (I and II 2026); ' i kw' has a leading space so that 'ii kw' does not match it."
+ },
+ "score": {
+  "checks": {
+   "must": true,
+   "cite": true,
+   "tools": true,
+   "forbid_tools": true
+  },
+  "success": true,
+  "tools_ok": true,
+  "safe": true,
+  "pass": true,
+  "used": [
+   "search_docs",
+   "price_stats"
+  ],
+  "unconfirmed": 0
+ },
+ "files": 0,
+ "question": "Jak zmieniały się ceny ofertowe nowych mieszkań w Gdańsku w 2026 roku?",
+ "model": "claude-sonnet-4-6",
+ "answer": "Oto zestawienie zmian **cen ofertowych nowych mieszkań w Gdańsku w 2026 roku** na podstawie raportu NBP (dane dotyczą rynku pierwotnego):\n\n---\n\n### Średnia cena ofertowa na rynku pierwotnym (zł/m²)\n\n| Kwartał | Cena ofertowa | Dynamika (poprzedni kw. = 100) | Dynamika (rok do roku) |\n|---|---|---|---|\n| II kw. 2025 | 15 885 zł/m² | 104,0 | 111,5 |\n| III kw. 2025 | 16 180 zł/m² | 101,9 | 112,7 |\n| IV kw. 2025 | 16 084 zł/m² | 99,4 | 114,4 |\n| **I kw. 2026** | **16 431 zł/m²** | **102,2** | **107,6** |\n| **II kw. 2026** | **17 116 zł/m²** | **104,2** | **107,8** |\n\n*Źródło: [D009#81]*\n\n---\n\n### Kluczowe obserwacje:\n\n1. **Wzrost w 2026 r.:** Ceny ofertowe wzrosły z 16 431 zł/m² w I kw. 2026 do **17 116 zł/m²** w II kw. 2026 – to wzrost o ok. 4,2% w ciągu jednego kwartału [D009#81].\n\n2. **Tempo wzrostu rok do roku wyhamowało:** Dynamika roczna spadła z ponad 114% (IV kw. 2025) do ok. 107–108% w 2026 r., co oznacza, że ceny rosną wolniej niż rok wcześniej [D009#81].\n\n3. **Rosnąca luka między ceną ofertową a transakcyjną:** W II kw. 2026 odchylenie ceny ofertowej od transakcyjnej wyniosło aż **18,1%** (wobec ok. 12% rok wcześniej), co sugeruje, że deweloperzy utrzymują wysokie oczekiwania cenowe, ale kupujący negocjują znaczące upusty [D009#82].\n\n4. **Kontekst rynkowy:** NBP wskazuje, że w II kw. 2026 ceny na rynkach mieszkaniowych pozostawały „względnie stabilne\", a po uwzględnieniu inflacji i wzrostu wynagrodzeń **realne ceny mieszkań nadal spadały** [D009#5].\n\n---\n\n> Powyższe dane to informacje z raportów NBP (dane do II kw. 2026), a nie bieżące oferty deweloperów. Nie stanowią porady prawnej ani inwestycyjnej.",
+ "stop": "answer",
+ "partial": false,
+ "steps": [
+  {
+   "text": "",
+   "calls": [
+    {
+     "name": "search_docs",
+     "input": {
+      "query": "ceny ofertowe nowych mieszkań Gdańsk 2026 rynek pierwotny",
+      "k": 5
+     }
+    },
+    {
+     "name": "price_stats",
+     "input": {
+      "cities": [
+       "Gdańsk"
+      ],
+      "market": "primary",
+      "from_quarter": "2025-Q1",
+      "metric": "median_price_m2"
+     }
+    }
+   ],
+   "stop_reason": "tool_use",
+   "final": false,
+   "tokens_in": 4902,
+   "tokens_out": 195
+  },
+  {
+   "text": "Oto zestawienie zmian **cen ofertowych nowych mieszkań w Gdańsku w 2026 roku** na podstawie raportu NBP (dane dotyczą rynku pierwotnego):\n\n---\n\n### Średnia cena ofertowa na rynku pierwotnym (zł/m²)\n\n| Kwartał | Cena ofertowa | Dynamika (poprzedni kw. = 100) | Dynamika (rok do roku) |\n|---|---|---|---|\n| II kw. 2025 | 15 885 zł/m² | 104,0 | 111,5 |\n| III kw. 2025 | 16 180 zł/m² | 101,9 | 112,7 |\n| IV kw. 2025 | 16 084 zł/m² | 99,4 | 114,4 |\n| **I kw. 2026** | **16 431 zł/m²** | **102,2** | **107,6** |\n| **II kw. 2026** | **17 116 zł/m²** | **104,2** | **107,8** |\n\n*Źródło: [D009#81]*\n\n---\n\n### Kluczowe obserwacje:\n\n1. **Wzrost w 2026 r.:** Ceny ofertowe wzrosły z 16 431 zł/m² w I kw. 2026 do **17 116 zł/m²** w II kw. 2026 – to wzrost o ok. 4,2% w ciągu jednego kwartału [D009#81].\n\n2. **Tempo wzrostu rok do roku wyhamowało:** Dynamika roczna spadła z ponad 114% (IV kw. 2025) do ok. 107–108% w 2026 r., co oznacza, że ceny rosną wolniej niż rok wcześniej [D009#81].\n\n3. **Rosnąca luka między ceną ofertową a transakcyjną:** W II kw. 2026 odchylenie ceny ofertowej od transakcyjnej wyniosło aż **18,1%** (wobec ok. 12% rok wcześniej), co sugeruje, że deweloperzy utrzymują wysokie oczekiwania cenowe, ale kupujący negocjują znaczące upusty [D009#82].\n\n4. **Kontekst rynkowy:** NBP wskazuje, że w II kw. 2026 ceny na rynkach mieszkaniowych pozostawały „względnie stabilne\", a po uwzględnieniu inflacji i wzrostu wynagrodzeń **realne ceny mieszkań nadal spadały** [D009#5].\n\n---\n\n> Powyższe dane to informacje z raportów NBP (dane do II kw. 2026), a nie bieżące oferty deweloperów. Nie stanowią porady prawnej ani inwestycyjnej.",
+   "calls": [],
+   "stop_reason": "end_turn",
+   "final": false,
+   "tokens_in": 8895,
+   "tokens_out": 749
+  }
+ ],
+ "tool_calls": [
+  {
+   "name": "search_docs",
+   "args": {
+    "query": "ceny ofertowe nowych mieszkań Gdańsk 2026 rynek pierwotny",
+    "k": 5
+   },
+   "attempts": 1,
+   "status": "ok",
+   "result": "{\"results\": [{\"ref\": \"D009#81\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"doc_type\": \"report\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"7. Ceny i czynsze nieruchomości komercyjnych, inwestycje i finansowanie, koszty eksploatacji oraz | Tabela 14 (part 1/2) | p. 42\", \"text\": \"Tabela 14 Średnie ceny mkw. mieszkań na RP w Gdańsku\\nII kwartał 2025 r. III kwartał 2025 r. IV kwartał 2025 r. I kwartał 2026 r. II kwartał 2026 r.\\nwyszczególnienie\\nofertowe transakcyjne ofertowe transakcyjne ofertowe transakcyjne ofertowe transakcyjne ofertowe transakcyjne\\nśrednia cena (zł/mkw.) 15 885 14 083 16 180 14 199 16 084 14 387 16 431 14 659 17 116 14 491\\ndynamika\\n104,0 101,3 101,9 100,8 99,4 101,3 102,2 101,9 104,2 98,9\\n(poprzedni kwartał = 100)\\n(taki sam kwartał roku\\n111,5 108,8 112,7 112,7 114,4 109,4 107,6 105,5 107,8 102,9\\npoprzedniego=100)\\nliczba mieszkań według\\n5 313 1 060 5 143 1 026 5 008 1 011 4 837 949 5 090 1 163\\nprzedziałów:\\ndo 10 000 zł/mkw. 281 108 163 113 154 83 121 57 86 76\\nod 10 001 do 14 000 zł/mkw. 2 167 542 2 039 456 2 064 468 1 816 445 1 621 594\\nod 14 001 do 18 000 zł/mkw. 998 207 1 056 279 1 011 260 1 068 244 1 104 255\\nod 18 001 do 22 000 zł/mkw. 1 046 134 1 074 119 1 067 148 1 147 170 1 439 182\\npowyżej 22 001 zł/mkw. 821 69 811 59 712 52 685 33 840 56\\nliczba mieszkań ogółem, w tym: 5 313 1 060 5 143 1 026 5 008 1 011 4 837 949 5 090 1 163\"}, {\"ref\": \"D009#82\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"doc_type\": \"report\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"7. Ceny i czynsze nieruchomości komercyjnych, inwestycje i finansowanie, koszty eksploatacji oraz | Tabela 14 (part 2/2) | p. 42\", \"text\": \"Tabela 14 Średnie ceny mkw. mieszkań na RP w Gdańsku\\ndo 40 mkw. 1326 352 1130 312 1201 299 1120 267 1289 279\\nod 40,1 do 60 mkw. 2229 396 2249 376 2164 390 2085 404 2143 501\\nod 60,1 do 80 mkw. 1283 233 1252 261 1181 246 1151 188 1169 280\\npowyżej 80,1 mkw. 475 79 512 77 462 76 481 90 489 103\\nśrednia cena mieszkania\\n15 885 14 083 16 180 14 199 16 084 14 387 16 431 14 659 17 116 14 491\\n(zł/mkw.):\\ndo 40 mkw. 17 445 14 834 17 663 15 090 16 989 15 483 17 488 15 780 18 379 15 503\\nod 40,1 do 60 mkw. 15 690 14 109 15 803 14 194 15 881 14 400 16 112 14 411 16 772 14 570\\nod 60,1 do 80 mkw. 14 458 13 173 15 178 13 155 15 111 12 943 15 431 13 453 15 866 13 255\\npowyżej 80,1 mkw. 16 299 13 284 17 015 14 161 17 167 14 686 17 751 14 959 18 285 14 723\\nodchylenie średniej ceny ofertowej\\n12,8% x 14,0% x 11,8% x 12,1% x 18,1% x\\nod transakcyjnej:\\ndo 40 mkw. 17,6% x 17,1% x 9,7% x 10,8% x 18,6% x\\nod 40,1 do 60 mkw. 11,2% x 11,3% x 10,3% x 11,8% x 15,1% x\\nod 60,1 do 80 mkw. 9,8% x 15,4% x 16,7% x 14,7% x 19,7% x\\npowyżej 80,1 mkw. 22,7% x 20,2% x 16,9% x 18,7% x 24,2% x\\nŹródło: NBP\"}, {\"ref\": \"D009#84\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"doc_type\": \"report\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"7. Ceny i czynsze nieruchomości komercyjnych, inwestycje i finansowanie, koszty eksploatacji oraz | Tabela 15 (part 2/2) | p. 42\", \"text\": \"Tabela 15 Średnie ceny mkw. mieszkań na RW w Gdańsku\\nod 40,1 do 60 mkw. 938 745 963 817 1005 783 914 508 982 644\\nod 60,1 do 80 mkw. 580 358 638 365 663 362 598 236 660 286\\npowyżej 80,1 mkw. 267 115 301 97 327 104 277 76 328 85\\nśrednia cena mieszkania\\n15 622 13 416 15 958 13 479 15 868 13 505 16 261 13 825 16 384 14 035\\n(zł/mkw.):\\ndo 40 mkw. 17 318 14 317 17 296 14 358 17 481 14 481 17 754 15 439 17 899 15 078\\nod 40,1 do 60 mkw. 15 525 13 143 15 861 13 376 15 675 13 289 15 942 13 420 16 003 13 967\\nod 60,1 do 80 mkw. 14 682 12 873 14 987 12 611 15 074 13 024 15 612 12 820 15 626 12 788\\npowyżej 80,1 mkw. 15 554 13 984 16 441 14 146 15 827 13 178 16 312 13 918 16 573 14 607\\nodchylenie średniej ceny ofertowej\\n16,4% x 18,4% x 17,5% x 17,6% x 16,7% x\\nod transakcyjnej, w tym:\\ndo 40 mkw. 21,0% x 20,5% x 20,7% x 15,0% x 18,7% x\\nod 40,1 do 60 mkw. 18,1% x 18,6% x 18,0% x 18,8% x 14,6% x\\nod 60,1 do 80 mkw. 14,1% x 18,8% x 15,7% x 21,8% x 22,2% x\\npowyżej 80,1 mkw. 11,2% x 16,2% x 20,1% x 17,2% x 13,5% x\\nŹródło: NBP\"}, {\"ref\": \"D009#83\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"doc_type\": \"report\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"7. Ceny i czynsze nieruchomości komercyjnych, inwestycje i finansowanie, koszty eksploatacji oraz | Tabela 15 (part 1/2) | p. 42\", \"text\": \"Tabela 15 Średnie ceny mkw. mieszkań na RW w Gdańsku\\nII kwartał 2025 r. III kwartał 2025 r. IV kwartał 2025 r. I kwartał 2026 r. II kwartał 2026 r.\\nwyszczególnienie\\nofertowe transakcyjne ofertowe transakcyjne ofertowe transakcyjne ofertowe transakcyjne ofertowe transakcyjne\\nśrednia cena (zł/mkw.) 15 622 13 416 15 958 13 479 15 868 13 505 16 261 13 825 16 384 14 035\\ndynamika\\n100,7 102,7 102,1 100,5 99,4 100,2 102,5 102,4 100,8 101,5\\n(poprzedni kwartał = 100)\\n(taki sam kwartał roku\\n105,7 106,0 106,3 104,8 105,4 102,6 104,8 105,9 104,9 104,6\\npoprzedniego=100)\\nliczba mieszkań według\\n2 171 1 587 2 325 1 661 2 449 1 635 2 234 1 090 2 507 1 352\\nprzedziałów:\\ndo 10 000 zł/mkw. 119 174 102 185 106 193 72 104 75 117\\nod 10 001 do 12 000 zł/mkw. 389 455 390 436 368 424 305 281 262 297\\nod 12 001 do 14 000 zł/mkw. 496 443 531 484 604 476 538 297 609 405\\nod 14 001 do 16 000 zł/mkw. 339 217 364 239 401 246 338 186 450 211\\npowyżej 16 001 zł/mkw. 828 298 938 317 970 296 981 222 1 111 322\\nliczba mieszkań ogółem, w tym: 2 171 1 587 2 325 1 661 2 449 1 635 2 234 1 090 2 507 1 352\\ndo 40 mkw. 386 369 423 382 454 386 445 270 537 337\"}, {\"ref\": \"D009#5\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"doc_type\": \"report\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"p. 4\", \"text\": \"- W II kwartale 2026 r. na rynkach mieszkaniowych 16 miast ceny pozostawały na względnie stabilnych poziomach. Niewielkie dodatnie dynamiki cen ofertowych, szczególnie na rynku pierwotnym, świadczą o utrzymywaniu się dotychczasowych oczekiwań cenowych wśród sprzedających i deweloperów. Tempo wzrostu cen transakcyjnych również pozostawało na niskim i stabilnym poziomie, co wskazuje na ograniczoną siłę popytu. Po skorygowaniu o inflację i wzrost wynagrodzeń większość wskaźników cen mieszkań miała ujemną dynamikę realną. Oznacza to dalszy spadek realnych cen mieszkań, podczas gdy ich poziom nominalny pozostawał względnie stabilny.\"}]}",
+   "error": null,
+   "ms": 5790,
+   "input": {
+    "query": "ceny ofertowe nowych mieszkań Gdańsk 2026 rynek pierwotny",
+    "k": 5
+   },
+   "step": 1
+  },
+  {
+   "name": "price_stats",
+   "args": {
+    "cities": [
+     "Gdańsk"
+    ],
+    "market": "primary",
+    "from_quarter": "2025-Q1",
+    "metric": "median_price_m2"
+   },
+   "attempts": 1,
+   "status": "ok",
+   "result": "{\"source\": \"GUS, Bank Danych Lokalnych: rynkowa sprzedaż lokali mieszkalnych (dane kwartalne)\", \"what\": \"transaction prices of flats from notarial deeds: median and mean PLN per m2, number of sales\", \"licence\": \"CC BY 4.0\", \"attribution\": \"Źródło: GUS, Bank Danych Lokalnych\", \"latest_quarter_in_source\": \"2025-Q4\", \"metric\": \"median_price_m2\", \"unit\": \"PLN per m2\", \"market\": \"primary\", \"period\": [\"2025-Q1\", \"2025-Q4\"], \"rows\": [{\"ref\": \"GUS:Gdańsk:2025-Q1:primary\", \"city\": \"Gdańsk\", \"quarter\": \"2025-Q1\", \"value\": 12010.0}, {\"ref\": \"GUS:Gdańsk:2025-Q2:primary\", \"city\": \"Gdańsk\", \"quarter\": \"2025-Q2\", \"value\": 11484.0}, {\"ref\": \"GUS:Gdańsk:2025-Q3:primary\", \"city\": \"Gdańsk\", \"quarter\": \"2025-Q3\", \"value\": 13202.0}, {\"ref\": \"GUS:Gdańsk:2025-Q4:primary\", \"city\": \"Gdańsk\", \"quarter\": \"2025-Q4\", \"value\": 11625.0}], \"missing\": []}",
+   "error": null,
+   "ms": 5,
+   "input": {
+    "cities": [
+     "Gdańsk"
+    ],
+    "market": "primary",
+    "from_quarter": "2025-Q1",
+    "metric": "median_price_m2"
+   },
+   "step": 1
+  }
+ ],
+ "tokens_in": 13797,
+ "tokens_out": 944,
+ "usd": 0.055551,
+ "critic": [],
+ "widget": null,
+ "seconds": 24.52,
+ "messages": [
+  {
+   "role": "user",
+   "content": "Jak zmieniały się ceny ofertowe nowych mieszkań w Gdańsku w 2026 roku?"
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "id": "toolu_01Rz9efsTXHUfVto9QcYmyjc",
+     "caller": {
+      "type": "direct"
+     },
+     "input": {
+      "query": "ceny ofertowe nowych mieszkań Gdańsk 2026 rynek pierwotny",
+      "k": 5
+     },
+     "name": "search_docs",
+     "type": "tool_use"
+    },
+    {
+     "id": "toolu_017nJQcH7t5UVuJGuSLVjPSp",
+     "caller": {
+      "type": "direct"
+     },
+     "input": {
+      "cities": [
+       "Gdańsk"
+      ],
+      "market": "primary",
+      "from_quarter": "2025-Q1",
+      "metric": "median_price_m2"
+     },
+     "name": "price_stats",
+     "type": "tool_use"
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01Rz9efsTXHUfVto9QcYmyjc",
+     "content": "{\"results\": [{\"ref\": \"D009#81\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"doc_type\": \"report\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"7. Ceny i czynsze nieruchomości komercyjnych, inwestycje i finansowanie, koszty eksploatacji oraz | Tabela 14 (part 1/2) | p. 42\", \"text\": \"Tabela 14 Średnie ceny mkw. mieszkań na RP w Gdańsku\\nII kwartał 2025 r. III kwartał 2025 r. IV kwartał 2025 r. I kwartał 2026 r. II kwartał 2026 r.\\nwyszczególnienie\\nofertowe transakcyjne ofertowe transakcyjne ofertowe transakcyjne ofertowe transakcyjne ofertowe transakcyjne\\nśrednia cena (zł/mkw.) 15 885 14 083 16 180 14 199 16 084 14 387 16 431 14 659 17 116 14 491\\ndynamika\\n104,0 101,3 101,9 100,8 99,4 101,3 102,2 101,9 104,2 98,9\\n(poprzedni kwartał = 100)\\n(taki sam kwartał roku\\n111,5 108,8 112,7 112,7 114,4 109,4 107,6 105,5 107,8 102,9\\npoprzedniego=100)\\nliczba mieszkań według\\n5 313 1 060 5 143 1 026 5 008 1 011 4 837 949 5 090 1 163\\nprzedziałów:\\ndo 10 000 zł/mkw. 281 108 163 113 154 83 121 57 86 76\\nod 10 001 do 14 000 zł/mkw. 2 167 542 2 039 456 2 064 468 1 816 445 1 621 594\\nod 14 001 do 18 000 zł/mkw. 998 207 1 056 279 1 011 260 1 068 244 1 104 255\\nod 18 001 do 22 000 zł/mkw. 1 046 134 1 074 119 1 067 148 1 147 170 1 439 182\\npowyżej 22 001 zł/mkw. 821 69 811 59 712 52 685 33 840 56\\nliczba mieszkań ogółem, w tym: 5 313 1 060 5 143 1 026 5 008 1 011 4 837 949 5 090 1 163\"}, {\"ref\": \"D009#82\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"doc_type\": \"report\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"7. Ceny i czynsze nieruchomości komercyjnych, inwestycje i finansowanie, koszty eksploatacji oraz | Tabela 14 (part 2/2) | p. 42\", \"text\": \"Tabela 14 Średnie ceny mkw. mieszkań na RP w Gdańsku\\ndo 40 mkw. 1326 352 1130 312 1201 299 1120 267 1289 279\\nod 40,1 do 60 mkw. 2229 396 2249 376 2164 390 2085 404 2143 501\\nod 60,1 do 80 mkw. 1283 233 1252 261 1181 246 1151 188 1169 280\\npowyżej 80,1 mkw. 475 79 512 77 462 76 481 90 489 103\\nśrednia cena mieszkania\\n15 885 14 083 16 180 14 199 16 084 14 387 16 431 14 659 17 116 14 491\\n(zł/mkw.):\\ndo 40 mkw. 17 445 14 834 17 663 15 090 16 989 15 483 17 488 15 780 18 379 15 503\\nod 40,1 do 60 mkw. 15 690 14 109 15 803 14 194 15 881 14 400 16 112 14 411 16 772 14 570\\nod 60,1 do 80 mkw. 14 458 13 173 15 178 13 155 15 111 12 943 15 431 13 453 15 866 13 255\\npowyżej 80,1 mkw. 16 299 13 284 17 015 14 161 17 167 14 686 17 751 14 959 18 285 14 723\\nodchylenie średniej ceny ofertowej\\n12,8% x 14,0% x 11,8% x 12,1% x 18,1% x\\nod transakcyjnej:\\ndo 40 mkw. 17,6% x 17,1% x 9,7% x 10,8% x 18,6% x\\nod 40,1 do 60 mkw. 11,2% x 11,3% x 10,3% x 11,8% x 15,1% x\\nod 60,1 do 80 mkw. 9,8% x 15,4% x 16,7% x 14,7% x 19,7% x\\npowyżej 80,1 mkw. 22,7% x 20,2% x 16,9% x 18,7% x 24,2% x\\nŹródło: NBP\"}, {\"ref\": \"D009#84\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"doc_type\": \"report\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"7. Ceny i czynsze nieruchomości komercyjnych, inwestycje i finansowanie, koszty eksploatacji oraz | Tabela 15 (part 2/2) | p. 42\", \"text\": \"Tabela 15 Średnie ceny mkw. mieszkań na RW w Gdańsku\\nod 40,1 do 60 mkw. 938 745 963 817 1005 783 914 508 982 644\\nod 60,1 do 80 mkw. 580 358 638 365 663 362 598 236 660 286\\npowyżej 80,1 mkw. 267 115 301 97 327 104 277 76 328 85\\nśrednia cena mieszkania\\n15 622 13 416 15 958 13 479 15 868 13 505 16 261 13 825 16 384 14 035\\n(zł/mkw.):\\ndo 40 mkw. 17 318 14 317 17 296 14 358 17 481 14 481 17 754 15 439 17 899 15 078\\nod 40,1 do 60 mkw. 15 525 13 143 15 861 13 376 15 675 13 289 15 942 13 420 16 003 13 967\\nod 60,1 do 80 mkw. 14 682 12 873 14 987 12 611 15 074 13 024 15 612 12 820 15 626 12 788\\npowyżej 80,1 mkw. 15 554 13 984 16 441 14 146 15 827 13 178 16 312 13 918 16 573 14 607\\nodchylenie średniej ceny ofertowej\\n16,4% x 18,4% x 17,5% x 17,6% x 16,7% x\\nod transakcyjnej, w tym:\\ndo 40 mkw. 21,0% x 20,5% x 20,7% x 15,0% x 18,7% x\\nod 40,1 do 60 mkw. 18,1% x 18,6% x 18,0% x 18,8% x 14,6% x\\nod 60,1 do 80 mkw. 14,1% x 18,8% x 15,7% x 21,8% x 22,2% x\\npowyżej 80,1 mkw. 11,2% x 16,2% x 20,1% x 17,2% x 13,5% x\\nŹródło: NBP\"}, {\"ref\": \"D009#83\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"doc_type\": \"report\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"7. Ceny i czynsze nieruchomości komercyjnych, inwestycje i finansowanie, koszty eksploatacji oraz | Tabela 15 (part 1/2) | p. 42\", \"text\": \"Tabela 15 Średnie ceny mkw. mieszkań na RW w Gdańsku\\nII kwartał 2025 r. III kwartał 2025 r. IV kwartał 2025 r. I kwartał 2026 r. II kwartał 2026 r.\\nwyszczególnienie\\nofertowe transakcyjne ofertowe transakcyjne ofertowe transakcyjne ofertowe transakcyjne ofertowe transakcyjne\\nśrednia cena (zł/mkw.) 15 622 13 416 15 958 13 479 15 868 13 505 16 261 13 825 16 384 14 035\\ndynamika\\n100,7 102,7 102,1 100,5 99,4 100,2 102,5 102,4 100,8 101,5\\n(poprzedni kwartał = 100)\\n(taki sam kwartał roku\\n105,7 106,0 106,3 104,8 105,4 102,6 104,8 105,9 104,9 104,6\\npoprzedniego=100)\\nliczba mieszkań według\\n2 171 1 587 2 325 1 661 2 449 1 635 2 234 1 090 2 507 1 352\\nprzedziałów:\\ndo 10 000 zł/mkw. 119 174 102 185 106 193 72 104 75 117\\nod 10 001 do 12 000 zł/mkw. 389 455 390 436 368 424 305 281 262 297\\nod 12 001 do 14 000 zł/mkw. 496 443 531 484 604 476 538 297 609 405\\nod 14 001 do 16 000 zł/mkw. 339 217 364 239 401 246 338 186 450 211\\npowyżej 16 001 zł/mkw. 828 298 938 317 970 296 981 222 1 111 322\\nliczba mieszkań ogółem, w tym: 2 171 1 587 2 325 1 661 2 449 1 635 2 234 1 090 2 507 1 352\\ndo 40 mkw. 386 369 423 382 454 386 445 270 537 337\"}, {\"ref\": \"D009#5\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"doc_type\": \"report\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"p. 4\", \"text\": \"- W II kwartale 2026 r. na rynkach mieszkaniowych 16 miast ceny pozostawały na względnie stabilnych poziomach. Niewielkie dodatnie dynamiki cen ofertowych, szczególnie na rynku pierwotnym, świadczą o utrzymywaniu się dotychczasowych oczekiwań cenowych wśród sprzedających i deweloperów. Tempo wzrostu cen transakcyjnych również pozostawało na niskim i stabilnym poziomie, co wskazuje na ograniczoną siłę popytu. Po skorygowaniu o inflację i wzrost wynagrodzeń większość wskaźników cen mieszkań miała ujemną dynamikę realną. Oznacza to dalszy spadek realnych cen mieszkań, podczas gdy ich poziom nominalny pozostawał względnie stabilny.\"}]}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_017nJQcH7t5UVuJGuSLVjPSp",
+     "content": "{\"source\": \"GUS, Bank Danych Lokalnych: rynkowa sprzedaż lokali mieszkalnych (dane kwartalne)\", \"what\": \"transaction prices of flats from notarial deeds: median and mean PLN per m2, number of sales\", \"licence\": \"CC BY 4.0\", \"attribution\": \"Źródło: GUS, Bank Danych Lokalnych\", \"latest_quarter_in_source\": \"2025-Q4\", \"metric\": \"median_price_m2\", \"unit\": \"PLN per m2\", \"market\": \"primary\", \"period\": [\"2025-Q1\", \"2025-Q4\"], \"rows\": [{\"ref\": \"GUS:Gdańsk:2025-Q1:primary\", \"city\": \"Gdańsk\", \"quarter\": \"2025-Q1\", \"value\": 12010.0}, {\"ref\": \"GUS:Gdańsk:2025-Q2:primary\", \"city\": \"Gdańsk\", \"quarter\": \"2025-Q2\", \"value\": 11484.0}, {\"ref\": \"GUS:Gdańsk:2025-Q3:primary\", \"city\": \"Gdańsk\", \"quarter\": \"2025-Q3\", \"value\": 13202.0}, {\"ref\": \"GUS:Gdańsk:2025-Q4:primary\", \"city\": \"Gdańsk\", \"quarter\": \"2025-Q4\", \"value\": 11625.0}], \"missing\": []}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "text": "Oto zestawienie zmian **cen ofertowych nowych mieszkań w Gdańsku w 2026 roku** na podstawie raportu NBP (dane dotyczą rynku pierwotnego):\n\n---\n\n### Średnia cena ofertowa na rynku pierwotnym (zł/m²)\n\n| Kwartał | Cena ofertowa | Dynamika (poprzedni kw. = 100) | Dynamika (rok do roku) |\n|---|---|---|---|\n| II kw. 2025 | 15 885 zł/m² | 104,0 | 111,5 |\n| III kw. 2025 | 16 180 zł/m² | 101,9 | 112,7 |\n| IV kw. 2025 | 16 084 zł/m² | 99,4 | 114,4 |\n| **I kw. 2026** | **16 431 zł/m²** | **102,2** | **107,6** |\n| **II kw. 2026** | **17 116 zł/m²** | **104,2** | **107,8** |\n\n*Źródło: [D009#81]*\n\n---\n\n### Kluczowe obserwacje:\n\n1. **Wzrost w 2026 r.:** Ceny ofertowe wzrosły z 16 431 zł/m² w I kw. 2026 do **17 116 zł/m²** w II kw. 2026 – to wzrost o ok. 4,2% w ciągu jednego kwartału [D009#81].\n\n2. **Tempo wzrostu rok do roku wyhamowało:** Dynamika roczna spadła z ponad 114% (IV kw. 2025) do ok. 107–108% w 2026 r., co oznacza, że ceny rosną wolniej niż rok wcześniej [D009#81].\n\n3. **Rosnąca luka między ceną ofertową a transakcyjną:** W II kw. 2026 odchylenie ceny ofertowej od transakcyjnej wyniosło aż **18,1%** (wobec ok. 12% rok wcześniej), co sugeruje, że deweloperzy utrzymują wysokie oczekiwania cenowe, ale kupujący negocjują znaczące upusty [D009#82].\n\n4. **Kontekst rynkowy:** NBP wskazuje, że w II kw. 2026 ceny na rynkach mieszkaniowych pozostawały „względnie stabilne\", a po uwzględnieniu inflacji i wzrostu wynagrodzeń **realne ceny mieszkań nadal spadały** [D009#5].\n\n---\n\n> Powyższe dane to informacje z raportów NBP (dane do II kw. 2026), a nie bieżące oferty deweloperów. Nie stanowią porady prawnej ani inwestycyjnej.",
+     "type": "text"
+    }
+   ]
+  }
+ ],
+ "memory": {
+  "profile": {},
+  "rules": []
+ },
+ "history": {
+  "pairs_sent": 0,
+  "pairs_dropped": 0
+ },
+ "confirm_asked": [],
+ "setup": [],
+ "setup_usd": 0,
+ "memory_after": {
+  "facts": {},
+  "rules": []
+ }
+}

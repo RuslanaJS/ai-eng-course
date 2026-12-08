@@ -267,3 +267,19 @@ def test_seconds_to_midnight():
 
     from propdoc.api.limits import seconds_to_midnight
     assert seconds_to_midnight(datetime(2026, 12, 5, 23, 59, 30, tzinfo=UTC)) == 30
+
+
+def test_a_widget_comes_as_an_event_and_with_the_answer(api, tmp_path, monkeypatch):
+    from tests.test_prices import small_table
+    _, prices = small_table(tmp_path, monkeypatch)
+    corpus = Corpus(search=fake_search, chunks=CHUNKS, catalog=CATALOG)
+    tools = {k: v for k, v in make_tools(corpus, prices=prices).items() if k in ("price_stats", "show_widget")}
+    refs = ["GUS:Kraków:2025-Q4:all", "GUS:Warszawa:2025-Q4:all"]
+    script = [[("price_stats", {"cities": ["Warszawa", "Kraków"], "from_quarter": "2025-Q4"})],
+              [("show_widget", {"type": "bar", "title": "IV kw. 2025", "refs": refs})],
+              "Warszawa [GUS:Warszawa:2025-Q4:all], Kraków [GUS:Kraków:2025-Q4:all]."]
+    api.use(AgentService(FakeLLM(script), load_tool_specs(names=list(tools)), tools))
+    got = events(api.post("/agent/stream", json={"question": "Porównaj Warszawę i Kraków"}, headers=KEY))
+    widget = next(d["widget"] for k, d in got if k == "widget")
+    assert sorted(p["ref"] for p in widget["points"]) == refs
+    assert got[-1][1]["widget"] == widget  # the done event carries the same widget, and the cache keeps it

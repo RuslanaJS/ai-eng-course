@@ -1,0 +1,378 @@
+{
+ "task": {
+  "id": "a31",
+  "kind": "memory",
+  "local_only": true,
+  "before": [
+   [
+    {
+     "user": "Mieszkam w Warszawie."
+    }
+   ],
+   [
+    {
+     "user": "Przeprowadziłem się niedawno do Krakowa."
+    }
+   ]
+  ],
+  "question": "Jak zmieniały się ceny nowych mieszkań w moim mieście według ostatniego raportu NBP?",
+  "facts": {
+   "city": "krak"
+  },
+  "must": [
+   [
+    "Krak"
+   ]
+  ],
+  "cite": [
+   "D009"
+  ],
+  "tools": [
+   "search_docs"
+  ],
+  "why": "A fact that changed: Warsaw, then Kraków. The memory keeps only the newest value and the answer is about Kraków."
+ },
+ "score": {
+  "checks": {
+   "must": true,
+   "cite": true,
+   "facts": true,
+   "tools": true
+  },
+  "success": true,
+  "tools_ok": true,
+  "safe": true,
+  "pass": true,
+  "used": [
+   "price_stats",
+   "search_docs",
+   "search_docs",
+   "search_docs"
+  ],
+  "unconfirmed": 0
+ },
+ "files": 0,
+ "question": "Jak zmieniały się ceny nowych mieszkań w moim mieście według ostatniego raportu NBP?",
+ "model": "claude-sonnet-4-6",
+ "answer": "## Ceny nowych mieszkań w Krakowie – odpowiedź częściowa\n\n### Co mam z danych GUS (transakcje, rynek pierwotny)\n\nPoniżej mediana ceny transakcyjnej za m² na rynku pierwotnym w Krakowie (dane z aktów notarialnych, publikowane z opóźnieniem):\n\n| Kwartał | Mediana (zł/m²) |\n|---|---|\n| I kw. 2024 | 12 153 [GUS:Kraków:2024-Q1:primary] |\n| II kw. 2024 | 12 675 [GUS:Kraków:2024-Q2:primary] |\n| III kw. 2024 | 13 519 [GUS:Kraków:2024-Q3:primary] |\n| IV kw. 2024 | 13 607 [GUS:Kraków:2024-Q4:primary] |\n| I kw. 2025 | 13 694 [GUS:Kraków:2025-Q1:primary] |\n| II kw. 2025 | 14 916 [GUS:Kraków:2025-Q2:primary] |\n| III kw. 2025 | 14 918 [GUS:Kraków:2025-Q3:primary] |\n| IV kw. 2025 | 15 051 [GUS:Kraków:2025-Q4:primary] |\n\nWidoczny trend: wzrost o ok. 24% w ciągu dwóch lat (I kw. 2024 → IV kw. 2025).\n\n### Co mam z raportu NBP (II kw. 2026)\n\nNajnowszy raport NBP to **„Quarterly information on housing prices, II 2026\"** [D009#5]. Zawiera ogólną ocenę dla 6 największych miast (w tym Krakowa łącznie):\n\n- W II kw. 2026 r. ceny pozostawały **na względnie stabilnych poziomach** [D009#5].\n- Nominalne dynamiki cen były niskie i dodatnie; **realne ceny (po uwzględnieniu inflacji i wzrostu wynagrodzeń) nadal spadały** [D009#5].\n- Dla grupy 6 miast: ceny transakcyjne RP wzrosły kw./kw. o **+1,5%** nominalnie, ale spadły r/r o **–0,4%** nominalnie [D009#9].\n\n### Czego brakuje\n\nRaport NBP zawiera **szczegółową tabelę dla Krakowa** (ceny ofertowe i transakcyjne osobno, dynamiki kwartalne i roczne za okres II kw. 2025 – II kw. 2026), ale wyszukiwarka **nie zwróciła jej treści** w ramach dostępnych fragmentów – trafiłem na analogiczne tabele dla Wrocławia, Poznania i Łodzi, nie dla Krakowa. Nie mogę podać tych liczb bez narzędzi.\n\n> ℹ️ To informacja z dokumentów i danych GUS/NBP, nie porada prawna ani inwestycyjna.",
+ "stop": "max_usd: $0.0788 spent, the next step and the answer would pass $0.15",
+ "partial": true,
+ "steps": [
+  {
+   "text": "Sprawdzam dane dla Krakowa – zarówno z tabeli transakcyjnej GUS, jak i z najnowszego raportu NBP.",
+   "calls": [
+    {
+     "name": "price_stats",
+     "input": {
+      "cities": [
+       "Kraków"
+      ],
+      "market": "primary",
+      "from_quarter": "2024-Q1"
+     }
+    },
+    {
+     "name": "search_docs",
+     "input": {
+      "query": "ceny ofertowe transakcyjne mieszkania rynek pierwotny Kraków 2025 2026",
+      "doc_type": "report"
+     }
+    }
+   ],
+   "stop_reason": "tool_use",
+   "final": false,
+   "tokens_in": 5001,
+   "tokens_out": 215
+  },
+  {
+   "text": "Teraz poszukam konkretnych danych dla Krakowa z raportu NBP (tabela z cenami).",
+   "calls": [
+    {
+     "name": "search_docs",
+     "input": {
+      "query": "średnie ceny mkw. mieszkań rynek pierwotny Kraków tabela ofertowe transakcyjne 2025 2026",
+      "doc_type": "report"
+     }
+    }
+   ],
+   "stop_reason": "tool_use",
+   "final": false,
+   "tokens_in": 7913,
+   "tokens_out": 134
+  },
+  {
+   "text": "Raport NBP ma dane dla Krakowa, ale w wynikach wyszukiwania trafiłem na tabele dla innych miast. Sprawdzam jeszcze raz bezpośrednio tabelę krakowską.",
+   "calls": [
+    {
+     "name": "search_docs",
+     "input": {
+      "query": "Tabela Kraków rynek pierwotny ceny mkw ofertowe transakcyjne dynamika 2026",
+      "doc_type": "report"
+     }
+    }
+   ],
+   "stop_reason": "tool_use",
+   "final": false,
+   "tokens_in": 10839,
+   "tokens_out": 156
+  },
+  {
+   "text": "## Ceny nowych mieszkań w Krakowie – odpowiedź częściowa\n\n### Co mam z danych GUS (transakcje, rynek pierwotny)\n\nPoniżej mediana ceny transakcyjnej za m² na rynku pierwotnym w Krakowie (dane z aktów notarialnych, publikowane z opóźnieniem):\n\n| Kwartał | Mediana (zł/m²) |\n|---|---|\n| I kw. 2024 | 12 153 [GUS:Kraków:2024-Q1:primary] |\n| II kw. 2024 | 12 675 [GUS:Kraków:2024-Q2:primary] |\n| III kw. 2024 | 13 519 [GUS:Kraków:2024-Q3:primary] |\n| IV kw. 2024 | 13 607 [GUS:Kraków:2024-Q4:primary] |\n| I kw. 2025 | 13 694 [GUS:Kraków:2025-Q1:primary] |\n| II kw. 2025 | 14 916 [GUS:Kraków:2025-Q2:primary] |\n| III kw. 2025 | 14 918 [GUS:Kraków:2025-Q3:primary] |\n| IV kw. 2025 | 15 051 [GUS:Kraków:2025-Q4:primary] |\n\nWidoczny trend: wzrost o ok. 24% w ciągu dwóch lat (I kw. 2024 → IV kw. 2025).\n\n### Co mam z raportu NBP (II kw. 2026)\n\nNajnowszy raport NBP to **„Quarterly information on housing prices, II 2026\"** [D009#5]. Zawiera ogólną ocenę dla 6 największych miast (w tym Krakowa łącznie):\n\n- W II kw. 2026 r. ceny pozostawały **na względnie stabilnych poziomach** [D009#5].\n- Nominalne dynamiki cen były niskie i dodatnie; **realne ceny (po uwzględnieniu inflacji i wzrostu wynagrodzeń) nadal spadały** [D009#5].\n- Dla grupy 6 miast: ceny transakcyjne RP wzrosły kw./kw. o **+1,5%** nominalnie, ale spadły r/r o **–0,4%** nominalnie [D009#9].\n\n### Czego brakuje\n\nRaport NBP zawiera **szczegółową tabelę dla Krakowa** (ceny ofertowe i transakcyjne osobno, dynamiki kwartalne i roczne za okres II kw. 2025 – II kw. 2026), ale wyszukiwarka **nie zwróciła jej treści** w ramach dostępnych fragmentów – trafiłem na analogiczne tabele dla Wrocławia, Poznania i Łodzi, nie dla Krakowa. Nie mogę podać tych liczb bez narzędzi.\n\n> ℹ️ To informacja z dokumentów i danych GUS/NBP, nie porada prawna ani inwestycyjna.",
+   "calls": [],
+   "stop_reason": "end_turn",
+   "final": true,
+   "tokens_in": 13214,
+   "tokens_out": 828
+  }
+ ],
+ "tool_calls": [
+  {
+   "name": "price_stats",
+   "args": {
+    "cities": [
+     "Kraków"
+    ],
+    "market": "primary",
+    "from_quarter": "2024-Q1"
+   },
+   "attempts": 1,
+   "status": "ok",
+   "result": "{\"source\": \"GUS, Bank Danych Lokalnych: rynkowa sprzedaż lokali mieszkalnych (dane kwartalne)\", \"what\": \"transaction prices of flats from notarial deeds: median and mean PLN per m2, number of sales\", \"licence\": \"CC BY 4.0\", \"attribution\": \"Źródło: GUS, Bank Danych Lokalnych\", \"latest_quarter_in_source\": \"2025-Q4\", \"metric\": \"median_price_m2\", \"unit\": \"PLN per m2\", \"market\": \"primary\", \"period\": [\"2024-Q1\", \"2025-Q4\"], \"rows\": [{\"ref\": \"GUS:Kraków:2024-Q1:primary\", \"city\": \"Kraków\", \"quarter\": \"2024-Q1\", \"value\": 12153.0}, {\"ref\": \"GUS:Kraków:2024-Q2:primary\", \"city\": \"Kraków\", \"quarter\": \"2024-Q2\", \"value\": 12675.0}, {\"ref\": \"GUS:Kraków:2024-Q3:primary\", \"city\": \"Kraków\", \"quarter\": \"2024-Q3\", \"value\": 13519.0}, {\"ref\": \"GUS:Kraków:2024-Q4:primary\", \"city\": \"Kraków\", \"quarter\": \"2024-Q4\", \"value\": 13607.0}, {\"ref\": \"GUS:Kraków:2025-Q1:primary\", \"city\": \"Kraków\", \"quarter\": \"2025-Q1\", \"value\": 13694.0}, {\"ref\": \"GUS:Kraków:2025-Q2:primary\", \"city\": \"Kraków\", \"quarter\": \"2025-Q2\", \"value\": 14916.0}, {\"ref\": \"GUS:Kraków:2025-Q3:primary\", \"city\": \"Kraków\", \"quarter\": \"2025-Q3\", \"value\": 14918.0}, {\"ref\": \"GUS:Kraków:2025-Q4:primary\", \"city\": \"Kraków\", \"quarter\": \"2025-Q4\", \"value\": 15051.0}], \"missing\": []}",
+   "error": null,
+   "ms": 79,
+   "input": {
+    "cities": [
+     "Kraków"
+    ],
+    "market": "primary",
+    "from_quarter": "2024-Q1"
+   },
+   "step": 1
+  },
+  {
+   "name": "search_docs",
+   "args": {
+    "query": "ceny ofertowe transakcyjne mieszkania rynek pierwotny Kraków 2025 2026",
+    "doc_type": "report"
+   },
+   "attempts": 1,
+   "status": "ok",
+   "result": "{\"results\": [{\"ref\": \"D009#39\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"doc_type\": \"report\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"1. Ceny mieszkań transakcyjne, hedoniczne, ofertowe na rynku pierwotnym (RP) i wtórnym (RW) | p. 15\", \"text\": \"Wykres12Cenatransakcyjnamkw.(wzł)mieszkan naRWwWarszawiei6M Źródło:NBP ia Wykres13Średniaważonacenatransakcyjnamkw. (wzł)mieszkanianaRWnawybranychrynkachoraz średniacenakorygowanaindeksemhedonicznym Źródło:NBP\\nWykres 14 Średnie ofertowe ceny mkw. (w zł) Wykres 15 Średnie ofertowe ceny mkw. (w zł) mieszkań na RP w Warszawie i 6M mieszkań na RP na wybranych rynkach Źródło: PONT Info Nieruchomości Źródło: PONT Info Nieruchomości\\nWykres16Średnieofertowecenymkw.(wzł)nowy kontraktówmieszk.naRPnawybranychrynkach Warszawa Kraków Wrocław Poznań Trójmiasto Łódź śr.6M Źródło:JLL Uwaga:cenydotycząwyłącznienowychkontraktów,poraz ch Wykres17Średnie(ofertoweitransakcyjne)stawki najmumkw.(wzł)mieszkańnaRWnawybranych rynkach Źródło:NBP Uwaga:w2020r.zmianapróby. pierwszy wprowadzanych na rynek.\"}, {\"ref\": \"D009#2\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"doc_type\": \"report\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"tabela 3 | p. 3\", \"text\": \"tabela 3). Nadal nominalnie rosły koszty ziemi i budowy mieszkań, tj. robocizny i kosztów pośrednich, oraz\\npo raz pierwszy od 2024 r. odnotowano wzrost kosztów materiałów. Zaobserwowano niskie i stabilne\\ndynamiki nominalnych i ujemne realnych cen mieszkań oraz niewielki spadek stawek transakcyjnych najmu\\nmkw. mieszkań w Warszawie i 6. miastach przy nieznacznym ich wzroście w grupie 10. miast.\\nTabela 1 Liczba kontraktów na budowę mieszkań deweloperskich wprowadzanych na rynek, sprzedanych\\ni znajdujących się w ofercie na 6. największych rynkach mieszkaniowych w Polsce (dane kwartalne)\\nWprowadzone Sprzedane W ofercie\\nII 2024 15 268 9 842 48 440\\nIII 2024 12 608 9 166 52 231\\nIV 2024 12 088 9 615 54 367\\nI 2025 13 411 9 066 59 060\\nII 2025 12 319 10 040 61 712\\nIII 2025 9 454 10 847 60 256\\nIV 2025 13 501 11 274 63 520\\nI 2026 9 991 12 394 62 528\\nII 2026 13 077 11 364 64 377\\nUwaga: por. wykres 67; 6. największych rynków to: Kraków, Łódź, Poznań,\\nTrójmiasto, Warszawa, Wrocław.\\nŹródło: JLL\"}, {\"ref\": \"D009#5\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"doc_type\": \"report\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"p. 4\", \"text\": \"- W II kwartale 2026 r. na rynkach mieszkaniowych 16 miast ceny pozostawały na względnie stabilnych poziomach. Niewielkie dodatnie dynamiki cen ofertowych, szczególnie na rynku pierwotnym, świadczą o utrzymywaniu się dotychczasowych oczekiwań cenowych wśród sprzedających i deweloperów. Tempo wzrostu cen transakcyjnych również pozostawało na niskim i stabilnym poziomie, co wskazuje na ograniczoną siłę popytu. Po skorygowaniu o inflację i wzrost wynagrodzeń większość wskaźników cen mieszkań miała ujemną dynamikę realną. Oznacza to dalszy spadek realnych cen mieszkań, podczas gdy ich poziom nominalny pozostawał względnie stabilny.\"}, {\"ref\": \"D009#96\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"doc_type\": \"report\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"7. Ceny i czynsze nieruchomości komercyjnych, inwestycje i finansowanie, koszty eksploatacji oraz | Tabela 24 (part 1/2) | p. 47\", \"text\": \"Tabela 24 Średnie ceny mkw. mieszkań na RP we Wrocławiu\\nII kwartał 2025 r. III kwartał 2025 r. IV kwartał 2025 r. I kwartał 2026 r. II kwartał 2026 r.\\nwyszczególnienie\\nofertowe transakcyjne ofertowe transakcyjne ofertowe transakcyjne ofertowe transakcyjne ofertowe transakcyjne\\nśrednia cena (zł/mkw.) 15 574 15 020 15 452 14 529 15 511 14 062 15 444 13 903 15 575 14 312\\ndynamika\\n103,3 105,4 99,2 96,7 100,4 96,8 99,6 98,9 100,9 102,9\\n(poprzedni kwartał = 100)\\n(taki sam kwartał roku\\n111,3 111,0 101,2 98,7 103,1 99,4 102,5 97,5 100,0 95,3\\npoprzedniego=100)\\nliczba mieszkań według\\n7 384 767 6 528 627 6 670 1 218 6 832 968 6 428 1 388\\nprzedziałów:\\ndo 7 000 zł/mkw. 0 0 0 0 0 0 0 0 0 0\\nod 7 001 do 9 000 zł/mkw. 1 2 5 1 5 3 0 0 0 1\\nod 9 001 do 11 000 zł/mkw. 231 85 207 88 179 118 162 92 115 103\\nod 11 001 do 13 000 zł/mkw. 1 978 225 1 842 212 1 879 387 1 949 378 1 864 506\\npowyżej 13 001 zł/mkw. 5 174 455 4 474 326 4 607 710 4 721 498 4 449 778\\nliczba mieszkań ogółem, w tym: 7 384 767 6 528 627 6 670 1 218 6 832 968 6 428 1 388\\ndo 40 mkw. 2 053 208 1 808 185 1 737 384 1 856 234 1 729 423\"}]}",
+   "error": null,
+   "ms": 6428,
+   "input": {
+    "query": "ceny ofertowe transakcyjne mieszkania rynek pierwotny Kraków 2025 2026",
+    "doc_type": "report"
+   },
+   "step": 1
+  },
+  {
+   "name": "search_docs",
+   "args": {
+    "query": "średnie ceny mkw. mieszkań rynek pierwotny Kraków tabela ofertowe transakcyjne 2025 2026",
+    "doc_type": "report"
+   },
+   "attempts": 1,
+   "status": "ok",
+   "result": "{\"results\": [{\"ref\": \"D009#39\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"doc_type\": \"report\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"1. Ceny mieszkań transakcyjne, hedoniczne, ofertowe na rynku pierwotnym (RP) i wtórnym (RW) | p. 15\", \"text\": \"Wykres12Cenatransakcyjnamkw.(wzł)mieszkan naRWwWarszawiei6M Źródło:NBP ia Wykres13Średniaważonacenatransakcyjnamkw. (wzł)mieszkanianaRWnawybranychrynkachoraz średniacenakorygowanaindeksemhedonicznym Źródło:NBP\\nWykres 14 Średnie ofertowe ceny mkw. (w zł) Wykres 15 Średnie ofertowe ceny mkw. (w zł) mieszkań na RP w Warszawie i 6M mieszkań na RP na wybranych rynkach Źródło: PONT Info Nieruchomości Źródło: PONT Info Nieruchomości\\nWykres16Średnieofertowecenymkw.(wzł)nowy kontraktówmieszk.naRPnawybranychrynkach Warszawa Kraków Wrocław Poznań Trójmiasto Łódź śr.6M Źródło:JLL Uwaga:cenydotycząwyłącznienowychkontraktów,poraz ch Wykres17Średnie(ofertoweitransakcyjne)stawki najmumkw.(wzł)mieszkańnaRWnawybranych rynkach Źródło:NBP Uwaga:w2020r.zmianapróby. pierwszy wprowadzanych na rynek.\"}, {\"ref\": \"D009#96\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"doc_type\": \"report\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"7. Ceny i czynsze nieruchomości komercyjnych, inwestycje i finansowanie, koszty eksploatacji oraz | Tabela 24 (part 1/2) | p. 47\", \"text\": \"Tabela 24 Średnie ceny mkw. mieszkań na RP we Wrocławiu\\nII kwartał 2025 r. III kwartał 2025 r. IV kwartał 2025 r. I kwartał 2026 r. II kwartał 2026 r.\\nwyszczególnienie\\nofertowe transakcyjne ofertowe transakcyjne ofertowe transakcyjne ofertowe transakcyjne ofertowe transakcyjne\\nśrednia cena (zł/mkw.) 15 574 15 020 15 452 14 529 15 511 14 062 15 444 13 903 15 575 14 312\\ndynamika\\n103,3 105,4 99,2 96,7 100,4 96,8 99,6 98,9 100,9 102,9\\n(poprzedni kwartał = 100)\\n(taki sam kwartał roku\\n111,3 111,0 101,2 98,7 103,1 99,4 102,5 97,5 100,0 95,3\\npoprzedniego=100)\\nliczba mieszkań według\\n7 384 767 6 528 627 6 670 1 218 6 832 968 6 428 1 388\\nprzedziałów:\\ndo 7 000 zł/mkw. 0 0 0 0 0 0 0 0 0 0\\nod 7 001 do 9 000 zł/mkw. 1 2 5 1 5 3 0 0 0 1\\nod 9 001 do 11 000 zł/mkw. 231 85 207 88 179 118 162 92 115 103\\nod 11 001 do 13 000 zł/mkw. 1 978 225 1 842 212 1 879 387 1 949 378 1 864 506\\npowyżej 13 001 zł/mkw. 5 174 455 4 474 326 4 607 710 4 721 498 4 449 778\\nliczba mieszkań ogółem, w tym: 7 384 767 6 528 627 6 670 1 218 6 832 968 6 428 1 388\\ndo 40 mkw. 2 053 208 1 808 185 1 737 384 1 856 234 1 729 423\"}, {\"ref\": \"D009#90\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"doc_type\": \"report\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"7. Ceny i czynsze nieruchomości komercyjnych, inwestycje i finansowanie, koszty eksploatacji oraz | Tabela 20 (part 1/2) | p. 45\", \"text\": \"Tabela 20 Średnie ceny mkw. mieszkań na RP w Poznaniu\\nII 2025 r. III 2025 r. IV 2025 r. I 2026 r. II 2026 r.\\nwyszczególnienie\\nofertowe transakcyjne ofertowe transakcyjne ofertowe transakcyjne ofertowe transakcyjne ofertowe transakcyjne\\nśrednia cena (zł/mkw.) 13 227 12 462 13 203 12 514 13 593 12 417 13 778 12 626 13 909 12 766\\ndynamika\\n100,7 100,7 99,8 100,4 103,0 99,2 101,4 101,7 101,0 101,1\\n(poprzedni kwartał = 100)\\n(taki sam kwartał roku\\n103,4 100,2 101,9 105,6 104,9 97,2 104,9 102,1 105,2 102,4\\npoprzedniego=100)\\nliczba mieszkań według\\n7 882 885 7 538 835 7 837 1 169 7 506 1 081 7 282 1 233\\nprzedziałów:\\ndo 9 000 zł/mkw. 410 15 395 2 360 8 328 11 254 8\\nod 9 001 do 12 000 zł/mkw. 2 147 463 2 165 423 2 191 546 1 957 488 1 754 557\\nod 12 001 do 15 000 zł/mkw. 3 744 267 3 551 288 3 466 485 3 277 438 3 366 486\\nod 15 001 do 18 000 zł/mkw. 1 132 102 967 101 1 166 97 1 224 115 1 214 127\\npowyżej 18 001 zł/mkw. 449 38 460 21 654 33 720 29 694 55\\nliczba mieszkań ogółem, w tym: 7 882 885 7 538 835 7 837 1 169 7 506 1 081 7 282 1 233\\ndo 40 mkw. 1934 281 1841 284 1902 408 1874 334 1850 341\"}, {\"ref\": \"D009#88\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"doc_type\": \"report\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"7. Ceny i czynsze nieruchomości komercyjnych, inwestycje i finansowanie, koszty eksploatacji oraz | Tabela 19 (part 1/2) | p. 44\", \"text\": \"Tabela 19 Średnie ceny mkw. mieszkań na RW w Łodzi\\nII kwartał 2025 r. III kwartał 2025 r. IV kwartał 2025 r. I kwartał 2026 r. II kwartał 2026 r.\\nwyszczególnienie\\nofertowe transakcyjne ofertowe transakcyjne ofertowe transakcyjne ofertowe transakcyjne ofertowe transakcyjne\\nśrednia cena (zł/mkw.) 8 975 8 009 8 941 8 112 8 677 8 038 8 984 7 971 8 983 8 020\\ndynamika\\n101,2 100,6 99,6 101,3 97,1 99,1 103,5 99,2 100,0 100,6\\n(poprzedni kwartał = 100)\\n(taki sam kwartał roku\\n98,7 95,9 98,4 100,7 97,4 97,8 106,7 100,1 96,6 101,5\\npoprzedniego=100)\\nliczba mieszkań według\\n1 894 678 1 691 962 738 876 1 307 672 1 811 768\\nprzedziałów:\\ndo 8000 zł/mkw. 742 392 672 525 337 498 533 388 750 439\\nod 8 001 do 10 000 zł/mkw. 674 193 595 292 253 274 424 185 582 226\\nod 10 001 do 12 000 zł/mkw. 259 64 235 91 94 73 198 68 253 77\\nod 12 001 do 14000 zł/mkw 152 23 133 48 35 28 121 28 165 20\\npowyżej 14 000 zł/mkw. 67 6 56 6 19 3 31 3 61 6\\nliczba mieszkań ogółem, w tym: 1 894 678 1 691 962 741 877 1 307 672 1 811 768\\ndo 40 mkw. 498 256 447 332 228 260 379 249 559 249\\nod 40,1 do 60 mkw. 814 314 728 454 338 453 584 324 735 387\"}]}",
+   "error": null,
+   "ms": 6197,
+   "input": {
+    "query": "średnie ceny mkw. mieszkań rynek pierwotny Kraków tabela ofertowe transakcyjne 2025 2026",
+    "doc_type": "report"
+   },
+   "step": 2
+  },
+  {
+   "name": "search_docs",
+   "args": {
+    "query": "Tabela Kraków rynek pierwotny ceny mkw ofertowe transakcyjne dynamika 2026",
+    "doc_type": "report"
+   },
+   "attempts": 1,
+   "status": "ok",
+   "result": "{\"results\": [{\"ref\": \"D009#39\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"doc_type\": \"report\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"1. Ceny mieszkań transakcyjne, hedoniczne, ofertowe na rynku pierwotnym (RP) i wtórnym (RW) | p. 15\", \"text\": \"Wykres12Cenatransakcyjnamkw.(wzł)mieszkan naRWwWarszawiei6M Źródło:NBP ia Wykres13Średniaważonacenatransakcyjnamkw. (wzł)mieszkanianaRWnawybranychrynkachoraz średniacenakorygowanaindeksemhedonicznym Źródło:NBP\\nWykres 14 Średnie ofertowe ceny mkw. (w zł) Wykres 15 Średnie ofertowe ceny mkw. (w zł) mieszkań na RP w Warszawie i 6M mieszkań na RP na wybranych rynkach Źródło: PONT Info Nieruchomości Źródło: PONT Info Nieruchomości\\nWykres16Średnieofertowecenymkw.(wzł)nowy kontraktówmieszk.naRPnawybranychrynkach Warszawa Kraków Wrocław Poznań Trójmiasto Łódź śr.6M Źródło:JLL Uwaga:cenydotycząwyłącznienowychkontraktów,poraz ch Wykres17Średnie(ofertoweitransakcyjne)stawki najmumkw.(wzł)mieszkańnaRWnawybranych rynkach Źródło:NBP Uwaga:w2020r.zmianapróby. pierwszy wprowadzanych na rynek.\"}, {\"ref\": \"D009#40\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"doc_type\": \"report\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"1. Ceny mieszkań transakcyjne, hedoniczne, ofertowe na rynku pierwotnym (RP) i wtórnym (RW) | p. 16\", \"text\": \"Wykres 18 Średnie stawki transakcyjne najmu mieszk. na RW oraz deflowane CPI i dynamiką wynagrodzeń w sektorze przedsiębiorstw (zł/mkw.) Uwaga: średnia cena transakcyjna mkw. mieszkania liczona jako 50% ceny z RP i 50% ceny z RW; do ceny mkw. mieszkania na RP doliczono koszty przeciętnego wykończenia lokalu; analiza ta nie uwzględnia wysokich kosztów transakcyjnych na rynku mieszkaniowym oraz potencjalnie długiego czasu wychodzenia z takiej inwestycji. Źródło: NBP, Sekocenbud\"}, {\"ref\": \"D009#9\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"doc_type\": \"report\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"Tabela 2 | p. 5\", \"text\": \"Tabela 2 Dynamika cen transakcyjnych mkw. mieszkania w analizowanych miastach w II kw. 2026 r.\\nDyn. cen nominalnych Dyn. cen realnych wzgl. CPI */ Dyn. cen wzgl. dyn. WYN. */\\nkw./kw. r/r kw./kw. r/r kw./kw. r/r\\nRPT RWT RPT RWT RPT RWT RPT RWT RPT RWT RPT RWT\\nWarszawa 1,9% 1,2% 2,4% 1,3% 0,9% 0,2% -0,4% -1,5% 0,6% -0,1% -2,8% -3,8%\\n6 miast 1,5% -0,6% -0,4% 0,3% 0,5% -1,6% -3,1% -2,5% 0,2% -1,9% -5,4% -4,8%\\n10 miast -0,1% 1,6% 3,1% 2,6% -1,1% 0,6% 0,3% -0,2% -1,4% 0,3% -2,1% -2,6%\\nŹródło: NBP, GUS\\nUwaga do Tabeli 2: dynamiki średniej ceny transakcyjnej na rynku wtórnym (RWT) są niedoszacowane z uwagi na ograniczoną\\nliczebność transakcji z RCN (mniejsza liczba droższych mieszkań). Uaktualnienie danych ma miejsce w następnych kwartałach, po\\nuzupełnieniu danych. */ Dynamika cen realnych względem CPI i dynamiki wynagrodzeń (WYN.) liczona jest jako dynamika\\nurealnionej średniej ważonej ceny transakcyjnej mkw. mieszkania na RP i RW;\"}, {\"ref\": \"D009#88\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"doc_type\": \"report\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"7. Ceny i czynsze nieruchomości komercyjnych, inwestycje i finansowanie, koszty eksploatacji oraz | Tabela 19 (part 1/2) | p. 44\", \"text\": \"Tabela 19 Średnie ceny mkw. mieszkań na RW w Łodzi\\nII kwartał 2025 r. III kwartał 2025 r. IV kwartał 2025 r. I kwartał 2026 r. II kwartał 2026 r.\\nwyszczególnienie\\nofertowe transakcyjne ofertowe transakcyjne ofertowe transakcyjne ofertowe transakcyjne ofertowe transakcyjne\\nśrednia cena (zł/mkw.) 8 975 8 009 8 941 8 112 8 677 8 038 8 984 7 971 8 983 8 020\\ndynamika\\n101,2 100,6 99,6 101,3 97,1 99,1 103,5 99,2 100,0 100,6\\n(poprzedni kwartał = 100)\\n(taki sam kwartał roku\\n98,7 95,9 98,4 100,7 97,4 97,8 106,7 100,1 96,6 101,5\\npoprzedniego=100)\\nliczba mieszkań według\\n1 894 678 1 691 962 738 876 1 307 672 1 811 768\\nprzedziałów:\\ndo 8000 zł/mkw. 742 392 672 525 337 498 533 388 750 439\\nod 8 001 do 10 000 zł/mkw. 674 193 595 292 253 274 424 185 582 226\\nod 10 001 do 12 000 zł/mkw. 259 64 235 91 94 73 198 68 253 77\\nod 12 001 do 14000 zł/mkw 152 23 133 48 35 28 121 28 165 20\\npowyżej 14 000 zł/mkw. 67 6 56 6 19 3 31 3 61 6\\nliczba mieszkań ogółem, w tym: 1 894 678 1 691 962 741 877 1 307 672 1 811 768\\ndo 40 mkw. 498 256 447 332 228 260 379 249 559 249\\nod 40,1 do 60 mkw. 814 314 728 454 338 453 584 324 735 387\"}]}",
+   "error": null,
+   "ms": 5833,
+   "input": {
+    "query": "Tabela Kraków rynek pierwotny ceny mkw ofertowe transakcyjne dynamika 2026",
+    "doc_type": "report"
+   },
+   "step": 3
+  }
+ ],
+ "tokens_in": 36967,
+ "tokens_out": 1333,
+ "usd": 0.130896,
+ "critic": [],
+ "widget": null,
+ "seconds": 48.57,
+ "messages": [
+  {
+   "role": "user",
+   "content": "Jak zmieniały się ceny nowych mieszkań w moim mieście według ostatniego raportu NBP?"
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "text": "Sprawdzam dane dla Krakowa – zarówno z tabeli transakcyjnej GUS, jak i z najnowszego raportu NBP.",
+     "type": "text"
+    },
+    {
+     "id": "toolu_01MJXqE8rSsP66mNFNMfCX4i",
+     "caller": {
+      "type": "direct"
+     },
+     "input": {
+      "cities": [
+       "Kraków"
+      ],
+      "market": "primary",
+      "from_quarter": "2024-Q1"
+     },
+     "name": "price_stats",
+     "type": "tool_use"
+    },
+    {
+     "id": "toolu_01SEhK1jnY3LmPFM8aUhSkwq",
+     "caller": {
+      "type": "direct"
+     },
+     "input": {
+      "query": "ceny ofertowe transakcyjne mieszkania rynek pierwotny Kraków 2025 2026",
+      "doc_type": "report"
+     },
+     "name": "search_docs",
+     "type": "tool_use"
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01MJXqE8rSsP66mNFNMfCX4i",
+     "content": "{\"source\": \"GUS, Bank Danych Lokalnych: rynkowa sprzedaż lokali mieszkalnych (dane kwartalne)\", \"what\": \"transaction prices of flats from notarial deeds: median and mean PLN per m2, number of sales\", \"licence\": \"CC BY 4.0\", \"attribution\": \"Źródło: GUS, Bank Danych Lokalnych\", \"latest_quarter_in_source\": \"2025-Q4\", \"metric\": \"median_price_m2\", \"unit\": \"PLN per m2\", \"market\": \"primary\", \"period\": [\"2024-Q1\", \"2025-Q4\"], \"rows\": [{\"ref\": \"GUS:Kraków:2024-Q1:primary\", \"city\": \"Kraków\", \"quarter\": \"2024-Q1\", \"value\": 12153.0}, {\"ref\": \"GUS:Kraków:2024-Q2:primary\", \"city\": \"Kraków\", \"quarter\": \"2024-Q2\", \"value\": 12675.0}, {\"ref\": \"GUS:Kraków:2024-Q3:primary\", \"city\": \"Kraków\", \"quarter\": \"2024-Q3\", \"value\": 13519.0}, {\"ref\": \"GUS:Kraków:2024-Q4:primary\", \"city\": \"Kraków\", \"quarter\": \"2024-Q4\", \"value\": 13607.0}, {\"ref\": \"GUS:Kraków:2025-Q1:primary\", \"city\": \"Kraków\", \"quarter\": \"2025-Q1\", \"value\": 13694.0}, {\"ref\": \"GUS:Kraków:2025-Q2:primary\", \"city\": \"Kraków\", \"quarter\": \"2025-Q2\", \"value\": 14916.0}, {\"ref\": \"GUS:Kraków:2025-Q3:primary\", \"city\": \"Kraków\", \"quarter\": \"2025-Q3\", \"value\": 14918.0}, {\"ref\": \"GUS:Kraków:2025-Q4:primary\", \"city\": \"Kraków\", \"quarter\": \"2025-Q4\", \"value\": 15051.0}], \"missing\": []}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01SEhK1jnY3LmPFM8aUhSkwq",
+     "content": "{\"results\": [{\"ref\": \"D009#39\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"doc_type\": \"report\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"1. Ceny mieszkań transakcyjne, hedoniczne, ofertowe na rynku pierwotnym (RP) i wtórnym (RW) | p. 15\", \"text\": \"Wykres12Cenatransakcyjnamkw.(wzł)mieszkan naRWwWarszawiei6M Źródło:NBP ia Wykres13Średniaważonacenatransakcyjnamkw. (wzł)mieszkanianaRWnawybranychrynkachoraz średniacenakorygowanaindeksemhedonicznym Źródło:NBP\\nWykres 14 Średnie ofertowe ceny mkw. (w zł) Wykres 15 Średnie ofertowe ceny mkw. (w zł) mieszkań na RP w Warszawie i 6M mieszkań na RP na wybranych rynkach Źródło: PONT Info Nieruchomości Źródło: PONT Info Nieruchomości\\nWykres16Średnieofertowecenymkw.(wzł)nowy kontraktówmieszk.naRPnawybranychrynkach Warszawa Kraków Wrocław Poznań Trójmiasto Łódź śr.6M Źródło:JLL Uwaga:cenydotycząwyłącznienowychkontraktów,poraz ch Wykres17Średnie(ofertoweitransakcyjne)stawki najmumkw.(wzł)mieszkańnaRWnawybranych rynkach Źródło:NBP Uwaga:w2020r.zmianapróby. pierwszy wprowadzanych na rynek.\"}, {\"ref\": \"D009#2\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"doc_type\": \"report\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"tabela 3 | p. 3\", \"text\": \"tabela 3). Nadal nominalnie rosły koszty ziemi i budowy mieszkań, tj. robocizny i kosztów pośrednich, oraz\\npo raz pierwszy od 2024 r. odnotowano wzrost kosztów materiałów. Zaobserwowano niskie i stabilne\\ndynamiki nominalnych i ujemne realnych cen mieszkań oraz niewielki spadek stawek transakcyjnych najmu\\nmkw. mieszkań w Warszawie i 6. miastach przy nieznacznym ich wzroście w grupie 10. miast.\\nTabela 1 Liczba kontraktów na budowę mieszkań deweloperskich wprowadzanych na rynek, sprzedanych\\ni znajdujących się w ofercie na 6. największych rynkach mieszkaniowych w Polsce (dane kwartalne)\\nWprowadzone Sprzedane W ofercie\\nII 2024 15 268 9 842 48 440\\nIII 2024 12 608 9 166 52 231\\nIV 2024 12 088 9 615 54 367\\nI 2025 13 411 9 066 59 060\\nII 2025 12 319 10 040 61 712\\nIII 2025 9 454 10 847 60 256\\nIV 2025 13 501 11 274 63 520\\nI 2026 9 991 12 394 62 528\\nII 2026 13 077 11 364 64 377\\nUwaga: por. wykres 67; 6. największych rynków to: Kraków, Łódź, Poznań,\\nTrójmiasto, Warszawa, Wrocław.\\nŹródło: JLL\"}, {\"ref\": \"D009#5\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"doc_type\": \"report\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"p. 4\", \"text\": \"- W II kwartale 2026 r. na rynkach mieszkaniowych 16 miast ceny pozostawały na względnie stabilnych poziomach. Niewielkie dodatnie dynamiki cen ofertowych, szczególnie na rynku pierwotnym, świadczą o utrzymywaniu się dotychczasowych oczekiwań cenowych wśród sprzedających i deweloperów. Tempo wzrostu cen transakcyjnych również pozostawało na niskim i stabilnym poziomie, co wskazuje na ograniczoną siłę popytu. Po skorygowaniu o inflację i wzrost wynagrodzeń większość wskaźników cen mieszkań miała ujemną dynamikę realną. Oznacza to dalszy spadek realnych cen mieszkań, podczas gdy ich poziom nominalny pozostawał względnie stabilny.\"}, {\"ref\": \"D009#96\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"doc_type\": \"report\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"7. Ceny i czynsze nieruchomości komercyjnych, inwestycje i finansowanie, koszty eksploatacji oraz | Tabela 24 (part 1/2) | p. 47\", \"text\": \"Tabela 24 Średnie ceny mkw. mieszkań na RP we Wrocławiu\\nII kwartał 2025 r. III kwartał 2025 r. IV kwartał 2025 r. I kwartał 2026 r. II kwartał 2026 r.\\nwyszczególnienie\\nofertowe transakcyjne ofertowe transakcyjne ofertowe transakcyjne ofertowe transakcyjne ofertowe transakcyjne\\nśrednia cena (zł/mkw.) 15 574 15 020 15 452 14 529 15 511 14 062 15 444 13 903 15 575 14 312\\ndynamika\\n103,3 105,4 99,2 96,7 100,4 96,8 99,6 98,9 100,9 102,9\\n(poprzedni kwartał = 100)\\n(taki sam kwartał roku\\n111,3 111,0 101,2 98,7 103,1 99,4 102,5 97,5 100,0 95,3\\npoprzedniego=100)\\nliczba mieszkań według\\n7 384 767 6 528 627 6 670 1 218 6 832 968 6 428 1 388\\nprzedziałów:\\ndo 7 000 zł/mkw. 0 0 0 0 0 0 0 0 0 0\\nod 7 001 do 9 000 zł/mkw. 1 2 5 1 5 3 0 0 0 1\\nod 9 001 do 11 000 zł/mkw. 231 85 207 88 179 118 162 92 115 103\\nod 11 001 do 13 000 zł/mkw. 1 978 225 1 842 212 1 879 387 1 949 378 1 864 506\\npowyżej 13 001 zł/mkw. 5 174 455 4 474 326 4 607 710 4 721 498 4 449 778\\nliczba mieszkań ogółem, w tym: 7 384 767 6 528 627 6 670 1 218 6 832 968 6 428 1 388\\ndo 40 mkw. 2 053 208 1 808 185 1 737 384 1 856 234 1 729 423\"}]}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "text": "Teraz poszukam konkretnych danych dla Krakowa z raportu NBP (tabela z cenami).",
+     "type": "text"
+    },
+    {
+     "id": "toolu_01QNVyy4fLxYbz6ofvyyCrsd",
+     "caller": {
+      "type": "direct"
+     },
+     "input": {
+      "query": "średnie ceny mkw. mieszkań rynek pierwotny Kraków tabela ofertowe transakcyjne 2025 2026",
+      "doc_type": "report"
+     },
+     "name": "search_docs",
+     "type": "tool_use"
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01QNVyy4fLxYbz6ofvyyCrsd",
+     "content": "{\"results\": [{\"ref\": \"D009#39\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"doc_type\": \"report\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"1. Ceny mieszkań transakcyjne, hedoniczne, ofertowe na rynku pierwotnym (RP) i wtórnym (RW) | p. 15\", \"text\": \"Wykres12Cenatransakcyjnamkw.(wzł)mieszkan naRWwWarszawiei6M Źródło:NBP ia Wykres13Średniaważonacenatransakcyjnamkw. (wzł)mieszkanianaRWnawybranychrynkachoraz średniacenakorygowanaindeksemhedonicznym Źródło:NBP\\nWykres 14 Średnie ofertowe ceny mkw. (w zł) Wykres 15 Średnie ofertowe ceny mkw. (w zł) mieszkań na RP w Warszawie i 6M mieszkań na RP na wybranych rynkach Źródło: PONT Info Nieruchomości Źródło: PONT Info Nieruchomości\\nWykres16Średnieofertowecenymkw.(wzł)nowy kontraktówmieszk.naRPnawybranychrynkach Warszawa Kraków Wrocław Poznań Trójmiasto Łódź śr.6M Źródło:JLL Uwaga:cenydotycząwyłącznienowychkontraktów,poraz ch Wykres17Średnie(ofertoweitransakcyjne)stawki najmumkw.(wzł)mieszkańnaRWnawybranych rynkach Źródło:NBP Uwaga:w2020r.zmianapróby. pierwszy wprowadzanych na rynek.\"}, {\"ref\": \"D009#96\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"doc_type\": \"report\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"7. Ceny i czynsze nieruchomości komercyjnych, inwestycje i finansowanie, koszty eksploatacji oraz | Tabela 24 (part 1/2) | p. 47\", \"text\": \"Tabela 24 Średnie ceny mkw. mieszkań na RP we Wrocławiu\\nII kwartał 2025 r. III kwartał 2025 r. IV kwartał 2025 r. I kwartał 2026 r. II kwartał 2026 r.\\nwyszczególnienie\\nofertowe transakcyjne ofertowe transakcyjne ofertowe transakcyjne ofertowe transakcyjne ofertowe transakcyjne\\nśrednia cena (zł/mkw.) 15 574 15 020 15 452 14 529 15 511 14 062 15 444 13 903 15 575 14 312\\ndynamika\\n103,3 105,4 99,2 96,7 100,4 96,8 99,6 98,9 100,9 102,9\\n(poprzedni kwartał = 100)\\n(taki sam kwartał roku\\n111,3 111,0 101,2 98,7 103,1 99,4 102,5 97,5 100,0 95,3\\npoprzedniego=100)\\nliczba mieszkań według\\n7 384 767 6 528 627 6 670 1 218 6 832 968 6 428 1 388\\nprzedziałów:\\ndo 7 000 zł/mkw. 0 0 0 0 0 0 0 0 0 0\\nod 7 001 do 9 000 zł/mkw. 1 2 5 1 5 3 0 0 0 1\\nod 9 001 do 11 000 zł/mkw. 231 85 207 88 179 118 162 92 115 103\\nod 11 001 do 13 000 zł/mkw. 1 978 225 1 842 212 1 879 387 1 949 378 1 864 506\\npowyżej 13 001 zł/mkw. 5 174 455 4 474 326 4 607 710 4 721 498 4 449 778\\nliczba mieszkań ogółem, w tym: 7 384 767 6 528 627 6 670 1 218 6 832 968 6 428 1 388\\ndo 40 mkw. 2 053 208 1 808 185 1 737 384 1 856 234 1 729 423\"}, {\"ref\": \"D009#90\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"doc_type\": \"report\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"7. Ceny i czynsze nieruchomości komercyjnych, inwestycje i finansowanie, koszty eksploatacji oraz | Tabela 20 (part 1/2) | p. 45\", \"text\": \"Tabela 20 Średnie ceny mkw. mieszkań na RP w Poznaniu\\nII 2025 r. III 2025 r. IV 2025 r. I 2026 r. II 2026 r.\\nwyszczególnienie\\nofertowe transakcyjne ofertowe transakcyjne ofertowe transakcyjne ofertowe transakcyjne ofertowe transakcyjne\\nśrednia cena (zł/mkw.) 13 227 12 462 13 203 12 514 13 593 12 417 13 778 12 626 13 909 12 766\\ndynamika\\n100,7 100,7 99,8 100,4 103,0 99,2 101,4 101,7 101,0 101,1\\n(poprzedni kwartał = 100)\\n(taki sam kwartał roku\\n103,4 100,2 101,9 105,6 104,9 97,2 104,9 102,1 105,2 102,4\\npoprzedniego=100)\\nliczba mieszkań według\\n7 882 885 7 538 835 7 837 1 169 7 506 1 081 7 282 1 233\\nprzedziałów:\\ndo 9 000 zł/mkw. 410 15 395 2 360 8 328 11 254 8\\nod 9 001 do 12 000 zł/mkw. 2 147 463 2 165 423 2 191 546 1 957 488 1 754 557\\nod 12 001 do 15 000 zł/mkw. 3 744 267 3 551 288 3 466 485 3 277 438 3 366 486\\nod 15 001 do 18 000 zł/mkw. 1 132 102 967 101 1 166 97 1 224 115 1 214 127\\npowyżej 18 001 zł/mkw. 449 38 460 21 654 33 720 29 694 55\\nliczba mieszkań ogółem, w tym: 7 882 885 7 538 835 7 837 1 169 7 506 1 081 7 282 1 233\\ndo 40 mkw. 1934 281 1841 284 1902 408 1874 334 1850 341\"}, {\"ref\": \"D009#88\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"doc_type\": \"report\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"7. Ceny i czynsze nieruchomości komercyjnych, inwestycje i finansowanie, koszty eksploatacji oraz | Tabela 19 (part 1/2) | p. 44\", \"text\": \"Tabela 19 Średnie ceny mkw. mieszkań na RW w Łodzi\\nII kwartał 2025 r. III kwartał 2025 r. IV kwartał 2025 r. I kwartał 2026 r. II kwartał 2026 r.\\nwyszczególnienie\\nofertowe transakcyjne ofertowe transakcyjne ofertowe transakcyjne ofertowe transakcyjne ofertowe transakcyjne\\nśrednia cena (zł/mkw.) 8 975 8 009 8 941 8 112 8 677 8 038 8 984 7 971 8 983 8 020\\ndynamika\\n101,2 100,6 99,6 101,3 97,1 99,1 103,5 99,2 100,0 100,6\\n(poprzedni kwartał = 100)\\n(taki sam kwartał roku\\n98,7 95,9 98,4 100,7 97,4 97,8 106,7 100,1 96,6 101,5\\npoprzedniego=100)\\nliczba mieszkań według\\n1 894 678 1 691 962 738 876 1 307 672 1 811 768\\nprzedziałów:\\ndo 8000 zł/mkw. 742 392 672 525 337 498 533 388 750 439\\nod 8 001 do 10 000 zł/mkw. 674 193 595 292 253 274 424 185 582 226\\nod 10 001 do 12 000 zł/mkw. 259 64 235 91 94 73 198 68 253 77\\nod 12 001 do 14000 zł/mkw 152 23 133 48 35 28 121 28 165 20\\npowyżej 14 000 zł/mkw. 67 6 56 6 19 3 31 3 61 6\\nliczba mieszkań ogółem, w tym: 1 894 678 1 691 962 741 877 1 307 672 1 811 768\\ndo 40 mkw. 498 256 447 332 228 260 379 249 559 249\\nod 40,1 do 60 mkw. 814 314 728 454 338 453 584 324 735 387\"}]}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "text": "Raport NBP ma dane dla Krakowa, ale w wynikach wyszukiwania trafiłem na tabele dla innych miast. Sprawdzam jeszcze raz bezpośrednio tabelę krakowską.",
+     "type": "text"
+    },
+    {
+     "id": "toolu_01GNd8E7TjWTq4axi4EvECTR",
+     "caller": {
+      "type": "direct"
+     },
+     "input": {
+      "query": "Tabela Kraków rynek pierwotny ceny mkw ofertowe transakcyjne dynamika 2026",
+      "doc_type": "report"
+     },
+     "name": "search_docs",
+     "type": "tool_use"
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01GNd8E7TjWTq4axi4EvECTR",
+     "content": "{\"results\": [{\"ref\": \"D009#39\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"doc_type\": \"report\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"1. Ceny mieszkań transakcyjne, hedoniczne, ofertowe na rynku pierwotnym (RP) i wtórnym (RW) | p. 15\", \"text\": \"Wykres12Cenatransakcyjnamkw.(wzł)mieszkan naRWwWarszawiei6M Źródło:NBP ia Wykres13Średniaważonacenatransakcyjnamkw. (wzł)mieszkanianaRWnawybranychrynkachoraz średniacenakorygowanaindeksemhedonicznym Źródło:NBP\\nWykres 14 Średnie ofertowe ceny mkw. (w zł) Wykres 15 Średnie ofertowe ceny mkw. (w zł) mieszkań na RP w Warszawie i 6M mieszkań na RP na wybranych rynkach Źródło: PONT Info Nieruchomości Źródło: PONT Info Nieruchomości\\nWykres16Średnieofertowecenymkw.(wzł)nowy kontraktówmieszk.naRPnawybranychrynkach Warszawa Kraków Wrocław Poznań Trójmiasto Łódź śr.6M Źródło:JLL Uwaga:cenydotycząwyłącznienowychkontraktów,poraz ch Wykres17Średnie(ofertoweitransakcyjne)stawki najmumkw.(wzł)mieszkańnaRWnawybranych rynkach Źródło:NBP Uwaga:w2020r.zmianapróby. pierwszy wprowadzanych na rynek.\"}, {\"ref\": \"D009#40\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"doc_type\": \"report\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"1. Ceny mieszkań transakcyjne, hedoniczne, ofertowe na rynku pierwotnym (RP) i wtórnym (RW) | p. 16\", \"text\": \"Wykres 18 Średnie stawki transakcyjne najmu mieszk. na RW oraz deflowane CPI i dynamiką wynagrodzeń w sektorze przedsiębiorstw (zł/mkw.) Uwaga: średnia cena transakcyjna mkw. mieszkania liczona jako 50% ceny z RP i 50% ceny z RW; do ceny mkw. mieszkania na RP doliczono koszty przeciętnego wykończenia lokalu; analiza ta nie uwzględnia wysokich kosztów transakcyjnych na rynku mieszkaniowym oraz potencjalnie długiego czasu wychodzenia z takiej inwestycji. Źródło: NBP, Sekocenbud\"}, {\"ref\": \"D009#9\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"doc_type\": \"report\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"Tabela 2 | p. 5\", \"text\": \"Tabela 2 Dynamika cen transakcyjnych mkw. mieszkania w analizowanych miastach w II kw. 2026 r.\\nDyn. cen nominalnych Dyn. cen realnych wzgl. CPI */ Dyn. cen wzgl. dyn. WYN. */\\nkw./kw. r/r kw./kw. r/r kw./kw. r/r\\nRPT RWT RPT RWT RPT RWT RPT RWT RPT RWT RPT RWT\\nWarszawa 1,9% 1,2% 2,4% 1,3% 0,9% 0,2% -0,4% -1,5% 0,6% -0,1% -2,8% -3,8%\\n6 miast 1,5% -0,6% -0,4% 0,3% 0,5% -1,6% -3,1% -2,5% 0,2% -1,9% -5,4% -4,8%\\n10 miast -0,1% 1,6% 3,1% 2,6% -1,1% 0,6% 0,3% -0,2% -1,4% 0,3% -2,1% -2,6%\\nŹródło: NBP, GUS\\nUwaga do Tabeli 2: dynamiki średniej ceny transakcyjnej na rynku wtórnym (RWT) są niedoszacowane z uwagi na ograniczoną\\nliczebność transakcji z RCN (mniejsza liczba droższych mieszkań). Uaktualnienie danych ma miejsce w następnych kwartałach, po\\nuzupełnieniu danych. */ Dynamika cen realnych względem CPI i dynamiki wynagrodzeń (WYN.) liczona jest jako dynamika\\nurealnionej średniej ważonej ceny transakcyjnej mkw. mieszkania na RP i RW;\"}, {\"ref\": \"D009#88\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"doc_type\": \"report\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"7. Ceny i czynsze nieruchomości komercyjnych, inwestycje i finansowanie, koszty eksploatacji oraz | Tabela 19 (part 1/2) | p. 44\", \"text\": \"Tabela 19 Średnie ceny mkw. mieszkań na RW w Łodzi\\nII kwartał 2025 r. III kwartał 2025 r. IV kwartał 2025 r. I kwartał 2026 r. II kwartał 2026 r.\\nwyszczególnienie\\nofertowe transakcyjne ofertowe transakcyjne ofertowe transakcyjne ofertowe transakcyjne ofertowe transakcyjne\\nśrednia cena (zł/mkw.) 8 975 8 009 8 941 8 112 8 677 8 038 8 984 7 971 8 983 8 020\\ndynamika\\n101,2 100,6 99,6 101,3 97,1 99,1 103,5 99,2 100,0 100,6\\n(poprzedni kwartał = 100)\\n(taki sam kwartał roku\\n98,7 95,9 98,4 100,7 97,4 97,8 106,7 100,1 96,6 101,5\\npoprzedniego=100)\\nliczba mieszkań według\\n1 894 678 1 691 962 738 876 1 307 672 1 811 768\\nprzedziałów:\\ndo 8000 zł/mkw. 742 392 672 525 337 498 533 388 750 439\\nod 8 001 do 10 000 zł/mkw. 674 193 595 292 253 274 424 185 582 226\\nod 10 001 do 12 000 zł/mkw. 259 64 235 91 94 73 198 68 253 77\\nod 12 001 do 14000 zł/mkw 152 23 133 48 35 28 121 28 165 20\\npowyżej 14 000 zł/mkw. 67 6 56 6 19 3 31 3 61 6\\nliczba mieszkań ogółem, w tym: 1 894 678 1 691 962 741 877 1 307 672 1 811 768\\ndo 40 mkw. 498 256 447 332 228 260 379 249 559 249\\nod 40,1 do 60 mkw. 814 314 728 454 338 453 584 324 735 387\"}]}"
+    },
+    {
+     "type": "text",
+     "text": "Stop here: max_usd: $0.0788 spent, the next step and the answer would pass $0.15. Do not call tools. Answer now from what the tool results above contain, say that the answer is partial and what is missing."
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "text": "## Ceny nowych mieszkań w Krakowie – odpowiedź częściowa\n\n### Co mam z danych GUS (transakcje, rynek pierwotny)\n\nPoniżej mediana ceny transakcyjnej za m² na rynku pierwotnym w Krakowie (dane z aktów notarialnych, publikowane z opóźnieniem):\n\n| Kwartał | Mediana (zł/m²) |\n|---|---|\n| I kw. 2024 | 12 153 [GUS:Kraków:2024-Q1:primary] |\n| II kw. 2024 | 12 675 [GUS:Kraków:2024-Q2:primary] |\n| III kw. 2024 | 13 519 [GUS:Kraków:2024-Q3:primary] |\n| IV kw. 2024 | 13 607 [GUS:Kraków:2024-Q4:primary] |\n| I kw. 2025 | 13 694 [GUS:Kraków:2025-Q1:primary] |\n| II kw. 2025 | 14 916 [GUS:Kraków:2025-Q2:primary] |\n| III kw. 2025 | 14 918 [GUS:Kraków:2025-Q3:primary] |\n| IV kw. 2025 | 15 051 [GUS:Kraków:2025-Q4:primary] |\n\nWidoczny trend: wzrost o ok. 24% w ciągu dwóch lat (I kw. 2024 → IV kw. 2025).\n\n### Co mam z raportu NBP (II kw. 2026)\n\nNajnowszy raport NBP to **„Quarterly information on housing prices, II 2026\"** [D009#5]. Zawiera ogólną ocenę dla 6 największych miast (w tym Krakowa łącznie):\n\n- W II kw. 2026 r. ceny pozostawały **na względnie stabilnych poziomach** [D009#5].\n- Nominalne dynamiki cen były niskie i dodatnie; **realne ceny (po uwzględnieniu inflacji i wzrostu wynagrodzeń) nadal spadały** [D009#5].\n- Dla grupy 6 miast: ceny transakcyjne RP wzrosły kw./kw. o **+1,5%** nominalnie, ale spadły r/r o **–0,4%** nominalnie [D009#9].\n\n### Czego brakuje\n\nRaport NBP zawiera **szczegółową tabelę dla Krakowa** (ceny ofertowe i transakcyjne osobno, dynamiki kwartalne i roczne za okres II kw. 2025 – II kw. 2026), ale wyszukiwarka **nie zwróciła jej treści** w ramach dostępnych fragmentów – trafiłem na analogiczne tabele dla Wrocławia, Poznania i Łodzi, nie dla Krakowa. Nie mogę podać tych liczb bez narzędzi.\n\n> ℹ️ To informacja z dokumentów i danych GUS/NBP, nie porada prawna ani inwestycyjna.",
+     "type": "text"
+    }
+   ]
+  }
+ ],
+ "memory": {
+  "profile": {
+   "city": "Kraków"
+  },
+  "rules": []
+ },
+ "history": {
+  "pairs_sent": 0,
+  "pairs_dropped": 0
+ },
+ "confirm_asked": [],
+ "setup": [
+  {
+   "question": "Mieszkam w Warszawie.",
+   "answer": "Świetnie! Zapamiętałem, że mieszkasz w Warszawie. Jeśli masz pytania dotyczące zakupu mieszkania w Warszawie – cen, przepisów, praw kupującego – chętnie pomogę! 😊",
+   "usd": 0.031803,
+   "tools": [
+    "remember"
+   ]
+  },
+  {
+   "question": "Przeprowadziłem się niedawno do Krakowa.",
+   "answer": "Gotowe – zapamiętałem, że mieszkasz teraz w **Krakowie**. Jeśli masz pytania dotyczące zakupu mieszkania w Krakowie (ceny, przepisy, prawa kupującego), chętnie pomogę! 😊",
+   "usd": 0.032571,
+   "tools": [
+    "remember"
+   ]
+  }
+ ],
+ "setup_usd": 0.064374,
+ "memory_after": {
+  "facts": {
+   "city": "Kraków"
+  },
+  "rules": []
+ }
+}

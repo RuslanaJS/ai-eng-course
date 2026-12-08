@@ -130,7 +130,10 @@ thread; an async one (the MCP tools) is awaited directly.
 retries as before, and the last step, the call itself, goes through `mcp_client.py` (`--no-mcp` calls
 `tools.py` in the same process instead). `calculate` and `save_report` stay in the agent.
 `agent_loop.py` does not know which tools exist or how they are protected: it only gets a
-`run_tool(name, args)` function. `tool_runner.py` does not know about the model: it runs one call.
+`run_tool(name, args)` function. The one exception is `show_widget` (HW4): it needs the price_stats results of this
+request, which only the trace holds, so the loop runs it itself with `widgets/spec.build()` instead of
+`run_tool`; the widget goes into `trace["widget"]`, the stream sends it as a `widget` event and the API
+returns it with the answer. `tool_runner.py` does not know about the model: it runs one call.
 `tools.py` does not know about guards or faults: each tool just does its job.
 
 ### One question, step by step
@@ -292,6 +295,8 @@ flowchart LR
 | `gus.py` | GUS BDL API: transaction prices per m2 by city, quarter and market; value attributes; cache | `build.py` |
 | `build.py` | writes `data/prices/transactions.csv` and `sources.json` | `make prices` |
 | `query.py` | `PriceArgs` (white lists), `PriceResult`, `PriceTable.price_stats()` over DuckDB in memory | `agent/tools.py` (price_stats), `mcp_server/server.py` |
+| **widgets/** (HW4) | | |
+| `spec.py` | `WidgetArgs` (what the model sends: type, title, metric, refs), `Widget` (bar, line, table), `build()`: every value from a price_stats result of the same request, by ref | `agent/agent_loop.py` (show_widget), `agent/tools.py` (its schema), `api/schemas.py` |
 | **api/** (HW4) | | |
 | `app.py` | the FastAPI app: lifespan, `/health`, `/agent`, `/agent/stream` | `make api` (uvicorn) |
 | `schemas.py` | request and response shapes (Pydantic): 422 for a bad body | `app.py`, `agent_service.py` |

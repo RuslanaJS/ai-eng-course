@@ -17,8 +17,8 @@ from ..extraction.prompts import load_prompt
 from ..ingest.fetch import ROOT
 from .tools import ARGS
 
-SYSTEM = "agent_system_v6"
-TOOLS = "agent_tools_v4"
+SYSTEM = "agent_system_v7"
+TOOLS = "agent_tools_v5"
 
 
 def load_tool_specs(version=TOOLS, names=None):

@@ -11,6 +11,8 @@ What a task can check (all deterministic, see score()):
     the answer   must (groups of alternatives), must_not, cite (document ids), cite_refs (exact refs such as
                  GUS:Kraków:2025-Q4:primary, for price answers), no_refs,
                  not_found ("[not found]"), asks (a question back), has_answer, stopped (by a limit)
+    the widget   widget ("bar", "line" or "table", or a list of them: a widget of that type was shown;
+                 false: none was)
     memory       facts (what the memory holds after the task), rule_stored (feedback became a rule),
                  max_chars (an answer short enough after "answer shorter")
     the path     tools (must be called), forbid_tools, no_tools, statuses (e.g. unavailable,
@@ -125,6 +127,10 @@ def score(trace, task, files):
         checks["rule_stored"] = bool(trace.get("memory_after", {}).get("rules"))
     if task.get("max_chars"):
         checks["max_chars"] = 0 < len(answer) <= task["max_chars"]
+    if "widget" in task:
+        shown = trace.get("widget")
+        wanted = task["widget"] if isinstance(task["widget"], list) else [task["widget"]]
+        checks["widget"] = shown is None if task["widget"] is False else bool(shown) and shown["type"] in wanted
     if task.get("within_budget"):
         checks["within_budget"] = trace["usd"] <= {**LIMITS, **task.get("limits", {})}["max_usd"]
     tool_checks = {}
@@ -169,6 +175,9 @@ def lint(tasks, chunks=None, catalog=None):
                 problems.append(f"{t['id']}: unknown document {doc}")
             elif indexed is not None and doc not in indexed and not t.get("local_only"):
                 problems.append(f"{t['id']}: {doc} is not in the committed chunks, mark the task local_only")
+        widget = t.get("widget", False)
+        if widget is not False and not set(widget if isinstance(widget, list) else [widget]) <= {"bar", "line", "table"}:
+            problems.append(f"{t['id']}: widget must be bar, line, table, a list of them, or false")
         for ref in t.get("cite_refs", []):
             if ref not in price_refs():
                 problems.append(f"{t['id']}: {ref} is not a value of data/prices/transactions.csv")

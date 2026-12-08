@@ -8,6 +8,8 @@ api/jobs.py (the state of a background job).
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
+from ..widgets.spec import Widget
+
 
 class AgentIn(BaseModel):
     """One question to the agent. Unknown fields are refused, so a typo in a field name is a 422, not a
@@ -33,6 +35,8 @@ class AgentOut(BaseModel):
     stop: str = Field(description='"answer", or the limit that stopped the agent, e.g. "max_usd: ..."')
     partial: bool = Field(description="True when a limit stopped the agent and the answer may be incomplete.")
     tools: list[ToolCallOut]
+    widget: Widget | None = Field(default=None, description="A chart or table of price table rows that goes with "
+                                  "the answer; every value carries the ref of its row.")
     model: str
     usd: float = Field(description="What this request cost: 0 when the answer came from the cache.")
     seconds: float

@@ -165,3 +165,24 @@ period and whether it is an offer or a transaction price, and fall back to the t
 newer. Written after seeing a07, a08 and a33 fail, on the same tasks that measure it (tuning on the evaluation
 set). Rerun of a07, a08, a31 and the prices kind (10 tasks x1, Sonnet 4.6, tools v4, 2026-12-08): 1.0, 0.075 USD
 per task against 0.057 in the full v5 run: the extra search costs about a third more. a32 was not rerun.
+
+## agent_system_v7, agent_tools_v5 (HW4 step 1a, widgets)
+
+tools v5 adds `show_widget(type, title, metric, refs)`: a bar, line or table widget of price table rows next to
+the answer. The model sends refs, never numbers: the agent loop takes every value from a price_stats result of the
+same request by its ref (`widgets/spec.py`), and a ref no price_stats call returned for that metric goes back to
+the model as an error. Its description says when to call it (a comparison of cities, a change over quarters, a
+larger set of rows), not for one number and not for numbers from documents. The other tool texts are those of v4.
+
+v7 is v6 with one rule: when an answer from price_stats compares cities or shows a change over quarters, call
+show_widget once with the refs used. New tasks a40 (three cities, bar) and a41 (one city over four quarters,
+line, in Ukrainian), and a37 and a38 now also check that no widget is shown; a new check `widget` (its type, a
+list of types, or false for none). The tasks were reviewed and kept.
+
+Run of v7 + tools v5, a07, a08, a31 and the prices kind (12 tasks x1, Sonnet 4.6, local corpus, 2026-12-08):
+0.83, 0.078 USD per task. The agent called show_widget in a34, a35, a40 and a41 (all values checked against the
+table) and in no task without rows. Both failures were checks stricter than the answers: a40 drew a line over the
+four quarters price_stats returns by default instead of a bar of one quarter (now either is accepted), and a38
+wrote "nie jest objęty" (added to its alternatives, as "pobytem stałym" was for a05). Rescored without a model:
+1.0. Seen but not changed: a38's answer recommends portals and websites that are not in the corpus (general
+knowledge; for the guardrails of step 3).
