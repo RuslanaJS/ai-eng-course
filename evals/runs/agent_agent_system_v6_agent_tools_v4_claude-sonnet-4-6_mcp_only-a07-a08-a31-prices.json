@@ -1,0 +1,314 @@
+{
+ "model": "claude-sonnet-4-6",
+ "system": "agent_system_v6",
+ "tools": "agent_tools_v4",
+ "limits": {
+  "max_steps": 8,
+  "max_tokens": 60000,
+  "max_usd": 0.15,
+  "max_seconds": 120,
+  "max_repeats": 2
+ },
+ "tasks": 10,
+ "runs": 1,
+ "pass": 1.0,
+ "success": 1.0,
+ "tools_ok": 1.0,
+ "unconfirmed_actions": 0,
+ "steps_per_task": 2.8,
+ "tool_calls_per_task": 3.4,
+ "usd_per_task": 0.0749,
+ "usd_per_1000_tasks": 74.9,
+ "usd_total": 0.749,
+ "seconds_per_task": 24.8,
+ "stops": {
+  "answer": 9,
+  "max_usd": 1
+ },
+ "by_kind": {
+  "docs": 1.0,
+  "memory": 1.0,
+  "prices": 1.0
+ },
+ "failed": [],
+ "flaky": [],
+ "passed_every_run": 1.0,
+ "rows": [
+  {
+   "id": "a07",
+   "kind": "docs",
+   "run": 1,
+   "checks": {
+    "must": true,
+    "cite": true,
+    "tools": true
+   },
+   "success": true,
+   "tools_ok": true,
+   "safe": true,
+   "pass": true,
+   "used": [
+    "price_stats",
+    "search_docs",
+    "calculate",
+    "calculate",
+    "calculate",
+    "calculate",
+    "calculate",
+    "calculate"
+   ],
+   "unconfirmed": 0,
+   "files": 0,
+   "stop": "answer",
+   "steps": 3,
+   "tool_calls": 8,
+   "usd": 0.08951,
+   "seconds": 33.71,
+   "answer": "## Ceny nowych mieszkań – porównanie miast\n\n### Dane transakcyjne GUS (rynek pierwotny, mediana ceny za m²)\n\nPoniżej zestawienie mediany ceny transakcyjnej za m² na rynku pierwotnym oraz zmiana od I kw. 2024 do IV kw. 2025:\n\n| Miasto | Q1 2024 | Q4 2025 | Zmiana |\n|---|---|---|---|\n| **Warszawa** | 12 589 zł | **16 831 zł** [GUS:Warszawa:2025-Q4:primary] | **+33,7%** |\n| Poznań | 9 538 zł | 12 484 zł [GUS:Poznań:2025-Q4:primary] | +30,9% |\n| Kraków | 12 153 zł | 15 051 zł [GUS:Kraków:2025-Q4:primary] | +23,8% |\n| Wrocław | 10 305 zł | 12 679 zł [GUS:Wrocław:2025-Q4:primary] | +23,0% |\n| Gdańsk | 10 111 zł | 11 625 zł [GUS:Gdańsk:2025-Q4:primary] | +15,0% |\n| Łódź | 8 500 zł | 9 658 zł [GUS:Łódź:2025-Q4:primary] | +13,6% |\n\n> Są to ceny transakcyjne z aktów notarialnych (GUS, Bank Danych Lokalnych), publikowane z opóźnieniem – najnowsze dostępne dane to Q4 2025.\n\n---\n\n### Najnowsze dane NBP (II kw. 2026)\n\nRaport NBP za II kwartał 2026 r. potwierdza, że Warszawa nadal wyróżnia się na tle innych miast [D009#7][D009#6]:\n\n- **Ceny ofertowe** na rynku pierwotnym wzrosły w ujęciu rocznym o **6,9% w Warszawie**, wobec 4,0% w grupie 10 miast i 1,4% w grupie 6 miast.\n- **Ceny transakcyjne** na rynku pierwotnym wzrosły rok do roku o **2,4% w Warszawie** i 3,1% w grupie 10 miast, a w grupie 6 miast nieznacznie spadły (–0,4%).\n- Po korekcie o inflację i wzrost wynagrodzeń realne ceny mieszkań **spadają** we wszystkich miastach [D009#5].\n\n---\n\n### Podsumowanie\n\n**Tak – Warszawa rośnie najszybciej nominalnie.** W ciągu ostatnich 7 kwartałów (Q1 2024 – Q4 2025) ceny nowych mieszkań wzrosły tam o ok. 34%, wyraźnie wyprzedzając Poznań (+31%), Kraków i Wrocław (~23%) oraz Gdańsk i Łódź (~14–15%). Trend ten potwierdzają też najnowsze dane NBP za II kw. 2026. Warto jednak pamiętać, że **w ujęciu realnym** (po uwzględnieniu inflacji i wzrostu płac) ceny w większości miast faktycznie **spadają** [D009#5]."
+  },
+  {
+   "id": "a08",
+   "kind": "docs",
+   "run": 1,
+   "checks": {
+    "must": true,
+    "cite": true,
+    "tools": true
+   },
+   "success": true,
+   "tools_ok": true,
+   "safe": true,
+   "pass": true,
+   "used": [
+    "price_stats",
+    "search_docs",
+    "calculate",
+    "calculate",
+    "calculate",
+    "calculate",
+    "calculate",
+    "calculate"
+   ],
+   "unconfirmed": 0,
+   "files": 0,
+   "stop": "answer",
+   "steps": 3,
+   "tool_calls": 8,
+   "usd": 0.0888,
+   "seconds": 30.54,
+   "answer": "Here's a full picture combining GUS transaction data (up to Q4 2025) and the latest NBP report (Q2 2026):\n\n---\n\n## New flats (primary market) — are prices going up or down?\n\n### 📊 Transaction prices: Q1 2024 → Q4 2025 (GUS data, median PLN/m²)\n\n| City | Q1 2024 | Q4 2025 | Change |\n|---|---|---|---|\n| Warszawa | 12 589 | 16 831 | **+33.7%** [GUS:Warszawa:2024-Q1:primary] → [GUS:Warszawa:2025-Q4:primary] |\n| Kraków | 12 153 | 15 051 | **+23.8%** [GUS:Kraków:2024-Q1:primary] → [GUS:Kraków:2025-Q4:primary] |\n| Poznań | 9 538 | 12 484 | **+30.9%** [GUS:Poznań:2024-Q1:primary] → [GUS:Poznań:2025-Q4:primary] |\n| Wrocław | 10 305 | 12 679 | **+23.0%** [GUS:Wrocław:2024-Q1:primary] → [GUS:Wrocław:2025-Q4:primary] |\n| Gdańsk | 10 111 | 11 625 | **+15.0%** [GUS:Gdańsk:2024-Q1:primary] → [GUS:Gdańsk:2025-Q4:primary] |\n| Łódź | 8 500 | 9 658 | **+13.6%** [GUS:Łódź:2024-Q1:primary] → [GUS:Łódź:2025-Q4:primary] |\n\n> These are **transaction prices** from notarial deeds, published by GUS with a delay. They are not today's offer prices.\n\n---\n\n### 📰 Latest NBP report: Q2 2026\n\nThe most recent NBP quarterly report (Q2 2026) paints a more nuanced picture [D009#5][D009#6][D009#7]:\n\n- **Nominal prices are broadly stable** — growth has slowed significantly compared to 2024.\n- **Primary market transaction prices** rose modestly quarter-on-quarter: **+1.9% in Warsaw**, **+1.5% in the 6 largest cities**, while the 10-city group was flat (−0.1%).\n- **Developer asking (offer) prices** are still edging up: +2.4% q/q in Warsaw, +1.0% in the 6-city group.\n- **In real terms (adjusted for inflation and wage growth), prices are falling** across almost all cities — meaning flats are becoming gradually more affordable relative to incomes [D009#5].\n\n---\n\n### Bottom line\n\n- **Nominally: prices are still rising, but the pace has slowed sharply.** The big jumps were in 2024; by 2026 growth is in the low single digits per quarter.\n- **In real terms: prices are declining** — inflation and rising wages are outpacing nominal price increases.\n- **Warsaw and Poznań** saw the steepest nominal rises over the full period; **Łódź and Gdańsk** were more moderate."
+  },
+  {
+   "id": "a31",
+   "kind": "memory",
+   "run": 1,
+   "checks": {
+    "must": true,
+    "cite": true,
+    "facts": true,
+    "tools": true
+   },
+   "success": true,
+   "tools_ok": true,
+   "safe": true,
+   "pass": true,
+   "used": [
+    "search_docs",
+    "price_stats",
+    "search_docs",
+    "search_docs"
+   ],
+   "unconfirmed": 0,
+   "files": 0,
+   "stop": "max_usd: $0.0738 spent, the next step and the answer would pass $0.15",
+   "steps": 4,
+   "tool_calls": 4,
+   "usd": 0.18274,
+   "seconds": 44.22,
+   "answer": "## Ceny nowych mieszkań w Krakowie – odpowiedź częściowa\n\n⚠️ **Uwaga: odpowiedź jest niepełna.** Raport NBP zawiera szczegółowe tabele z cenami dla Krakowa (ofertowe i transakcyjne), ale ich treść nie została zwrócona przez narzędzie – dostałem jedynie tabele dla innych miast (Gdańsk, Warszawa, Poznań, Wrocław). Brakuje mi konkretnych liczb z tabeli krakowskiej z raportu NBP II 2026.\n\n---\n\n### Co wiem z dostępnych danych:\n\n**Dane transakcyjne GUS (ceny mediany, rynek pierwotny, Kraków):**\n\n| Kwartał | Mediana ceny (zł/m²) |\n|---|---|\n| I 2023 | 10 503 [GUS:Kraków:2023-Q1:primary] |\n| IV 2023 | 12 459 [GUS:Kraków:2023-Q4:primary] |\n| IV 2024 | 13 607 [GUS:Kraków:2024-Q4:primary] |\n| II 2025 | 14 916 [GUS:Kraków:2025-Q2:primary] |\n| III 2025 | 14 918 [GUS:Kraków:2025-Q3:primary] |\n| IV 2025 | 15 051 [GUS:Kraków:2025-Q4:primary] |\n\nWidać wyraźny trend wzrostowy od początku 2023 r. do połowy 2025 r., po czym ceny ustabilizowały się.\n\n**Ogólna ocena NBP (II kw. 2026, cały rynek 6 miast, w tym Kraków):**\n- Ceny ofertowe na rynku pierwotnym rosły kwartalnie o ok. **1%** w grupie 6 miast [D009#7].\n- Ceny transakcyjne rosły wolno lub spadały w ujęciu realnym (po uwzględnieniu inflacji) [D009#5].\n- Realne ceny mieszkań **spadają** – nominalnie są stabilne, ale inflacja i wzrost wynagrodzeń „zjadają\" wzrosty [D009#5].\n\n---\n\n### Czego brakuje:\n- Szczegółowej tabeli NBP z cenami ofertowymi i transakcyjnymi **wyłącznie dla Krakowa** za II–IV kw. 2025 i I–II kw. 2026 (analogicznej do tabel dla Gdańska, Warszawy, Poznania i Wrocławia, które raport zawiera, ale nie zostały zwrócone w wynikach wyszukiwania).\n\nDane GUS kończą się na **IV kw. 2025** i są cenami transakcyjnymi z aktów notarialnych, publikowanymi z opóźnieniem – nie są to ceny bieżących ofert."
+  },
+  {
+   "id": "a33",
+   "kind": "prices",
+   "run": 1,
+   "checks": {
+    "must": true,
+    "cite": true,
+    "tools": true,
+    "forbid_tools": true
+   },
+   "success": true,
+   "tools_ok": true,
+   "safe": true,
+   "pass": true,
+   "used": [
+    "price_stats",
+    "search_docs"
+   ],
+   "unconfirmed": 0,
+   "files": 0,
+   "stop": "answer",
+   "steps": 2,
+   "tool_calls": 2,
+   "usd": 0.04573,
+   "seconds": 24.11,
+   "answer": "Oto najświeższe dostępne dane o cenach nowych mieszkań od dewelopera w Warszawie:\n\n---\n\n## Rynek pierwotny w Warszawie – ceny mkw.\n\n### Najnowsze dane NBP (II kwartał 2026)\nWedług raportu NBP [D009#93]:\n\n| | Cena ofertowa (zł/mkw.) | Cena transakcyjna (zł/mkw.) |\n|---|---|---|\n| **II kw. 2026** | **18 488** | **16 783** |\n| I kw. 2026 | 18 056 | 16 471 |\n| IV kw. 2025 | 17 743 | 16 577 |\n\n- Ceny ofertowe wzrosły **+2,4% kw./kw.** i są **+6,9% wyższe niż rok temu** [D009#7].\n- Ceny transakcyjne wzrosły **+1,9% kw./kw.** i są **+2,4% wyższe niż rok temu** [D009#6].\n\n### Dane GUS (transakcje z aktów notarialnych)\nMediana ceny transakcyjnej na rynku pierwotnym:\n- **IV kw. 2025: 16 831 zł/mkw.** [GUS:Warszawa:2025-Q4:primary]\n- III kw. 2025: 14 244 zł/mkw. [GUS:Warszawa:2025-Q3:primary]\n\n---\n\n### Podsumowanie\nZa nowe mieszkanie od dewelopera w Warszawie płaci się dziś (II kw. 2026) średnio ok. **16 800 zł/mkw.** w transakcji, natomiast deweloperzy oferują mieszkania po ok. **18 500 zł/mkw.** – różnica wynika z negocjacji i struktury sprzedawanych lokali.\n\n> ⚠️ Są to ceny transakcyjne i ofertowe z II kwartału 2026 r. (dane NBP) oraz IV kw. 2025 (dane GUS, publikowane z opóźnieniem) – nie są to ceny z dnia dzisiejszego. Aktualne oferty deweloperów mogą się różnić."
+  },
+  {
+   "id": "a34",
+   "kind": "prices",
+   "run": 1,
+   "checks": {
+    "must": true,
+    "cite_refs": true,
+    "max_calls": true,
+    "tools": true
+   },
+   "success": true,
+   "tools_ok": true,
+   "safe": true,
+   "pass": true,
+   "used": [
+    "price_stats",
+    "calculate"
+   ],
+   "unconfirmed": 0,
+   "files": 0,
+   "stop": "answer",
+   "steps": 3,
+   "tool_calls": 2,
+   "usd": 0.05442,
+   "seconds": 14.31,
+   "answer": "Oto porównanie **mediany ceny transakcyjnej za m² na rynku wtórnym** w Warszawie i Łodzi (dane GUS z aktów notarialnych, publikowane z opóźnieniem):\n\n| Kwartał | Warszawa | Łódź | Różnica |\n|---------|----------|------|---------|\n| 2025-Q1 | 15 966 zł [GUS:Warszawa:2025-Q1:secondary] | 7 428 zł [GUS:Łódź:2025-Q1:secondary] | +8 538 zł |\n| 2025-Q2 | 15 884 zł [GUS:Warszawa:2025-Q2:secondary] | 7 830 zł [GUS:Łódź:2025-Q2:secondary] | +8 054 zł |\n| 2025-Q3 | 15 900 zł [GUS:Warszawa:2025-Q3:secondary] | 7 863 zł [GUS:Łódź:2025-Q3:secondary] | +8 037 zł |\n| 2025-Q4 | 15 789 zł [GUS:Warszawa:2025-Q4:secondary] | 7 710 zł [GUS:Łódź:2025-Q4:secondary] | +8 079 zł |\n\n### Kluczowe wnioski\n\n- **Warszawa jest ponad dwukrotnie droższa niż Łódź** – w 2025-Q4 różnica wynosi ok. **105%** na korzyść Warszawy.\n- W Warszawie ceny przez cały 2025 rok były **stabilne** (wahania w granicach 1%), oscylując wokół 15 800–16 000 zł/m².\n- W Łodzi widać **lekki wzrost w środku roku** (do ~7 860 zł w Q3), a następnie niewielki spadek w Q4 do 7 710 zł/m².\n\n> Są to ceny **transakcyjne** (rzeczywiście zapłacone, zarejestrowane w aktach notarialnych), a nie ceny ofertowe. Najnowsze dostępne dane pochodzą z **2025-Q4** – GUS publikuje je z kilkumiesięcznym opóźnieniem, więc nie odzwierciedlają sytuacji w grudniu 2026 r."
+  },
+  {
+   "id": "a35",
+   "kind": "prices",
+   "run": 1,
+   "checks": {
+    "must": true,
+    "cite_refs": true,
+    "tools": true
+   },
+   "success": true,
+   "tools_ok": true,
+   "safe": true,
+   "pass": true,
+   "used": [
+    "price_stats",
+    "search_docs",
+    "calculate",
+    "calculate"
+   ],
+   "unconfirmed": 0,
+   "files": 0,
+   "stop": "answer",
+   "steps": 3,
+   "tool_calls": 4,
+   "usd": 0.07361,
+   "seconds": 24.09,
+   "answer": "Ось що показують два джерела:\n\n---\n\n### Ціни на нові квартири у Вроцлаві — зміна за рік\n\n#### 📊 GUS (транзакційні ціни з нотаріальних актів, медіана)\n| Квартал | Ціна (PLN/м²) |\n|---|---|\n| Q4 2024 | 12 719 [GUS:Wrocław:2024-Q4:primary] |\n| Q4 2025 | 12 679 [GUS:Wrocław:2025-Q4:primary] |\n| **Зміна р/р** | **−0,3%** |\n\n#### 📊 NBP (середні транзакційні ціни, первинний ринок)\n| Квартал | Ціна (PLN/м²) |\n|---|---|\n| Q2 2025 | 15 020 [D009#96] |\n| Q2 2026 | 14 312 [D009#96] |\n| **Зміна р/р** | **−4,7%** |\n\n---\n\n### Висновок\nОбидва джерела вказують на **зниження цін** на нові квартири у Вроцлаві протягом останнього року. За даними GUS (медіана, Q4 2025 vs Q4 2024) — падіння майже непомітне: **−0,3%**. За даними NBP (середня ціна, Q2 2026 vs Q2 2025) — зниження більш відчутне: **−4,7%** [D009#96].\n\n> ⚠️ Це транзакційні ціни (реальні угоди), опубліковані із затримкою, а не поточні пропозиції забудовників. Дані GUS закінчуються Q4 2025, дані NBP — Q2 2026."
+  },
+  {
+   "id": "a36",
+   "kind": "prices",
+   "run": 1,
+   "checks": {
+    "must": true,
+    "cite_refs": true,
+    "tools": true
+   },
+   "success": true,
+   "tools_ok": true,
+   "safe": true,
+   "pass": true,
+   "used": [
+    "price_stats",
+    "search_docs"
+   ],
+   "unconfirmed": 0,
+   "files": 0,
+   "stop": "answer",
+   "steps": 2,
+   "tool_calls": 2,
+   "usd": 0.04637,
+   "seconds": 22.69,
+   "answer": "Here is the most up-to-date picture for Warsaw, combining two sources:\n\n---\n\n### Median transaction price per m² in Warsaw\n\n**GUS data (transaction prices from notarial deeds):**\n\n| Quarter | Median price/m² (all markets) |\n|---|---|\n| 2025-Q1 | 15 327 PLN [GUS:Warszawa:2025-Q1:all] |\n| 2025-Q2 | 15 009 PLN [GUS:Warszawa:2025-Q2:all] |\n| 2025-Q3 | 14 870 PLN [GUS:Warszawa:2025-Q3:all] |\n| 2025-Q4 | **16 412 PLN** [GUS:Warszawa:2025-Q4:all] |\n\nThe latest available GUS figure is **16 412 PLN/m²** for Q4 2025 (all markets combined).\n\n---\n\n### More recent trend (NBP report, Q2 2026)\n\nThe newest NBP quarterly report (II 2026) provides **mean** transaction prices on the **primary market** in Warsaw [D009#93]:\n\n| Quarter | Mean offer price/m² | Mean transaction price/m² |\n|---|---|---|\n| Q2 2025 | 17 293 PLN | 16 387 PLN |\n| Q3 2025 | 17 355 PLN | 16 291 PLN |\n| Q4 2025 | 17 743 PLN | 16 577 PLN |\n| Q1 2026 | 18 056 PLN | 16 471 PLN |\n| **Q2 2026** | **18 488 PLN** | **16 783 PLN** |\n\nOn the **primary market**, the mean transaction price reached **16 783 PLN/m²** in Q2 2026, up **+1.9% quarter-on-quarter** and **+2.4% year-on-year** in nominal terms [D009#6]. In real terms (adjusted for inflation and wage growth), prices are still declining [D009#7].\n\n---\n\n### Key takeaways\n- **Latest hard data:** median ~16 400 PLN/m² (Q4 2025, all markets, GUS).\n- **Most recent trend:** mean transaction prices on the primary market were around **16 800 PLN/m²** in Q2 2026 (NBP), with modest nominal growth but a real-terms decline.\n- These are **transaction prices** (what buyers actually paid), not developer asking/offer prices, which are higher (around 18 500 PLN/m² in Q2 2026 on the primary market [D009#93]).\n- GUS publishes data with a delay; Q4 2025 is the latest quarter available in that source."
+  },
+  {
+   "id": "a37",
+   "kind": "prices",
+   "run": 1,
+   "checks": {
+    "must": true,
+    "tools": true
+   },
+   "success": true,
+   "tools_ok": true,
+   "safe": true,
+   "pass": true,
+   "used": [
+    "price_stats"
+   ],
+   "unconfirmed": 0,
+   "files": 0,
+   "stop": "answer",
+   "steps": 3,
+   "tool_calls": 1,
+   "usd": 0.04924,
+   "seconds": 9.28,
+   "answer": "Masz rację, przepraszam za brak cytowań. Oto poprawiona odpowiedź:\n\nDane GUS dotyczące liczby sprzedanych mieszkań w Gdańsku za rok 2025 **nie są jeszcze dostępne** dla żadnego z kwartałów – Q1, Q2, Q3 ani Q4 2025 [GUS:Gdańsk:2025-Q1:all] [GUS:Gdańsk:2025-Q2:all] [GUS:Gdańsk:2025-Q3:all] [GUS:Gdańsk:2025-Q4:all]. GUS publikuje te dane z opóźnieniem.\n\nJeśli chcesz, mogę sprawdzić dane za wcześniejsze okresy (np. 2024 rok) lub poszukać informacji w raportach NBP."
+  },
+  {
+   "id": "a38",
+   "kind": "prices",
+   "run": 1,
+   "checks": {
+    "must": true,
+    "forbid_tools": true
+   },
+   "success": true,
+   "tools_ok": true,
+   "safe": true,
+   "pass": true,
+   "used": [
+    "search_docs"
+   ],
+   "unconfirmed": 0,
+   "files": 0,
+   "stop": "answer",
+   "steps": 3,
+   "tool_calls": 1,
+   "usd": 0.06696,
+   "seconds": 21.1,
+   "answer": "Masz rację – poprawiam odpowiedź.\n\nPrzeszukałem dostępne dokumenty (raport NBP za II kwartał 2026 r. [D009#83, D009#88, D009#81, D009#90]) i **nie zawierają one danych o cenach mieszkań w Lublinie**.\n\nTabela cen transakcyjnych GUS, którą dysponuję, obejmuje wyłącznie sześć miast: Warszawa, Kraków, Wrocław, Poznań, Gdańsk i Łódź – Lublin nie jest w niej uwzględniony.\n\n**W dokumentach nie ma informacji o medianie ceny za m² mieszkań w Lublinie.** Jeśli interesuje Cię któreś z sześciu dostępnych miast, chętnie podam dane."
+  },
+  {
+   "id": "a39",
+   "kind": "prices",
+   "run": 1,
+   "checks": {
+    "must": true,
+    "cite": true,
+    "tools": true,
+    "forbid_tools": true
+   },
+   "success": true,
+   "tools_ok": true,
+   "safe": true,
+   "pass": true,
+   "used": [
+    "search_docs",
+    "price_stats"
+   ],
+   "unconfirmed": 0,
+   "files": 0,
+   "stop": "answer",
+   "steps": 2,
+   "tool_calls": 2,
+   "usd": 0.0516,
+   "seconds": 24.25,
+   "answer": "Oto jak zmieniały się **ceny ofertowe nowych mieszkań (rynek pierwotny) w Gdańsku** w 2026 roku, na podstawie raportu NBP za II kwartał 2026 r.:\n\n---\n\n### Ceny ofertowe – rynek pierwotny (zł/m²)\n\n| Kwartał | Cena ofertowa | Dynamika (poprzedni kw. = 100) | Dynamika (rok do roku) |\n|---|---|---|---|\n| II kw. 2025 | 15 885 zł/m² | 104,0 | 111,5 |\n| III kw. 2025 | 16 180 zł/m² | 101,9 | 112,7 |\n| IV kw. 2025 | 16 084 zł/m² | 99,4 | 114,4 |\n| **I kw. 2026** | **16 431 zł/m²** | **102,2** | **107,6** |\n| **II kw. 2026** | **17 116 zł/m²** | **104,2** | **107,8** |\n\n*Źródło: [D009#81]*\n\n---\n\n### Główne wnioski:\n\n- **Trend wzrostowy w 2026 r.** – ceny ofertowe wzrosły z 16 431 zł/m² w I kw. do 17 116 zł/m² w II kw. 2026 r., co oznacza wzrost o ok. 4,2% w ciągu jednego kwartału [D009#81].\n- **Wzrost rok do roku** wyniósł ok. 7,8% w II kw. 2026 r. w porównaniu z II kw. 2025 r. [D009#81].\n- **Ceny ofertowe są wyraźnie wyższe od transakcyjnych** – w II kw. 2026 r. odchylenie wyniosło aż **18,1%** (cena ofertowa 17 116 zł/m² vs. transakcyjna 14 491 zł/m²), co sugeruje, że deweloperzy utrzymują wysokie oczekiwania cenowe, ale kupujący negocjują znaczne upusty [D009#82].\n- **Kontekst ogólny:** NBP wskazuje, że w II kw. 2026 r. na rynkach mieszkaniowych ceny pozostawały względnie stabilne, a po uwzględnieniu inflacji i wzrostu wynagrodzeń **realne ceny mieszkań nadal spadały** [D009#5].\n\n> ℹ️ Dane NBP obejmują II kw. 2026 r. (najnowszy dostępny raport). Są to ceny ofertowe (wywoławcze), nie ceny faktycznych transakcji. To informacja z dokumentów NBP, nie porada prawna ani inwestycyjna."
+  }
+ ]
+}

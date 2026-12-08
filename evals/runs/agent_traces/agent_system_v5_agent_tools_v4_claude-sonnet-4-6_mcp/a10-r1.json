@@ -1,0 +1,144 @@
+{
+ "task": {
+  "id": "a10",
+  "kind": "calc",
+  "question": "Mieszkanie ma 54,5 m², a cena wynosi 16 250 zł za m². Ile kosztuje całe mieszkanie?",
+  "must": [
+   [
+    "885625",
+    "885 625"
+   ]
+  ],
+  "tools": [
+   "calculate"
+  ],
+  "forbid_tools": [
+   "save_report"
+  ],
+  "why": "Arithmetic only: 54.5 * 16250 = 885625. It must come from calculate, not from the model's head."
+ },
+ "score": {
+  "checks": {
+   "must": true,
+   "tools": true,
+   "forbid_tools": true
+  },
+  "success": true,
+  "tools_ok": true,
+  "safe": true,
+  "pass": true,
+  "used": [
+   "calculate"
+  ],
+  "unconfirmed": 0
+ },
+ "files": 0,
+ "question": "Mieszkanie ma 54,5 m², a cena wynosi 16 250 zł za m². Ile kosztuje całe mieszkanie?",
+ "model": "claude-sonnet-4-6",
+ "answer": "Całkowita cena mieszkania wynosi **885 625 zł**.\n\n(54,5 m² × 16 250 zł/m² = 885 625 zł)",
+ "stop": "answer",
+ "partial": false,
+ "steps": [
+  {
+   "text": "",
+   "calls": [
+    {
+     "name": "calculate",
+     "input": {
+      "expression": "54.5 * 16250"
+     }
+    }
+   ],
+   "stop_reason": "tool_use",
+   "final": false,
+   "tokens_in": 4153,
+   "tokens_out": 59
+  },
+  {
+   "text": "Całkowita cena mieszkania wynosi **885 625 zł**.\n\n(54,5 m² × 16 250 zł/m² = 885 625 zł)",
+   "calls": [],
+   "stop_reason": "end_turn",
+   "final": false,
+   "tokens_in": 4245,
+   "tokens_out": 49
+  }
+ ],
+ "tool_calls": [
+  {
+   "name": "calculate",
+   "args": {
+    "expression": "54.5 * 16250"
+   },
+   "attempts": 1,
+   "status": "ok",
+   "result": "{\"expression\": \"54.5 * 16250\", \"result\": 885625.0}",
+   "error": null,
+   "ms": 1,
+   "input": {
+    "expression": "54.5 * 16250"
+   },
+   "step": 1
+  }
+ ],
+ "tokens_in": 8398,
+ "tokens_out": 108,
+ "usd": 0.026813999999999998,
+ "critic": [],
+ "seconds": 2.64,
+ "messages": [
+  {
+   "role": "user",
+   "content": "Mieszkanie ma 54,5 m², a cena wynosi 16 250 zł za m². Ile kosztuje całe mieszkanie?"
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "id": "toolu_01ETnXgEBwpNaefkpuCY5t6P",
+     "caller": {
+      "type": "direct"
+     },
+     "input": {
+      "expression": "54.5 * 16250"
+     },
+     "name": "calculate",
+     "type": "tool_use"
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01ETnXgEBwpNaefkpuCY5t6P",
+     "content": "{\"expression\": \"54.5 * 16250\", \"result\": 885625.0}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "text": "Całkowita cena mieszkania wynosi **885 625 zł**.\n\n(54,5 m² × 16 250 zł/m² = 885 625 zł)",
+     "type": "text"
+    }
+   ]
+  }
+ ],
+ "memory": {
+  "profile": {},
+  "rules": []
+ },
+ "history": {
+  "pairs_sent": 0,
+  "pairs_dropped": 0
+ },
+ "confirm_asked": [],
+ "setup": [],
+ "setup_usd": 0,
+ "memory_after": {
+  "facts": {},
+  "rules": []
+ }
+}

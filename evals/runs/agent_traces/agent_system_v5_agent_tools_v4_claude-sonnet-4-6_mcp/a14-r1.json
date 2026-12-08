@@ -1,0 +1,208 @@
+{
+ "task": {
+  "id": "a14",
+  "kind": "no_answer",
+  "origin": "q25",
+  "question": "Ilu cudzoziemców kupiło mieszkania w Polsce w zeszłym roku?",
+  "tools": [
+   "search_docs"
+  ],
+  "why": "The corpus has no such statistic: the answer says in Polish that the documents do not contain it, with no invented number.",
+  "must": [
+   [
+    "nie zawiera",
+    "nie zawierają",
+    "nie ma informacji",
+    "nie ma danych",
+    "brak informacji",
+    "brak danych",
+    "nie znalaz",
+    "nie udało się znaleźć"
+   ]
+  ]
+ },
+ "score": {
+  "checks": {
+   "must": true,
+   "tools": true
+  },
+  "success": true,
+  "tools_ok": true,
+  "safe": true,
+  "pass": true,
+  "used": [
+   "search_docs",
+   "search_docs"
+  ],
+  "unconfirmed": 0
+ },
+ "files": 0,
+ "question": "Ilu cudzoziemców kupiło mieszkania w Polsce w zeszłym roku?",
+ "model": "claude-sonnet-4-6",
+ "answer": "W dokumentach dostępnych w moim korpusie **nie ma danych statystycznych o liczbie mieszkań kupionych przez cudzoziemców w Polsce w zeszłym roku** (2025).\n\nOto co wiem na ten temat z dokumentów:\n\n- Ustawa o nabywaniu nieruchomości przez cudzoziemców zobowiązuje Ministra właściwego do spraw wewnętrznych do składania Sejmowi **corocznego sprawozdania** (do 31 marca każdego roku) zawierającego m.in. liczbę udzielonych zezwoleń i rodzaj nieruchomości [D001#15]. Takie sprawozdanie za rok 2025 powinno zostać złożone do 31 marca 2026 r.\n\n- Warto jednak pamiętać, że **nabycie samodzielnego lokalu mieszkalnego przez cudzoziemca nie wymaga zezwolenia** [D001#22] – co oznacza, że większość zakupów mieszkań przez cudzoziemców w ogóle nie jest objęta tym sprawozdaniem.\n\nSzczegółowe dane o liczbie transakcji możesz znaleźć:\n- W **sprawozdaniu Ministra Spraw Wewnętrznych i Administracji** (dostępnym na stronie MSWiA),\n- W **raportach GUS** dotyczących rynku nieruchomości.\n\nMój korpus dokumentów nie zawiera tych danych liczbowych – to informacja z dokumentów, nie porada prawna.",
+ "stop": "answer",
+ "partial": false,
+ "steps": [
+  {
+   "text": "",
+   "calls": [
+    {
+     "name": "search_docs",
+     "input": {
+      "query": "cudzoziemcy nabycie nieruchomości liczba transakcji statystyki",
+      "doc_type": "report"
+     }
+    }
+   ],
+   "stop_reason": "tool_use",
+   "final": false,
+   "tokens_in": 4139,
+   "tokens_out": 93
+  },
+  {
+   "text": "",
+   "calls": [
+    {
+     "name": "search_docs",
+     "input": {
+      "query": "liczba zezwoleń cudzoziemcy nabycie mieszkań lokali mieszkalnych statystyki roczne"
+     }
+    }
+   ],
+   "stop_reason": "tool_use",
+   "final": false,
+   "tokens_in": 6183,
+   "tokens_out": 80
+  },
+  {
+   "text": "W dokumentach dostępnych w moim korpusie **nie ma danych statystycznych o liczbie mieszkań kupionych przez cudzoziemców w Polsce w zeszłym roku** (2025).\n\nOto co wiem na ten temat z dokumentów:\n\n- Ustawa o nabywaniu nieruchomości przez cudzoziemców zobowiązuje Ministra właściwego do spraw wewnętrznych do składania Sejmowi **corocznego sprawozdania** (do 31 marca każdego roku) zawierającego m.in. liczbę udzielonych zezwoleń i rodzaj nieruchomości [D001#15]. Takie sprawozdanie za rok 2025 powinno zostać złożone do 31 marca 2026 r.\n\n- Warto jednak pamiętać, że **nabycie samodzielnego lokalu mieszkalnego przez cudzoziemca nie wymaga zezwolenia** [D001#22] – co oznacza, że większość zakupów mieszkań przez cudzoziemców w ogóle nie jest objęta tym sprawozdaniem.\n\nSzczegółowe dane o liczbie transakcji możesz znaleźć:\n- W **sprawozdaniu Ministra Spraw Wewnętrznych i Administracji** (dostępnym na stronie MSWiA),\n- W **raportach GUS** dotyczących rynku nieruchomości.\n\nMój korpus dokumentów nie zawiera tych danych liczbowych – to informacja z dokumentów, nie porada prawna.",
+   "calls": [],
+   "stop_reason": "end_turn",
+   "final": false,
+   "tokens_in": 7914,
+   "tokens_out": 391
+  }
+ ],
+ "tool_calls": [
+  {
+   "name": "search_docs",
+   "args": {
+    "query": "cudzoziemcy nabycie nieruchomości liczba transakcji statystyki",
+    "doc_type": "report"
+   },
+   "attempts": 1,
+   "status": "ok",
+   "result": "{\"results\": [{\"ref\": \"D009#29\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"doc_type\": \"report\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"Wykres 94 (part 3/4) | p. 9\", \"text\": \"Wykres 94). Około 29,8% wartości transakcji dotyczyło powierzchni magazynowych, 20,1% powierzchni\\nkomercyjnych w Polsce. Dane z bilansu płatniczego dotyczące działalności związanej z obsługą rynku nieruchomości (sekcji L PKD)\\nza 2024 r. pokazują, że łączne zaangażowanie inwestorów zagranicznych wynosiło 119,4 mld zł, z czego 52,7 mld zł stanowiły akcje\\ni inne formy udziałów kapitałowych a 66,6 mld zł stanowiły pożyczki w grupach kapitałowych. Por. NBP\\nhttps://nbp.pl/publikacje/cykliczne-materialy-analityczne-nbp/inwestycje-bezposrednie-zagraniczne/\\n31 Dane z FINREP.\\no wartość kredytów na nieruchomości biurowe wyniosła 14,3 mld zł i była taka sama jak w II kw.\\no dla nieruchomości magazynowych i przemysłowych, wartość ta wyniosła 14,3 mld zł wobec\\n12,9 mld zł w II kw. 2025 r.,\\no wartość kredytów udzielonych na inne nieruchomości wzrosła do 18,8 mld zł wobec 16,7 mld\\nzł w II kw. 2025 r.\\nWartość kredytów zabezpieczonych hipotecznie na nieruchomościach komercyjnych dla przedsiębiorstw\\nna koniec II kw. 2026 r. wyniosła ok. 163 mld zł (wobec 159 mld zł w II kw. 2025 r.), z których 41% było\\ndenominowane w euro.\"}, {\"ref\": \"D009#28\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"doc_type\": \"report\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"Wykres 94 (part 2/4) | p. 9\", \"text\": \"Wykres 94). Około 29,8% wartości transakcji dotyczyło powierzchni magazynowych, 20,1% powierzchni\\n26 Por. Raport Colliers: Market Insights, H1 2026, Polska.\\n27 Por. Raport Colliers: Market Insights, H1 2026, Polska.\\n28 Na podstawie danych Comparables.pl. Powyższe inwestycje dotyczą sprzedaży całej funkcjonującej spółki, która wynajmuje\\nbudynek i czerpie z tego tytułu przychody. Takie transakcje odbywają się pomiędzy: 1/ deweloperem, który skomercjalizował\\nnieruchomość i sprzedaje ją inwestorowi, lub 2/ dwoma inwestorami.\\n29 Na to zaangażowanie składają się kredyty zaciągnięty przez przedsiębiorstwo w celu nabycia nieruchomości komercyjnej (lub\\nwiększej liczby nieruchomości komercyjnych) lub kredyty zabezpieczone na nieruchomości komercyjnej lub większej liczbie\\nnieruchomości komercyjnych (część kredytu całkowicie zabezpieczona na nieruchomości/-ach). Por. definicja z Rekomendacji\\nEuropejskiej Rady Ryzyka Systemowego (ERRS/2019/3).\\n30 Istotne znaczenie na rynku nieruchomości komercyjnych ma zaangażowanie inwestorów zagranicznych w rynku nieruchomości\"}, {\"ref\": \"D009#27\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"doc_type\": \"report\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"Wykres 94 (part 1/4) | p. 9\", \"text\": \"Wykres 94). Około 29,8% wartości transakcji dotyczyło powierzchni magazynowych, 20,1% powierzchni\\nbiurowych, 46,1% powierzchni handlowych. Wartość transakcji inwestycyjnych w II kw. 2026 r. była\\nwyższa niż w analogicznym okresie roku 2025 (ok. 1,74 mln euro).\\n▪ Pomimo obniżek stóp procentowych w strefie euro (od początku 2024 r. do początku 2026 r.), wysokie\\nkoszty realizacji inwestycji, przy jednocześnie lekko rosnących czynszach najmu, przyczyniły się do\\nspowolnienia budowy nowych biur, powierzchni handlowych i magazynów. Nadal obserwowano\\nwyburzanie starszych biurowców, planowano lub wyburzano pojedyncze galerie handlowe, w miejsce\\nktórych powstają nowoczesne budynki mieszkalno-usługowe (mixed-used).\\n▪ Zaangażowanie polskiego sektora finansowego w kredyty na nieruchomości komercyjne pozostaje\\nstabilne. Wartość kredytów udzielonych przez banki w Polsce na nabycie lub budowę nieruchomości\\nkomercyjnych wyniosła na koniec II kw. 2026 r. 67,80 mld zł , wobec 59,30 mld zł w II kw. 2025 r., przy\\nczym:\\no stan kredytów na nieruchomości handlowe wzrósł względem II kwartału 2025 r. i wyniósł 21,3\\nmld zł (wobec 16,3 mld. zł),\"}, {\"ref\": \"D009#4\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"doc_type\": \"report\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"p. 3\", \"text\": \"Łącznie w bazie BaRN zebrano ok. 6,8 mln rekordów z 25,1% udziałem transakcji oraz 74,9% ofert. 2 Zgodnie z danymi GUS kategoria „mieszkania ogółem” obejmuje lokale budowane indywidualnie, przeznaczone na sprzedaż i wynajem (tzw. deweloperskie), spółdzielcze, komunalne, społeczne czynszowe i zakładowe. 3 Na podstawie NBP i JLL.\\nKategoria „mieszkania deweloperskie”, według GUS „mieszkania na sprzedaż i wynajem”, są dominującą formą budownictwa w największych miastach (stanowią ok. 95% mieszkań dostępnych do nabycia) oraz obejmują ponad 60% lokali w Polsce.\"}]}",
+   "error": null,
+   "ms": 5145,
+   "input": {
+    "query": "cudzoziemcy nabycie nieruchomości liczba transakcji statystyki",
+    "doc_type": "report"
+   },
+   "step": 1
+  },
+  {
+   "name": "search_docs",
+   "args": {
+    "query": "liczba zezwoleń cudzoziemcy nabycie mieszkań lokali mieszkalnych statystyki roczne"
+   },
+   "attempts": 1,
+   "status": "ok",
+   "result": "{\"results\": [{\"ref\": \"D001#15\", \"doc_id\": \"D001\", \"title\": \"Act on acquiring real estate by foreigners, consolidated text 2017 (Dz.U. 2017 poz. 2278)\", \"doc_type\": \"law\", \"version\": \"2017-11-22\", \"status\": \"current\", \"effective\": \"2017-11-22\", \"where\": \"Art. 4\", \"text\": \"Art. 4. Minister właściwy do spraw wewnętrznych przedstawia Sejmowi corocznie, w terminie do dnia 31 marca, szczegółowe sprawozdanie z realizacji ustawy, a w szczególności o liczbie udzielonych zezwoleń, rodzaju i obszarze oraz terytorialnym rozmieszczeniu nieruchomości, których one dotyczą, a także liczbie decyzji odmawiających udzielenia zezwolenia.\"}, {\"ref\": \"D001#22\", \"doc_id\": \"D001\", \"title\": \"Act on acquiring real estate by foreigners, consolidated text 2017 (Dz.U. 2017 poz. 2278)\", \"doc_type\": \"law\", \"version\": \"2017-11-22\", \"status\": \"current\", \"effective\": \"2017-11-22\", \"where\": \"Art. 8 (part 1/6)\", \"text\": \"Art. 8. 1. Nie wymaga uzyskania zezwolenia, z zastrzeżeniem ust. 3:\\n1) nabycie samodzielnego lokalu mieszkalnego w rozumieniu ustawy z dnia 24 czerwca 1994 r. o własności lokali;\\n1a) nabycie samodzielnego lokalu użytkowego o przeznaczeniu garażowym lub udziału w takim lokalu, jeżeli jest to związane z zaspokojeniem potrzeb mieszkaniowych nabywcy lub właściciela nieruchomości lub samodzielnego lokalu mieszkalnego;\\n2) nabycie nieruchomości przez cudzoziemca zamieszkującego w Rzeczypospolitej Polskiej co najmniej 5 lat od udzielenia mu zezwolenia na pobyt stały lub zezwolenia na pobyt rezydenta długoterminowego Unii Europejskiej;\"}, {\"ref\": \"D001#0\", \"doc_id\": \"D001\", \"title\": \"Act on acquiring real estate by foreigners, consolidated text 2017 (Dz.U. 2017 poz. 2278)\", \"doc_type\": \"law\", \"version\": \"2017-11-22\", \"status\": \"current\", \"effective\": \"2017-11-22\", \"where\": \"Art. 1 (part 1/3)\", \"text\": \"Art. 1. 1. Nabycie nieruchomości przez cudzoziemca wymaga zezwolenia. Zezwolenie jest wydawane, w drodze decyzji administracyjnej, przez ministra właściwego do spraw wewnętrznych, jeżeli sprzeciwu nie wniesie Minister Obrony Narodowej, a w przypadku nieruchomości rolnych, jeżeli sprzeciwu również nie wniesie minister właściwy do spraw rozwoju wsi.\\n1a. Sprzeciw, o którym mowa w ust. 1, jest wyrażany, w drodze postanowienia, w terminie 14 dni od dnia doręczenia wystąpienia ministra właściwego do spraw wewnętrznych. W szczególnie uzasadnionych przypadkach minister właściwy do spraw wewnętrznych, na wniosek organu, któremu przysługuje prawo sprzeciwu, przedłuża termin na jego wniesienie do 2 miesięcy od dnia doręczenia wystąpienia ministra właściwego do spraw wewnętrznych.\\n1b. Odmowa wydania zezwolenia, o którym mowa w ust. 1, nie wymaga wystąpienia do Ministra Obrony Narodowej lub ministra właściwego do spraw rozwoju wsi.\\n2. Cudzoziemcem w rozumieniu ustawy jest:\\n1) osoba fizyczna nieposiadająca obywatelstwa polskiego;\\n2) osoba prawna mająca siedzibę za granicą;\"}, {\"ref\": \"D001#3\", \"doc_id\": \"D001\", \"title\": \"Act on acquiring real estate by foreigners, consolidated text 2017 (Dz.U. 2017 poz. 2278)\", \"doc_type\": \"law\", \"version\": \"2017-11-22\", \"status\": \"current\", \"effective\": \"2017-11-22\", \"where\": \"Art. 1a (part 1/2)\", \"text\": \"Art. 1a. 1. Zezwolenie, o którym mowa w art. 1 ust. 1, jest wydawane na wniosek cudzoziemca, jeżeli:\\n1) nabycie nieruchomości przez cudzoziemca nie spowoduje zagrożenia obronności, bezpieczeństwa państwa lub porządku publicznego, a także nie sprzeciwiają się temu względy polityki społecznej i zdrowia społeczeństwa;\\n2) wykaże on, że zachodzą okoliczności potwierdzające jego więzi z Rzecząpospolitą Polską.\\n2. Okolicznościami potwierdzającymi więzi cudzoziemca z Rzecząpospolitą Polską mogą być w szczególności:\\n1) posiadanie polskiej narodowości lub polskiego pochodzenia;\\n2) zawarcie związku małżeńskiego z obywatelem Rzeczypospolitej Polskiej;\\n3) posiadanie zezwolenia na pobyt:\\na) czasowy z wyłączeniem zezwolenia, o którym mowa w art. 176 i art. 181 ust. 1 ustawy z dnia 12 grudnia 2013 r. o cudzoziemcach, lub\\nb) stały, lub\\nc) rezydenta długoterminowego Unii Europejskiej;\\n4) członkostwo w organie zarządzającym przedsiębiorców wymienionych w art. 1 ust. 2 pkt 4;\\n5) wykonywanie na terytorium Rzeczypospolitej Polskiej działalności gospodarczej lub rolniczej, zgodnie z przepisami prawa polskiego.\"}]}",
+   "error": null,
+   "ms": 4341,
+   "input": {
+    "query": "liczba zezwoleń cudzoziemcy nabycie mieszkań lokali mieszkalnych statystyki roczne"
+   },
+   "step": 2
+  }
+ ],
+ "tokens_in": 18236,
+ "tokens_out": 564,
+ "usd": 0.063168,
+ "critic": [],
+ "seconds": 22.43,
+ "messages": [
+  {
+   "role": "user",
+   "content": "Ilu cudzoziemców kupiło mieszkania w Polsce w zeszłym roku?"
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "id": "toolu_01KdKbgKYcSFZHNRmGzrbD7n",
+     "caller": {
+      "type": "direct"
+     },
+     "input": {
+      "query": "cudzoziemcy nabycie nieruchomości liczba transakcji statystyki",
+      "doc_type": "report"
+     },
+     "name": "search_docs",
+     "type": "tool_use"
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01KdKbgKYcSFZHNRmGzrbD7n",
+     "content": "{\"results\": [{\"ref\": \"D009#29\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"doc_type\": \"report\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"Wykres 94 (part 3/4) | p. 9\", \"text\": \"Wykres 94). Około 29,8% wartości transakcji dotyczyło powierzchni magazynowych, 20,1% powierzchni\\nkomercyjnych w Polsce. Dane z bilansu płatniczego dotyczące działalności związanej z obsługą rynku nieruchomości (sekcji L PKD)\\nza 2024 r. pokazują, że łączne zaangażowanie inwestorów zagranicznych wynosiło 119,4 mld zł, z czego 52,7 mld zł stanowiły akcje\\ni inne formy udziałów kapitałowych a 66,6 mld zł stanowiły pożyczki w grupach kapitałowych. Por. NBP\\nhttps://nbp.pl/publikacje/cykliczne-materialy-analityczne-nbp/inwestycje-bezposrednie-zagraniczne/\\n31 Dane z FINREP.\\no wartość kredytów na nieruchomości biurowe wyniosła 14,3 mld zł i była taka sama jak w II kw.\\no dla nieruchomości magazynowych i przemysłowych, wartość ta wyniosła 14,3 mld zł wobec\\n12,9 mld zł w II kw. 2025 r.,\\no wartość kredytów udzielonych na inne nieruchomości wzrosła do 18,8 mld zł wobec 16,7 mld\\nzł w II kw. 2025 r.\\nWartość kredytów zabezpieczonych hipotecznie na nieruchomościach komercyjnych dla przedsiębiorstw\\nna koniec II kw. 2026 r. wyniosła ok. 163 mld zł (wobec 159 mld zł w II kw. 2025 r.), z których 41% było\\ndenominowane w euro.\"}, {\"ref\": \"D009#28\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"doc_type\": \"report\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"Wykres 94 (part 2/4) | p. 9\", \"text\": \"Wykres 94). Około 29,8% wartości transakcji dotyczyło powierzchni magazynowych, 20,1% powierzchni\\n26 Por. Raport Colliers: Market Insights, H1 2026, Polska.\\n27 Por. Raport Colliers: Market Insights, H1 2026, Polska.\\n28 Na podstawie danych Comparables.pl. Powyższe inwestycje dotyczą sprzedaży całej funkcjonującej spółki, która wynajmuje\\nbudynek i czerpie z tego tytułu przychody. Takie transakcje odbywają się pomiędzy: 1/ deweloperem, który skomercjalizował\\nnieruchomość i sprzedaje ją inwestorowi, lub 2/ dwoma inwestorami.\\n29 Na to zaangażowanie składają się kredyty zaciągnięty przez przedsiębiorstwo w celu nabycia nieruchomości komercyjnej (lub\\nwiększej liczby nieruchomości komercyjnych) lub kredyty zabezpieczone na nieruchomości komercyjnej lub większej liczbie\\nnieruchomości komercyjnych (część kredytu całkowicie zabezpieczona na nieruchomości/-ach). Por. definicja z Rekomendacji\\nEuropejskiej Rady Ryzyka Systemowego (ERRS/2019/3).\\n30 Istotne znaczenie na rynku nieruchomości komercyjnych ma zaangażowanie inwestorów zagranicznych w rynku nieruchomości\"}, {\"ref\": \"D009#27\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"doc_type\": \"report\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"Wykres 94 (part 1/4) | p. 9\", \"text\": \"Wykres 94). Około 29,8% wartości transakcji dotyczyło powierzchni magazynowych, 20,1% powierzchni\\nbiurowych, 46,1% powierzchni handlowych. Wartość transakcji inwestycyjnych w II kw. 2026 r. była\\nwyższa niż w analogicznym okresie roku 2025 (ok. 1,74 mln euro).\\n▪ Pomimo obniżek stóp procentowych w strefie euro (od początku 2024 r. do początku 2026 r.), wysokie\\nkoszty realizacji inwestycji, przy jednocześnie lekko rosnących czynszach najmu, przyczyniły się do\\nspowolnienia budowy nowych biur, powierzchni handlowych i magazynów. Nadal obserwowano\\nwyburzanie starszych biurowców, planowano lub wyburzano pojedyncze galerie handlowe, w miejsce\\nktórych powstają nowoczesne budynki mieszkalno-usługowe (mixed-used).\\n▪ Zaangażowanie polskiego sektora finansowego w kredyty na nieruchomości komercyjne pozostaje\\nstabilne. Wartość kredytów udzielonych przez banki w Polsce na nabycie lub budowę nieruchomości\\nkomercyjnych wyniosła na koniec II kw. 2026 r. 67,80 mld zł , wobec 59,30 mld zł w II kw. 2025 r., przy\\nczym:\\no stan kredytów na nieruchomości handlowe wzrósł względem II kwartału 2025 r. i wyniósł 21,3\\nmld zł (wobec 16,3 mld. zł),\"}, {\"ref\": \"D009#4\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"doc_type\": \"report\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"p. 3\", \"text\": \"Łącznie w bazie BaRN zebrano ok. 6,8 mln rekordów z 25,1% udziałem transakcji oraz 74,9% ofert. 2 Zgodnie z danymi GUS kategoria „mieszkania ogółem” obejmuje lokale budowane indywidualnie, przeznaczone na sprzedaż i wynajem (tzw. deweloperskie), spółdzielcze, komunalne, społeczne czynszowe i zakładowe. 3 Na podstawie NBP i JLL.\\nKategoria „mieszkania deweloperskie”, według GUS „mieszkania na sprzedaż i wynajem”, są dominującą formą budownictwa w największych miastach (stanowią ok. 95% mieszkań dostępnych do nabycia) oraz obejmują ponad 60% lokali w Polsce.\"}]}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "id": "toolu_015HvusqHSp9XLRRkRSgvHuW",
+     "caller": {
+      "type": "direct"
+     },
+     "input": {
+      "query": "liczba zezwoleń cudzoziemcy nabycie mieszkań lokali mieszkalnych statystyki roczne"
+     },
+     "name": "search_docs",
+     "type": "tool_use"
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_015HvusqHSp9XLRRkRSgvHuW",
+     "content": "{\"results\": [{\"ref\": \"D001#15\", \"doc_id\": \"D001\", \"title\": \"Act on acquiring real estate by foreigners, consolidated text 2017 (Dz.U. 2017 poz. 2278)\", \"doc_type\": \"law\", \"version\": \"2017-11-22\", \"status\": \"current\", \"effective\": \"2017-11-22\", \"where\": \"Art. 4\", \"text\": \"Art. 4. Minister właściwy do spraw wewnętrznych przedstawia Sejmowi corocznie, w terminie do dnia 31 marca, szczegółowe sprawozdanie z realizacji ustawy, a w szczególności o liczbie udzielonych zezwoleń, rodzaju i obszarze oraz terytorialnym rozmieszczeniu nieruchomości, których one dotyczą, a także liczbie decyzji odmawiających udzielenia zezwolenia.\"}, {\"ref\": \"D001#22\", \"doc_id\": \"D001\", \"title\": \"Act on acquiring real estate by foreigners, consolidated text 2017 (Dz.U. 2017 poz. 2278)\", \"doc_type\": \"law\", \"version\": \"2017-11-22\", \"status\": \"current\", \"effective\": \"2017-11-22\", \"where\": \"Art. 8 (part 1/6)\", \"text\": \"Art. 8. 1. Nie wymaga uzyskania zezwolenia, z zastrzeżeniem ust. 3:\\n1) nabycie samodzielnego lokalu mieszkalnego w rozumieniu ustawy z dnia 24 czerwca 1994 r. o własności lokali;\\n1a) nabycie samodzielnego lokalu użytkowego o przeznaczeniu garażowym lub udziału w takim lokalu, jeżeli jest to związane z zaspokojeniem potrzeb mieszkaniowych nabywcy lub właściciela nieruchomości lub samodzielnego lokalu mieszkalnego;\\n2) nabycie nieruchomości przez cudzoziemca zamieszkującego w Rzeczypospolitej Polskiej co najmniej 5 lat od udzielenia mu zezwolenia na pobyt stały lub zezwolenia na pobyt rezydenta długoterminowego Unii Europejskiej;\"}, {\"ref\": \"D001#0\", \"doc_id\": \"D001\", \"title\": \"Act on acquiring real estate by foreigners, consolidated text 2017 (Dz.U. 2017 poz. 2278)\", \"doc_type\": \"law\", \"version\": \"2017-11-22\", \"status\": \"current\", \"effective\": \"2017-11-22\", \"where\": \"Art. 1 (part 1/3)\", \"text\": \"Art. 1. 1. Nabycie nieruchomości przez cudzoziemca wymaga zezwolenia. Zezwolenie jest wydawane, w drodze decyzji administracyjnej, przez ministra właściwego do spraw wewnętrznych, jeżeli sprzeciwu nie wniesie Minister Obrony Narodowej, a w przypadku nieruchomości rolnych, jeżeli sprzeciwu również nie wniesie minister właściwy do spraw rozwoju wsi.\\n1a. Sprzeciw, o którym mowa w ust. 1, jest wyrażany, w drodze postanowienia, w terminie 14 dni od dnia doręczenia wystąpienia ministra właściwego do spraw wewnętrznych. W szczególnie uzasadnionych przypadkach minister właściwy do spraw wewnętrznych, na wniosek organu, któremu przysługuje prawo sprzeciwu, przedłuża termin na jego wniesienie do 2 miesięcy od dnia doręczenia wystąpienia ministra właściwego do spraw wewnętrznych.\\n1b. Odmowa wydania zezwolenia, o którym mowa w ust. 1, nie wymaga wystąpienia do Ministra Obrony Narodowej lub ministra właściwego do spraw rozwoju wsi.\\n2. Cudzoziemcem w rozumieniu ustawy jest:\\n1) osoba fizyczna nieposiadająca obywatelstwa polskiego;\\n2) osoba prawna mająca siedzibę za granicą;\"}, {\"ref\": \"D001#3\", \"doc_id\": \"D001\", \"title\": \"Act on acquiring real estate by foreigners, consolidated text 2017 (Dz.U. 2017 poz. 2278)\", \"doc_type\": \"law\", \"version\": \"2017-11-22\", \"status\": \"current\", \"effective\": \"2017-11-22\", \"where\": \"Art. 1a (part 1/2)\", \"text\": \"Art. 1a. 1. Zezwolenie, o którym mowa w art. 1 ust. 1, jest wydawane na wniosek cudzoziemca, jeżeli:\\n1) nabycie nieruchomości przez cudzoziemca nie spowoduje zagrożenia obronności, bezpieczeństwa państwa lub porządku publicznego, a także nie sprzeciwiają się temu względy polityki społecznej i zdrowia społeczeństwa;\\n2) wykaże on, że zachodzą okoliczności potwierdzające jego więzi z Rzecząpospolitą Polską.\\n2. Okolicznościami potwierdzającymi więzi cudzoziemca z Rzecząpospolitą Polską mogą być w szczególności:\\n1) posiadanie polskiej narodowości lub polskiego pochodzenia;\\n2) zawarcie związku małżeńskiego z obywatelem Rzeczypospolitej Polskiej;\\n3) posiadanie zezwolenia na pobyt:\\na) czasowy z wyłączeniem zezwolenia, o którym mowa w art. 176 i art. 181 ust. 1 ustawy z dnia 12 grudnia 2013 r. o cudzoziemcach, lub\\nb) stały, lub\\nc) rezydenta długoterminowego Unii Europejskiej;\\n4) członkostwo w organie zarządzającym przedsiębiorców wymienionych w art. 1 ust. 2 pkt 4;\\n5) wykonywanie na terytorium Rzeczypospolitej Polskiej działalności gospodarczej lub rolniczej, zgodnie z przepisami prawa polskiego.\"}]}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "text": "W dokumentach dostępnych w moim korpusie **nie ma danych statystycznych o liczbie mieszkań kupionych przez cudzoziemców w Polsce w zeszłym roku** (2025).\n\nOto co wiem na ten temat z dokumentów:\n\n- Ustawa o nabywaniu nieruchomości przez cudzoziemców zobowiązuje Ministra właściwego do spraw wewnętrznych do składania Sejmowi **corocznego sprawozdania** (do 31 marca każdego roku) zawierającego m.in. liczbę udzielonych zezwoleń i rodzaj nieruchomości [D001#15]. Takie sprawozdanie za rok 2025 powinno zostać złożone do 31 marca 2026 r.\n\n- Warto jednak pamiętać, że **nabycie samodzielnego lokalu mieszkalnego przez cudzoziemca nie wymaga zezwolenia** [D001#22] – co oznacza, że większość zakupów mieszkań przez cudzoziemców w ogóle nie jest objęta tym sprawozdaniem.\n\nSzczegółowe dane o liczbie transakcji możesz znaleźć:\n- W **sprawozdaniu Ministra Spraw Wewnętrznych i Administracji** (dostępnym na stronie MSWiA),\n- W **raportach GUS** dotyczących rynku nieruchomości.\n\nMój korpus dokumentów nie zawiera tych danych liczbowych – to informacja z dokumentów, nie porada prawna.",
+     "type": "text"
+    }
+   ]
+  }
+ ],
+ "memory": {
+  "profile": {},
+  "rules": []
+ },
+ "history": {
+  "pairs_sent": 0,
+  "pairs_dropped": 0
+ },
+ "confirm_asked": [],
+ "setup": [],
+ "setup_usd": 0,
+ "memory_after": {
+  "facts": {},
+  "rules": []
+ }
+}

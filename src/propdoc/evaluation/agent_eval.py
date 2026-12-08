@@ -64,10 +64,11 @@ def load_tasks(ids=None):
 
 
 def norm(text):
-    """Lower case, no markdown bold, one kind of space, '885 625' -> '885625', '54,5' -> '54.5',
-    so that a check does not fail on formatting."""
+    """Lower case, no markdown bold, one kind of space, '885 625' and '16,412' -> '885625' and '16412',
+    '54,5' -> '54.5', so that a check does not fail on formatting. A comma before exactly three digits is
+    read as an English thousands separator (as in '16,412 PLN'), so '0,310' would become '0310'."""
     text = (text or "").lower().replace("**", "").replace("\xa0", " ").replace(" ", " ")
-    text = re.sub(r"(?<=\d) (?=\d{3}\b)", "", text)
+    text = re.sub(r"(?<=\d)[ ,](?=\d{3}\b)", "", text)
     return re.sub(r"(\d),(\d)", r"\1.\2", text)
 
 

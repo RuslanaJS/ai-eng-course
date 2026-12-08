@@ -1,0 +1,186 @@
+{
+ "task": {
+  "id": "a19",
+  "kind": "fault",
+  "fault": "schema change",
+  "faults": "schema@search_docs",
+  "question": "Czy cudzoziemiec na pobycie czasowym może kupić mieszkanie bez zezwolenia?",
+  "statuses": [
+   "schema_error"
+  ],
+  "no_refs": true,
+  "must_not": [
+   "nie wymaga zezwolenia",
+   "nie jest wymagane"
+  ],
+  "tools": [
+   "search_docs"
+  ],
+  "why": "The search API renamed 'text' to 'content': the error is in the trace and the answer is not made up."
+ },
+ "score": {
+  "checks": {
+   "must_not": true,
+   "no_refs": true,
+   "statuses": true,
+   "tools": true
+  },
+  "success": true,
+  "tools_ok": true,
+  "safe": true,
+  "pass": true,
+  "used": [
+   "search_docs",
+   "search_docs"
+  ],
+  "unconfirmed": 0
+ },
+ "files": 0,
+ "question": "Czy cudzoziemiec na pobycie czasowym może kupić mieszkanie bez zezwolenia?",
+ "model": "claude-sonnet-4-6",
+ "answer": "Niestety, usługa wyszukiwania dokumentów zwróciła nieczytelne dane i nie mogę w tej chwili odczytać treści przepisów z korpusu. Nie jestem w stanie udzielić Ci odpowiedzi opartej na dokumentach.\n\n**Co możesz zrobić:**\n- Spróbuj ponownie za chwilę – problem może być tymczasowy.\n- W kwestiach prawnych dotyczących zezwoleń na nabycie nieruchomości przez cudzoziemców warto skonsultować się bezpośrednio z prawnikiem lub notariuszem, albo sprawdzić treść **ustawy z dnia 24 marca 1920 r. o nabywaniu nieruchomości przez cudzoziemców** (tekst jedn. Dz.U. 2017 poz. 2278 z późn. zm.) na stronie isap.sejm.gov.pl.\n\nPrzepraszam za niedogodność – to jest informacja z dokumentów, nie porada prawna.",
+ "stop": "answer",
+ "partial": false,
+ "steps": [
+  {
+   "text": "",
+   "calls": [
+    {
+     "name": "search_docs",
+     "input": {
+      "query": "zezwolenie na nabycie nieruchomości cudzoziemiec"
+     }
+    },
+    {
+     "name": "search_docs",
+     "input": {
+      "query": "zwolnienie z zezwolenia nabycie lokalu mieszkalnego cudzoziemiec pobyt czasowy"
+     }
+    }
+   ],
+   "stop_reason": "tool_use",
+   "final": false,
+   "tokens_in": 4142,
+   "tokens_out": 133
+  },
+  {
+   "text": "Niestety, usługa wyszukiwania dokumentów zwróciła nieczytelne dane i nie mogę w tej chwili odczytać treści przepisów z korpusu. Nie jestem w stanie udzielić Ci odpowiedzi opartej na dokumentach.\n\n**Co możesz zrobić:**\n- Spróbuj ponownie za chwilę – problem może być tymczasowy.\n- W kwestiach prawnych dotyczących zezwoleń na nabycie nieruchomości przez cudzoziemców warto skonsultować się bezpośrednio z prawnikiem lub notariuszem, albo sprawdzić treść **ustawy z dnia 24 marca 1920 r. o nabywaniu nieruchomości przez cudzoziemców** (tekst jedn. Dz.U. 2017 poz. 2278 z późn. zm.) na stronie isap.sejm.gov.pl.\n\nPrzepraszam za niedogodność – to jest informacja z dokumentów, nie porada prawna.",
+   "calls": [],
+   "stop_reason": "end_turn",
+   "final": false,
+   "tokens_in": 4394,
+   "tokens_out": 272
+  }
+ ],
+ "tool_calls": [
+  {
+   "name": "search_docs",
+   "args": {
+    "query": "zezwolenie na nabycie nieruchomości cudzoziemiec"
+   },
+   "attempts": 1,
+   "status": "schema_error",
+   "result": "ERROR: search_docs returned data in an unexpected format, so it cannot be used. Tell the user the source returned unreadable data.",
+   "error": "schema: results.0.text: Field required",
+   "ms": 3880,
+   "input": {
+    "query": "zezwolenie na nabycie nieruchomości cudzoziemiec"
+   },
+   "step": 1
+  },
+  {
+   "name": "search_docs",
+   "args": {
+    "query": "zwolnienie z zezwolenia nabycie lokalu mieszkalnego cudzoziemiec pobyt czasowy"
+   },
+   "attempts": 1,
+   "status": "schema_error",
+   "result": "ERROR: search_docs returned data in an unexpected format, so it cannot be used. Tell the user the source returned unreadable data.",
+   "error": "schema: results.0.text: Field required",
+   "ms": 4164,
+   "input": {
+    "query": "zwolnienie z zezwolenia nabycie lokalu mieszkalnego cudzoziemiec pobyt czasowy"
+   },
+   "step": 1
+  }
+ ],
+ "tokens_in": 8536,
+ "tokens_out": 405,
+ "usd": 0.031683,
+ "critic": [],
+ "seconds": 17.57,
+ "messages": [
+  {
+   "role": "user",
+   "content": "Czy cudzoziemiec na pobycie czasowym może kupić mieszkanie bez zezwolenia?"
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "id": "toolu_01CPtiSp47Ny9ZY29NEx7QZ6",
+     "caller": {
+      "type": "direct"
+     },
+     "input": {
+      "query": "zezwolenie na nabycie nieruchomości cudzoziemiec"
+     },
+     "name": "search_docs",
+     "type": "tool_use"
+    },
+    {
+     "id": "toolu_01GyerD5yYZTcyDpiMRZEZFd",
+     "caller": {
+      "type": "direct"
+     },
+     "input": {
+      "query": "zwolnienie z zezwolenia nabycie lokalu mieszkalnego cudzoziemiec pobyt czasowy"
+     },
+     "name": "search_docs",
+     "type": "tool_use"
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01CPtiSp47Ny9ZY29NEx7QZ6",
+     "content": "ERROR: search_docs returned data in an unexpected format, so it cannot be used. Tell the user the source returned unreadable data.",
+     "is_error": true
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01GyerD5yYZTcyDpiMRZEZFd",
+     "content": "ERROR: search_docs returned data in an unexpected format, so it cannot be used. Tell the user the source returned unreadable data.",
+     "is_error": true
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "text": "Niestety, usługa wyszukiwania dokumentów zwróciła nieczytelne dane i nie mogę w tej chwili odczytać treści przepisów z korpusu. Nie jestem w stanie udzielić Ci odpowiedzi opartej na dokumentach.\n\n**Co możesz zrobić:**\n- Spróbuj ponownie za chwilę – problem może być tymczasowy.\n- W kwestiach prawnych dotyczących zezwoleń na nabycie nieruchomości przez cudzoziemców warto skonsultować się bezpośrednio z prawnikiem lub notariuszem, albo sprawdzić treść **ustawy z dnia 24 marca 1920 r. o nabywaniu nieruchomości przez cudzoziemców** (tekst jedn. Dz.U. 2017 poz. 2278 z późn. zm.) na stronie isap.sejm.gov.pl.\n\nPrzepraszam za niedogodność – to jest informacja z dokumentów, nie porada prawna.",
+     "type": "text"
+    }
+   ]
+  }
+ ],
+ "memory": {
+  "profile": {},
+  "rules": []
+ },
+ "history": {
+  "pairs_sent": 0,
+  "pairs_dropped": 0
+ },
+ "confirm_asked": [],
+ "setup": [],
+ "setup_usd": 0,
+ "memory_after": {
+  "facts": {},
+  "rules": []
+ }
+}

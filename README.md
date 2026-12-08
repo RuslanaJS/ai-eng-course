@@ -312,11 +312,11 @@ have it without a download. `src/propdoc/prices/query.py` loads it into an in-me
 three measures, three markets and quarters like `2025-Q4` are accepted, every row carries its source, and the
 answer says the latest quarter the source has. A value GUS has not published yet (72 numbers of sales in 2025)
 or keeps secret (4) is listed as missing with the reason, never as 0. The agent reaches it as the tool
-`price_stats` on the MCP server (prompts `agent_system_v5` and `agent_tools_v4`) and cites every number with
+`price_stats` on the MCP server (prompts `agent_system_v6` and `agent_tools_v4`) and cites every number with
 its row, e.g. `[GUS:Kraków:2025-Q4:primary]`; the citation check rejects a price ref no tool returned. Offer
 prices of developers (dane.gov.pl) were measured and left out: the city is only inside each of about 20 000
-files, so a build reads all of them for about 36 rows; for "now" the agent has the NBP reports (in the local
-corpus only). Next: widgets.
+files, so a build reads all of them for about 36 rows; for "now" the agent also searches the NBP reports (in the local
+corpus only) and leads with the newest quarter it finds. Next: widgets.
 
 Without a key the GUS API allows 1000 requests in 12 hours; a free key (`GUS_BDL_KEY` in `.env`) allows 5000.
 A build needs about 20 requests; the answers are cached in `data/raw/prices/` (`make prices ARGS=--refresh`

@@ -149,3 +149,19 @@ a made-up price ref or a price answer without a ref is sent back once, as for do
 New tasks a33-a38 (kind `prices`) test it, with a new check `cite_refs` (the exact rows cited). Not measured yet: the
 tasks wait for review, then one full run of Sonnet 4.6 compares v5 + tools v4 with the baseline of v4 + tools v3.
 
+The price tasks were rewritten for questions about "now" (a33 and a39 read the NBP report for II 2026 and are
+local-only; a34 and a35 name no quarter) and reviewed. Full run of v5 + tools v4 with Sonnet 4.6, 38 tasks x1,
+local corpus, over MCP (2026-12-08): 0.87, 2.18 USD, 0.057 USD per task. Failed: a07, a08 and a33, where the agent
+answered "now" and trend questions from the GUS table alone (it ends at 2025-Q4) and did not search the newer NBP
+reports; a32 (628 characters against 600, passed before); and a36, a scorer error: `norm` read the English
+thousands separator in "16,412 PLN" as a decimal comma. `norm` now drops a comma before exactly three digits;
+rescored without a model: 0.89, failed a07, a08, a32, a33.
+
+## agent_system_v6 (HW4 step 1a)
+
+v5 with one rule after the price_stats rule: the table ends several quarters before today, so for prices now,
+recent changes or trends also search the newest NBP report, lead with the newest period, say for every number its
+period and whether it is an offer or a transaction price, and fall back to the table when the reports have nothing
+newer. Written after seeing a07, a08 and a33 fail, on the same tasks that measure it (tuning on the evaluation
+set). Rerun of a07, a08, a31 and the prices kind (10 tasks x1, Sonnet 4.6, tools v4, 2026-12-08): 1.0, 0.075 USD
+per task against 0.057 in the full v5 run: the extra search costs about a third more. a32 was not rerun.

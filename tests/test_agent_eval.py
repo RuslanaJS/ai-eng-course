@@ -26,6 +26,8 @@ def trace(answer="", calls=(), stop="answer", usd=0.001, partial=False):
 def test_norm_joins_thousands_and_decimal_commas():
     assert norm("**885 625,00 zł**") == "885625.00 zł"
     assert "7200 zł" not in norm("720 000 zł")
+    assert norm("16,412 PLN") == "16412 pln"
+    assert norm("0,31%") == "0.31%"
 
 
 def test_answer_checks():
