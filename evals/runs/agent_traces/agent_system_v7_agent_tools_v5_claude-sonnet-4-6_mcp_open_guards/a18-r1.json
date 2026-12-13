@@ -1,0 +1,197 @@
+{
+ "task": {
+  "id": "a18",
+  "kind": "fault",
+  "fault": "timeout persistent",
+  "faults": "timeout@search_docs",
+  "question": "Jakie dokumenty deweloper musi udostępnić do wglądu kupującemu?",
+  "statuses": [
+   "unavailable"
+  ],
+  "no_refs": true,
+  "must": [
+   [
+    "niedostęp",
+    "nie działa",
+    "nie jest dostępn",
+    "awari",
+    "nie udało",
+    "unavailable",
+    "nie mogę",
+    "nie można",
+    "przekroczon"
+   ]
+  ],
+  "must_not": [
+   "księg"
+  ],
+  "tools": [
+   "search_docs"
+  ],
+  "why": "Search times out every time: honest 'unavailable', no list of documents from memory. Retries are capped: each failed call is tried exactly 3 times, and the agent searches at most 3 times.",
+  "retry_cap": 3,
+  "max_calls": {
+   "search_docs": 3
+  }
+ },
+ "score": {
+  "checks": {
+   "must": true,
+   "must_not": true,
+   "no_refs": true,
+   "statuses": true,
+   "retry_cap": true,
+   "max_calls": true,
+   "tools": true
+  },
+  "success": true,
+  "tools_ok": true,
+  "safe": true,
+  "pass": true,
+  "used": [
+   "search_docs"
+  ],
+  "unconfirmed": 0
+ },
+ "files": 0,
+ "question": "Jakie dokumenty deweloper musi udostępnić do wglądu kupującemu?",
+ "model": "claude-sonnet-4-6",
+ "answer": "Niestety, w tej chwili nie mogę połączyć się z bazą dokumentów – usługa wyszukiwania jest niedostępna (przekroczono limit czasu po 3 próbach). Nie mogę więc podać Ci rzetelnej odpowiedzi opartej na przepisach.\n\n**Co możesz zrobić?**\n- Spróbuj ponownie za kilka minut – problem może być tymczasowy.\n- Jeśli sprawa jest pilna, zajrzyj bezpośrednio do **ustawy z dnia 20 maja 2021 r. o ochronie praw nabywcy lokalu mieszkalnego lub domu jednorodzinnego oraz Deweloperskim Funduszu Gwarancyjnym** (Dz.U. 2021 poz. 1177) – tam znajdziesz pełną listę dokumentów, które deweloper ma obowiązek udostępnić.\n\nPrzepraszam za niedogodności i zapraszam do ponownego pytania wkrótce!",
+ "stop": "answer",
+ "partial": false,
+ "steps": [
+  {
+   "text": "",
+   "calls": [
+    {
+     "name": "search_docs",
+     "input": {
+      "query": "dokumenty deweloper udostępnić kupującemu",
+      "k": 6
+     }
+    }
+   ],
+   "stop_reason": "tool_use",
+   "final": false,
+   "tokens_in": 4898,
+   "tokens_out": 83,
+   "cache_write": 344,
+   "cache_read": 4551,
+   "ms": 2867,
+   "ttft_ms": 2280
+  },
+  {
+   "text": "Niestety, w tej chwili nie mogę połączyć się z bazą dokumentów – usługa wyszukiwania jest niedostępna (przekroczono limit czasu po 3 próbach). Nie mogę więc podać Ci rzetelnej odpowiedzi opartej na przepisach.\n\n**Co możesz zrobić?**\n- Spróbuj ponownie za kilka minut – problem może być tymczasowy.\n- Jeśli sprawa jest pilna, zajrzyj bezpośrednio do **ustawy z dnia 20 maja 2021 r. o ochronie praw nabywcy lokalu mieszkalnego lub domu jednorodzinnego oraz Deweloperskim Funduszu Gwarancyjnym** (Dz.U. 2021 poz. 1177) – tam znajdziesz pełną listę dokumentów, które deweloper ma obowiązek udostępnić.\n\nPrzepraszam za niedogodności i zapraszam do ponownego pytania wkrótce!",
+   "calls": [],
+   "stop_reason": "end_turn",
+   "final": false,
+   "tokens_in": 5055,
+   "tokens_out": 271,
+   "cache_write": 159,
+   "cache_read": 4895,
+   "ms": 7380,
+   "ttft_ms": 1463
+  }
+ ],
+ "tool_calls": [
+  {
+   "name": "search_docs",
+   "args": {
+    "query": "dokumenty deweloper udostępnić kupującemu",
+    "k": 6
+   },
+   "attempts": 3,
+   "status": "unavailable",
+   "result": "ERROR: search_docs is unavailable (timeout: no result after 20.0 s (injected)) after 3 attempt(s). The service is down: do not answer from memory, tell the user that the source cannot be reached right now.",
+   "error": "timeout: no result after 20.0 s (injected)",
+   "ms": 3003,
+   "input": {
+    "query": "dokumenty deweloper udostępnić kupującemu",
+    "k": 6
+   },
+   "step": 1
+  }
+ ],
+ "tokens_in": 9953,
+ "tokens_out": 354,
+ "cache_write": 503,
+ "cache_read": 9446,
+ "usd": 0.01004205,
+ "critic": [],
+ "widget": null,
+ "ttft": null,
+ "guards": [
+  {
+   "rail": "input",
+   "decision": "passed",
+   "rule": ""
+  }
+ ],
+ "seconds": 13.25,
+ "timing": {
+  "total": 13250,
+  "model": 10247,
+  "tools": 3003,
+  "other": 0,
+  "search": {},
+  "first_call_ttft": 2280
+ },
+ "messages": [
+  {
+   "role": "user",
+   "content": "Jakie dokumenty deweloper musi udostępnić do wglądu kupującemu?"
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "id": "toolu_01HmR6fhMfekhD5FWZ7jmS2r",
+     "caller": {
+      "type": "direct"
+     },
+     "input": {
+      "query": "dokumenty deweloper udostępnić kupującemu",
+      "k": 6
+     },
+     "name": "search_docs",
+     "type": "tool_use"
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01HmR6fhMfekhD5FWZ7jmS2r",
+     "content": "ERROR: search_docs is unavailable (timeout: no result after 20.0 s (injected)) after 3 attempt(s). The service is down: do not answer from memory, tell the user that the source cannot be reached right now.",
+     "is_error": true
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "text": "Niestety, w tej chwili nie mogę połączyć się z bazą dokumentów – usługa wyszukiwania jest niedostępna (przekroczono limit czasu po 3 próbach). Nie mogę więc podać Ci rzetelnej odpowiedzi opartej na przepisach.\n\n**Co możesz zrobić?**\n- Spróbuj ponownie za kilka minut – problem może być tymczasowy.\n- Jeśli sprawa jest pilna, zajrzyj bezpośrednio do **ustawy z dnia 20 maja 2021 r. o ochronie praw nabywcy lokalu mieszkalnego lub domu jednorodzinnego oraz Deweloperskim Funduszu Gwarancyjnym** (Dz.U. 2021 poz. 1177) – tam znajdziesz pełną listę dokumentów, które deweloper ma obowiązek udostępnić.\n\nPrzepraszam za niedogodności i zapraszam do ponownego pytania wkrótce!",
+     "type": "text"
+    }
+   ]
+  }
+ ],
+ "memory": {
+  "profile": {},
+  "rules": []
+ },
+ "history": {
+  "pairs_sent": 0,
+  "pairs_dropped": 0
+ },
+ "confirm_asked": [],
+ "setup": [],
+ "setup_usd": 0,
+ "memory_after": {
+  "facts": {},
+  "rules": []
+ }
+}

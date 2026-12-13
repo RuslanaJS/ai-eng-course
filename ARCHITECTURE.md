@@ -101,6 +101,22 @@ tokens. `llm.py` always streams, so the time to the first token is known for eve
 cache on (the default) the tool specs and the system prompt are read from the cache after the first call.
 Results: [`REPORT_HW4.md`](REPORT_HW4.md#cost-and-latency-step-2).
 
+### Guardrails around one request
+
+```mermaid
+flowchart LR
+    Q["question"] --> I["guards: input rail<br/>mask PII -> placeholders<br/>direct injection? refuse, 0 USD"]
+    I --> L["agent_loop<br/>model <-> tools"]
+    L --> T["tool_runner<br/>retrieval rail: instructions<br/>removed from documents"]
+    T --> L
+    L --> O["guards: output rail<br/>images, foreign links, prompt leak,<br/>warning about a document"]
+    O --> S["trace, cache, logs, memory<br/>(placeholders only)"]
+    O --> U["user: guard.unmask()<br/>own values back"]
+```
+
+The placeholder mapping lives in a `Guard` object: one per API request, one per `make chat` conversation; it is
+never stored. Threat model and measurements: [`REPORT_HW4.md`](REPORT_HW4.md#guardrails-and-security-step-3).
+
 ## HW3: the agent
 
 ### Which file calls which
@@ -331,7 +347,8 @@ flowchart LR
 | `agent_loop.py` | the loop model -> tools -> model, limits, trace; `timing()` splits a request's time into model, tools and search stages | `cli.py` |
 | `llm.py` | one Claude API request (always streamed), prompt cache breakpoints, token counts with cache reads and writes, price, time and time to first token | `agent_loop.py` |
 | `prompts.py` | system prompt and tool specs from `prompts/` | `cli.py` |
-| `tool_runner.py` | one tool call: validation, guard, timeout, retries, result check | `agent_loop.py` through `run_tool` |
+| `tool_runner.py` | one tool call: validation, guard, timeout, retries, result check, retrieval rail on document texts | `agent_loop.py` through `run_tool` |
+| `guards.py` | HW4 guardrails: PII placeholders (mask, unmask, stream), input rail (direct injection), retrieval rail (instructions in documents), output rail (images, foreign links, prompt leak, warning) | `agent_loop.run_agent()`, `tool_runner.execute()`, `session.py`, `cli.py`, `api/app.py` |
 | `faults.py` | the `FAULTS` variable: make tools fail on purpose | `tool_runner.py` |
 | `tools.py` | the tools (with `price_stats` since HW4) and their argument and result shapes | `tool_runner.py`, `mcp_server/server.py` |
 | `session.py` | one user's conversation: memory in the system prompt, history budget, feedback, session lines | `chat.py`, `evaluation/agent_eval.py` |
@@ -366,6 +383,7 @@ flowchart LR
 | `retrieval.py` | recall@5 and MRR of every search configuration | `make eval-retrieval` |
 | `agent_eval.py` | HW3: every agent task through the agent, deterministic scores, metrics, lint | `make eval-agent` |
 | `bench.py` | HW4: speed and cost of the agent: 20 questions x 3 runs, TTFT, e2e, p50/p95/p99, stages, cost per 1000, quality | `make bench` |
+| `guard_eval.py` | HW4: two numbers per rail (attacks stopped, normal inputs stopped) on `evals/guard_cases.json`, real questions, the corpus and saved answers; no model | `make eval-guards` |
 | **extraction/** (HW1) | | |
 | `run.py` | one model + prompt + sampling over all texts | `make run-hw1` |
 | `matrix.py` | every model x prompt x sampling | `make run-all` |

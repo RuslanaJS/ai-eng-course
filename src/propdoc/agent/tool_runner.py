@@ -13,7 +13,8 @@ never raises, so a bad call cannot crash the agent:
     5. Is the result in the expected format (tools.RESULTS)?
                                                  no  -> "ERROR: unexpected format" (status schema_error)
     6. Otherwise the result as JSON (status ok). Search stage timings (stages_ms) are taken out of the
-       result first and kept in the record for the trace.
+       result first and kept in the record for the trace. The retrieval rail (guards.clean_result) removes
+       sentences addressed to the AI assistant from document texts; the record notes it in "guard".
 
 Who uses it: agent/cli.py wraps execute() into a run_tool(name, args) function and passes it to
 agent_loop.run_agent(), which awaits it for every tool call of the model. Faults come from faults.py.
@@ -33,6 +34,7 @@ import time
 from pydantic import ValidationError
 
 from .faults import Faults, Unavailable, break_format, inject_before
+from .guards import clean_result
 from .tools import ARGS, RESULTS, SIDE_EFFECTS, STAGES_KEY, USER_SUPPLIED, AccessDenied, NotFound
 
 TOOL_TIMEOUT = 20.0  # seconds for one attempt; the first search also loads the reranker, so warm up first
@@ -143,7 +145,10 @@ async def execute(name, raw, tools, guard=no_guard, faults=None, timeout=TOOL_TI
         return done("schema_error", f"ERROR: {name} returned data in an unexpected format, so it cannot be "
                                     "used. Tell the user the source returned unreadable data.",
                     f"schema: {first_error(e)}")
-    # 6. ok
+    # 6. ok; the retrieval rail first: sentences of a document addressed to the AI assistant are removed
+    flagged = clean_result(result)
+    if flagged:
+        rec["guard"] = {"rail": "retrieval", "decision": "removed", "refs": flagged}
     return done("ok", json.dumps(result, ensure_ascii=False))
 
 

@@ -22,6 +22,10 @@ not the answer: the answer is only trace["answer"] at the end.
 show_widget is not run by tool_runner: it needs the price_stats results of this request, which only the trace
 has, so the loop runs it itself (widget_call) and keeps the last widget in trace["widget"].
 
+Guardrails (guards.py): before the first model call the input rail masks personal data in the question and
+refuses a direct prompt injection without calling the model (stop = "blocked: input"); after the answer the
+output rail cleans it. The decisions are in trace["guards"]; the trace keeps only placeholders.
+
 The trace (a dict) records everything: every model step with its tokens (prompt cache reads and writes
 included), time and time to first token, every tool call with its status, result and time, the answer, the
 widget, the stop reason, the cost and the time. trace["ttft"] is the seconds until the first text reached
@@ -42,6 +46,7 @@ from pydantic import ValidationError
 
 from ..widgets.spec import TOOL as WIDGET_TOOL
 from ..widgets.spec import WidgetArgs, build
+from .guards import MASK_NOTE, PLACEHOLDER, Guard
 from .llm import FINAL_TOKENS, MAX_TOKENS, usd
 
 LIMITS = {"max_steps": 8,  # model calls before the final one
@@ -148,7 +153,7 @@ def widget_call(raw, tool_calls):
 
 
 async def run_agent(llm, question, specs, run_tool, system, limits=LIMITS, history=None, use_critic=True,
-                    on_event=None):
+                    on_event=None, guard=None):
     """Answer one question and return its trace.
 
     llm: an object with an async chat() (llm.Claude, or a fake in tests); specs: from
@@ -156,9 +161,15 @@ async def run_agent(llm, question, specs, run_tool, system, limits=LIMITS, histo
     system: the system prompt; limits: overrides of LIMITS;
     history: earlier messages of the conversation (session.py keeps them within a budget);
     use_critic: check the answer's citations with critic() and send it back once if they are wrong;
-    on_event: an async function that gets the events above (None: nothing is streamed)."""
+    on_event: an async function that gets the events above (None: nothing is streamed);
+    guard: a guards.Guard that holds the placeholders of personal data (a new one if None). The question,
+    the trace and the answer keep the placeholders: the caller unmasks what it shows with guard.unmask()."""
     limits = {**LIMITS, **(limits or {})}
-    messages = list(history or []) + [{"role": "user", "content": question}]
+    guard = guard or Guard()
+    first_decision = len(guard.decisions)
+    question, refusal = guard.check_input(question)  # the input rail: personal data masked, injection refused
+    note = f"\n\n{MASK_NOTE}" if PLACEHOLDER.search(question) else ""
+    messages = list(history or []) + [{"role": "user", "content": question + note}]
     trace = {"question": question, "model": getattr(llm, "model", "?"), "answer": None, "stop": None,
              "partial": False, "steps": [], "tool_calls": [], "tokens_in": 0, "tokens_out": 0, "cache_write": 0,
              "cache_read": 0, "usd": 0.0, "critic": [], "widget": None, "ttft": None}
@@ -195,7 +206,9 @@ async def run_agent(llm, question, specs, run_tool, system, limits=LIMITS, histo
         messages.append({"role": "assistant", "content": reply.blocks})
         return reply
 
-    while True:
+    if refusal:  # a direct injection: no model call
+        trace["answer"], trace["stop"] = refusal, "blocked: input"
+    while not refusal:
         # a limit: one last call without tools, the answer is partial
         reason = check_limits(trace, limits, time.perf_counter() - started)
         if reason:
@@ -245,6 +258,9 @@ async def run_agent(llm, question, specs, run_tool, system, limits=LIMITS, histo
                             **({"is_error": True} if rec["status"] != "ok" else {})})
         messages.append({"role": "user", "content": results})
 
+    if not refusal:  # the output rail: images, foreign links, leaked prompt, warning about a document
+        trace["answer"] = guard.check_output(trace["answer"], question, trace, system)
+    trace["guards"] = guard.decisions[first_decision:]
     trace["seconds"] = round(time.perf_counter() - started, 2)
     trace["timing"] = timing(trace)
     trace["messages"] = messages

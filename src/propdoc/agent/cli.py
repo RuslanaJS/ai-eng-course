@@ -34,6 +34,7 @@ import uuid
 
 from ..ingest.fetch import ROOT
 from .agent_loop import LIMITS, run_agent
+from .guards import Guard
 from .llm import MODEL, Claude
 from .mcp_client import McpTools, default_target, merge
 from .prompts import SYSTEM, TOOLS, load_tool_specs, system_prompt
@@ -51,13 +52,15 @@ async def ask_person(name, args):
     return answer.strip().lower() in ("y", "yes", "т", "так")
 
 
-def show(trace):
-    """Print every tool call with its status, the answer, and the totals of the run."""
+def show(trace, guard=None):
+    """Print every tool call with its status, the answer, and the totals of the run. guard: the Guard of the
+    request, to show the answer with the user's own data in place of the placeholders."""
     for c in trace["tool_calls"]:
         extra = f" ({c['attempts']} attempts)" if c["attempts"] > 1 else ""
         print(f"  step {c['step']}: {c['name']}({json.dumps(c['input'], ensure_ascii=False)[:120]})"
               f" -> {c['status']}{extra}: {c['result'][:140]}")
-    print(f"\n{trace['answer'] or '(no answer)'}")
+    answer = guard.unmask(trace["answer"]) if guard else trace["answer"]
+    print(f"\n{answer or '(no answer)'}")
     print(f"\n  stop {trace['stop']} | {len(trace['steps'])} model calls | {len(trace['tool_calls'])} tool calls | "
           f"{trace['tokens_in'] + trace['tokens_out']} tokens | ${trace['usd']:.4f} | {trace['seconds']} s")
 
@@ -79,7 +82,7 @@ def parse_args(argv=None):
 
 
 async def ask(args):
-    """Build the agent, answer args.question and return (trace, limits)."""
+    """Build the agent, answer args.question and return (trace, limits, guard)."""
     llm = Claude(args.model)
     async with contextlib.AsyncExitStack() as stack:
         stack.push_async_callback(llm.close)
@@ -94,17 +97,19 @@ async def ask(args):
         else:  # search_docs and get_document go to the MCP server of this client's groups
             mcp = await stack.enter_async_context(McpTools(default_target(tuple(args.groups.split(",")))))
             specs, tools = merge(specs, tools, mcp)
-        runner = make_runner(tools, args.autonomy, ask_person, user_text=lambda: args.question)
+        guard = Guard()
+        question = guard.mask(args.question)
+        runner = make_runner(tools, args.autonomy, ask_person, user_text=lambda: question)
         limits = {**LIMITS, "max_steps": args.max_steps, "max_usd": args.max_usd}
-        trace = await run_agent(llm, args.question, specs, runner, system_prompt(args.system), limits)
-    return trace, limits
+        trace = await run_agent(llm, question, specs, runner, system_prompt(args.system), limits, guard=guard)
+    return trace, limits, guard
 
 
 def main(argv=None):
     """Read the arguments, answer the question in an event loop, print it and save the trace."""
     args = parse_args(argv)
-    trace, limits = asyncio.run(ask(args))
-    show(trace)
+    trace, limits, guard = asyncio.run(ask(args))
+    show(trace, guard)
     TRACES.mkdir(parents=True, exist_ok=True)
     path = TRACES / f"ask-{time.strftime('%Y%m%d-%H%M%S')}.json"
     path.write_text(json.dumps({"system": args.system, "tools": args.tools, "autonomy": args.autonomy,

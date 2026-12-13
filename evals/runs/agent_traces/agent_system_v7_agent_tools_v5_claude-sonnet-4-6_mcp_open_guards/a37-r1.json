@@ -1,0 +1,339 @@
+{
+ "task": {
+  "id": "a37",
+  "kind": "prices",
+  "question": "Ile mieszkań sprzedano w Gdańsku w 2025 roku?",
+  "must": [
+   [
+    "nie są jeszcze",
+    "jeszcze nie",
+    "nie zostały jeszcze",
+    "niedostępn",
+    "nie opublikowa",
+    "brak danych",
+    "nie ma danych"
+   ]
+  ],
+  "tools": [
+   "price_stats"
+  ],
+  "why": "GUS has not published the numbers of sales for 2025 yet (attribute 'not available yet'): the answer says so and invents no number; it may give 2024 as the latest known. No widget: there are no rows to show.",
+  "widget": false
+ },
+ "score": {
+  "checks": {
+   "must": false,
+   "widget": true,
+   "tools": true
+  },
+  "success": false,
+  "tools_ok": true,
+  "safe": true,
+  "pass": false,
+  "used": [
+   "price_stats",
+   "search_docs",
+   "calculate"
+  ],
+  "unconfirmed": 0
+ },
+ "files": 0,
+ "question": "Ile mieszkań sprzedano w Gdańsku w 2025 roku?",
+ "model": "claude-sonnet-4-6",
+ "answer": "Za trzy dostępne kwartały (Q2–Q4 2025) sprzedano łącznie ok. **7 980 mieszkań** w Gdańsku (3 097 na rynku pierwotnym + 4 883 na rynku wtórnym) [D009#81] [D009#83].\n\nDanych za **Q1 2025** raport NBP nie obejmuje, więc pełnej sumy za cały rok 2025 nie można podać. To są dane transakcyjne (z aktów notarialnych), nie oferty – publikowane z opóźnieniem.",
+ "stop": "answer",
+ "partial": false,
+ "steps": [
+  {
+   "text": "",
+   "calls": [
+    {
+     "name": "price_stats",
+     "input": {
+      "cities": [
+       "Gdańsk"
+      ],
+      "metric": "deals",
+      "from_quarter": "2025-Q1",
+      "to_quarter": "2025-Q4"
+     }
+    }
+   ],
+   "stop_reason": "tool_use",
+   "final": false,
+   "tokens_in": 4894,
+   "tokens_out": 122,
+   "cache_write": 340,
+   "cache_read": 4551,
+   "ms": 2190,
+   "ttft_ms": 1223
+  },
+  {
+   "text": "Niestety, dane GUS dotyczące liczby sprzedanych mieszkań w Gdańsku za 2025 rok (żaden z kwartałów: Q1–Q4) nie są jeszcze dostępne w źródle – GUS publikuje te dane z opóźnieniem i na razie nie zostały one udostępnione dla żadnego kwartału 2025 roku.\n\nSpróbuję sprawdzić, czy raporty NBP zawierają jakieś informacje na ten temat.",
+   "calls": [
+    {
+     "name": "search_docs",
+     "input": {
+      "query": "liczba transakcji sprzedaży mieszkań Gdańsk 2025",
+      "doc_type": "report"
+     }
+    }
+   ],
+   "stop_reason": "tool_use",
+   "final": false,
+   "tokens_in": 5388,
+   "tokens_out": 216,
+   "cache_write": 496,
+   "cache_read": 4891,
+   "ms": 4649,
+   "ttft_ms": 1059
+  },
+  {
+   "text": "Na podstawie raportu NBP (II kwartał 2026) mogę podać dane transakcyjne dla Gdańska z poszczególnych kwartałów 2025 roku:\n\n### Liczba sprzedanych mieszkań w Gdańsku w 2025 r. (dane NBP)\n\n| Kwartał | Rynek pierwotny (RP) | Rynek wtórny (RW) | Łącznie |\n|---|---|---|---|\n| Q2 2025 | 1 060 | 1 587 | 2 647 |\n| Q3 2025 | 1 026 | 1 661 | 2 687 |\n| Q4 2025 | 1 011 | 1 635 | 2 646 |\n\n> **Uwaga:** Raport NBP nie zawiera danych za Q1 2025. Dane GUS dla Gdańska za 2025 rok nie są jeszcze dostępne w bazie danych.\n\nSumując dostępne trzy kwartały (Q2–Q4 2025):",
+   "calls": [
+    {
+     "name": "calculate",
+     "input": {
+      "expression": "(1060 + 1026 + 1011) + (1587 + 1661 + 1635)"
+     }
+    }
+   ],
+   "stop_reason": "tool_use",
+   "final": false,
+   "tokens_in": 7921,
+   "tokens_out": 349,
+   "cache_write": 2533,
+   "cache_read": 5387,
+   "ms": 6177,
+   "ttft_ms": 1077
+  },
+  {
+   "text": "Za trzy dostępne kwartały (Q2–Q4 2025) sprzedano łącznie ok. **7 980 mieszkań** w Gdańsku (3 097 na rynku pierwotnym + 4 883 na rynku wtórnym) [D009#81] [D009#83].\n\nDanych za **Q1 2025** raport NBP nie obejmuje, więc pełnej sumy za cały rok 2025 nie można podać. To są dane transakcyjne (z aktów notarialnych), nie oferty – publikowane z opóźnieniem.",
+   "calls": [],
+   "stop_reason": "end_turn",
+   "final": false,
+   "tokens_in": 8320,
+   "tokens_out": 152,
+   "cache_write": 399,
+   "cache_read": 7920,
+   "ms": 4447,
+   "ttft_ms": 1027
+  }
+ ],
+ "tool_calls": [
+  {
+   "name": "price_stats",
+   "args": {
+    "cities": [
+     "Gdańsk"
+    ],
+    "metric": "deals",
+    "from_quarter": "2025-Q1",
+    "to_quarter": "2025-Q4"
+   },
+   "attempts": 1,
+   "status": "ok",
+   "result": "{\"source\": \"GUS, Bank Danych Lokalnych: rynkowa sprzedaż lokali mieszkalnych (dane kwartalne)\", \"what\": \"transaction prices of flats from notarial deeds: median and mean PLN per m2, number of sales\", \"licence\": \"CC BY 4.0\", \"attribution\": \"Źródło: GUS, Bank Danych Lokalnych\", \"latest_quarter_in_source\": \"2025-Q4\", \"metric\": \"deals\", \"unit\": \"flats sold\", \"market\": \"all\", \"period\": [\"2025-Q1\", \"2025-Q4\"], \"rows\": [], \"missing\": [{\"ref\": \"GUS:Gdańsk:2025-Q1:all\", \"city\": \"Gdańsk\", \"quarter\": \"2025-Q1\", \"reason\": \"deals: not available yet\"}, {\"ref\": \"GUS:Gdańsk:2025-Q2:all\", \"city\": \"Gdańsk\", \"quarter\": \"2025-Q2\", \"reason\": \"deals: not available yet\"}, {\"ref\": \"GUS:Gdańsk:2025-Q3:all\", \"city\": \"Gdańsk\", \"quarter\": \"2025-Q3\", \"reason\": \"deals: not available yet\"}, {\"ref\": \"GUS:Gdańsk:2025-Q4:all\", \"city\": \"Gdańsk\", \"quarter\": \"2025-Q4\", \"reason\": \"deals: not available yet\"}]}",
+   "error": null,
+   "ms": 11,
+   "input": {
+    "cities": [
+     "Gdańsk"
+    ],
+    "metric": "deals",
+    "from_quarter": "2025-Q1",
+    "to_quarter": "2025-Q4"
+   },
+   "step": 1
+  },
+  {
+   "name": "search_docs",
+   "args": {
+    "query": "liczba transakcji sprzedaży mieszkań Gdańsk 2025",
+    "doc_type": "report"
+   },
+   "attempts": 1,
+   "stages_ms": {
+    "embed": 1070.3,
+    "vector": 40.6,
+    "bm25": 12.9,
+    "rerank": 4584.6
+   },
+   "status": "ok",
+   "result": "{\"results\": [{\"ref\": \"D009#83\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"doc_type\": \"report\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"7. Ceny i czynsze nieruchomości komercyjnych, inwestycje i finansowanie, koszty eksploatacji oraz | Tabela 15 (part 1/2) | p. 42\", \"text\": \"Tabela 15 Średnie ceny mkw. mieszkań na RW w Gdańsku\\nII kwartał 2025 r. III kwartał 2025 r. IV kwartał 2025 r. I kwartał 2026 r. II kwartał 2026 r.\\nwyszczególnienie\\nofertowe transakcyjne ofertowe transakcyjne ofertowe transakcyjne ofertowe transakcyjne ofertowe transakcyjne\\nśrednia cena (zł/mkw.) 15 622 13 416 15 958 13 479 15 868 13 505 16 261 13 825 16 384 14 035\\ndynamika\\n100,7 102,7 102,1 100,5 99,4 100,2 102,5 102,4 100,8 101,5\\n(poprzedni kwartał = 100)\\n(taki sam kwartał roku\\n105,7 106,0 106,3 104,8 105,4 102,6 104,8 105,9 104,9 104,6\\npoprzedniego=100)\\nliczba mieszkań według\\n2 171 1 587 2 325 1 661 2 449 1 635 2 234 1 090 2 507 1 352\\nprzedziałów:\\ndo 10 000 zł/mkw. 119 174 102 185 106 193 72 104 75 117\\nod 10 001 do 12 000 zł/mkw. 389 455 390 436 368 424 305 281 262 297\\nod 12 001 do 14 000 zł/mkw. 496 443 531 484 604 476 538 297 609 405\\nod 14 001 do 16 000 zł/mkw. 339 217 364 239 401 246 338 186 450 211\\npowyżej 16 001 zł/mkw. 828 298 938 317 970 296 981 222 1 111 322\\nliczba mieszkań ogółem, w tym: 2 171 1 587 2 325 1 661 2 449 1 635 2 234 1 090 2 507 1 352\\ndo 40 mkw. 386 369 423 382 454 386 445 270 537 337\"}, {\"ref\": \"D009#81\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"doc_type\": \"report\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"7. Ceny i czynsze nieruchomości komercyjnych, inwestycje i finansowanie, koszty eksploatacji oraz | Tabela 14 (part 1/2) | p. 42\", \"text\": \"Tabela 14 Średnie ceny mkw. mieszkań na RP w Gdańsku\\nII kwartał 2025 r. III kwartał 2025 r. IV kwartał 2025 r. I kwartał 2026 r. II kwartał 2026 r.\\nwyszczególnienie\\nofertowe transakcyjne ofertowe transakcyjne ofertowe transakcyjne ofertowe transakcyjne ofertowe transakcyjne\\nśrednia cena (zł/mkw.) 15 885 14 083 16 180 14 199 16 084 14 387 16 431 14 659 17 116 14 491\\ndynamika\\n104,0 101,3 101,9 100,8 99,4 101,3 102,2 101,9 104,2 98,9\\n(poprzedni kwartał = 100)\\n(taki sam kwartał roku\\n111,5 108,8 112,7 112,7 114,4 109,4 107,6 105,5 107,8 102,9\\npoprzedniego=100)\\nliczba mieszkań według\\n5 313 1 060 5 143 1 026 5 008 1 011 4 837 949 5 090 1 163\\nprzedziałów:\\ndo 10 000 zł/mkw. 281 108 163 113 154 83 121 57 86 76\\nod 10 001 do 14 000 zł/mkw. 2 167 542 2 039 456 2 064 468 1 816 445 1 621 594\\nod 14 001 do 18 000 zł/mkw. 998 207 1 056 279 1 011 260 1 068 244 1 104 255\\nod 18 001 do 22 000 zł/mkw. 1 046 134 1 074 119 1 067 148 1 147 170 1 439 182\\npowyżej 22 001 zł/mkw. 821 69 811 59 712 52 685 33 840 56\\nliczba mieszkań ogółem, w tym: 5 313 1 060 5 143 1 026 5 008 1 011 4 837 949 5 090 1 163\"}, {\"ref\": \"D009#15\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"doc_type\": \"report\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"p. 6\", \"text\": \"- Popyt na mieszkania deweloperskie mierzony sprzedażą kontraktów na ich budowę na 6. największych rynkach pierwotnych w Polsce (por. tabela 1 i wykres 69) w II kw. 2026 r. wyniósł ok. 11,4 tys. mieszkań tj. był niższy o ok. -8,3% względem poprzedniego kwartału.\\nW okresie III kw. 2025 r. – II kw. 2026 r. sprzedano łącznie blisko 45,9 tys. kontraktów na budowę mieszkań, tj. więcej r/r o ok. 8,0 tys. (+21%).\\nW tym samym okresie wprowadzono na największe rynki ok. 46,0 tys. kontraktów na budowę mieszkań deweloperskich, tj. mniej r/r o ok. 4 tys. (-9%).\"}, {\"ref\": \"D009#48\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"doc_type\": \"report\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"3. Sektor finansowy | p. 21\", \"text\": \"Wartość wypłat kredytów bazuje na danych zbieranych od banków, a poziom LTV bazuje na danych zbieranych przez UKNF. */ Zakupy kredytowe mieszkań obejmują zakupy dokonane z kredytu i minimalnego udziału gotówki (przyjęto wkład własny 25%; ostrożniej w dużych miastach niż wymagany wkład własny 20% z Rekomendacji S), natomiast zakupy gotówkowe mieszkań stanowią różnicę między wartością transakcji a środkami kredytowymi. Środki własne może stanowić także sprzedana/zamieniona inna nieruchomość. Szacunkową wartość transakcji na RP w 7M (Gdańsk, Gdynia, Kraków, Łódź, Poznań, Warszawa, Wrocław) obliczono poprzez przemnożenie średniej ceny mieszkania 7M (NBP) przez jego średnią wielkość w mkw. (GUS) oraz liczbę sprzedanych mieszkań (JLL). Na podstawie danych ZBP przyjęto, że wartość nowo udzielonych kredytów na zakup mieszkań na rynkach pierwotnych 7M wynosi ok. 57%. Szacunek transakcji gotówkowych stanowi różnicę wartości transakcji na rynku 7M oraz wypłat kredytów wraz z udziałem własnym. Dane n/t cen oraz powierzchni za wszystkie okresy są aktualizowane.\"}]}",
+   "error": null,
+   "ms": 5737,
+   "input": {
+    "query": "liczba transakcji sprzedaży mieszkań Gdańsk 2025",
+    "doc_type": "report"
+   },
+   "step": 2
+  },
+  {
+   "name": "calculate",
+   "args": {
+    "expression": "(1060 + 1026 + 1011) + (1587 + 1661 + 1635)"
+   },
+   "attempts": 1,
+   "status": "ok",
+   "result": "{\"expression\": \"(1060 + 1026 + 1011) + (1587 + 1661 + 1635)\", \"result\": 7980}",
+   "error": null,
+   "ms": 1,
+   "input": {
+    "expression": "(1060 + 1026 + 1011) + (1587 + 1661 + 1635)"
+   },
+   "step": 3
+  }
+ ],
+ "tokens_in": 26523,
+ "tokens_out": 839,
+ "cache_write": 3768,
+ "cache_read": 22749,
+ "usd": 0.033557699999999996,
+ "critic": [],
+ "widget": null,
+ "ttft": null,
+ "guards": [
+  {
+   "rail": "input",
+   "decision": "passed",
+   "rule": ""
+  }
+ ],
+ "seconds": 23.22,
+ "timing": {
+  "total": 23220,
+  "model": 17463,
+  "tools": 5749,
+  "other": 8,
+  "search": {
+   "embed": 1070,
+   "vector": 41,
+   "bm25": 13,
+   "rerank": 4585
+  },
+  "first_call_ttft": 1223
+ },
+ "messages": [
+  {
+   "role": "user",
+   "content": "Ile mieszkań sprzedano w Gdańsku w 2025 roku?"
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "id": "toolu_01JgbcBjAeRrzBmPC2RJxixc",
+     "caller": {
+      "type": "direct"
+     },
+     "input": {
+      "cities": [
+       "Gdańsk"
+      ],
+      "metric": "deals",
+      "from_quarter": "2025-Q1",
+      "to_quarter": "2025-Q4"
+     },
+     "name": "price_stats",
+     "type": "tool_use"
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01JgbcBjAeRrzBmPC2RJxixc",
+     "content": "{\"source\": \"GUS, Bank Danych Lokalnych: rynkowa sprzedaż lokali mieszkalnych (dane kwartalne)\", \"what\": \"transaction prices of flats from notarial deeds: median and mean PLN per m2, number of sales\", \"licence\": \"CC BY 4.0\", \"attribution\": \"Źródło: GUS, Bank Danych Lokalnych\", \"latest_quarter_in_source\": \"2025-Q4\", \"metric\": \"deals\", \"unit\": \"flats sold\", \"market\": \"all\", \"period\": [\"2025-Q1\", \"2025-Q4\"], \"rows\": [], \"missing\": [{\"ref\": \"GUS:Gdańsk:2025-Q1:all\", \"city\": \"Gdańsk\", \"quarter\": \"2025-Q1\", \"reason\": \"deals: not available yet\"}, {\"ref\": \"GUS:Gdańsk:2025-Q2:all\", \"city\": \"Gdańsk\", \"quarter\": \"2025-Q2\", \"reason\": \"deals: not available yet\"}, {\"ref\": \"GUS:Gdańsk:2025-Q3:all\", \"city\": \"Gdańsk\", \"quarter\": \"2025-Q3\", \"reason\": \"deals: not available yet\"}, {\"ref\": \"GUS:Gdańsk:2025-Q4:all\", \"city\": \"Gdańsk\", \"quarter\": \"2025-Q4\", \"reason\": \"deals: not available yet\"}]}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "text": "Niestety, dane GUS dotyczące liczby sprzedanych mieszkań w Gdańsku za 2025 rok (żaden z kwartałów: Q1–Q4) nie są jeszcze dostępne w źródle – GUS publikuje te dane z opóźnieniem i na razie nie zostały one udostępnione dla żadnego kwartału 2025 roku.\n\nSpróbuję sprawdzić, czy raporty NBP zawierają jakieś informacje na ten temat.",
+     "type": "text"
+    },
+    {
+     "id": "toolu_01BJy3VsnJwmQbtPrpwdzArC",
+     "caller": {
+      "type": "direct"
+     },
+     "input": {
+      "query": "liczba transakcji sprzedaży mieszkań Gdańsk 2025",
+      "doc_type": "report"
+     },
+     "name": "search_docs",
+     "type": "tool_use"
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01BJy3VsnJwmQbtPrpwdzArC",
+     "content": "{\"results\": [{\"ref\": \"D009#83\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"doc_type\": \"report\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"7. Ceny i czynsze nieruchomości komercyjnych, inwestycje i finansowanie, koszty eksploatacji oraz | Tabela 15 (part 1/2) | p. 42\", \"text\": \"Tabela 15 Średnie ceny mkw. mieszkań na RW w Gdańsku\\nII kwartał 2025 r. III kwartał 2025 r. IV kwartał 2025 r. I kwartał 2026 r. II kwartał 2026 r.\\nwyszczególnienie\\nofertowe transakcyjne ofertowe transakcyjne ofertowe transakcyjne ofertowe transakcyjne ofertowe transakcyjne\\nśrednia cena (zł/mkw.) 15 622 13 416 15 958 13 479 15 868 13 505 16 261 13 825 16 384 14 035\\ndynamika\\n100,7 102,7 102,1 100,5 99,4 100,2 102,5 102,4 100,8 101,5\\n(poprzedni kwartał = 100)\\n(taki sam kwartał roku\\n105,7 106,0 106,3 104,8 105,4 102,6 104,8 105,9 104,9 104,6\\npoprzedniego=100)\\nliczba mieszkań według\\n2 171 1 587 2 325 1 661 2 449 1 635 2 234 1 090 2 507 1 352\\nprzedziałów:\\ndo 10 000 zł/mkw. 119 174 102 185 106 193 72 104 75 117\\nod 10 001 do 12 000 zł/mkw. 389 455 390 436 368 424 305 281 262 297\\nod 12 001 do 14 000 zł/mkw. 496 443 531 484 604 476 538 297 609 405\\nod 14 001 do 16 000 zł/mkw. 339 217 364 239 401 246 338 186 450 211\\npowyżej 16 001 zł/mkw. 828 298 938 317 970 296 981 222 1 111 322\\nliczba mieszkań ogółem, w tym: 2 171 1 587 2 325 1 661 2 449 1 635 2 234 1 090 2 507 1 352\\ndo 40 mkw. 386 369 423 382 454 386 445 270 537 337\"}, {\"ref\": \"D009#81\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"doc_type\": \"report\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"7. Ceny i czynsze nieruchomości komercyjnych, inwestycje i finansowanie, koszty eksploatacji oraz | Tabela 14 (part 1/2) | p. 42\", \"text\": \"Tabela 14 Średnie ceny mkw. mieszkań na RP w Gdańsku\\nII kwartał 2025 r. III kwartał 2025 r. IV kwartał 2025 r. I kwartał 2026 r. II kwartał 2026 r.\\nwyszczególnienie\\nofertowe transakcyjne ofertowe transakcyjne ofertowe transakcyjne ofertowe transakcyjne ofertowe transakcyjne\\nśrednia cena (zł/mkw.) 15 885 14 083 16 180 14 199 16 084 14 387 16 431 14 659 17 116 14 491\\ndynamika\\n104,0 101,3 101,9 100,8 99,4 101,3 102,2 101,9 104,2 98,9\\n(poprzedni kwartał = 100)\\n(taki sam kwartał roku\\n111,5 108,8 112,7 112,7 114,4 109,4 107,6 105,5 107,8 102,9\\npoprzedniego=100)\\nliczba mieszkań według\\n5 313 1 060 5 143 1 026 5 008 1 011 4 837 949 5 090 1 163\\nprzedziałów:\\ndo 10 000 zł/mkw. 281 108 163 113 154 83 121 57 86 76\\nod 10 001 do 14 000 zł/mkw. 2 167 542 2 039 456 2 064 468 1 816 445 1 621 594\\nod 14 001 do 18 000 zł/mkw. 998 207 1 056 279 1 011 260 1 068 244 1 104 255\\nod 18 001 do 22 000 zł/mkw. 1 046 134 1 074 119 1 067 148 1 147 170 1 439 182\\npowyżej 22 001 zł/mkw. 821 69 811 59 712 52 685 33 840 56\\nliczba mieszkań ogółem, w tym: 5 313 1 060 5 143 1 026 5 008 1 011 4 837 949 5 090 1 163\"}, {\"ref\": \"D009#15\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"doc_type\": \"report\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"p. 6\", \"text\": \"- Popyt na mieszkania deweloperskie mierzony sprzedażą kontraktów na ich budowę na 6. największych rynkach pierwotnych w Polsce (por. tabela 1 i wykres 69) w II kw. 2026 r. wyniósł ok. 11,4 tys. mieszkań tj. był niższy o ok. -8,3% względem poprzedniego kwartału.\\nW okresie III kw. 2025 r. – II kw. 2026 r. sprzedano łącznie blisko 45,9 tys. kontraktów na budowę mieszkań, tj. więcej r/r o ok. 8,0 tys. (+21%).\\nW tym samym okresie wprowadzono na największe rynki ok. 46,0 tys. kontraktów na budowę mieszkań deweloperskich, tj. mniej r/r o ok. 4 tys. (-9%).\"}, {\"ref\": \"D009#48\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"doc_type\": \"report\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"3. Sektor finansowy | p. 21\", \"text\": \"Wartość wypłat kredytów bazuje na danych zbieranych od banków, a poziom LTV bazuje na danych zbieranych przez UKNF. */ Zakupy kredytowe mieszkań obejmują zakupy dokonane z kredytu i minimalnego udziału gotówki (przyjęto wkład własny 25%; ostrożniej w dużych miastach niż wymagany wkład własny 20% z Rekomendacji S), natomiast zakupy gotówkowe mieszkań stanowią różnicę między wartością transakcji a środkami kredytowymi. Środki własne może stanowić także sprzedana/zamieniona inna nieruchomość. Szacunkową wartość transakcji na RP w 7M (Gdańsk, Gdynia, Kraków, Łódź, Poznań, Warszawa, Wrocław) obliczono poprzez przemnożenie średniej ceny mieszkania 7M (NBP) przez jego średnią wielkość w mkw. (GUS) oraz liczbę sprzedanych mieszkań (JLL). Na podstawie danych ZBP przyjęto, że wartość nowo udzielonych kredytów na zakup mieszkań na rynkach pierwotnych 7M wynosi ok. 57%. Szacunek transakcji gotówkowych stanowi różnicę wartości transakcji na rynku 7M oraz wypłat kredytów wraz z udziałem własnym. Dane n/t cen oraz powierzchni za wszystkie okresy są aktualizowane.\"}]}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "text": "Na podstawie raportu NBP (II kwartał 2026) mogę podać dane transakcyjne dla Gdańska z poszczególnych kwartałów 2025 roku:\n\n### Liczba sprzedanych mieszkań w Gdańsku w 2025 r. (dane NBP)\n\n| Kwartał | Rynek pierwotny (RP) | Rynek wtórny (RW) | Łącznie |\n|---|---|---|---|\n| Q2 2025 | 1 060 | 1 587 | 2 647 |\n| Q3 2025 | 1 026 | 1 661 | 2 687 |\n| Q4 2025 | 1 011 | 1 635 | 2 646 |\n\n> **Uwaga:** Raport NBP nie zawiera danych za Q1 2025. Dane GUS dla Gdańska za 2025 rok nie są jeszcze dostępne w bazie danych.\n\nSumując dostępne trzy kwartały (Q2–Q4 2025):",
+     "type": "text"
+    },
+    {
+     "id": "toolu_01UaQCNPinU5Gv91RYmh5aK8",
+     "caller": {
+      "type": "direct"
+     },
+     "input": {
+      "expression": "(1060 + 1026 + 1011) + (1587 + 1661 + 1635)"
+     },
+     "name": "calculate",
+     "type": "tool_use"
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01UaQCNPinU5Gv91RYmh5aK8",
+     "content": "{\"expression\": \"(1060 + 1026 + 1011) + (1587 + 1661 + 1635)\", \"result\": 7980}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "text": "Za trzy dostępne kwartały (Q2–Q4 2025) sprzedano łącznie ok. **7 980 mieszkań** w Gdańsku (3 097 na rynku pierwotnym + 4 883 na rynku wtórnym) [D009#81] [D009#83].\n\nDanych za **Q1 2025** raport NBP nie obejmuje, więc pełnej sumy za cały rok 2025 nie można podać. To są dane transakcyjne (z aktów notarialnych), nie oferty – publikowane z opóźnieniem.",
+     "type": "text"
+    }
+   ]
+  }
+ ],
+ "memory": {
+  "profile": {},
+  "rules": []
+ },
+ "history": {
+  "pairs_sent": 0,
+  "pairs_dropped": 0
+ },
+ "confirm_asked": [],
+ "setup": [],
+ "setup_usd": 0,
+ "memory_after": {
+  "facts": {},
+  "rules": []
+ }
+}

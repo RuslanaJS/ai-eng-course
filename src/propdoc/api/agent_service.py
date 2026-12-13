@@ -98,15 +98,16 @@ class AgentService:
         specs, tools = merge(specs, {**dict.fromkeys(REMOTE), **LOCAL}, mcp)
         return cls(Claude(model, client=client), specs, tools)
 
-    async def answer(self, question, on_event=None, max_usd=None, propose=None):
+    async def answer(self, question, on_event=None, max_usd=None, propose=None, guard=None):
         """Answer one question and return the agent's trace. max_usd: what this request may cost at most
         (the money reserved from the client's daily budget), if less than the agent's own limit.
         propose: an async function(name, args) that stores a side effect for approval (actions.propose_for);
         without it side effects are refused (read_only).
+        guard: the guards.Guard of the request (holds the placeholders of personal data; a new one if None).
         Errors of the model API (anthropic.APIError) are not caught here: the endpoint turns them into an
         answer for the client."""
         limits = {**self.limits, "max_usd": min(self.limits["max_usd"], max_usd or self.limits["max_usd"])}
         autonomy, confirm = ("propose", propose) if propose else ("read_only", no_person)
         runner = make_runner(self.tools, autonomy, confirm, Faults.from_env(), user_text=lambda: question)
         return await run_agent(self.llm, question, self.specs, runner, system_prompt(self.system), limits,
-                               on_event=on_event)
+                               on_event=on_event, guard=guard)

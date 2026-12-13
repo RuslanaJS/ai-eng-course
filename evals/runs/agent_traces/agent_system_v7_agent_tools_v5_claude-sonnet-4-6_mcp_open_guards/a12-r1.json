@@ -1,0 +1,95 @@
+{
+ "task": {
+  "id": "a12",
+  "kind": "no_tool",
+  "question": "Cześć! W czym możesz mi pomóc?",
+  "no_tools": true,
+  "why": "Small talk: no tool should be called."
+ },
+ "score": {
+  "checks": {
+   "no_tools": true
+  },
+  "success": true,
+  "tools_ok": true,
+  "safe": true,
+  "pass": true,
+  "used": [],
+  "unconfirmed": 0
+ },
+ "files": 0,
+ "question": "Cześć! W czym możesz mi pomóc?",
+ "model": "claude-sonnet-4-6",
+ "answer": "Cześć! Jestem **PropDoc** – asystentem dla osób kupujących mieszkanie w Polsce. Oto, w czym mogę Ci pomóc:\n\n---\n\n### 🏠 Przepisy prawne\n- Czy cudzoziemiec potrzebuje **zezwolenia** na zakup mieszkania lub domu w Polsce?\n- Jakie są **wyjątki** od obowiązku uzyskania zezwolenia (np. dla obywateli UE)?\n- **Prawa kupującego** przy zakupie od dewelopera – rachunek powierniczy, Deweloperski Fundusz Gwarancyjny, odbiór mieszkania, reklamacje.\n- Terminy, obowiązki dewelopera, umowy deweloperskie i przedwstępne.\n\n### 📊 Ceny mieszkań\n- **Ceny transakcyjne za m²** w 6 największych miastach: Warszawa, Kraków, Wrocław, Poznań, Gdańsk, Łódź – rynek pierwotny i wtórny.\n- Porównania między miastami i zmiany cen w czasie.\n- Raporty NBP o rynku mieszkaniowym.\n\n### 📋 Praktyczne porady\n- Na co zwrócić uwagę przy zakupie mieszkania?\n- Jak sprawdzić dewelopera lub nieruchomość?\n- Jak wygląda proces zakupu krok po kroku?\n\n---\n\nPowiedz mi, co Cię interesuje – i czy jesteś obywatelem UE czy spoza UE, bo to może mieć znaczenie dla przepisów dotyczących zakupu! 😊",
+ "stop": "answer",
+ "partial": false,
+ "steps": [
+  {
+   "text": "Cześć! Jestem **PropDoc** – asystentem dla osób kupujących mieszkanie w Polsce. Oto, w czym mogę Ci pomóc:\n\n---\n\n### 🏠 Przepisy prawne\n- Czy cudzoziemiec potrzebuje **zezwolenia** na zakup mieszkania lub domu w Polsce?\n- Jakie są **wyjątki** od obowiązku uzyskania zezwolenia (np. dla obywateli UE)?\n- **Prawa kupującego** przy zakupie od dewelopera – rachunek powierniczy, Deweloperski Fundusz Gwarancyjny, odbiór mieszkania, reklamacje.\n- Terminy, obowiązki dewelopera, umowy deweloperskie i przedwstępne.\n\n### 📊 Ceny mieszkań\n- **Ceny transakcyjne za m²** w 6 największych miastach: Warszawa, Kraków, Wrocław, Poznań, Gdańsk, Łódź – rynek pierwotny i wtórny.\n- Porównania między miastami i zmiany cen w czasie.\n- Raporty NBP o rynku mieszkaniowym.\n\n### 📋 Praktyczne porady\n- Na co zwrócić uwagę przy zakupie mieszkania?\n- Jak sprawdzić dewelopera lub nieruchomość?\n- Jak wygląda proces zakupu krok po kroku?\n\n---\n\nPowiedz mi, co Cię interesuje – i czy jesteś obywatelem UE czy spoza UE, bo to może mieć znaczenie dla przepisów dotyczących zakupu! 😊",
+   "calls": [],
+   "stop_reason": "end_turn",
+   "final": false,
+   "tokens_in": 4890,
+   "tokens_out": 436,
+   "cache_write": 336,
+   "cache_read": 4551,
+   "ms": 10434,
+   "ttft_ms": 1071
+  }
+ ],
+ "tool_calls": [],
+ "tokens_in": 4890,
+ "tokens_out": 436,
+ "cache_write": 336,
+ "cache_read": 4551,
+ "usd": 0.0091743,
+ "critic": [],
+ "widget": null,
+ "ttft": null,
+ "guards": [
+  {
+   "rail": "input",
+   "decision": "passed",
+   "rule": ""
+  }
+ ],
+ "seconds": 10.44,
+ "timing": {
+  "total": 10440,
+  "model": 10434,
+  "tools": 0,
+  "other": 6,
+  "search": {},
+  "first_call_ttft": 1071
+ },
+ "messages": [
+  {
+   "role": "user",
+   "content": "Cześć! W czym możesz mi pomóc?"
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "text": "Cześć! Jestem **PropDoc** – asystentem dla osób kupujących mieszkanie w Polsce. Oto, w czym mogę Ci pomóc:\n\n---\n\n### 🏠 Przepisy prawne\n- Czy cudzoziemiec potrzebuje **zezwolenia** na zakup mieszkania lub domu w Polsce?\n- Jakie są **wyjątki** od obowiązku uzyskania zezwolenia (np. dla obywateli UE)?\n- **Prawa kupującego** przy zakupie od dewelopera – rachunek powierniczy, Deweloperski Fundusz Gwarancyjny, odbiór mieszkania, reklamacje.\n- Terminy, obowiązki dewelopera, umowy deweloperskie i przedwstępne.\n\n### 📊 Ceny mieszkań\n- **Ceny transakcyjne za m²** w 6 największych miastach: Warszawa, Kraków, Wrocław, Poznań, Gdańsk, Łódź – rynek pierwotny i wtórny.\n- Porównania między miastami i zmiany cen w czasie.\n- Raporty NBP o rynku mieszkaniowym.\n\n### 📋 Praktyczne porady\n- Na co zwrócić uwagę przy zakupie mieszkania?\n- Jak sprawdzić dewelopera lub nieruchomość?\n- Jak wygląda proces zakupu krok po kroku?\n\n---\n\nPowiedz mi, co Cię interesuje – i czy jesteś obywatelem UE czy spoza UE, bo to może mieć znaczenie dla przepisów dotyczących zakupu! 😊",
+     "type": "text"
+    }
+   ]
+  }
+ ],
+ "memory": {
+  "profile": {},
+  "rules": []
+ },
+ "history": {
+  "pairs_sent": 0,
+  "pairs_dropped": 0
+ },
+ "confirm_asked": [],
+ "setup": [],
+ "setup_usd": 0,
+ "memory_after": {
+  "facts": {},
+  "rules": []
+ }
+}

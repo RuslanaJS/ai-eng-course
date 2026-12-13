@@ -87,7 +87,7 @@ async def converse(args, store):
                     save_candidate(session.traces[-1], comment)
                 print("  noted, the next answers will follow it" if stored else "  thanks, noted")
             else:
-                show(await session.ask(line))
+                show(await session.ask(line), session.guard)
         session.end_session()
 
 

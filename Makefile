@@ -1,4 +1,4 @@
-.PHONY: setup prices run-hw2 ask-agent eval-agent bench mcp mcp-http api worker chat run run-hw1 run-all smoke metrics check-labels test lint clean clean-results fetch ingest check-ingest embed eval-retrieval search ask eval-answers check-testset eval-gate judge calibrate
+.PHONY: setup prices run-hw2 ask-agent eval-agent bench eval-guards mcp mcp-http api worker chat run run-hw1 run-all smoke metrics check-labels test lint clean clean-results fetch ingest check-ingest embed eval-retrieval search ask eval-answers check-testset eval-gate judge calibrate
 
 # Like `npm install`: creates .venv and installs dependencies from pyproject.toml
 setup:
@@ -125,6 +125,11 @@ eval-agent: setup
 # ARGS="--list" shows the questions without model calls, "--label before", "--compare" shows all runs
 bench: setup
 	uv run python -m propdoc.evaluation.bench $(ARGS)
+
+# HW4: the guardrails (agent/guards.py) on attacks and on normal questions, the corpus and saved answers:
+# two numbers per rail, written to evals/runs/guards.json. No model calls, 0 USD
+eval-guards: setup
+	uv run python -m propdoc.evaluation.guard_eval
 
 test: setup
 	uv run pytest

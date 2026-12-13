@@ -22,6 +22,8 @@ How a request goes, in this order:
     2. deps.require_key checks the key            401
     3. deps.admit counts the request and reserves its budget (api/limits.py)
                                                   429 + Retry-After over a limit, 503 without Redis
+    3a. personal data in the question is replaced with placeholders (agent/guards.py); the cache key, the
+        trace and the logs see only the placeholders, the answer to the client has the values back
     4. the cache (api/cache.py)                   a stored answer: returned at once, the reservation back
     5. the agent (AgentService), within the reserved budget
                                                   502 with a reason if the model API fails
@@ -58,6 +60,7 @@ from fastapi.sse import EventSourceResponse, ServerSentEvent
 from redis.exceptions import RedisError
 
 from ..agent.agent_loop import LIMITS
+from ..agent.guards import Guard
 from ..agent.llm import MODEL
 from .actions import ActionError, Actions, propose_for
 from .agent_service import AgentService, to_answer
@@ -84,6 +87,12 @@ def model_error(e):
     """A short reason for a failed model call, without the request details."""
     status = getattr(e, "status_code", None)
     return f"the model API failed ({type(e).__name__}{f' {status}' if status else ''}); try again later"
+
+
+def for_client(answer, guard):
+    """The answer as the client sees it: the placeholders of the client's personal data replaced by the values
+    (the cache keeps the placeholders)."""
+    return answer.model_copy(update={"answer": guard.unmask(answer.answer)})
 
 
 def from_cache(stored, trace_id, started):
@@ -157,15 +166,17 @@ def create_app(start=True, redis=None, queue=None):
         """Answer one question with the agent and return the answer, its sources, the tools it used and the cost."""
         client, reservation = admitted
         trace_id, started = uuid.uuid4().hex, time.perf_counter()
-        key = cache_key(body.question, service.fingerprint())
+        guard = Guard()
+        question = guard.mask(body.question)
+        key = cache_key(question, service.fingerprint())
         stored = await cache.get(key)
         if stored:
             await settle(reservation, 0.0)
             log.info("trace %s client %s: cache hit", trace_id, client)
-            return from_cache(stored, trace_id, started)
+            return for_client(from_cache(stored, trace_id, started), guard)
         pending = []  # a save_report the agent proposes lands here, for the client to approve later
         try:
-            trace = await service.answer(body.question, max_usd=reservation.amount,
+            trace = await service.answer(question, max_usd=reservation.amount, guard=guard,
                                          propose=propose_for(app.state.actions, client, pending))
         except anthropic.APIError as e:
             await settle(reservation, 0.0)
@@ -178,7 +189,7 @@ def create_app(start=True, redis=None, queue=None):
             await cache.put(key, answer.model_dump(exclude={"trace_id", "cached"}))
         log.info("trace %s client %s: %s, $%.4f, %.1f s", trace_id, client, trace["stop"].split(":")[0],
                  trace["usd"], time.perf_counter() - started)
-        return answer
+        return for_client(answer, guard)
 
     @app.post("/agent/stream", response_class=EventSourceResponse, responses=ERRORS)
     async def agent_stream(body: AgentIn, admitted: Admitted, service: Service,
@@ -190,12 +201,14 @@ def create_app(start=True, redis=None, queue=None):
         client, reservation = admitted
         trace_id, started = uuid.uuid4().hex, time.perf_counter()
         yield ServerSentEvent(event="start", data={"trace_id": trace_id})
-        key = cache_key(body.question, service.fingerprint())
+        guard = Guard()
+        question = guard.mask(body.question)
+        key = cache_key(question, service.fingerprint())
         stored = await cache.get(key)
         if stored:
             await settle(reservation, 0.0)
             log.info("trace %s client %s: cache hit (stream)", trace_id, client)
-            answer = from_cache(stored, trace_id, started)
+            answer = for_client(from_cache(stored, trace_id, started), guard)
             yield ServerSentEvent(event="token", data={"step": 0, "text": answer.answer})
             yield ServerSentEvent(event="done", data=answer.model_dump())
             return
@@ -206,13 +219,16 @@ def create_app(start=True, redis=None, queue=None):
             await queue.put(event)
 
         pending = []
-        task = asyncio.create_task(service.answer(body.question, on_event=on_event, max_usd=reservation.amount,
-                                                  propose=propose_for(app.state.actions, client, pending)))
+        task = asyncio.create_task(service.answer(question, on_event=on_event, max_usd=reservation.amount,
+                                                  guard=guard, propose=propose_for(app.state.actions, client, pending)))
+        unmask = guard.stream()  # streamed text: placeholders back to the client's values
         task.add_done_callback(lambda _: queue.put_nowait(None))  # the end of the events
         settled = False
         try:
             while (event := await queue.get()) is not None:
                 kind = event.pop("type")
+                if kind == "token":
+                    event["text"] = unmask(event["text"])
                 yield ServerSentEvent(event=kind, data=event)
             try:
                 trace = task.result()
@@ -228,7 +244,7 @@ def create_app(start=True, redis=None, queue=None):
                 await cache.put(key, answer.model_dump(exclude={"trace_id", "cached"}))
             log.info("trace %s client %s: %s, $%.4f (stream)", trace_id, client, trace["stop"].split(":")[0],
                      trace["usd"])
-            yield ServerSentEvent(event="done", data=answer.model_dump())
+            yield ServerSentEvent(event="done", data=for_client(answer, guard).model_dump())
         finally:
             task.cancel()
             if not settled:  # an error or a client that left: the cost is unknown, give the reservation back
@@ -242,8 +258,9 @@ def create_app(start=True, redis=None, queue=None):
         client, reservation = admitted
         await settle(reservation, 0.0)  # admitted only to check there is budget left; questions pay their own
         job_id = uuid.uuid4().hex
+        guard = Guard()  # the queue and the worker see only placeholders; they are not put back in job answers
         try:
-            await create_job(app.state.redis, job_id, client, body.questions)
+            await create_job(app.state.redis, job_id, client, [guard.mask(q) for q in body.questions])
             await queue.enqueue_job("buyer_checklist", job_id, _job_id=job_id)
         except RedisError:
             raise HTTPException(503, "the job queue is unavailable, try again later",

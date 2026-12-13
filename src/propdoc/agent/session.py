@@ -19,6 +19,7 @@ Who uses it: agent/chat.py (make chat) and evaluation/agent_eval.py (tasks with 
 """
 
 from .agent_loop import REF, run_agent
+from .guards import Guard
 from .memory import memory_block
 
 HISTORY_BUDGET = 3000  # tokens of earlier questions and answers sent with each new question
@@ -56,6 +57,7 @@ class Session:
         self.runner_for, self.limits, self.budget = runner_for, limits, budget
         self.number = len(store.episodes(user, n=10_000)) + 1
         self.pairs, self.traces = [], []
+        self.guard = Guard()  # the placeholders of personal data for this conversation, in memory only
 
     def system_prompt(self, dropped=0):
         """The system prompt with this user's memory, and a note if older messages were left out."""
@@ -69,9 +71,10 @@ class Session:
         measure the time to the first text)."""
         history, dropped = fit_history(self.pairs, self.budget)
         system = self.system_prompt(dropped)
+        question = self.guard.mask(question)  # history, memory and the trace keep only placeholders
         said = "\n".join([q for q, _ in self.pairs] + [question])
         trace = await run_agent(self.llm, question, self.specs, self.runner_for(said), system, self.limits, history,
-                                on_event=on_event)
+                                on_event=on_event, guard=self.guard)
         trace["memory"] = {"profile": self.store.profile(self.user), "rules": self.store.rules(self.user)}
         trace["history"] = {"pairs_sent": len(history) // 2, "pairs_dropped": dropped}
         self.pairs.append((question, trace["answer"] or ""))

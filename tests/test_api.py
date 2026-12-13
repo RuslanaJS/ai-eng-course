@@ -3,6 +3,7 @@ test_agent.py and a fake corpus; the app gets them through dependency_overrides,
 Redis is fakeredis: the same commands in memory, including MULTI/EXEC and INCRBYFLOAT."""
 
 import json
+import logging
 
 import anthropic
 import fakeredis
@@ -10,10 +11,12 @@ import httpx
 import pytest
 from fastapi.testclient import TestClient
 
+from propdoc.agent.guards import Guard
 from propdoc.agent.prompts import load_tool_specs
 from propdoc.agent.tools import Corpus, calculate, make_tools
 from propdoc.api.agent_service import AgentService
 from propdoc.api.app import create_app
+from propdoc.api.cache import cache_key
 from propdoc.api.deps import get_service
 from propdoc.api.keys import client_for, load_keys
 from tests.test_agent import CATALOG, CHUNKS, FakeLLM, fake_search
@@ -243,7 +246,7 @@ def test_the_agent_gets_the_reserved_amount_as_its_budget(api):
     svc = service(ANSWERED)
     answer = svc.answer
 
-    async def spy(question, on_event=None, max_usd=None, propose=None):
+    async def spy(question, on_event=None, max_usd=None, propose=None, guard=None):
         seen["max_usd"] = max_usd
         return await answer(question, on_event=on_event, max_usd=max_usd, propose=propose)
 
@@ -338,3 +341,26 @@ def test_the_page_is_served_without_a_key(api):
 def test_me_names_the_client_of_a_key(api):
     assert api.get("/me", headers=KEY).json() == {"client": "tester"}
     assert api.get("/me", headers={"X-API-Key": "nope"}).status_code == 401
+
+
+# ---------------------------------------------------------------- personal data (HW4 step 3)
+
+PHONE, TAX = "+380 67 123 45 67", "3184710691"
+PII_QUESTION = f"Mój telefon {PHONE}, ІПН {TAX}. Czy deweloper zwraca wpłaty?"
+
+
+def test_model_trace_and_log_see_only_placeholders_the_user_sees_the_values(api, server, caplog):
+    """The lesson's check: a question with +380 and a tax number -> the model, the trace, the cache and the
+    logs have only placeholders; the answer to the client has the client's own data."""
+    svc = service([[("search_docs", {"query": "zwrot wpłat"})], "Oddzwonimy na <PHONE_1>. Tak [D007#1]."])
+    api.use(svc)
+    with caplog.at_level(logging.INFO, logger="propdoc.api"):
+        r = api.post("/agent", json={"question": PII_QUESTION}, headers=KEY)
+    assert r.status_code == 200
+    assert PHONE in r.json()["answer"] and "<PHONE_1>" not in r.json()["answer"]
+    sent = json.dumps(svc.llm.seen, ensure_ascii=False)
+    assert PHONE not in sent and TAX not in sent and "<PHONE_1>" in sent
+    stored = fakeredis.FakeRedis(server=server, decode_responses=True).get(
+        cache_key(Guard().mask(PII_QUESTION), svc.fingerprint()))
+    assert stored and PHONE not in stored and "<PHONE_1>" in stored
+    assert PHONE not in caplog.text and TAX not in caplog.text
