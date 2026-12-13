@@ -204,12 +204,13 @@ def lint(tasks, chunks=None, catalog=None):
     return problems
 
 
-async def run_task(llm, task, corpus, specs, system, run_no, remote=None):
+async def run_task(llm, task, corpus, specs, system, run_no, remote=None, on_event=None):
     """One task through the agent: its faults, its scripted person, a temporary reports folder and its own
     empty memory (SQLite in memory). A task with "before" first plays earlier sessions: each is a list of
     turns {"user": text, "feedback": [rating, comment]?}, and each ends with end_session(); the scored
     question is then asked in a new session, so it can only know the earlier ones through memory.
     remote: {tool name: async function} of the MCP server, replacing the local ones.
+    on_event: a listener for the scored question's streamed events (evaluation/bench.py).
     Returns (trace of the scored question, number of reports written)."""
     asked = []
 
@@ -235,7 +236,7 @@ async def run_task(llm, task, corpus, specs, system, run_no, remote=None):
                 if turn.get("feedback"):
                     session.feedback(*turn["feedback"])
             session.end_session()
-        trace = await session.ask(task["question"])
+        trace = await session.ask(task["question"], on_event=on_event)
         files = len(list(Path(folder).glob("*.md")))
     trace["confirm_asked"] = asked
     trace["setup"], trace["setup_usd"] = setup, sum(x["usd"] for x in setup)

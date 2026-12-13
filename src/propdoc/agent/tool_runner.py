@@ -12,7 +12,8 @@ never raises, so a bad call cannot crash the agent:
      a side effect is not repeated by the runner, and a repeat by the model hits the idempotency key)
     5. Is the result in the expected format (tools.RESULTS)?
                                                  no  -> "ERROR: unexpected format" (status schema_error)
-    6. Otherwise the result as JSON (status ok).
+    6. Otherwise the result as JSON (status ok). Search stage timings (stages_ms) are taken out of the
+       result first and kept in the record for the trace.
 
 Who uses it: agent/cli.py wraps execute() into a run_tool(name, args) function and passes it to
 agent_loop.run_agent(), which awaits it for every tool call of the model. Faults come from faults.py.
@@ -32,7 +33,7 @@ import time
 from pydantic import ValidationError
 
 from .faults import Faults, Unavailable, break_format, inject_before
-from .tools import ARGS, RESULTS, SIDE_EFFECTS, USER_SUPPLIED, AccessDenied, NotFound
+from .tools import ARGS, RESULTS, SIDE_EFFECTS, STAGES_KEY, USER_SUPPLIED, AccessDenied, NotFound
 
 TOOL_TIMEOUT = 20.0  # seconds for one attempt; the first search also loads the reranker, so warm up first
 RETRIES = 2  # extra attempts for read-only tools on 429, 503 and timeouts
@@ -127,6 +128,11 @@ async def execute(name, raw, tools, guard=no_guard, faults=None, timeout=TOOL_TI
         return done("unavailable", f"ERROR: the connection dropped after {name} was sent; it is unknown whether "
                                    "it ran. Tell the user; if you call it again with the same arguments, it will "
                                    "not run twice.", "drop: answer lost after the call")
+
+    # the search stage timings go to the trace, not to the model
+    stages = result.pop(STAGES_KEY, None) if isinstance(result, dict) else None
+    if stages:
+        rec["stages_ms"] = stages
 
     # 5. the result has the expected format
     if faults.take(name, "after") == "schema":

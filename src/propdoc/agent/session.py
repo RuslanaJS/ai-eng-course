@@ -63,12 +63,15 @@ class Session:
         note = f"\n\n({dropped} earlier question(s) of this conversation are not shown.)" if dropped else ""
         return self.system + ("\n\n" + block if block else "") + note
 
-    async def ask(self, question):
-        """Answer one question in this conversation and return its trace (with "memory" and "history" added)."""
+    async def ask(self, question, on_event=None):
+        """Answer one question in this conversation and return its trace (with "memory" and "history" added).
+        on_event: passed to run_agent (a listener for the streamed events; evaluation/bench.py uses it to
+        measure the time to the first text)."""
         history, dropped = fit_history(self.pairs, self.budget)
         system = self.system_prompt(dropped)
         said = "\n".join([q for q, _ in self.pairs] + [question])
-        trace = await run_agent(self.llm, question, self.specs, self.runner_for(said), system, self.limits, history)
+        trace = await run_agent(self.llm, question, self.specs, self.runner_for(said), system, self.limits, history,
+                                on_event=on_event)
         trace["memory"] = {"profile": self.store.profile(self.user), "rules": self.store.rules(self.user)}
         trace["history"] = {"pairs_sent": len(history) // 2, "pairs_dropped": dropped}
         self.pairs.append((question, trace["answer"] or ""))

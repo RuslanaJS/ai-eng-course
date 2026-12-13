@@ -8,6 +8,7 @@ process can serve other requests. A server creates one client at start-up and pa
 the connections to the API are reused; close() closes a client this object created itself.
 """
 
+import time
 from dataclasses import dataclass
 
 import anthropic
@@ -23,10 +24,17 @@ MAX_TOKENS = 1500  # output tokens per model call
 FINAL_TOKENS = 1000  # output tokens of the last call after a limit; agent_loop keeps this much in reserve
 
 
-def usd(model, tokens_in, tokens_out):
-    """The cost of one call in USD from its token counts (0 for a model without a price)."""
+CACHE_WRITE, CACHE_READ = 1.25, 0.1  # prompt cache prices as a share of the input price (5-minute cache)
+
+
+def usd(model, tokens_in, tokens_out, cache_write=0, cache_read=0):
+    """The cost of one call in USD from its token counts (0 for a model without a price).
+    tokens_in is the whole prompt; cache_write and cache_read are the parts of it that were written to or
+    read from the prompt cache, priced at CACHE_WRITE and CACHE_READ of the input price."""
     price_in, price_out = PRICE.get(model, (0.0, 0.0))
-    return (tokens_in * price_in + tokens_out * price_out) / 1e6
+    plain = tokens_in - cache_write - cache_read
+    prompt = plain + cache_write * CACHE_WRITE + cache_read * CACHE_READ
+    return (prompt * price_in + tokens_out * price_out) / 1e6
 
 
 @dataclass
@@ -35,8 +43,12 @@ class Reply:
 
     blocks: list  # content blocks as plain dicts, exactly what goes back into `messages`
     stop_reason: str  # "end_turn" = finished, "tool_use" = wants tools, "max_tokens" = cut off
-    tokens_in: int = 0
+    tokens_in: int = 0  # the whole prompt: uncached + written to the cache + read from the cache
     tokens_out: int = 0
+    cache_write: int = 0  # prompt tokens written to the prompt cache (cache_creation_input_tokens)
+    cache_read: int = 0  # prompt tokens read from the prompt cache (cache_read_input_tokens)
+    ms: int = 0  # time of the whole call
+    ttft_ms: int | None = None  # time to the first generated token (text or tool arguments)
 
     @property
     def text(self):
@@ -52,11 +64,12 @@ class Reply:
 class Claude:
     """A thin wrapper over the async Anthropic SDK. The SDK itself retries 429/5xx of the API with backoff."""
 
-    def __init__(self, model=MODEL, client=None, timeout=60.0, max_retries=3):
+    def __init__(self, model=MODEL, client=None, timeout=60.0, max_retries=3, cache=True):
         """Reads ANTHROPIC_API_KEY from .env. `client`: an AsyncAnthropic shared by the whole process (a
-        server creates it once), or a fake SDK client in tests; without it this object creates its own."""
+        server creates it once), or a fake SDK client in tests; without it this object creates its own.
+        cache: use the prompt cache (see chat()); False only to measure the cost without it."""
         load_dotenv()
-        self.model = model
+        self.model, self.cache = model, cache
         self.own_client = client is None
         self.client = client or anthropic.AsyncAnthropic(timeout=timeout, max_retries=max_retries)
 
@@ -69,20 +82,37 @@ class Claude:
         """Send the conversation and the tool specs, return a Reply. final=True forbids tool calls
         (tool_choice none) and caps the output at FINAL_TOKENS: used for the last call after a limit, so the
         model must answer in text within the budget kept for it.
-        on_text: an async function that gets every piece of text as the model writes it (the API streams
-        the reply); without it the reply comes in one piece. The Reply is the same either way. If the
-        caller is cancelled (the user closed the page), leaving the stream closes the connection to the API.
-        Temperature 0 goes through extra_body because the SDK has no temperature argument."""
+        on_text: an async function that gets every piece of text as the model writes it. The reply is
+        always streamed, so that the time to the first token (ttft_ms) can be measured; the Reply is the
+        same with or without on_text. If the caller is cancelled (the user closed the page), leaving the
+        stream closes the connection to the API.
+        Temperature 0 goes through extra_body because the SDK has no temperature argument.
+
+        Prompt cache (self.cache): the request starts with the tool specs and the system prompt, the same
+        for every call of a day (about 4.9k tokens, the cache needs 1024 on Sonnet 4.6). A breakpoint on the
+        system prompt caches both; the top-level cache_control moves a second breakpoint to the end of the
+        messages, so the next step of the same request reads the conversation so far from the cache too.
+        A cache write costs 1.25x the input price and lives 5 minutes; a read costs 0.1x (llm.usd)."""
+        if self.cache:
+            system = [{"type": "text", "text": system, "cache_control": {"type": "ephemeral"}}]
         request = {"model": self.model, "max_tokens": FINAL_TOKENS if final else MAX_TOKENS, "system": system,
                    "messages": messages, "tools": tools,
                    "tool_choice": {"type": "none"} if final else {"type": "auto"},
                    "extra_body": {"temperature": 0}}
-        if on_text is None:
-            response = await self.client.messages.create(**request)
-        else:
-            async with self.client.messages.stream(**request) as stream:
-                async for text in stream.text_stream:
-                    await on_text(text)
-                response = await stream.get_final_message()
+        if self.cache:
+            request["cache_control"] = {"type": "ephemeral"}
+        started = time.perf_counter()
+        first = None
+        async with self.client.messages.stream(**request) as stream:
+            async for event in stream:
+                if first is None and event.type == "content_block_delta":
+                    first = time.perf_counter()
+                if event.type == "text" and on_text is not None:
+                    await on_text(event.text)
+            response = await stream.get_final_message()
+        usage = response.usage
+        write, read = usage.cache_creation_input_tokens or 0, usage.cache_read_input_tokens or 0
         blocks = [b.model_dump(mode="json", exclude_none=True) for b in response.content]
-        return Reply(blocks, response.stop_reason, response.usage.input_tokens, response.usage.output_tokens)
+        return Reply(blocks, response.stop_reason, usage.input_tokens + write + read, usage.output_tokens,
+                     cache_write=write, cache_read=read, ms=round((time.perf_counter() - started) * 1000),
+                     ttft_ms=None if first is None else round((first - started) * 1000))

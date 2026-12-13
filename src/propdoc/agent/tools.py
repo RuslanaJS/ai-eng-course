@@ -186,6 +186,9 @@ def hit(chunk):
             "where": where, "text": chunk["text"][:TEXT_CHARS]}
 
 
+STAGES_KEY = "stages_ms"  # the search stage timings in a search_docs result, for the trace only
+
+
 class Corpus:
     """search_docs and get_document over the HW2 chunks, limited to what the client may read.
 
@@ -219,12 +222,15 @@ class Corpus:
 
     def search_docs(self, args: SearchArgs) -> dict:
         """The search_docs tool: versions in force by default, older ones on request, only chunks
-        the client may read, at most k results."""
+        the client may read, at most k results. STAGES_KEY holds the time of each search stage in ms;
+        tool_runner moves it into the trace, so the model never reads it."""
         filters = {} if args.include_superseded else {"status": ["current", "upcoming"]}
         if args.doc_type:
             filters["doc_type"] = [args.doc_type]
-        found = [c for c in self.search(args.query, filters or None) if readable(c, self.groups)]
-        return {"results": [hit(c) for c in found[:args.k]]}
+        from ..retrieval.search import stages
+        with stages() as ms:
+            found = [c for c in self.search(args.query, filters or None) if readable(c, self.groups)]
+        return {"results": [hit(c) for c in found[:args.k]], STAGES_KEY: ms}
 
     def get_document(self, args: DocArgs) -> dict:
         """The get_document tool: the catalogue record and the other versions of the same series.

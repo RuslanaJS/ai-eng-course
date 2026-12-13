@@ -22,8 +22,10 @@ not the answer: the answer is only trace["answer"] at the end.
 show_widget is not run by tool_runner: it needs the price_stats results of this request, which only the trace
 has, so the loop runs it itself (widget_call) and keeps the last widget in trace["widget"].
 
-The trace (a dict) records everything: every model step with its tokens, every tool call with its
-status and result, the answer, the widget, the stop reason, the cost and the time. Evals score it later.
+The trace (a dict) records everything: every model step with its tokens (prompt cache reads and writes
+included), time and time to first token, every tool call with its status, result and time, the answer, the
+widget, the stop reason, the cost and the time. trace["ttft"] is the seconds until the first text reached
+the listener; trace["timing"] splits the wall time into stages (timing()). Evals and bench.py read it later.
 
 Who uses it: agent/cli.py and session.py await run_agent() once per question. It does not know which tools
 exist or how they are guarded: it only gets an async run_tool(name, args) function from
@@ -158,8 +160,8 @@ async def run_agent(llm, question, specs, run_tool, system, limits=LIMITS, histo
     limits = {**LIMITS, **(limits or {})}
     messages = list(history or []) + [{"role": "user", "content": question}]
     trace = {"question": question, "model": getattr(llm, "model", "?"), "answer": None, "stop": None,
-             "partial": False, "steps": [], "tool_calls": [], "tokens_in": 0, "tokens_out": 0, "usd": 0.0,
-             "critic": [], "widget": None}
+             "partial": False, "steps": [], "tool_calls": [], "tokens_in": 0, "tokens_out": 0, "cache_write": 0,
+             "cache_read": 0, "usd": 0.0, "critic": [], "widget": None, "ttft": None}
     started = time.perf_counter()
 
     async def emit(event):
@@ -168,7 +170,9 @@ async def run_agent(llm, question, specs, run_tool, system, limits=LIMITS, histo
             await on_event(event)
 
     async def on_text(text):
-        """Stream one piece of the model's text as a token event."""
+        """Stream one piece of the model's text as a token event; the first one sets trace["ttft"]."""
+        if trace["ttft"] is None:
+            trace["ttft"] = round(time.perf_counter() - started, 2)
         await emit({"type": "token", "step": len(trace["steps"]) + 1, "text": text})
 
     async def call(final=False):
@@ -176,13 +180,18 @@ async def run_agent(llm, question, specs, run_tool, system, limits=LIMITS, histo
         await emit({"type": "step", "step": len(trace["steps"]) + 1, "final": final})
         reply = await llm.chat(system, messages, specs, final=final,
                                **({"on_text": on_text} if on_event is not None else {}))
+        write, read = getattr(reply, "cache_write", 0), getattr(reply, "cache_read", 0)
         trace["tokens_in"] += reply.tokens_in
         trace["tokens_out"] += reply.tokens_out
-        trace["usd"] += usd(trace["model"], reply.tokens_in, reply.tokens_out)
+        trace["cache_write"] += write
+        trace["cache_read"] += read
+        trace["usd"] += usd(trace["model"], reply.tokens_in, reply.tokens_out, write, read)
         trace["steps"].append({"text": reply.text, "calls": [{"name": c["name"], "input": c["input"]}
                                                              for c in reply.calls],
                                "stop_reason": reply.stop_reason, "final": final,
-                               "tokens_in": reply.tokens_in, "tokens_out": reply.tokens_out})
+                               "tokens_in": reply.tokens_in, "tokens_out": reply.tokens_out,
+                               "cache_write": write, "cache_read": read,
+                               "ms": getattr(reply, "ms", 0), "ttft_ms": getattr(reply, "ttft_ms", None)})
         messages.append({"role": "assistant", "content": reply.blocks})
         return reply
 
@@ -237,5 +246,21 @@ async def run_agent(llm, question, specs, run_tool, system, limits=LIMITS, histo
         messages.append({"role": "user", "content": results})
 
     trace["seconds"] = round(time.perf_counter() - started, 2)
+    trace["timing"] = timing(trace)
     trace["messages"] = messages
     return trace
+
+
+def timing(trace):
+    """Where the time of one request went, in ms: model calls, tool calls, and inside search_docs the
+    search stages (embed, vector, bm25, rerank) as the MCP server measured them. "other" is the rest of
+    the wall time: the loop itself, the critic, streaming to the client."""
+    model = sum(s.get("ms", 0) for s in trace["steps"])
+    tools = sum(c.get("ms", 0) for c in trace["tool_calls"])
+    search = Counter()
+    for c in trace["tool_calls"]:
+        search.update(c.get("stages_ms") or {})
+    total = round(trace["seconds"] * 1000)
+    return {"total": total, "model": model, "tools": tools, "other": max(total - model - tools, 0),
+            "search": {k: round(v) for k, v in search.items()},
+            "first_call_ttft": trace["steps"][0].get("ttft_ms") if trace["steps"] else None}

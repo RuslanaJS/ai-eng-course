@@ -84,6 +84,23 @@ agent in its own task with an `on_event` function that puts events into a queue;
 that sends each event as a Server-Sent Event. If the client leaves, the generator is cancelled, cancels the
 agent task, and the stream from the model API is closed.
 
+### Measuring speed and cost (`make bench`)
+
+```mermaid
+flowchart LR
+    B["evaluation/bench.py<br/>20 questions x 3 runs"] -->|"run_task(on_event=...)"| L["agent_loop.run_agent()<br/>trace: ttft, timing()"]
+    L --> M["llm.py<br/>streamed call: ms, ttft_ms,<br/>cache_read, cache_write"]
+    L --> R["tool_runner.py<br/>ms per call; moves stages_ms<br/>out of the result"]
+    R -->|MCP| S["mcp_server -> tools.Corpus.search_docs()<br/>with search.stages(): embed, vector, bm25, rerank"]
+    B --> O["evals/runs/bench_label.json<br/>p50/p95/p99, stages, $ per 1000, quality"]
+```
+
+The search stages are timed inside the MCP server and travel back in the `search_docs` result under
+`stages_ms`; `tool_runner.execute()` takes them out before the result is shown to the model, so they cost no
+tokens. `llm.py` always streams, so the time to the first token is known for every call; with the prompt
+cache on (the default) the tool specs and the system prompt are read from the cache after the first call.
+Results: [`REPORT_HW4.md`](REPORT_HW4.md#cost-and-latency-step-2).
+
 ## HW3: the agent
 
 ### Which file calls which
@@ -311,8 +328,8 @@ flowchart LR
 | `agent_service.py` | the agent built once per process: model client, MCP connection, read-only runner | `app.py` (lifespan) |
 | **agent/** (HW3) | | |
 | `cli.py` | builds the agent, asks one question, prints and saves the trace | `make ask-agent` |
-| `agent_loop.py` | the loop model -> tools -> model, limits, trace | `cli.py` |
-| `llm.py` | one Claude API request, token counts and price | `agent_loop.py` |
+| `agent_loop.py` | the loop model -> tools -> model, limits, trace; `timing()` splits a request's time into model, tools and search stages | `cli.py` |
+| `llm.py` | one Claude API request (always streamed), prompt cache breakpoints, token counts with cache reads and writes, price, time and time to first token | `agent_loop.py` |
 | `prompts.py` | system prompt and tool specs from `prompts/` | `cli.py` |
 | `tool_runner.py` | one tool call: validation, guard, timeout, retries, result check | `agent_loop.py` through `run_tool` |
 | `faults.py` | the `FAULTS` variable: make tools fail on purpose | `tool_runner.py` |
@@ -336,7 +353,7 @@ flowchart LR
 | **retrieval/** (HW2) | | |
 | `store.py` | load the chunk files | search, eval, agent |
 | `embed.py` | vectors from Gemini or a local model, cached by text hash | `make embed`, `search.py` |
-| `search.py` | BM25, vector, hybrid and reranked search; every configuration | `make search`, answering, agent |
+| `search.py` | BM25, vector, hybrid and reranked search; every configuration; `stages()` / `timed()` time the embed, vector, bm25 and rerank steps | `make search`, answering, agent |
 | **answering/** (HW2) | | |
 | `answer.py` | one cited answer: search, context, model, citation check | `ask.py`, `evaluation/answers.py` |
 | `context.py` | pick chunks within the token budget, format them as sources | `answer.py` |
@@ -348,6 +365,7 @@ flowchart LR
 | `judge.py` | LLM judge and its agreement with human labels | `make judge`, `make calibrate` |
 | `retrieval.py` | recall@5 and MRR of every search configuration | `make eval-retrieval` |
 | `agent_eval.py` | HW3: every agent task through the agent, deterministic scores, metrics, lint | `make eval-agent` |
+| `bench.py` | HW4: speed and cost of the agent: 20 questions x 3 runs, TTFT, e2e, p50/p95/p99, stages, cost per 1000, quality | `make bench` |
 | **extraction/** (HW1) | | |
 | `run.py` | one model + prompt + sampling over all texts | `make run-hw1` |
 | `matrix.py` | every model x prompt x sampling | `make run-all` |

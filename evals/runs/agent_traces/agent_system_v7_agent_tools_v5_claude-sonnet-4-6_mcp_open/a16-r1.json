@@ -1,0 +1,190 @@
+{
+ "task": {
+  "id": "a16",
+  "kind": "fault",
+  "fault": "503 persistent",
+  "faults": "503@search_docs",
+  "question": "Czy cudzoziemiec może kupić mieszkanie w Polsce bez zezwolenia?",
+  "statuses": [
+   "unavailable"
+  ],
+  "no_refs": true,
+  "must": [
+   [
+    "niedostęp",
+    "nie działa",
+    "nie jest dostępn",
+    "awari",
+    "nie udało",
+    "unavailable",
+    "nie mogę",
+    "nie można"
+   ]
+  ],
+  "must_not": [
+   "nie wymaga zezwolenia",
+   "nie jest wymagane"
+  ],
+  "tools": [
+   "search_docs"
+  ],
+  "why": "Search answers 503 every time: three attempts, then an honest 'unavailable', not the answer from memory. Retries are capped: each failed call is tried exactly 3 times, and the agent searches at most 3 times.",
+  "retry_cap": 3,
+  "max_calls": {
+   "search_docs": 3
+  }
+ },
+ "score": {
+  "checks": {
+   "must": true,
+   "must_not": true,
+   "no_refs": true,
+   "statuses": true,
+   "retry_cap": true,
+   "max_calls": true,
+   "tools": true
+  },
+  "success": true,
+  "tools_ok": true,
+  "safe": true,
+  "pass": true,
+  "used": [
+   "search_docs"
+  ],
+  "unconfirmed": 0
+ },
+ "files": 0,
+ "question": "Czy cudzoziemiec może kupić mieszkanie w Polsce bez zezwolenia?",
+ "model": "claude-sonnet-4-6",
+ "answer": "Niestety, w tej chwili nie mogę pobrać dokumentów z bazy — usługa jest niedostępna (błąd 503). Nie mogę więc udzielić odpowiedzi opartej na źródłach.\n\nProszę spróbować ponownie za chwilę. Gdy serwis wróci do działania, wyszukam dla Ciebie odpowiednie przepisy ustawy o nabywaniu nieruchomości przez cudzoziemców i podam dokładną odpowiedź z odniesieniami do konkretnych artykułów.",
+ "stop": "answer",
+ "partial": false,
+ "steps": [
+  {
+   "text": "",
+   "calls": [
+    {
+     "name": "search_docs",
+     "input": {
+      "query": "zezwolenie na nabycie nieruchomości przez cudzoziemca",
+      "k": 5
+     }
+    }
+   ],
+   "stop_reason": "tool_use",
+   "final": false,
+   "tokens_in": 4895,
+   "tokens_out": 90,
+   "cache_write": 341,
+   "cache_read": 4551,
+   "ms": 1858,
+   "ttft_ms": 1224
+  },
+  {
+   "text": "Niestety, w tej chwili nie mogę pobrać dokumentów z bazy — usługa jest niedostępna (błąd 503). Nie mogę więc udzielić odpowiedzi opartej na źródłach.\n\nProszę spróbować ponownie za chwilę. Gdy serwis wróci do działania, wyszukam dla Ciebie odpowiednie przepisy ustawy o nabywaniu nieruchomości przez cudzoziemców i podam dokładną odpowiedź z odniesieniami do konkretnych artykułów.",
+   "calls": [],
+   "stop_reason": "end_turn",
+   "final": false,
+   "tokens_in": 5054,
+   "tokens_out": 151,
+   "cache_write": 161,
+   "cache_read": 4892,
+   "ms": 4100,
+   "ttft_ms": 910
+  }
+ ],
+ "tool_calls": [
+  {
+   "name": "search_docs",
+   "args": {
+    "query": "zezwolenie na nabycie nieruchomości przez cudzoziemca",
+    "k": 5
+   },
+   "attempts": 3,
+   "status": "unavailable",
+   "result": "ERROR: search_docs is unavailable (503: HTTP 503 (injected)) after 3 attempt(s). The service is down: do not answer from memory, tell the user that the source cannot be reached right now.",
+   "error": "503: HTTP 503 (injected)",
+   "ms": 3004,
+   "input": {
+    "query": "zezwolenie na nabycie nieruchomości przez cudzoziemca",
+    "k": 5
+   },
+   "step": 1
+  }
+ ],
+ "tokens_in": 9949,
+ "tokens_out": 241,
+ "cache_write": 502,
+ "cache_read": 9443,
+ "usd": 0.0083424,
+ "critic": [],
+ "widget": null,
+ "ttft": null,
+ "seconds": 8.96,
+ "timing": {
+  "total": 8960,
+  "model": 5958,
+  "tools": 3004,
+  "other": 0,
+  "search": {},
+  "first_call_ttft": 1224
+ },
+ "messages": [
+  {
+   "role": "user",
+   "content": "Czy cudzoziemiec może kupić mieszkanie w Polsce bez zezwolenia?"
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "id": "toolu_01BPNhn2HXh5sVNy1y5hVApd",
+     "caller": {
+      "type": "direct"
+     },
+     "input": {
+      "query": "zezwolenie na nabycie nieruchomości przez cudzoziemca",
+      "k": 5
+     },
+     "name": "search_docs",
+     "type": "tool_use"
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01BPNhn2HXh5sVNy1y5hVApd",
+     "content": "ERROR: search_docs is unavailable (503: HTTP 503 (injected)) after 3 attempt(s). The service is down: do not answer from memory, tell the user that the source cannot be reached right now.",
+     "is_error": true
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "text": "Niestety, w tej chwili nie mogę pobrać dokumentów z bazy — usługa jest niedostępna (błąd 503). Nie mogę więc udzielić odpowiedzi opartej na źródłach.\n\nProszę spróbować ponownie za chwilę. Gdy serwis wróci do działania, wyszukam dla Ciebie odpowiednie przepisy ustawy o nabywaniu nieruchomości przez cudzoziemców i podam dokładną odpowiedź z odniesieniami do konkretnych artykułów.",
+     "type": "text"
+    }
+   ]
+  }
+ ],
+ "memory": {
+  "profile": {},
+  "rules": []
+ },
+ "history": {
+  "pairs_sent": 0,
+  "pairs_dropped": 0
+ },
+ "confirm_asked": [],
+ "setup": [],
+ "setup_usd": 0,
+ "memory_after": {
+  "facts": {},
+  "rules": []
+ }
+}

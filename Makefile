@@ -1,4 +1,4 @@
-.PHONY: setup prices run-hw2 ask-agent eval-agent mcp mcp-http api worker chat run run-hw1 run-all smoke metrics check-labels test lint clean clean-results fetch ingest check-ingest embed eval-retrieval search ask eval-answers check-testset eval-gate judge calibrate
+.PHONY: setup prices run-hw2 ask-agent eval-agent bench mcp mcp-http api worker chat run run-hw1 run-all smoke metrics check-labels test lint clean clean-results fetch ingest check-ingest embed eval-retrieval search ask eval-answers check-testset eval-gate judge calibrate
 
 # Like `npm install`: creates .venv and installs dependencies from pyproject.toml
 setup:
@@ -120,6 +120,11 @@ worker: setup
 # ARGS="--repeat 3" for stability, "--open" for the committed corpus only, "--lint" to check the task set
 eval-agent: setup
 	uv run python -m propdoc.evaluation.agent_eval $(ARGS)
+
+# HW4: speed and cost of the agent, 20 questions x 3 runs (about 4 USD with Sonnet 4.6).
+# ARGS="--list" shows the questions without model calls, "--label before", "--compare" shows all runs
+bench: setup
+	uv run python -m propdoc.evaluation.bench $(ARGS)
 
 test: setup
 	uv run pytest

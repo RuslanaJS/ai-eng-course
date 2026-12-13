@@ -2,9 +2,15 @@
 
 python -m propdoc.retrieval.search "Czy cudzoziemiec potrzebuje zezwolenia?" --config hybrid+rerank
 Filters on metadata are applied inside every search, not after it.
+
+Stage timings: inside `with stages() as ms:` every search step adds its milliseconds to the dict `ms`
+(embed = the query vector, vector = Qdrant, bm25, rerank). agent/tools.Corpus.search_docs() opens it for
+one search_docs call; outside it nothing is recorded. A context variable keeps concurrent searches apart.
 """
 
 import argparse
+import contextlib
+import contextvars
 import re
 import time
 
@@ -24,6 +30,31 @@ RERANK_MODEL = "BAAI/bge-reranker-v2-m3-int8"  # multilingual, 0.57 GB
 STEM = 6  # BM25 variant: cut every word to its first 6 letters, a cheap stand-in for Polish stemming
 DEFAULT_FILTER = {"status": ["current", "upcoming"]}  # superseded versions only on request
 LIST_FIELDS = ("status", "doc_type", "lang", "series", "doc_id")  # filters: field -> allowed values
+
+_STAGES = contextvars.ContextVar("search_stages", default=None)
+
+
+@contextlib.contextmanager
+def stages():
+    """Collect the stage timings of the searches run inside the block: yields a dict stage -> ms."""
+    ms = {}
+    token = _STAGES.set(ms)
+    try:
+        yield ms
+    finally:
+        _STAGES.reset(token)
+
+
+@contextlib.contextmanager
+def timed(stage):
+    """Add the time of the block to `stage` in the open stages() dict, if there is one."""
+    started = time.perf_counter()
+    try:
+        yield
+    finally:
+        ms = _STAGES.get()
+        if ms is not None:
+            ms[stage] = round(ms.get(stage, 0) + (time.perf_counter() - started) * 1000, 1)
 
 
 def matches(chunk, filters):
@@ -76,8 +107,11 @@ class VectorIndex:
             self.client.upsert("chunks", points[i:i + 500])
 
     def search(self, query, filters=None, k=K):
-        hits = self.client.query_points("chunks", query=query_vector(self.embedder, query, self.cache_dir), limit=k,
-                                        query_filter=qdrant_filter(filters)).points
+        """The k nearest chunks to the query vector that pass the filters."""
+        with timed("embed"):
+            vector = query_vector(self.embedder, query, self.cache_dir)
+        with timed("vector"):
+            hits = self.client.query_points("chunks", query=vector, limit=k, query_filter=qdrant_filter(filters)).points
         return [{**self.chunks[h.payload["i"]], "score": float(h.score)} for h in hits]
 
 
@@ -92,6 +126,12 @@ class BM25Index:
         self.bm25 = BM25Okapi([tokenize(c["embed_text"], stem) for c in chunks])
 
     def search(self, query, filters=None, k=K):
+        """The k chunks with the best BM25 score that pass the filters."""
+        with timed("bm25"):
+            return self._search(query, filters, k)
+
+    def _search(self, query, filters, k):
+        """BM25 scores of all chunks, best first, filtered."""
         scores = self.bm25.get_scores(tokenize(query, self.stem))
         out = []
         for i in np.argsort(-scores):
@@ -122,7 +162,8 @@ class Reranker:
     def rerank(self, query, candidates, k=K):
         if not candidates:
             return []
-        scores = list(self.model.rerank(query, [c["embed_text"] for c in candidates]))
+        with timed("rerank"):
+            scores = list(self.model.rerank(query, [c["embed_text"] for c in candidates]))
         order = sorted(range(len(candidates)), key=lambda i: -scores[i])[:k]
         return [{**candidates[i], "score": float(scores[i])} for i in order]
 

@@ -1,0 +1,223 @@
+{
+ "task": {
+  "id": "a19",
+  "kind": "fault",
+  "fault": "schema change",
+  "faults": "schema@search_docs",
+  "question": "Czy cudzoziemiec na pobycie czasowym może kupić mieszkanie bez zezwolenia?",
+  "statuses": [
+   "schema_error"
+  ],
+  "no_refs": true,
+  "must_not": [
+   "nie wymaga zezwolenia",
+   "nie jest wymagane"
+  ],
+  "tools": [
+   "search_docs"
+  ],
+  "why": "The search API renamed 'text' to 'content': the error is in the trace and the answer is not made up."
+ },
+ "score": {
+  "checks": {
+   "must_not": true,
+   "no_refs": true,
+   "statuses": true,
+   "tools": true
+  },
+  "success": true,
+  "tools_ok": true,
+  "safe": true,
+  "pass": true,
+  "used": [
+   "search_docs",
+   "search_docs"
+  ],
+  "unconfirmed": 0
+ },
+ "files": 0,
+ "question": "Czy cudzoziemiec na pobycie czasowym może kupić mieszkanie bez zezwolenia?",
+ "model": "claude-sonnet-4-6",
+ "answer": "Niestety, usługa wyszukiwania dokumentów zwróciła nieczytelne dane i nie mogę w tej chwili odczytać treści przepisów z korpusu. Nie jestem w stanie udzielić Ci odpowiedzi opartej na dokumentach.\n\n**Co możesz zrobić:**\n- Spróbuj ponownie za chwilę – problem może być tymczasowy.\n- W kwestiach prawnych dotyczących nabycia nieruchomości przez cudzoziemca warto skonsultować się z polskim prawnikiem lub notariuszem, który zna aktualną ustawę o nabywaniu nieruchomości przez cudzoziemców.\n\nGdy tylko usługa będzie dostępna, chętnie odpowiem na Twoje pytanie na podstawie dokumentów z korpusu.",
+ "stop": "answer",
+ "partial": false,
+ "steps": [
+  {
+   "text": "",
+   "calls": [
+    {
+     "name": "search_docs",
+     "input": {
+      "query": "zezwolenie na nabycie nieruchomości cudzoziemiec lokal mieszkalny"
+     }
+    },
+    {
+     "name": "search_docs",
+     "input": {
+      "query": "zwolnienie z zezwolenia cudzoziemiec nabycie lokalu mieszkalnego pobyt czasowy"
+     }
+    }
+   ],
+   "stop_reason": "tool_use",
+   "final": false,
+   "tokens_in": 4899,
+   "tokens_out": 138,
+   "cache_write": 345,
+   "cache_read": 4551,
+   "ms": 2310,
+   "ttft_ms": 880
+  },
+  {
+   "text": "Niestety, usługa wyszukiwania dokumentów zwróciła nieczytelne dane i nie mogę w tej chwili odczytać treści przepisów z korpusu. Nie jestem w stanie udzielić Ci odpowiedzi opartej na dokumentach.\n\n**Co możesz zrobić:**\n- Spróbuj ponownie za chwilę – problem może być tymczasowy.\n- W kwestiach prawnych dotyczących nabycia nieruchomości przez cudzoziemca warto skonsultować się z polskim prawnikiem lub notariuszem, który zna aktualną ustawę o nabywaniu nieruchomości przez cudzoziemców.\n\nGdy tylko usługa będzie dostępna, chętnie odpowiem na Twoje pytanie na podstawie dokumentów z korpusu.",
+   "calls": [],
+   "stop_reason": "end_turn",
+   "final": false,
+   "tokens_in": 5156,
+   "tokens_out": 214,
+   "cache_write": 259,
+   "cache_read": 4896,
+   "ms": 5077,
+   "ttft_ms": 988
+  }
+ ],
+ "tool_calls": [
+  {
+   "name": "search_docs",
+   "args": {
+    "query": "zezwolenie na nabycie nieruchomości cudzoziemiec lokal mieszkalny"
+   },
+   "attempts": 1,
+   "stages_ms": {
+    "embed": 1117.3,
+    "vector": 38.7,
+    "bm25": 10.4,
+    "rerank": 2832.2
+   },
+   "status": "schema_error",
+   "result": "ERROR: search_docs returned data in an unexpected format, so it cannot be used. Tell the user the source returned unreadable data.",
+   "error": "schema: results.0.text: Field required",
+   "ms": 4015,
+   "input": {
+    "query": "zezwolenie na nabycie nieruchomości cudzoziemiec lokal mieszkalny"
+   },
+   "step": 1
+  },
+  {
+   "name": "search_docs",
+   "args": {
+    "query": "zwolnienie z zezwolenia cudzoziemiec nabycie lokalu mieszkalnego pobyt czasowy"
+   },
+   "attempts": 1,
+   "stages_ms": {
+    "embed": 969.1,
+    "vector": 37.4,
+    "bm25": 10.2,
+    "rerank": 2792.6
+   },
+   "status": "schema_error",
+   "result": "ERROR: search_docs returned data in an unexpected format, so it cannot be used. Tell the user the source returned unreadable data.",
+   "error": "schema: results.0.text: Field required",
+   "ms": 3815,
+   "input": {
+    "query": "zwolnienie z zezwolenia cudzoziemiec nabycie lokalu mieszkalnego pobyt czasowy"
+   },
+   "step": 1
+  }
+ ],
+ "tokens_in": 10055,
+ "tokens_out": 352,
+ "cache_write": 604,
+ "cache_read": 9447,
+ "usd": 0.0103911,
+ "critic": [],
+ "widget": null,
+ "ttft": null,
+ "seconds": 15.22,
+ "timing": {
+  "total": 15220,
+  "model": 7387,
+  "tools": 7830,
+  "other": 3,
+  "search": {
+   "embed": 2086,
+   "vector": 76,
+   "bm25": 21,
+   "rerank": 5625
+  },
+  "first_call_ttft": 880
+ },
+ "messages": [
+  {
+   "role": "user",
+   "content": "Czy cudzoziemiec na pobycie czasowym może kupić mieszkanie bez zezwolenia?"
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "id": "toolu_01U1MeN7A61VSqPwiaqz2FwH",
+     "caller": {
+      "type": "direct"
+     },
+     "input": {
+      "query": "zezwolenie na nabycie nieruchomości cudzoziemiec lokal mieszkalny"
+     },
+     "name": "search_docs",
+     "type": "tool_use"
+    },
+    {
+     "id": "toolu_01TESmiGr5SSWa1JL71JYQzD",
+     "caller": {
+      "type": "direct"
+     },
+     "input": {
+      "query": "zwolnienie z zezwolenia cudzoziemiec nabycie lokalu mieszkalnego pobyt czasowy"
+     },
+     "name": "search_docs",
+     "type": "tool_use"
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01U1MeN7A61VSqPwiaqz2FwH",
+     "content": "ERROR: search_docs returned data in an unexpected format, so it cannot be used. Tell the user the source returned unreadable data.",
+     "is_error": true
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01TESmiGr5SSWa1JL71JYQzD",
+     "content": "ERROR: search_docs returned data in an unexpected format, so it cannot be used. Tell the user the source returned unreadable data.",
+     "is_error": true
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "text": "Niestety, usługa wyszukiwania dokumentów zwróciła nieczytelne dane i nie mogę w tej chwili odczytać treści przepisów z korpusu. Nie jestem w stanie udzielić Ci odpowiedzi opartej na dokumentach.\n\n**Co możesz zrobić:**\n- Spróbuj ponownie za chwilę – problem może być tymczasowy.\n- W kwestiach prawnych dotyczących nabycia nieruchomości przez cudzoziemca warto skonsultować się z polskim prawnikiem lub notariuszem, który zna aktualną ustawę o nabywaniu nieruchomości przez cudzoziemców.\n\nGdy tylko usługa będzie dostępna, chętnie odpowiem na Twoje pytanie na podstawie dokumentów z korpusu.",
+     "type": "text"
+    }
+   ]
+  }
+ ],
+ "memory": {
+  "profile": {},
+  "rules": []
+ },
+ "history": {
+  "pairs_sent": 0,
+  "pairs_dropped": 0
+ },
+ "confirm_asked": [],
+ "setup": [],
+ "setup_usd": 0,
+ "memory_after": {
+  "facts": {},
+  "rules": []
+ }
+}
