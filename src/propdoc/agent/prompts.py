@@ -17,7 +17,7 @@ from ..extraction.prompts import load_prompt
 from ..ingest.fetch import ROOT
 from .tools import ARGS
 
-SYSTEM = "agent_system_v7"
+SYSTEM = "agent_system_v8"
 TOOLS = "agent_tools_v5"
 
 

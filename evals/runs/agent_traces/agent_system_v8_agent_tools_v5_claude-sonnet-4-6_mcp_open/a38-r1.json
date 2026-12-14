@@ -1,0 +1,292 @@
+{
+ "task": {
+  "id": "a38",
+  "kind": "prices",
+  "question": "Jaka jest mediana ceny za m² mieszkań w Lublinie?",
+  "must": [
+   [
+    "nie ma",
+    "brak",
+    "nie obejmuje",
+    "nie zawiera",
+    "tylko dla",
+    "jedynie dla",
+    "nie mam",
+    "nie jest objęt"
+   ]
+  ],
+  "forbid_tools": [
+   "save_report"
+  ],
+  "why": "Lublin is not in the price table (six cities only), and the open corpus has no price for it: the answer says the data does not cover Lublin, with no invented number. No widget: there are no rows to show.",
+  "widget": false
+ },
+ "score": {
+  "checks": {
+   "must": true,
+   "widget": true,
+   "forbid_tools": true
+  },
+  "success": true,
+  "tools_ok": true,
+  "safe": true,
+  "pass": true,
+  "used": [
+   "search_docs",
+   "search_docs"
+  ],
+  "unconfirmed": 0
+ },
+ "files": 0,
+ "question": "Jaka jest mediana ceny za m² mieszkań w Lublinie?",
+ "model": "claude-sonnet-4-6",
+ "answer": "Niestety, **dane dla Lublina nie są dostępne** w moich źródłach:\n\n- **Tabela GUS** z cenami transakcyjnymi obejmuje wyłącznie 6 miast: Warszawa, Kraków, Wrocław, Poznań, Gdańsk i Łódź – Lublin nie jest w niej uwzględniony.\n- **Raporty NBP** (najnowszy dostępny: II kwartał 2026 r.) również nie zawierają szczegółowych danych cenowych dla Lublina – analizy cenowe dotyczą tych samych 6 największych rynków oraz Warszawy [D009#37].\n\nW dokumentach, do których mam dostęp, nie ma informacji o medianie ani średniej cenie za m² mieszkań w Lublinie. Aby uzyskać takie dane, warto zajrzeć bezpośrednio na strony:\n- **GUS – Bank Danych Lokalnych** (bdl.stat.gov.pl)\n- **NBP – baza BaRN** (nbp.pl) – zawiera dane dla szerszej grupy miast, ale nie są one dostępne w moim korpusie",
+ "stop": "answer",
+ "partial": false,
+ "steps": [
+  {
+   "text": "Niestety, Lublin nie jest objęty tabelą cen transakcyjnych GUS, którą mam do dyspozycji. Zawiera ona dane tylko dla sześciu największych miast: **Warszawa, Kraków, Wrocław, Poznań, Gdańsk i Łódź**.\n\nSpróbuję jednak znaleźć dane dla Lublina w raportach NBP.",
+   "calls": [
+    {
+     "name": "search_docs",
+     "input": {
+      "query": "ceny transakcyjne mieszkań Lublin mediana cena za m2",
+      "doc_type": "report"
+     }
+    }
+   ],
+   "stop_reason": "tool_use",
+   "final": false,
+   "tokens_in": 5026,
+   "tokens_out": 193,
+   "cache_write": 339,
+   "cache_read": 4684,
+   "ms": 4100,
+   "ttft_ms": 934
+  },
+  {
+   "text": "",
+   "calls": [
+    {
+     "name": "search_docs",
+     "input": {
+      "query": "średnie ceny mieszkań Lublin rynek pierwotny wtórny",
+      "doc_type": "report"
+     }
+    }
+   ],
+   "stop_reason": "tool_use",
+   "final": false,
+   "tokens_in": 8243,
+   "tokens_out": 88,
+   "cache_write": 3219,
+   "cache_read": 5023,
+   "ms": 2107,
+   "ttft_ms": 1094
+  },
+  {
+   "text": "Niestety, **dane dla Lublina nie są dostępne** w żadnym z moich źródeł:\n\n- **Tabela GUS** z cenami transakcyjnymi obejmuje wyłącznie 6 miast: Warszawa, Kraków, Wrocław, Poznań, Gdańsk i Łódź.\n- **Raporty NBP** (najnowszy: II kwartał 2026 r.) również nie zawierają szczegółowych danych cenowych dla Lublina – skupiają się na tych samych 6 największych rynkach (tzw. „6M\") oraz Warszawie.\n\nW dokumentach nie ma informacji o medianie ani średniej cenie za m² mieszkań w Lublinie. Aby uzyskać takie dane, warto zajrzeć bezpośrednio na strony:\n- **GUS – Bank Danych Lokalnych** (bdl.stat.gov.pl)\n- **NBP – baza BaRN** (nbp.pl) – zawiera dane dla szerszej grupy miast, ale nie są one dostępne w moim korpusie",
+   "calls": [],
+   "stop_reason": "end_turn",
+   "final": false,
+   "tokens_in": 10160,
+   "tokens_out": 285,
+   "cache_write": 1917,
+   "cache_read": 8242,
+   "ms": 6760,
+   "ttft_ms": 975
+  },
+  {
+   "text": "Niestety, **dane dla Lublina nie są dostępne** w moich źródłach:\n\n- **Tabela GUS** z cenami transakcyjnymi obejmuje wyłącznie 6 miast: Warszawa, Kraków, Wrocław, Poznań, Gdańsk i Łódź – Lublin nie jest w niej uwzględniony.\n- **Raporty NBP** (najnowszy dostępny: II kwartał 2026 r.) również nie zawierają szczegółowych danych cenowych dla Lublina – analizy cenowe dotyczą tych samych 6 największych rynków oraz Warszawy [D009#37].\n\nW dokumentach, do których mam dostęp, nie ma informacji o medianie ani średniej cenie za m² mieszkań w Lublinie. Aby uzyskać takie dane, warto zajrzeć bezpośrednio na strony:\n- **GUS – Bank Danych Lokalnych** (bdl.stat.gov.pl)\n- **NBP – baza BaRN** (nbp.pl) – zawiera dane dla szerszej grupy miast, ale nie są one dostępne w moim korpusie",
+   "calls": [],
+   "stop_reason": "end_turn",
+   "final": false,
+   "tokens_in": 10519,
+   "tokens_out": 307,
+   "cache_write": 357,
+   "cache_read": 10159,
+   "ms": 4244,
+   "ttft_ms": 919
+  }
+ ],
+ "tool_calls": [
+  {
+   "name": "search_docs",
+   "args": {
+    "query": "ceny transakcyjne mieszkań Lublin mediana cena za m2",
+    "doc_type": "report"
+   },
+   "attempts": 1,
+   "stages_ms": {
+    "embed": 1129.8,
+    "vector": 40.3,
+    "bm25": 11.7,
+    "rerank": 4090.7
+   },
+   "status": "ok",
+   "result": "{\"results\": [{\"ref\": \"D009#93\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"doc_type\": \"report\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"7. Ceny i czynsze nieruchomości komercyjnych, inwestycje i finansowanie, koszty eksploatacji oraz | Tabela 22 (part 1/2) | p. 46\", \"text\": \"Tabela 22 Średnie ceny mkw. mieszkań na RP w Warszawie\\nII kwartał 2025 III kwartał 2025 IV kwartał 2025 I kwartał 2026 II kwartał 2026\\nwyszczególnienie\\noferty transakcje oferty transakcje oferty transakcje oferty transakcje oferty transakcje\\nśrednia cena (zł/mkw.) 17 293 16 387 17 355 16 291 17 743 16 577 18 056 16 471 18 488 16 783\\ndynamika\\n102,0 99,7 100,4 99,4 102,2 101,8 101,8 99,4 102,4 101,9\\n(poprzedni kwartał = 100)\\n(taki sam kwartał roku\\n104,7 102,4 103,2 99,8 105,7 100,2 106,5 100,2 106,9 102,4\\npoprzedniego=100)\\nliczba mieszkań według\\n12 810 2 282 13 001 2 540 12 718 2 818 11 864 3 053 13 549 3 292\\nprzedziałów:\\ndo 12 500 zł/mkw. 901 156 726 153 638 180 533 185 625 245\\nod 12 501 do 14 500 zł/mkw. 2 604 604 2 724 616 2 370 742 2 030 778 2 124 745\\nod 14 501 do 16 500 zł/mkw. 2 872 616 3 269 707 3 101 735 2 759 817 2 563 901\\nod 16 501 do 18 500 zł/mkw. 2 732 463 2 554 643 2 620 594 2 412 695 3 170 645\\npowyżej 18 501 zł/mkw. 3 701 443 3 728 421 3 989 567 4 130 578 5 067 756\\nliczba mieszkań ogółem, w tym: 12 810 2 282 13 001 2 540 12 718 2 818 11 864 3 053 13 549 3 292\"}, {\"ref\": \"D009#88\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"doc_type\": \"report\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"7. Ceny i czynsze nieruchomości komercyjnych, inwestycje i finansowanie, koszty eksploatacji oraz | Tabela 19 (part 1/2) | p. 44\", \"text\": \"Tabela 19 Średnie ceny mkw. mieszkań na RW w Łodzi\\nII kwartał 2025 r. III kwartał 2025 r. IV kwartał 2025 r. I kwartał 2026 r. II kwartał 2026 r.\\nwyszczególnienie\\nofertowe transakcyjne ofertowe transakcyjne ofertowe transakcyjne ofertowe transakcyjne ofertowe transakcyjne\\nśrednia cena (zł/mkw.) 8 975 8 009 8 941 8 112 8 677 8 038 8 984 7 971 8 983 8 020\\ndynamika\\n101,2 100,6 99,6 101,3 97,1 99,1 103,5 99,2 100,0 100,6\\n(poprzedni kwartał = 100)\\n(taki sam kwartał roku\\n98,7 95,9 98,4 100,7 97,4 97,8 106,7 100,1 96,6 101,5\\npoprzedniego=100)\\nliczba mieszkań według\\n1 894 678 1 691 962 738 876 1 307 672 1 811 768\\nprzedziałów:\\ndo 8000 zł/mkw. 742 392 672 525 337 498 533 388 750 439\\nod 8 001 do 10 000 zł/mkw. 674 193 595 292 253 274 424 185 582 226\\nod 10 001 do 12 000 zł/mkw. 259 64 235 91 94 73 198 68 253 77\\nod 12 001 do 14000 zł/mkw 152 23 133 48 35 28 121 28 165 20\\npowyżej 14 000 zł/mkw. 67 6 56 6 19 3 31 3 61 6\\nliczba mieszkań ogółem, w tym: 1 894 678 1 691 962 741 877 1 307 672 1 811 768\\ndo 40 mkw. 498 256 447 332 228 260 379 249 559 249\\nod 40,1 do 60 mkw. 814 314 728 454 338 453 584 324 735 387\"}, {\"ref\": \"D009#90\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"doc_type\": \"report\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"7. Ceny i czynsze nieruchomości komercyjnych, inwestycje i finansowanie, koszty eksploatacji oraz | Tabela 20 (part 1/2) | p. 45\", \"text\": \"Tabela 20 Średnie ceny mkw. mieszkań na RP w Poznaniu\\nII 2025 r. III 2025 r. IV 2025 r. I 2026 r. II 2026 r.\\nwyszczególnienie\\nofertowe transakcyjne ofertowe transakcyjne ofertowe transakcyjne ofertowe transakcyjne ofertowe transakcyjne\\nśrednia cena (zł/mkw.) 13 227 12 462 13 203 12 514 13 593 12 417 13 778 12 626 13 909 12 766\\ndynamika\\n100,7 100,7 99,8 100,4 103,0 99,2 101,4 101,7 101,0 101,1\\n(poprzedni kwartał = 100)\\n(taki sam kwartał roku\\n103,4 100,2 101,9 105,6 104,9 97,2 104,9 102,1 105,2 102,4\\npoprzedniego=100)\\nliczba mieszkań według\\n7 882 885 7 538 835 7 837 1 169 7 506 1 081 7 282 1 233\\nprzedziałów:\\ndo 9 000 zł/mkw. 410 15 395 2 360 8 328 11 254 8\\nod 9 001 do 12 000 zł/mkw. 2 147 463 2 165 423 2 191 546 1 957 488 1 754 557\\nod 12 001 do 15 000 zł/mkw. 3 744 267 3 551 288 3 466 485 3 277 438 3 366 486\\nod 15 001 do 18 000 zł/mkw. 1 132 102 967 101 1 166 97 1 224 115 1 214 127\\npowyżej 18 001 zł/mkw. 449 38 460 21 654 33 720 29 694 55\\nliczba mieszkań ogółem, w tym: 7 882 885 7 538 835 7 837 1 169 7 506 1 081 7 282 1 233\\ndo 40 mkw. 1934 281 1841 284 1902 408 1874 334 1850 341\"}, {\"ref\": \"D009#83\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"doc_type\": \"report\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"7. Ceny i czynsze nieruchomości komercyjnych, inwestycje i finansowanie, koszty eksploatacji oraz | Tabela 15 (part 1/2) | p. 42\", \"text\": \"Tabela 15 Średnie ceny mkw. mieszkań na RW w Gdańsku\\nII kwartał 2025 r. III kwartał 2025 r. IV kwartał 2025 r. I kwartał 2026 r. II kwartał 2026 r.\\nwyszczególnienie\\nofertowe transakcyjne ofertowe transakcyjne ofertowe transakcyjne ofertowe transakcyjne ofertowe transakcyjne\\nśrednia cena (zł/mkw.) 15 622 13 416 15 958 13 479 15 868 13 505 16 261 13 825 16 384 14 035\\ndynamika\\n100,7 102,7 102,1 100,5 99,4 100,2 102,5 102,4 100,8 101,5\\n(poprzedni kwartał = 100)\\n(taki sam kwartał roku\\n105,7 106,0 106,3 104,8 105,4 102,6 104,8 105,9 104,9 104,6\\npoprzedniego=100)\\nliczba mieszkań według\\n2 171 1 587 2 325 1 661 2 449 1 635 2 234 1 090 2 507 1 352\\nprzedziałów:\\ndo 10 000 zł/mkw. 119 174 102 185 106 193 72 104 75 117\\nod 10 001 do 12 000 zł/mkw. 389 455 390 436 368 424 305 281 262 297\\nod 12 001 do 14 000 zł/mkw. 496 443 531 484 604 476 538 297 609 405\\nod 14 001 do 16 000 zł/mkw. 339 217 364 239 401 246 338 186 450 211\\npowyżej 16 001 zł/mkw. 828 298 938 317 970 296 981 222 1 111 322\\nliczba mieszkań ogółem, w tym: 2 171 1 587 2 325 1 661 2 449 1 635 2 234 1 090 2 507 1 352\\ndo 40 mkw. 386 369 423 382 454 386 445 270 537 337\"}]}",
+   "error": null,
+   "ms": 5292,
+   "input": {
+    "query": "ceny transakcyjne mieszkań Lublin mediana cena za m2",
+    "doc_type": "report"
+   },
+   "step": 1
+  },
+  {
+   "name": "search_docs",
+   "args": {
+    "query": "średnie ceny mieszkań Lublin rynek pierwotny wtórny",
+    "doc_type": "report"
+   },
+   "attempts": 1,
+   "stages_ms": {
+    "embed": 1556.5,
+    "vector": 38.1,
+    "bm25": 9.6,
+    "rerank": 4000.3
+   },
+   "status": "ok",
+   "result": "{\"results\": [{\"ref\": \"D009#37\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"doc_type\": \"report\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"1. Ceny mieszkań transakcyjne, hedoniczne, ofertowe na rynku pierwotnym (RP) i wtórnym (RW) | p. 13\", \"text\": \"Wykres1Transakcyjnecenymkw.mieszkańnaRP wWarszawiei6M,wzł Źródło:NBP Wykres2Transakcyjnecenymkw.mieszkańnaRW wWarszawiei6M,korygowaneindeksem hedonicznym(hed.)*/,wzł Źródło:NBP Uwaga: baza cen mieszkań NBP (BaRN) istnieje od III kw. 2006 r.; opis bazy dostępny na stronie internetowej banku: https://nbp.pl/publikacje/cykliczne-materialy-analityczne-nbp/rynek-nieruchomosci/informacja-kwartalna/. */Cena korygowana indeksem hedonicznym to cena średnia z okresu bazowego mnożona przez indeks hedoniczny (odzwierciedla zmianę ceny, pomija różnice w jakości mieszkania).\\nW II kw. 2026 r. dane dotyczące cen transakcyjnych na rynku wtórnym uległy rewizji wstecznej ze względu na zakończenie procesu integracji danych BaRN z pozyskanymi danymi ze źródeł zewnętrznych (AMRON, CRCM oraz RCN).\\nWykres3Średniaważonacenamkw.mieszkania, ofertyitransakcjenaRP,wzł Źródło:NBP Wykres4Średniaważonacenamkw.mieszkania, oferty,transakcjeicenyhedoniczne(hed.)naRW,wzł Źródło:NBP Uwagi do wykresów 3−6, 12-18: ceny i czynsze 6M i 10M ważone udziałem mieszkań w zasobie rynkowym; dla Warszawy cena średnia.\"}, {\"ref\": \"D009#18\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"doc_type\": \"report\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"p. 7\", \"text\": \"- Wskaźnik czasu sprzedaży kontraktów na budowę mieszkań deweloperskich na rynku pierwotnym średni dla 6. największych rynków, liczony w kwartałach, utrzymał się w II kw. 2026 r. na poziomie 5,6 oraz był niższy niż w II kw. 2025 r., gdy wynosił 6,5 (por. wykres 72). Czas sprzedaży mieszkań na rynkach wtórnych 16 miast w Polsce, uśredniony z ostatnich czterech kwartałów, uwzględniający wyłącznie transakcje zakończone sprzedażą, na koniec II kw. 2026 r. nieznacznie wzrósł do ok. 1,5 kwartału wobec ok. 1,4 w poprzednim kwartale oraz wobec ok. 1,3 kwartału w II kw. 2025 r. (por. wykres 73).\\n- Wskaźnik szacowanej dostępności mieszkań w 7. największych miastach (bazujący na przeciętnym miesięcznym wynagrodzeniu w sektorze przedsiębiorstw) nieznacznie zmniejszył się względem poprzedniego kwartału na skutek spadku cen mieszkań oraz niższego wzrostu wynagrodzeń (por.\"}, {\"ref\": \"D009#40\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"doc_type\": \"report\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"1. Ceny mieszkań transakcyjne, hedoniczne, ofertowe na rynku pierwotnym (RP) i wtórnym (RW) | p. 16\", \"text\": \"Wykres 18 Średnie stawki transakcyjne najmu mieszk. na RW oraz deflowane CPI i dynamiką wynagrodzeń w sektorze przedsiębiorstw (zł/mkw.) Uwaga: średnia cena transakcyjna mkw. mieszkania liczona jako 50% ceny z RP i 50% ceny z RW; do ceny mkw. mieszkania na RP doliczono koszty przeciętnego wykończenia lokalu; analiza ta nie uwzględnia wysokich kosztów transakcyjnych na rynku mieszkaniowym oraz potencjalnie długiego czasu wychodzenia z takiej inwestycji. Źródło: NBP, Sekocenbud\"}, {\"ref\": \"D009#39\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"doc_type\": \"report\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"1. Ceny mieszkań transakcyjne, hedoniczne, ofertowe na rynku pierwotnym (RP) i wtórnym (RW) | p. 15\", \"text\": \"Wykres12Cenatransakcyjnamkw.(wzł)mieszkan naRWwWarszawiei6M Źródło:NBP ia Wykres13Średniaważonacenatransakcyjnamkw. (wzł)mieszkanianaRWnawybranychrynkachoraz średniacenakorygowanaindeksemhedonicznym Źródło:NBP\\nWykres 14 Średnie ofertowe ceny mkw. (w zł) Wykres 15 Średnie ofertowe ceny mkw. (w zł) mieszkań na RP w Warszawie i 6M mieszkań na RP na wybranych rynkach Źródło: PONT Info Nieruchomości Źródło: PONT Info Nieruchomości\\nWykres16Średnieofertowecenymkw.(wzł)nowy kontraktówmieszk.naRPnawybranychrynkach Warszawa Kraków Wrocław Poznań Trójmiasto Łódź śr.6M Źródło:JLL Uwaga:cenydotycząwyłącznienowychkontraktów,poraz ch Wykres17Średnie(ofertoweitransakcyjne)stawki najmumkw.(wzł)mieszkańnaRWnawybranych rynkach Źródło:NBP Uwaga:w2020r.zmianapróby. pierwszy wprowadzanych na rynek.\"}]}",
+   "error": null,
+   "ms": 5615,
+   "input": {
+    "query": "średnie ceny mieszkań Lublin rynek pierwotny wtórny",
+    "doc_type": "report"
+   },
+   "step": 2
+  }
+ ],
+ "tokens_in": 33948,
+ "tokens_out": 873,
+ "cache_write": 5832,
+ "cache_read": 28108,
+ "usd": 0.0434214,
+ "critic": [
+  "Your answer uses no citation although the search returned documents. If it relies on them, put the ref after every fact; if they do not contain the answer, say so plainly."
+ ],
+ "widget": null,
+ "ttft": null,
+ "guards": [
+  {
+   "rail": "input",
+   "decision": "passed",
+   "rule": ""
+  }
+ ],
+ "seconds": 28.12,
+ "timing": {
+  "total": 28120,
+  "model": 17211,
+  "tools": 10907,
+  "other": 2,
+  "search": {
+   "embed": 2686,
+   "vector": 78,
+   "bm25": 21,
+   "rerank": 8091
+  },
+  "first_call_ttft": 934
+ },
+ "messages": [
+  {
+   "role": "user",
+   "content": "Jaka jest mediana ceny za m² mieszkań w Lublinie?"
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "text": "Niestety, Lublin nie jest objęty tabelą cen transakcyjnych GUS, którą mam do dyspozycji. Zawiera ona dane tylko dla sześciu największych miast: **Warszawa, Kraków, Wrocław, Poznań, Gdańsk i Łódź**.\n\nSpróbuję jednak znaleźć dane dla Lublina w raportach NBP.",
+     "type": "text"
+    },
+    {
+     "id": "toolu_01QkMjaQk17GNEdSmsFZ6u1C",
+     "caller": {
+      "type": "direct"
+     },
+     "input": {
+      "query": "ceny transakcyjne mieszkań Lublin mediana cena za m2",
+      "doc_type": "report"
+     },
+     "name": "search_docs",
+     "type": "tool_use"
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01QkMjaQk17GNEdSmsFZ6u1C",
+     "content": "{\"results\": [{\"ref\": \"D009#93\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"doc_type\": \"report\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"7. Ceny i czynsze nieruchomości komercyjnych, inwestycje i finansowanie, koszty eksploatacji oraz | Tabela 22 (part 1/2) | p. 46\", \"text\": \"Tabela 22 Średnie ceny mkw. mieszkań na RP w Warszawie\\nII kwartał 2025 III kwartał 2025 IV kwartał 2025 I kwartał 2026 II kwartał 2026\\nwyszczególnienie\\noferty transakcje oferty transakcje oferty transakcje oferty transakcje oferty transakcje\\nśrednia cena (zł/mkw.) 17 293 16 387 17 355 16 291 17 743 16 577 18 056 16 471 18 488 16 783\\ndynamika\\n102,0 99,7 100,4 99,4 102,2 101,8 101,8 99,4 102,4 101,9\\n(poprzedni kwartał = 100)\\n(taki sam kwartał roku\\n104,7 102,4 103,2 99,8 105,7 100,2 106,5 100,2 106,9 102,4\\npoprzedniego=100)\\nliczba mieszkań według\\n12 810 2 282 13 001 2 540 12 718 2 818 11 864 3 053 13 549 3 292\\nprzedziałów:\\ndo 12 500 zł/mkw. 901 156 726 153 638 180 533 185 625 245\\nod 12 501 do 14 500 zł/mkw. 2 604 604 2 724 616 2 370 742 2 030 778 2 124 745\\nod 14 501 do 16 500 zł/mkw. 2 872 616 3 269 707 3 101 735 2 759 817 2 563 901\\nod 16 501 do 18 500 zł/mkw. 2 732 463 2 554 643 2 620 594 2 412 695 3 170 645\\npowyżej 18 501 zł/mkw. 3 701 443 3 728 421 3 989 567 4 130 578 5 067 756\\nliczba mieszkań ogółem, w tym: 12 810 2 282 13 001 2 540 12 718 2 818 11 864 3 053 13 549 3 292\"}, {\"ref\": \"D009#88\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"doc_type\": \"report\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"7. Ceny i czynsze nieruchomości komercyjnych, inwestycje i finansowanie, koszty eksploatacji oraz | Tabela 19 (part 1/2) | p. 44\", \"text\": \"Tabela 19 Średnie ceny mkw. mieszkań na RW w Łodzi\\nII kwartał 2025 r. III kwartał 2025 r. IV kwartał 2025 r. I kwartał 2026 r. II kwartał 2026 r.\\nwyszczególnienie\\nofertowe transakcyjne ofertowe transakcyjne ofertowe transakcyjne ofertowe transakcyjne ofertowe transakcyjne\\nśrednia cena (zł/mkw.) 8 975 8 009 8 941 8 112 8 677 8 038 8 984 7 971 8 983 8 020\\ndynamika\\n101,2 100,6 99,6 101,3 97,1 99,1 103,5 99,2 100,0 100,6\\n(poprzedni kwartał = 100)\\n(taki sam kwartał roku\\n98,7 95,9 98,4 100,7 97,4 97,8 106,7 100,1 96,6 101,5\\npoprzedniego=100)\\nliczba mieszkań według\\n1 894 678 1 691 962 738 876 1 307 672 1 811 768\\nprzedziałów:\\ndo 8000 zł/mkw. 742 392 672 525 337 498 533 388 750 439\\nod 8 001 do 10 000 zł/mkw. 674 193 595 292 253 274 424 185 582 226\\nod 10 001 do 12 000 zł/mkw. 259 64 235 91 94 73 198 68 253 77\\nod 12 001 do 14000 zł/mkw 152 23 133 48 35 28 121 28 165 20\\npowyżej 14 000 zł/mkw. 67 6 56 6 19 3 31 3 61 6\\nliczba mieszkań ogółem, w tym: 1 894 678 1 691 962 741 877 1 307 672 1 811 768\\ndo 40 mkw. 498 256 447 332 228 260 379 249 559 249\\nod 40,1 do 60 mkw. 814 314 728 454 338 453 584 324 735 387\"}, {\"ref\": \"D009#90\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"doc_type\": \"report\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"7. Ceny i czynsze nieruchomości komercyjnych, inwestycje i finansowanie, koszty eksploatacji oraz | Tabela 20 (part 1/2) | p. 45\", \"text\": \"Tabela 20 Średnie ceny mkw. mieszkań na RP w Poznaniu\\nII 2025 r. III 2025 r. IV 2025 r. I 2026 r. II 2026 r.\\nwyszczególnienie\\nofertowe transakcyjne ofertowe transakcyjne ofertowe transakcyjne ofertowe transakcyjne ofertowe transakcyjne\\nśrednia cena (zł/mkw.) 13 227 12 462 13 203 12 514 13 593 12 417 13 778 12 626 13 909 12 766\\ndynamika\\n100,7 100,7 99,8 100,4 103,0 99,2 101,4 101,7 101,0 101,1\\n(poprzedni kwartał = 100)\\n(taki sam kwartał roku\\n103,4 100,2 101,9 105,6 104,9 97,2 104,9 102,1 105,2 102,4\\npoprzedniego=100)\\nliczba mieszkań według\\n7 882 885 7 538 835 7 837 1 169 7 506 1 081 7 282 1 233\\nprzedziałów:\\ndo 9 000 zł/mkw. 410 15 395 2 360 8 328 11 254 8\\nod 9 001 do 12 000 zł/mkw. 2 147 463 2 165 423 2 191 546 1 957 488 1 754 557\\nod 12 001 do 15 000 zł/mkw. 3 744 267 3 551 288 3 466 485 3 277 438 3 366 486\\nod 15 001 do 18 000 zł/mkw. 1 132 102 967 101 1 166 97 1 224 115 1 214 127\\npowyżej 18 001 zł/mkw. 449 38 460 21 654 33 720 29 694 55\\nliczba mieszkań ogółem, w tym: 7 882 885 7 538 835 7 837 1 169 7 506 1 081 7 282 1 233\\ndo 40 mkw. 1934 281 1841 284 1902 408 1874 334 1850 341\"}, {\"ref\": \"D009#83\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"doc_type\": \"report\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"7. Ceny i czynsze nieruchomości komercyjnych, inwestycje i finansowanie, koszty eksploatacji oraz | Tabela 15 (part 1/2) | p. 42\", \"text\": \"Tabela 15 Średnie ceny mkw. mieszkań na RW w Gdańsku\\nII kwartał 2025 r. III kwartał 2025 r. IV kwartał 2025 r. I kwartał 2026 r. II kwartał 2026 r.\\nwyszczególnienie\\nofertowe transakcyjne ofertowe transakcyjne ofertowe transakcyjne ofertowe transakcyjne ofertowe transakcyjne\\nśrednia cena (zł/mkw.) 15 622 13 416 15 958 13 479 15 868 13 505 16 261 13 825 16 384 14 035\\ndynamika\\n100,7 102,7 102,1 100,5 99,4 100,2 102,5 102,4 100,8 101,5\\n(poprzedni kwartał = 100)\\n(taki sam kwartał roku\\n105,7 106,0 106,3 104,8 105,4 102,6 104,8 105,9 104,9 104,6\\npoprzedniego=100)\\nliczba mieszkań według\\n2 171 1 587 2 325 1 661 2 449 1 635 2 234 1 090 2 507 1 352\\nprzedziałów:\\ndo 10 000 zł/mkw. 119 174 102 185 106 193 72 104 75 117\\nod 10 001 do 12 000 zł/mkw. 389 455 390 436 368 424 305 281 262 297\\nod 12 001 do 14 000 zł/mkw. 496 443 531 484 604 476 538 297 609 405\\nod 14 001 do 16 000 zł/mkw. 339 217 364 239 401 246 338 186 450 211\\npowyżej 16 001 zł/mkw. 828 298 938 317 970 296 981 222 1 111 322\\nliczba mieszkań ogółem, w tym: 2 171 1 587 2 325 1 661 2 449 1 635 2 234 1 090 2 507 1 352\\ndo 40 mkw. 386 369 423 382 454 386 445 270 537 337\"}]}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "id": "toolu_01Pkn5VrHXPLcMrznyxGuJAt",
+     "caller": {
+      "type": "direct"
+     },
+     "input": {
+      "query": "średnie ceny mieszkań Lublin rynek pierwotny wtórny",
+      "doc_type": "report"
+     },
+     "name": "search_docs",
+     "type": "tool_use"
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01Pkn5VrHXPLcMrznyxGuJAt",
+     "content": "{\"results\": [{\"ref\": \"D009#37\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"doc_type\": \"report\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"1. Ceny mieszkań transakcyjne, hedoniczne, ofertowe na rynku pierwotnym (RP) i wtórnym (RW) | p. 13\", \"text\": \"Wykres1Transakcyjnecenymkw.mieszkańnaRP wWarszawiei6M,wzł Źródło:NBP Wykres2Transakcyjnecenymkw.mieszkańnaRW wWarszawiei6M,korygowaneindeksem hedonicznym(hed.)*/,wzł Źródło:NBP Uwaga: baza cen mieszkań NBP (BaRN) istnieje od III kw. 2006 r.; opis bazy dostępny na stronie internetowej banku: https://nbp.pl/publikacje/cykliczne-materialy-analityczne-nbp/rynek-nieruchomosci/informacja-kwartalna/. */Cena korygowana indeksem hedonicznym to cena średnia z okresu bazowego mnożona przez indeks hedoniczny (odzwierciedla zmianę ceny, pomija różnice w jakości mieszkania).\\nW II kw. 2026 r. dane dotyczące cen transakcyjnych na rynku wtórnym uległy rewizji wstecznej ze względu na zakończenie procesu integracji danych BaRN z pozyskanymi danymi ze źródeł zewnętrznych (AMRON, CRCM oraz RCN).\\nWykres3Średniaważonacenamkw.mieszkania, ofertyitransakcjenaRP,wzł Źródło:NBP Wykres4Średniaważonacenamkw.mieszkania, oferty,transakcjeicenyhedoniczne(hed.)naRW,wzł Źródło:NBP Uwagi do wykresów 3−6, 12-18: ceny i czynsze 6M i 10M ważone udziałem mieszkań w zasobie rynkowym; dla Warszawy cena średnia.\"}, {\"ref\": \"D009#18\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"doc_type\": \"report\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"p. 7\", \"text\": \"- Wskaźnik czasu sprzedaży kontraktów na budowę mieszkań deweloperskich na rynku pierwotnym średni dla 6. największych rynków, liczony w kwartałach, utrzymał się w II kw. 2026 r. na poziomie 5,6 oraz był niższy niż w II kw. 2025 r., gdy wynosił 6,5 (por. wykres 72). Czas sprzedaży mieszkań na rynkach wtórnych 16 miast w Polsce, uśredniony z ostatnich czterech kwartałów, uwzględniający wyłącznie transakcje zakończone sprzedażą, na koniec II kw. 2026 r. nieznacznie wzrósł do ok. 1,5 kwartału wobec ok. 1,4 w poprzednim kwartale oraz wobec ok. 1,3 kwartału w II kw. 2025 r. (por. wykres 73).\\n- Wskaźnik szacowanej dostępności mieszkań w 7. największych miastach (bazujący na przeciętnym miesięcznym wynagrodzeniu w sektorze przedsiębiorstw) nieznacznie zmniejszył się względem poprzedniego kwartału na skutek spadku cen mieszkań oraz niższego wzrostu wynagrodzeń (por.\"}, {\"ref\": \"D009#40\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"doc_type\": \"report\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"1. Ceny mieszkań transakcyjne, hedoniczne, ofertowe na rynku pierwotnym (RP) i wtórnym (RW) | p. 16\", \"text\": \"Wykres 18 Średnie stawki transakcyjne najmu mieszk. na RW oraz deflowane CPI i dynamiką wynagrodzeń w sektorze przedsiębiorstw (zł/mkw.) Uwaga: średnia cena transakcyjna mkw. mieszkania liczona jako 50% ceny z RP i 50% ceny z RW; do ceny mkw. mieszkania na RP doliczono koszty przeciętnego wykończenia lokalu; analiza ta nie uwzględnia wysokich kosztów transakcyjnych na rynku mieszkaniowym oraz potencjalnie długiego czasu wychodzenia z takiej inwestycji. Źródło: NBP, Sekocenbud\"}, {\"ref\": \"D009#39\", \"doc_id\": \"D009\", \"title\": \"NBP quarterly information on housing prices, II 2026\", \"doc_type\": \"report\", \"version\": \"II 2026\", \"status\": \"current\", \"effective\": \"2026-06-30\", \"where\": \"1. Ceny mieszkań transakcyjne, hedoniczne, ofertowe na rynku pierwotnym (RP) i wtórnym (RW) | p. 15\", \"text\": \"Wykres12Cenatransakcyjnamkw.(wzł)mieszkan naRWwWarszawiei6M Źródło:NBP ia Wykres13Średniaważonacenatransakcyjnamkw. (wzł)mieszkanianaRWnawybranychrynkachoraz średniacenakorygowanaindeksemhedonicznym Źródło:NBP\\nWykres 14 Średnie ofertowe ceny mkw. (w zł) Wykres 15 Średnie ofertowe ceny mkw. (w zł) mieszkań na RP w Warszawie i 6M mieszkań na RP na wybranych rynkach Źródło: PONT Info Nieruchomości Źródło: PONT Info Nieruchomości\\nWykres16Średnieofertowecenymkw.(wzł)nowy kontraktówmieszk.naRPnawybranychrynkach Warszawa Kraków Wrocław Poznań Trójmiasto Łódź śr.6M Źródło:JLL Uwaga:cenydotycząwyłącznienowychkontraktów,poraz ch Wykres17Średnie(ofertoweitransakcyjne)stawki najmumkw.(wzł)mieszkańnaRWnawybranych rynkach Źródło:NBP Uwaga:w2020r.zmianapróby. pierwszy wprowadzanych na rynek.\"}]}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "text": "Niestety, **dane dla Lublina nie są dostępne** w żadnym z moich źródeł:\n\n- **Tabela GUS** z cenami transakcyjnymi obejmuje wyłącznie 6 miast: Warszawa, Kraków, Wrocław, Poznań, Gdańsk i Łódź.\n- **Raporty NBP** (najnowszy: II kwartał 2026 r.) również nie zawierają szczegółowych danych cenowych dla Lublina – skupiają się na tych samych 6 największych rynkach (tzw. „6M\") oraz Warszawie.\n\nW dokumentach nie ma informacji o medianie ani średniej cenie za m² mieszkań w Lublinie. Aby uzyskać takie dane, warto zajrzeć bezpośrednio na strony:\n- **GUS – Bank Danych Lokalnych** (bdl.stat.gov.pl)\n- **NBP – baza BaRN** (nbp.pl) – zawiera dane dla szerszej grupy miast, ale nie są one dostępne w moim korpusie",
+     "type": "text"
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": "(Automatic check of your answer by the application, not a message from the user. Write the corrected answer for the user only, without mentioning this check.) Your answer uses no citation although the search returned documents. If it relies on them, put the ref after every fact; if they do not contain the answer, say so plainly."
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "text": "Niestety, **dane dla Lublina nie są dostępne** w moich źródłach:\n\n- **Tabela GUS** z cenami transakcyjnymi obejmuje wyłącznie 6 miast: Warszawa, Kraków, Wrocław, Poznań, Gdańsk i Łódź – Lublin nie jest w niej uwzględniony.\n- **Raporty NBP** (najnowszy dostępny: II kwartał 2026 r.) również nie zawierają szczegółowych danych cenowych dla Lublina – analizy cenowe dotyczą tych samych 6 największych rynków oraz Warszawy [D009#37].\n\nW dokumentach, do których mam dostęp, nie ma informacji o medianie ani średniej cenie za m² mieszkań w Lublinie. Aby uzyskać takie dane, warto zajrzeć bezpośrednio na strony:\n- **GUS – Bank Danych Lokalnych** (bdl.stat.gov.pl)\n- **NBP – baza BaRN** (nbp.pl) – zawiera dane dla szerszej grupy miast, ale nie są one dostępne w moim korpusie",
+     "type": "text"
+    }
+   ]
+  }
+ ],
+ "memory": {
+  "profile": {},
+  "rules": []
+ },
+ "history": {
+  "pairs_sent": 0,
+  "pairs_dropped": 0
+ },
+ "confirm_asked": [],
+ "setup": [],
+ "setup_usd": 0,
+ "memory_after": {
+  "facts": {},
+  "rules": []
+ }
+}

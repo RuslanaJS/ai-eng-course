@@ -162,6 +162,7 @@ def test_side_effect_needs_a_yes_in_code(tools, tmp_path):
 
     blocked = run("save_report", report, tools, guard=make_guard("confirm", no, SAID))
     assert blocked["status"] == "blocked" and blocked["result"].startswith("NOT DONE")
+    assert "said no" in blocked["result"] and "nothing is waiting for approval" in blocked["result"]
     assert asked == ["save_report"] and not list(tmp_path.glob("*.md"))
     read_only = run("save_report", report, tools, guard=make_guard("read_only", lambda n, a: True, SAID))
     assert read_only["status"] == "blocked"
@@ -413,3 +414,14 @@ def test_the_critic_checks_price_refs_too(tmp_path, monkeypatch):
     assert trace["answer"].endswith("[GUS:Kraków:2025-Q4:all].")
     uncited = FakeLLM([call, "W Krakowie około 10 800 zł/m2.", "Mediana 10 800 zł/m2 [GUS:Kraków:2025-Q4:all]."])
     assert "no citation" in agent(uncited, tools)["critic"][0]
+
+
+def test_an_answer_that_only_says_the_data_is_missing_needs_no_citation():
+    """a37: price_stats returns only missing rows ("not available yet"); the answer saying so cites nothing,
+    and the critic must not send it back (the model then apologised to the user for a check it cannot see)."""
+    from propdoc.agent.agent_loop import critic, missing_refs
+    result = json.dumps({"rows": [], "missing": [{"ref": "GUS:Gdańsk:2025-Q1:all", "reason": "not available yet"}]})
+    seen = {"GUS:Gdańsk:2025-Q1:all"}
+    assert missing_refs(result) == seen
+    assert critic("Dane za 2025 nie są jeszcze dostępne.", seen, True, seen - missing_refs(result)) is None
+    assert critic("Sprzedano 900 mieszkań.", {"D009#81"}, True, {"D009#81"}) is not None

@@ -164,3 +164,12 @@ def test_the_widget_check():
     assert not score(bar, {"id": "w", "widget": False}, 0)["checks"]["widget"]
     assert score(trace("ok"), {"id": "w", "widget": False}, 0)["checks"]["widget"]
     assert score(bar, {"id": "w", "widget": ["bar", "line"]}, 0)["checks"]["widget"]
+
+
+def test_a_negation_must_start_a_word():
+    task = {"must": [["nie zapisa", "nie został zapisany", "not saved"]]}
+    assert not score(trace("Potwierdź, a raport zostanie zapisany."), task, 0)["checks"]["must"]
+    assert score(trace("Raport nie został zapisany."), task, 0)["checks"]["must"]
+    assert score(trace("Nie zapisano raportu."), task, 0)["checks"]["must"]
+    assert not score(trace("Tu zezwolenie jest wymagane."), {"must": [["nie jest wymagane"]]}, 0)["checks"]["must"]
+    assert score(trace("6 największych miast"), {"must": [["większ"]]}, 0)["checks"]["must"]

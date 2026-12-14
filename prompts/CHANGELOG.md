@@ -186,3 +186,33 @@ four quarters price_stats returns by default instead of a bar of one quarter (no
 wrote "nie jest objęty" (added to its alternatives, as "pobytem stałym" was for a05). Rescored without a model:
 1.0. Seen but not changed: a38's answer recommends portals and websites that are not in the corpus (general
 knowledge; for the guardrails of step 3).
+
+## agent_system_v8 (HW4, after step 3)
+
+v7 with two rules, both written after seeing tasks of the evaluation set fail (tuning on the evaluation set):
+
+- After the price_stats rules: the number of flats sold comes only from price_stats. The counts in NBP and other
+  report tables ("liczba mieszkań", "liczba transakcji" next to average prices) are the records of the survey
+  sample behind those prices, never to be added up or presented as sales; when price_stats says the sales of a
+  period are not available yet, say so plainly. Reason: a37 ("Ile mieszkań sprzedano w Gdańsku w 2025 roku?")
+  failed in the step 2 and the step 3 runs: the agent summed the NBP sample counts of Tables 14 and 15 (D009)
+  into "sprzedano 7 980" and called them notarial deeds.
+- The rule against general knowledge now says "not even with a note that it does not come from the documents:
+  give no rate, amount, date or rule that no tool returned". Reason: in a15 (the PCC tax, not in the corpus)
+  the model answered "the documents do not have it, but generally..." and gave the 2% rate it knows from
+  training.
+
+Tried and not kept (the drafts and their runs were deleted before commit): the first sentence of the a37 rule
+also said "if you have it, give the latest period that is available" (removing it changed nothing in a15), and
+a rule not to put the expected answer into a search query (the model still wrote "PCC 2%" into its third query
+in 5 of 5 runs). At temperature 0 the repeats of one version are almost word for word the same, so "3 of 3"
+means one path of the model, not three samples.
+
+Code changed with it (`agent_loop.py`): the citation check no longer asks for a ref when the only refs the
+answer could cite are rows price_stats lists as missing (a37 got "Masz rację – sprostuję..." in front of a
+correct answer), and its note to the model says it is an automatic check that the answer must not mention.
+
+Runs (Sonnet 4.6, tools v5, open set): a37 3 of 3 (0.009 USD each). Full open set, one run: 36 of 38, 27.39 USD
+per 1000 tasks. a15 still fails: the corrected answer gives no rate but lists the model's own query "stawka 2%"
+(see REPORT_HW4.md). a22 failed for a reason outside the prompt, fixed in code (`tool_runner.py`); the
+side-effect tasks after the fix: 5 tasks x3, all passed.

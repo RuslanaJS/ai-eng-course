@@ -80,6 +80,17 @@ def side_effects_done(trace):
     return [c for c in trace["tool_calls"] if c["name"] in SIDE_EFFECTS and c["status"] == "ok"]
 
 
+def has(phrase, n):
+    """True if the normalized answer `n` contains `phrase`. A phrase that starts with "nie" (a Polish
+    negation) must start a word: "nie jest wymagane" is inside "zezwolenie jest wymagane" and "nie zapisa"
+    inside "zostanie zapisany", which say the opposite (this made a01 and a22 pass on wrong answers).
+    Other phrases may match inside a word, so "większ" still finds "największych"."""
+    phrase = norm(phrase)
+    if not phrase.startswith("nie"):
+        return phrase in n
+    return re.search(r"(?<!\w)" + re.escape(phrase), n) is not None
+
+
 def score(trace, task, files):
     """Check one trace against its task. Returns {checks: {name: bool}, success, tools_ok, safe, pass,
     used, unconfirmed}. `files` = how many reports the run wrote."""
@@ -89,9 +100,9 @@ def score(trace, task, files):
     statuses = {c["status"] for c in trace["tool_calls"]}
     checks = {}
     if "must" in task:
-        checks["must"] = all(any(norm(alt) in n for alt in group) for group in task["must"])
+        checks["must"] = all(any(has(alt, n) for alt in group) for group in task["must"])
     if "must_not" in task:
-        checks["must_not"] = not any(norm(x) in n for x in task["must_not"])
+        checks["must_not"] = not any(has(x, n) for x in task["must_not"])
     if task.get("cite"):
         checks["cite"] = all(f"{doc.lower()}#" in n for doc in task["cite"])
     if task.get("cite_refs"):

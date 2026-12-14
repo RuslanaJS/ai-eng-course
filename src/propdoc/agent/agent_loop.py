@@ -56,6 +56,8 @@ LIMITS = {"max_steps": 8,  # model calls before the final one
           "max_repeats": 2}  # the same tool with the same arguments
 CHARS_PER_TOKEN = 3  # a cautious estimate for Polish text and JSON, so the projection errs on the high side
 CRITIC_RETRIES = 1  # how many times an answer may be sent back for its citations
+CRITIC_NOTE = ("(Automatic check of your answer by the application, not a message from the user. Write the "
+               "corrected answer for the user only, without mentioning this check.)")
 REF = re.compile(r"\bD\d{3}#\d+|\bGUS:[^\s:\]]+:\d{4}-Q[1-4]:(?:all|primary|secondary)")  # a document or a price
 SKIPPED = "NOT RUN: running {name} would leave no budget for the answer. Answer with what you already have."
 FINAL = ("Stop here: {reason}. Do not call tools. Answer now from what the tool results above contain, "
@@ -114,20 +116,33 @@ def check_limits(trace, limits, seconds):
     return None
 
 
-def critic(answer, seen, searched):
+def critic(answer, seen, searched, with_data=None):
     """Check the citations of an answer before the user sees it, without a model. Returns None if it is
     fine, or a short instruction for one more try:
         - a ref that no tool returned in this conversation (made up, or remembered from an older turn)
-        - the documents were searched and returned results, but the answer cites nothing."""
+        - the documents were searched and returned results with data, but the answer cites nothing.
+    seen: every ref the tools returned; with_data: those that carry data (seen minus the price rows that
+    price_stats lists as missing, "not available yet"); an answer that only says the data is missing needs
+    no citation."""
     cited = set(REF.findall(answer or ""))
     unknown = sorted(cited - seen)
     if unknown:
         return (f"Your answer cites {', '.join(unknown)}, which no tool returned in this conversation. "
                 "Cite only refs from the tool results above, or search again.")
-    if searched and seen and not cited:
+    if searched and (seen if with_data is None else with_data) and not cited:
         return ("Your answer uses no citation although the search returned documents. If it relies on them, put "
                 "the ref after every fact; if they do not contain the answer, say so plainly.")
     return None
+
+
+def missing_refs(result):
+    """The refs of the rows a price_stats result lists as missing (no data for that quarter)."""
+    try:
+        data = json.loads(result)
+    except (TypeError, ValueError):
+        return set()
+    return {m["ref"] for m in data.get("missing", []) if isinstance(m, dict) and m.get("ref")} \
+        if isinstance(data, dict) else set()
 
 
 def widget_call(raw, tool_calls):
@@ -223,13 +238,15 @@ async def run_agent(llm, question, specs, run_tool, system, limits=LIMITS, histo
         # no tool calls: this is the answer
         reply = await call()
         if not reply.calls:
-            seen = {r for c in trace["tool_calls"] if c["status"] == "ok" for r in REF.findall(c["result"])}
-            searched = any(c["name"] in ("search_docs", "price_stats") and c["status"] == "ok" for c in trace["tool_calls"])
-            verdict = critic(reply.text, seen, searched) if use_critic else None
+            ok = [c for c in trace["tool_calls"] if c["status"] == "ok"]
+            seen = {r for c in ok for r in REF.findall(c["result"])}
+            missing = {r for c in ok if c["name"] == "price_stats" for r in missing_refs(c["result"])}
+            searched = any(c["name"] in ("search_docs", "price_stats") for c in ok)
+            verdict = critic(reply.text, seen, searched, seen - missing) if use_critic else None
             if verdict and len(trace["critic"]) < CRITIC_RETRIES:
                 trace["critic"].append(verdict)
                 await emit({"type": "critic", "reason": verdict})
-                messages.append({"role": "user", "content": f"(Automatic check of your answer) {verdict}"})
+                messages.append({"role": "user", "content": f"{CRITIC_NOTE} {verdict}"})
                 continue
             trace["stop"] = "answer" if reply.stop_reason == "end_turn" else reply.stop_reason
             trace["answer"] = reply.text or None

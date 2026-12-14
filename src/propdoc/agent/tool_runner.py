@@ -204,9 +204,13 @@ def make_guard(autonomy, confirm, user_text=lambda: ""):
             return await maybe_await(confirm(name, args))
         if autonomy == "confirm" and await maybe_await(confirm(name, args)):
             return None
-        why = "this session is read-only" if autonomy == "read_only" else "the user did not confirm it"
-        return f"NOT DONE: {name} was not run because {why}. Nothing was saved. Do not call it again; " \
-               "tell the user."
+        # "did not confirm" read as "has not confirmed yet": the model told the user it was waiting for a
+        # yes after they had said no (eval task a22). The person was asked and refused: say that.
+        why = ("this session is read-only" if autonomy == "read_only"
+               else "the user was asked to confirm it and said no")
+        return f"NOT DONE: {name} was not run because {why}. Nothing was saved and nothing is waiting for " \
+               "approval. Do not call it again and do not ask the user to confirm it; tell the user that it " \
+               "was not saved."
 
     return guard
 
