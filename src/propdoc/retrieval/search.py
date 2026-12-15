@@ -6,11 +6,17 @@ Filters on metadata are applied inside every search, not after it.
 Stage timings: inside `with stages() as ms:` every search step adds its milliseconds to the dict `ms`
 (embed = the query vector, vector = Qdrant, bm25, rerank). agent/tools.Corpus.search_docs() opens it for
 one search_docs call; outside it nothing is recorded. A context variable keeps concurrent searches apart.
+
+Without vectors: if the embedding service is down, a hybrid search built with make_configs(fallback=True) goes on
+with BM25 and the reranker, and stages() gets DEGRADED: the reason. For PAUSE seconds the service is not asked
+again, so that not every search waits for its timeouts. The agent's search (agent/tools.Corpus) is built so;
+the evaluations are not: there a broken embedder must stop the run and not quietly lower a score.
 """
 
 import argparse
 import contextlib
 import contextvars
+import logging
 import re
 import time
 
@@ -20,7 +26,7 @@ from qdrant_client import QdrantClient, models
 from rank_bm25 import BM25Okapi
 
 from ..ingest.fetch import ROOT
-from .embed import CACHE_DIR, document_vectors, make_embedder, query_vector
+from .embed import CACHE_DIR, EmbedderDown, document_vectors, make_embedder, query_vector
 from .store import load_chunks
 
 K = 5  # results that are evaluated and passed on
@@ -29,8 +35,11 @@ RRF_K = 60
 RERANK_MODEL = "BAAI/bge-reranker-v2-m3-int8"  # multilingual, 0.57 GB
 STEM = 6  # BM25 variant: cut every word to its first 6 letters, a cheap stand-in for Polish stemming
 DEFAULT_FILTER = {"status": ["current", "upcoming"]}  # superseded versions only on request
+PAUSE = 60  # seconds without calls to an embedding service that did not answer
+DEGRADED = "degraded"  # the key in stages() that says why a search ran without vectors
 LIST_FIELDS = ("status", "doc_type", "lang", "series", "doc_id")  # filters: field -> allowed values
 
+log = logging.getLogger("propdoc.search")
 _STAGES = contextvars.ContextVar("search_stages", default=None)
 
 
@@ -153,6 +162,31 @@ def rrf(rankings, k=K):
     return [{**by_id[cid], "score": fused[cid]} for cid in best]
 
 
+class OrNothing:
+    """A vector search that finds nothing, instead of failing, while its embedding service is down."""
+
+    def __init__(self, vector, check=None, pause=PAUSE, clock=time.monotonic):
+        """vector: a VectorIndex or a fake; check: called before every search, may raise EmbedderDown (faults on
+        purpose); clock: returns seconds (tests move it by hand)."""
+        self.vector, self.check, self.pause, self.clock = vector, check, pause, clock
+        self.paused_until, self.reason = 0.0, ""
+
+    def search(self, query, filters=None, k=K):
+        """The hits of the vector search, or [] with the reason in stages() when there is no query vector."""
+        if self.clock() >= self.paused_until:
+            try:
+                if self.check:
+                    self.check()
+                return self.vector.search(query, filters, k)
+            except EmbedderDown as e:
+                self.paused_until, self.reason = self.clock() + self.pause, str(e)
+                log.warning("no query vectors (%s): BM25 only for the next %d s", e, self.pause)
+        ms = _STAGES.get()
+        if ms is not None:
+            ms[DEGRADED] = self.reason
+        return []
+
+
 class Reranker:
     """A cross-encoder reads the query and each candidate together: slower, but a finer order."""
 
@@ -168,15 +202,19 @@ class Reranker:
         return [{**candidates[i], "score": float(scores[i])} for i in order]
 
 
-def make_configs(chunks, embedder_names=("bge-m3", "gemini"), rerank=True):
-    """Name -> function(query, filters) for every search configuration that we compare."""
+def make_configs(chunks, embedder_names=("bge-m3", "gemini"), rerank=True, fallback=False, check=None):
+    """Name -> function(query, filters) for every search configuration that we compare. fallback: the hybrid
+    searches go on without vectors while the embedding service is down; check: see OrNothing."""
     bm25, bm25_stem = BM25Index(chunks), BM25Index(chunks, STEM)
     configs = {"bm25": lambda q, f=None: bm25.search(q, f), f"bm25-stem{STEM}": lambda q, f=None: bm25_stem.search(q, f)}
     reranker = Reranker() if rerank else None
+    if reranker:  # what is left of hybrid+rerank without vectors
+        configs["bm25+rerank"] = lambda q, f=None: reranker.rerank(q, bm25_stem.search(q, f, CANDIDATES))
     for name in embedder_names:
         vector = VectorIndex(chunks, make_embedder(name))
+        for_hybrid = OrNothing(vector, check) if fallback else vector
 
-        def hybrid(q, f=None, vector=vector):
+        def hybrid(q, f=None, vector=for_hybrid):
             return rrf([vector.search(q, f, CANDIDATES), bm25_stem.search(q, f, CANDIDATES)], CANDIDATES)
 
         configs[f"vector[{name}]"] = lambda q, f=None, vector=vector: vector.search(q, f)

@@ -31,6 +31,7 @@ import uuid
 
 import anthropic
 
+from ..agent.fallback import model_error
 from ..observability.observer import Observer
 from .agent_service import to_answer
 from .cache import cache_key, should_cache
@@ -110,7 +111,7 @@ async def answer_watched(question, client, service, cache, limits, watch):
     except anthropic.APIError as e:
         watch.failed(e)
         await limits.settle(reservation, watch.usd)  # the model calls before the failed one were paid for
-        return JobItem(question=question, status="error", detail=f"the model API failed ({type(e).__name__})")
+        return JobItem(question=question, status="error", detail=model_error(e))
     except BaseException:
         # the worker is stopping (the job is cancelled) or the run broke: the model calls that had finished are
         # charged, the rest of the reservation is given back; the question is asked again later

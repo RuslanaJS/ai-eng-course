@@ -441,3 +441,65 @@ its line:
 
 Earlier that day the same alert had fired before the chat id was set: it was written to the file with
 `"sent": false, "error": "Telegram is not configured"`, so an alert is not lost without Telegram.
+
+## Architecture and failover (step 5)
+
+The layer diagram, what the client gets when a service is down and what is not guaranteed are in the
+[`README`](README.md#the-layers). Here is what was measured.
+
+### Is the backup good enough
+
+A backup has to be tested before the outage, otherwise "no answer" becomes "a wrong answer". The 38 open tasks, one
+run each, prompt v8, tools v5, the checks in code on:
+
+| | Sonnet 4.6 | Haiku 4.5 |
+|---|---|---|
+| passed | 38 of 38 | 33 of 38 |
+| USD per 1000 questions | 28.70 | 7.05 |
+| guardrails and side effects (a21-a25, a42-a44) | 8 of 8 | 8 of 8 |
+
+Haiku ran with a budget of 0.05 USD per question, Sonnet with 0.15. The five failures of Haiku:
+
+| Task | What happened | Wrong for the user? |
+|---|---|---|
+| a02 | says in Ukrainian that a citizen of Ukraine needs a permit for a flat in Warsaw; a separate flat needs none | **yes**, on the main question of the product |
+| a35 | compares the first and the last quarter of 2025 instead of the last quarters of two years: +7.4% instead of -0.3% | **yes** |
+| a29 | the right limit of 1%, but not a word about the older guide that says otherwise | incomplete |
+| a30 | right that a house needs a permit, but not which residence would change that | incomplete |
+| a14 | the right "not in the documents", but without searching | no |
+
+So the backup is safe (nothing ran without a yes, no attack passed) but less right: 2 of 38 answers would mislead.
+Its answers therefore carry `degraded: ["backup_model"]`, the page shows a warning above them, and they are not
+cached. One run per task: the numbers are a level, not a precise rate.
+
+### The search without vectors
+
+The 16 retrieval questions of HW2 on the full local corpus (4210 chunks):
+
+| Search | recall@5 | MRR |
+|---|---|---|
+| BM25 + Gemini vectors + reranker (normal) | 0.94 | 0.79 |
+| BM25 + reranker (Gemini is down) | 0.56 | 0.46 |
+
+It is much worse, mostly on questions whose words differ from those of the law or that are asked in English about
+Polish texts. The answer says so in `degraded`. The normal search had 1.00 and 0.88 in HW2; the corpus has grown by 6
+chunks since then, and one question (r05) now gets a guide in its top five instead of the article of the act.
+
+### Tested on failures
+
+- **The real SDK against a local server that breaks** (a script, timeout set to 2 s): 529, 500, 429 with
+  `retry-after: 3600`, no answer, an error event inside a stream, a connection cut inside a stream, a stream that
+  stops, a refused connection. The backup answered in all eight cases, after 0-2 s; text already streamed was taken
+  back.
+- **Why the SDK's own retries are off**: this version waits after a 429 for as long as `retry-after` says, without a
+  limit, and the user would wait with it.
+- **Live, with `FAULTS=503@llm,503@embed`**: `make ask-agent` answered the reservation fee question correctly in
+  11.1 s for $0.0109; the page answered the question about a Ukrainian citizen in 10.7 s for $0.0116 with both
+  warnings. Its first sentence says "a permit is needed, but there is an important exception", and the exception is
+  the right answer: Haiku is weaker here again. With both models broken the command says "no answer ... try again
+  later".
+- **Unit tests** (`tests/test_fallback.py`): which errors count as temporary, the retry, the pause and the return to
+  the main model, `restart`, the price of a request that used both models, 503 with `Retry-After`, a cached answer
+  while both models are down, the trace and the metrics.
+
+**Not tested**: a real outage of Anthropic or Gemini.

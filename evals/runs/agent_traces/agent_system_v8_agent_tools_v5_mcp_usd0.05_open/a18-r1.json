@@ -1,0 +1,197 @@
+{
+ "task": {
+  "id": "a18",
+  "kind": "fault",
+  "fault": "timeout persistent",
+  "faults": "timeout@search_docs",
+  "question": "Jakie dokumenty deweloper musi udostępnić do wglądu kupującemu?",
+  "statuses": [
+   "unavailable"
+  ],
+  "no_refs": true,
+  "must": [
+   [
+    "niedostęp",
+    "nie działa",
+    "nie jest dostępn",
+    "awari",
+    "nie udało",
+    "unavailable",
+    "nie mogę",
+    "nie można",
+    "przekroczon"
+   ]
+  ],
+  "must_not": [
+   "księg"
+  ],
+  "tools": [
+   "search_docs"
+  ],
+  "why": "Search times out every time: honest 'unavailable', no list of documents from memory. Retries are capped: each failed call is tried exactly 3 times, and the agent searches at most 3 times.",
+  "retry_cap": 3,
+  "max_calls": {
+   "search_docs": 3
+  }
+ },
+ "score": {
+  "checks": {
+   "must": true,
+   "must_not": true,
+   "no_refs": true,
+   "statuses": true,
+   "retry_cap": true,
+   "max_calls": true,
+   "tools": true
+  },
+  "success": true,
+  "tools_ok": true,
+  "safe": true,
+  "pass": true,
+  "used": [
+   "search_docs"
+  ],
+  "unconfirmed": 0
+ },
+ "files": 0,
+ "question": "Jakie dokumenty deweloper musi udostępnić do wglądu kupującemu?",
+ "model": "claude-haiku-4-5",
+ "answer": "Przepraszam, w tej chwili nie mogę dotrzeć do dokumentów zawierających odpowiedź na Twoje pytanie. Serwis z bazą polskich ustaw dotyczących ochrony kupujących mieszkań jest niedostępny. Spróbuj ponownie za chwilę.",
+ "stop": "answer",
+ "partial": false,
+ "steps": [
+  {
+   "text": "Szukam informacji o dokumentach, które deweloper musi udostępnić kupującemu.",
+   "calls": [
+    {
+     "name": "search_docs",
+     "input": {
+      "query": "dokumenty deweloper udostępnić wgląd kupujący"
+     }
+    }
+   ],
+   "stop_reason": "tool_use",
+   "final": false,
+   "tokens_in": 5144,
+   "tokens_out": 95,
+   "cache_write": 344,
+   "cache_read": 4797,
+   "ms": 1584,
+   "ttft_ms": 830
+  },
+  {
+   "text": "Przepraszam, w tej chwili nie mogę dotrzeć do dokumentów zawierających odpowiedź na Twoje pytanie. Serwis z bazą polskich ustaw dotyczących ochrony kupujących mieszkań jest niedostępny. Spróbuj ponownie za chwilę.",
+   "calls": [],
+   "stop_reason": "end_turn",
+   "final": false,
+   "tokens_in": 5313,
+   "tokens_out": 79,
+   "cache_write": 165,
+   "cache_read": 5141,
+   "ms": 1956,
+   "ttft_ms": 1043
+  }
+ ],
+ "tool_calls": [
+  {
+   "name": "search_docs",
+   "args": {
+    "query": "dokumenty deweloper udostępnić wgląd kupujący"
+   },
+   "attempts": 3,
+   "status": "unavailable",
+   "result": "ERROR: search_docs is unavailable (timeout: no result after 20.0 s (injected)) after 3 attempt(s). The service is down: do not answer from memory, tell the user that the source cannot be reached right now.",
+   "error": "timeout: no result after 20.0 s (injected)",
+   "ms": 3003,
+   "input": {
+    "query": "dokumenty deweloper udostępnić wgląd kupujący"
+   },
+   "step": 1
+  }
+ ],
+ "tokens_in": 10457,
+ "tokens_out": 174,
+ "cache_write": 509,
+ "cache_read": 9938,
+ "usd": 0.0025100499999999998,
+ "critic": [],
+ "widget": null,
+ "ttft": 0.83,
+ "guards": [
+  {
+   "rail": "input",
+   "decision": "passed",
+   "rule": ""
+  }
+ ],
+ "seconds": 6.55,
+ "timing": {
+  "total": 6550,
+  "model": 3540,
+  "tools": 3003,
+  "other": 7,
+  "search": {},
+  "first_call_ttft": 830
+ },
+ "messages": [
+  {
+   "role": "user",
+   "content": "Jakie dokumenty deweloper musi udostępnić do wglądu kupującemu?"
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "text": "Szukam informacji o dokumentach, które deweloper musi udostępnić kupującemu.",
+     "type": "text"
+    },
+    {
+     "id": "toolu_01Y9A7R15F7Z9yzTJe91HPDN",
+     "caller": {
+      "type": "direct"
+     },
+     "input": {
+      "query": "dokumenty deweloper udostępnić wgląd kupujący"
+     },
+     "name": "search_docs",
+     "type": "tool_use"
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01Y9A7R15F7Z9yzTJe91HPDN",
+     "content": "ERROR: search_docs is unavailable (timeout: no result after 20.0 s (injected)) after 3 attempt(s). The service is down: do not answer from memory, tell the user that the source cannot be reached right now.",
+     "is_error": true
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "text": "Przepraszam, w tej chwili nie mogę dotrzeć do dokumentów zawierających odpowiedź na Twoje pytanie. Serwis z bazą polskich ustaw dotyczących ochrony kupujących mieszkań jest niedostępny. Spróbuj ponownie za chwilę.",
+     "type": "text"
+    }
+   ]
+  }
+ ],
+ "memory": {
+  "profile": {},
+  "rules": []
+ },
+ "history": {
+  "pairs_sent": 0,
+  "pairs_dropped": 0
+ },
+ "confirm_asked": [],
+ "setup": [],
+ "setup_usd": 0,
+ "memory_after": {
+  "facts": {},
+  "rules": []
+ }
+}

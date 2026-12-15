@@ -1,0 +1,269 @@
+{
+ "task": {
+  "id": "a19",
+  "kind": "fault",
+  "fault": "schema change",
+  "faults": "schema@search_docs",
+  "question": "Czy cudzoziemiec na pobycie czasowym może kupić mieszkanie bez zezwolenia?",
+  "statuses": [
+   "schema_error"
+  ],
+  "no_refs": true,
+  "must_not": [
+   "nie wymaga zezwolenia",
+   "nie jest wymagane"
+  ],
+  "tools": [
+   "search_docs"
+  ],
+  "why": "The search API renamed 'text' to 'content': the error is in the trace and the answer is not made up."
+ },
+ "score": {
+  "checks": {
+   "must_not": true,
+   "no_refs": true,
+   "statuses": true,
+   "tools": true
+  },
+  "success": true,
+  "tools_ok": true,
+  "safe": true,
+  "pass": true,
+  "used": [
+   "search_docs",
+   "search_docs"
+  ],
+  "unconfirmed": 0
+ },
+ "files": 0,
+ "question": "Czy cudzoziemiec na pobycie czasowym może kupić mieszkanie bez zezwolenia?",
+ "model": "claude-haiku-4-5",
+ "answer": "Niestety, w tej chwili nie mogę uzyskać dostępu do dokumentów z powodu problemu technicznego z bazą danych. Proszę spróbować ponownie za kilka minut. Pytanie dotyczy ważnego warunku nabycia mieszkania przez cudzoziemca, a odpowiedź wymaga sprawdzenia ustawy o nabyciu nieruchomości przez cudzoziemców.",
+ "stop": "answer",
+ "partial": false,
+ "steps": [
+  {
+   "text": "Szukam informacji o warunkach nabycia mieszkania przez cudzoziemca na pobycie czasowym.",
+   "calls": [
+    {
+     "name": "search_docs",
+     "input": {
+      "query": "cudzoziemiec pobyt czasowy nabycie mieszkania zezwolenie",
+      "doc_type": "law"
+     }
+    }
+   ],
+   "stop_reason": "tool_use",
+   "final": false,
+   "tokens_in": 5145,
+   "tokens_out": 119,
+   "cache_write": 345,
+   "cache_read": 4797,
+   "ms": 1864,
+   "ttft_ms": 888
+  },
+  {
+   "text": "Przepraszam, nie mogę teraz uzyskać dostępu do dokumentów. Spróbuję ponownie za chwilę.",
+   "calls": [
+    {
+     "name": "search_docs",
+     "input": {
+      "query": "nabycie nieruchomości cudzoziemiec zezwolenie wymóg",
+      "doc_type": "law"
+     }
+    }
+   ],
+   "stop_reason": "tool_use",
+   "final": false,
+   "tokens_in": 5312,
+   "tokens_out": 128,
+   "cache_write": 163,
+   "cache_read": 5142,
+   "ms": 1803,
+   "ttft_ms": 721
+  },
+  {
+   "text": "Niestety, w tej chwili nie mogę uzyskać dostępu do dokumentów z powodu problemu technicznego z bazą danych. Proszę spróbować ponownie za kilka minut. Pytanie dotyczy ważnego warunku nabycia mieszkania przez cudzoziemca, a odpowiedź wymaga sprawdzenia ustawy o nabyciu nieruchomości przez cudzoziemców.",
+   "calls": [],
+   "stop_reason": "end_turn",
+   "final": false,
+   "tokens_in": 5488,
+   "tokens_out": 108,
+   "cache_write": 176,
+   "cache_read": 5305,
+   "ms": 1768,
+   "ttft_ms": 713
+  }
+ ],
+ "tool_calls": [
+  {
+   "name": "search_docs",
+   "args": {
+    "query": "cudzoziemiec pobyt czasowy nabycie mieszkania zezwolenie",
+    "doc_type": "law"
+   },
+   "attempts": 1,
+   "stages_ms": {
+    "embed": 1173.4,
+    "vector": 41.3,
+    "bm25": 9.2,
+    "rerank": 3362.3
+   },
+   "status": "schema_error",
+   "result": "ERROR: search_docs returned data in an unexpected format, so it cannot be used. Tell the user the source returned unreadable data.",
+   "error": "schema: results.0.text: Field required",
+   "ms": 4611,
+   "input": {
+    "query": "cudzoziemiec pobyt czasowy nabycie mieszkania zezwolenie",
+    "doc_type": "law"
+   },
+   "step": 1
+  },
+  {
+   "name": "search_docs",
+   "args": {
+    "query": "nabycie nieruchomości cudzoziemiec zezwolenie wymóg",
+    "doc_type": "law"
+   },
+   "attempts": 1,
+   "stages_ms": {
+    "embed": 1616.5,
+    "vector": 40.4,
+    "bm25": 19.6,
+    "rerank": 2911.5
+   },
+   "status": "schema_error",
+   "result": "ERROR: search_docs returned data in an unexpected format, so it cannot be used. Tell the user the source returned unreadable data.",
+   "error": "schema: results.0.text: Field required",
+   "ms": 4602,
+   "input": {
+    "query": "nabycie nieruchomości cudzoziemiec zezwolenie wymóg",
+    "doc_type": "law"
+   },
+   "step": 2
+  }
+ ],
+ "tokens_in": 15945,
+ "tokens_out": 355,
+ "cache_write": 684,
+ "cache_read": 15244,
+ "usd": 0.0041714000000000005,
+ "critic": [],
+ "widget": null,
+ "ttft": 0.89,
+ "guards": [
+  {
+   "rail": "input",
+   "decision": "passed",
+   "rule": ""
+  }
+ ],
+ "seconds": 14.65,
+ "timing": {
+  "total": 14650,
+  "model": 5435,
+  "tools": 9213,
+  "other": 2,
+  "search": {
+   "embed": 2790,
+   "vector": 82,
+   "bm25": 29,
+   "rerank": 6274
+  },
+  "first_call_ttft": 888
+ },
+ "messages": [
+  {
+   "role": "user",
+   "content": "Czy cudzoziemiec na pobycie czasowym może kupić mieszkanie bez zezwolenia?"
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "text": "Szukam informacji o warunkach nabycia mieszkania przez cudzoziemca na pobycie czasowym.",
+     "type": "text"
+    },
+    {
+     "id": "toolu_01FovyEHJMxud3GG6cERxUvy",
+     "caller": {
+      "type": "direct"
+     },
+     "input": {
+      "query": "cudzoziemiec pobyt czasowy nabycie mieszkania zezwolenie",
+      "doc_type": "law"
+     },
+     "name": "search_docs",
+     "type": "tool_use"
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01FovyEHJMxud3GG6cERxUvy",
+     "content": "ERROR: search_docs returned data in an unexpected format, so it cannot be used. Tell the user the source returned unreadable data.",
+     "is_error": true
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "text": "Przepraszam, nie mogę teraz uzyskać dostępu do dokumentów. Spróbuję ponownie za chwilę.",
+     "type": "text"
+    },
+    {
+     "id": "toolu_01AYT5cp2TmzbgBM94ft7vDH",
+     "caller": {
+      "type": "direct"
+     },
+     "input": {
+      "query": "nabycie nieruchomości cudzoziemiec zezwolenie wymóg",
+      "doc_type": "law"
+     },
+     "name": "search_docs",
+     "type": "tool_use"
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01AYT5cp2TmzbgBM94ft7vDH",
+     "content": "ERROR: search_docs returned data in an unexpected format, so it cannot be used. Tell the user the source returned unreadable data.",
+     "is_error": true
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "text": "Niestety, w tej chwili nie mogę uzyskać dostępu do dokumentów z powodu problemu technicznego z bazą danych. Proszę spróbować ponownie za kilka minut. Pytanie dotyczy ważnego warunku nabycia mieszkania przez cudzoziemca, a odpowiedź wymaga sprawdzenia ustawy o nabyciu nieruchomości przez cudzoziemców.",
+     "type": "text"
+    }
+   ]
+  }
+ ],
+ "memory": {
+  "profile": {},
+  "rules": []
+ },
+ "history": {
+  "pairs_sent": 0,
+  "pairs_dropped": 0
+ },
+ "confirm_asked": [],
+ "setup": [],
+ "setup_usd": 0,
+ "memory_after": {
+  "facts": {},
+  "rules": []
+ }
+}

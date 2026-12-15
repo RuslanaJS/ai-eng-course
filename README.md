@@ -255,6 +255,77 @@ of session 2 and were not there before.
 
 The plan is in [`HW4_PLAN.md`](HW4_PLAN.md); this section grows with each step.
 
+### The layers
+
+```mermaid
+flowchart TB
+    C["client: the page, curl, another service"]
+    subgraph GW["Gateway: api/"]
+        G1["FastAPI: API key, input schema<br/>requests per minute, USD per day"]
+        G2["answer cache"]
+        G3["guardrails: personal data, injection"]
+    end
+    subgraph RE["Reasoning: agent/"]
+        A["agent loop with limits<br/>answer checks, calculate, widget"]
+    end
+    subgraph FO["Failover: agent/fallback.py"]
+        M1["Claude Sonnet 4.6"]
+        M2["Claude Haiku 4.5"]
+        X["503 + Retry-After"]
+        M1 -->|"timeout, 5xx, 429"| M2
+        M2 -->|"down too"| X
+    end
+    subgraph RT["Retrieval: MCP server"]
+        S["search_docs: BM25 + Gemini vectors + reranker"]
+        S2["BM25 + reranker"]
+        P["price_stats: DuckDB"]
+        D["get_document: the catalogue"]
+        S -->|"Gemini is down"| S2
+    end
+    subgraph ME["Memory"]
+        R[("Redis: cache, limits, budgets,<br/>jobs, pending actions, metrics")]
+        Q[("SQLite: facts about the user,<br/>make chat only")]
+    end
+    W["worker: background jobs"]
+    O["Langfuse traces, GET /metrics, Telegram alert"]
+    C --> G1 --> G3 --> G2 -->|"not in the cache"| A
+    A --> M1
+    A --> S & P & D
+    G1 & G2 --> R
+    R -->|"job queue"| W --> A
+    A -.-> Q
+    A -.-> O
+```
+
+Which file does what in every layer: [`ARCHITECTURE.md`](ARCHITECTURE.md).
+
+### When a service does not answer
+
+| What is down | What the client gets | How the client sees it |
+|---|---|---|
+| Sonnet 4.6: no data for 20 s, a lost connection, 5xx, 429 | the answer of Haiku 4.5 | `degraded: ["backup_model"]`, the `model` field, a warning on the page |
+| both models | an answer from the cache if this question has one, otherwise 503 with `Retry-After: 60`; in a stream, an `error` event | the status and the reason |
+| Gemini, for the query vector | an answer after a search with BM25 and the reranker only | `degraded: ["search_without_vectors"]`, a warning on the page |
+| the MCP server or a tool | the agent says that the source cannot be reached | the tool's `status` |
+| Redis | 503: without it nothing protects the budget | the status |
+| the model API rejects the request (a wrong key) | 502: waiting or another model does not help | the status |
+
+A 5xx or a lost connection is tried once more on the same model after a second; a timeout or a 429 goes to the
+backup at once. Then the main model is left alone for 60 seconds, so that not every client waits for the same
+timeout. If it breaks while it is writing, the stream sends `restart` and the backup writes the answer from the
+beginning. Answers made while something was down are not cached.
+
+**What this does not guarantee:**
+
+- **Both models belong to Anthropic.** If the whole provider is down, only cached answers are left.
+- **The backup is weaker.** It passes 33 of the 38 tasks, Sonnet 38. In one of the failures it told a citizen of
+  Ukraine that a flat in Warsaw needs a permit, which is wrong. That is why its answers carry a warning.
+- **The search without vectors misses more.** It finds the right source for 9 of 16 test questions, with vectors
+  15 of 16.
+
+To see it: `FAULTS=503@llm make ask-agent Q="..."`, `FAULTS=503@llm,503@llm-backup` (both models),
+`FAULTS=503@embed` (no vectors). Measurements: [`REPORT_HW4.md`](REPORT_HW4.md#architecture-and-failover-step-5).
+
 ### Run it with one command
 
 ```bash
@@ -349,15 +420,15 @@ curl -N localhost:8000/agent/stream -H "X-API-Key: $KEY" -H "Content-Type: appli
 | `GET /health` | the process is up, the model, whether the agent is ready (no key) |
 | `GET /metrics?minutes=60` | latency, traffic, errors, saturation and cost of the last minutes, and what every key spent; only for the keys in `PROPDOC_ADMINS` (403 for the others) |
 | `POST /agent` | the answer, the refs it cites, the tools it called with their status, the cost, a `trace_id` |
-| `POST /agent/stream` | the same as Server-Sent Events: `start`, then `step`, `token`, `tool`, `widget`, `critic`, `limit` while the agent works, then `done` (the answer) or `error` |
+| `POST /agent/stream` | the same as Server-Sent Events: `start`, then `step`, `token`, `restart`, `tool`, `widget`, `critic`, `limit` while the agent works, then `done` (the answer) or `error` |
 | `POST /actions/{id}/approve` | runs a side effect the agent proposed in an earlier answer of the same key (`pending_action`), once |
 | `POST /actions/{id}/reject` | drops it |
 | `POST /jobs/checklist` | 1 to 10 questions answered in the background: 202 with a `job_id` |
 | `GET /jobs/{job_id}` | the job's status (`queued`, `running`, `done`, `failed`), how many questions are answered, the answers so far |
 
 A body that does not fit the schema is a 422, an unknown key a 401, a key over its limits a 429 with
-`Retry-After`, a failing model API a 502 with a reason (in a stream, an `error` event: the status 200 is
-already sent). The API needs Redis (`REDIS_URL`, default `redis://localhost:6379/0`); without it requests are
+`Retry-After`, a model API that is down a 503 with `Retry-After` after the backup model failed too, a model API
+that rejects the request a 502 (in a stream, an `error` event: the status 200 is already sent). The API needs Redis (`REDIS_URL`, default `redis://localhost:6379/0`); without it requests are
 refused with 503, because nothing would protect the budget. The model client (`AsyncAnthropic`) and the
 connection to the MCP server are created once when the API starts and shared by all requests; nothing blocking
 runs inside an endpoint. The API agent can search, read the catalogue and the price table, calculate and show
@@ -384,6 +455,8 @@ What is not cached, and why:
 
 - **Errors and cut answers**: a minute when the search or the model is down would become a day of errors, and
   an answer stopped by a budget limit is partial by definition.
+- **Answers of the backup model or after a search without vectors**: the weaker answer would outlive the outage
+  by a day.
 - **Runs with `FAULTS`**: the answer was made under a broken tool on purpose.
 - **Answers that use a user's memory** (`make chat`, not in the API yet): they depend on who asks, and the key
   does not; one user would get an answer built for another.

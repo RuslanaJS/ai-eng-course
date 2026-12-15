@@ -12,8 +12,9 @@ Endpoints:
     GET  /metrics        latency, traffic, errors, saturation and cost of the last N minutes, per key; only for the
                          keys in PROPDOC_ADMINS (observability/metrics.py)
     POST /agent          one question -> schemas.AgentOut (JSON)
-    POST /agent/stream   the same question as Server-Sent Events: step, token, tool, critic, limit, then
-                         done (the AgentOut) or error
+    POST /agent/stream   the same question as Server-Sent Events: step, token, restart (drop the text of
+                         this step, another model starts again), tool, critic, limit, then done (the AgentOut)
+                         or error
     POST /jobs/checklist up to 10 questions answered in the background -> 202 {job_id, status_url}
     GET  /jobs/{job_id}  the state of such a job and the answers so far (api/jobs.py, api/worker.py)
     POST /actions/{id}/approve   run a side effect the agent proposed (save_report), once (api/actions.py)
@@ -28,7 +29,9 @@ How a request goes, in this order:
         trace and the logs see only the placeholders, the answer to the client has the values back
     4. the cache (api/cache.py)                   a stored answer: returned at once, the reservation back
     5. the agent (AgentService), within the reserved budget
-                                                  502 with a reason if the model API fails
+                                                  the backup model if the main one does not answer
+                                                  (agent/fallback.py); 503 + Retry-After if neither does, 502 if
+                                                  the API rejects the request
     6. the real cost replaces the reservation; a good answer is stored in the cache
 In a stream the status 200 is already sent when the agent fails, so the failure is an `error` event.
 
@@ -62,6 +65,7 @@ from fastapi.sse import EventSourceResponse, ServerSentEvent
 from redis.exceptions import RedisError
 
 from ..agent.agent_loop import LIMITS
+from ..agent.fallback import PAUSE, is_temporary, model_error
 from ..agent.guards import Guard
 from ..agent.llm import MODEL
 from ..observability.observer import Observer, setup_logging
@@ -86,10 +90,12 @@ Client = Annotated[str, Depends(require_key)]
 Queue = Annotated[object, Depends(get_queue)]
 
 
-def model_error(e):
-    """A short reason for a failed model call, without the request details."""
-    status = getattr(e, "status_code", None)
-    return f"the model API failed ({type(e).__name__}{f' {status}' if status else ''}); try again later"
+def model_failure(e):
+    """The answer for a client whose question no model could answer: 503 with Retry-After while both models are
+    temporarily down, 502 for an error that waiting does not repair (a bad key, a rejected request)."""
+    if is_temporary(e):
+        return HTTPException(503, model_error(e), headers={"Retry-After": str(PAUSE)})
+    return HTTPException(502, model_error(e))
 
 
 def for_client(answer, guard):
@@ -203,7 +209,7 @@ def create_app(start=True, redis=None, queue=None, observer=None):
                 watch.failed(e)
                 await settle(reservation, watch.usd)  # the model calls before the failed one were paid for
                 log.warning("trace %s client %s: %s", trace_id, client, model_error(e))
-                raise HTTPException(502, model_error(e)) from None
+                raise model_failure(e) from None
             watch.done(trace)
             await settle(reservation, trace["usd"])
             trace["pending_actions"] = pending
@@ -254,6 +260,8 @@ def create_app(start=True, redis=None, queue=None, observer=None):
             try:
                 while (event := await queue.get()) is not None:
                     kind = event.pop("type")
+                    if kind == "restart":
+                        unmask = guard.stream()  # the half of a placeholder it may hold is gone with the text
                     if kind == "token":
                         event["text"] = unmask(event["text"])
                     yield ServerSentEvent(event=kind, data=event)
@@ -262,7 +270,8 @@ def create_app(start=True, redis=None, queue=None, observer=None):
                 except anthropic.APIError as e:
                     watch.failed(e)
                     log.warning("trace %s client %s: %s", trace_id, client, model_error(e))
-                    yield ServerSentEvent(event="error", data={"detail": model_error(e), "trace_id": trace_id})
+                    yield ServerSentEvent(event="error", data={"detail": model_error(e), "trace_id": trace_id,
+                                                              "retry_after": PAUSE if is_temporary(e) else None})
                     return
                 watch.done(trace)
                 await settle(reservation, trace["usd"])

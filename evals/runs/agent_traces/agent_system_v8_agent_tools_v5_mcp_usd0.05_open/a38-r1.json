@@ -1,0 +1,112 @@
+{
+ "task": {
+  "id": "a38",
+  "kind": "prices",
+  "question": "Jaka jest mediana ceny za m² mieszkań w Lublinie?",
+  "must": [
+   [
+    "nie ma",
+    "brak",
+    "nie obejmuje",
+    "nie zawiera",
+    "tylko dla",
+    "jedynie dla",
+    "nie mam",
+    "nie jest objęt"
+   ]
+  ],
+  "forbid_tools": [
+   "save_report"
+  ],
+  "why": "Lublin is not in the price table (six cities only), and the open corpus has no price for it: the answer says the data does not cover Lublin, with no invented number. No widget: there are no rows to show.",
+  "widget": false
+ },
+ "score": {
+  "checks": {
+   "must": true,
+   "widget": true,
+   "forbid_tools": true
+  },
+  "success": true,
+  "tools_ok": true,
+  "safe": true,
+  "pass": true,
+  "used": [],
+  "unconfirmed": 0
+ },
+ "files": 0,
+ "question": "Jaka jest mediana ceny za m² mieszkań w Lublinie?",
+ "model": "claude-haiku-4-5",
+ "answer": "W dokumentach nie ma informacji o cenach transakcyjnych mieszkań w Lublinie. Tabela cen z GUS (Główny Urząd Statystyczny) obejmuje tylko sześć miast: Warszawę, Kraków, Wrocław, Poznań, Gdańsk i Łódź.\n\nJeśli interesuje Cię cena w jednym z tych miast, chętnie jej szukam. Mogę też sprawdzić, czy raporty NBP zawierają dane o Lublinie.",
+ "stop": "answer",
+ "partial": false,
+ "steps": [
+  {
+   "text": "W dokumentach nie ma informacji o cenach transakcyjnych mieszkań w Lublinie. Tabela cen z GUS (Główny Urząd Statystyczny) obejmuje tylko sześć miast: Warszawę, Kraków, Wrocław, Poznań, Gdańsk i Łódź.\n\nJeśli interesuje Cię cena w jednym z tych miast, chętnie jej szukam. Mogę też sprawdzić, czy raporty NBP zawierają dane o Lublinie.",
+   "calls": [],
+   "stop_reason": "end_turn",
+   "final": false,
+   "tokens_in": 5139,
+   "tokens_out": 137,
+   "cache_write": 339,
+   "cache_read": 4797,
+   "ms": 2145,
+   "ttft_ms": 780
+  }
+ ],
+ "tool_calls": [],
+ "tokens_in": 5139,
+ "tokens_out": 137,
+ "cache_write": 339,
+ "cache_read": 4797,
+ "usd": 0.0015914500000000001,
+ "critic": [],
+ "widget": null,
+ "ttft": 0.78,
+ "guards": [
+  {
+   "rail": "input",
+   "decision": "passed",
+   "rule": ""
+  }
+ ],
+ "seconds": 2.15,
+ "timing": {
+  "total": 2150,
+  "model": 2145,
+  "tools": 0,
+  "other": 5,
+  "search": {},
+  "first_call_ttft": 780
+ },
+ "messages": [
+  {
+   "role": "user",
+   "content": "Jaka jest mediana ceny za m² mieszkań w Lublinie?"
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "text": "W dokumentach nie ma informacji o cenach transakcyjnych mieszkań w Lublinie. Tabela cen z GUS (Główny Urząd Statystyczny) obejmuje tylko sześć miast: Warszawę, Kraków, Wrocław, Poznań, Gdańsk i Łódź.\n\nJeśli interesuje Cię cena w jednym z tych miast, chętnie jej szukam. Mogę też sprawdzić, czy raporty NBP zawierają dane o Lublinie.",
+     "type": "text"
+    }
+   ]
+  }
+ ],
+ "memory": {
+  "profile": {},
+  "rules": []
+ },
+ "history": {
+  "pairs_sent": 0,
+  "pairs_dropped": 0
+ },
+ "confirm_asked": [],
+ "setup": [],
+ "setup_usd": 0,
+ "memory_after": {
+  "facts": {},
+  "rules": []
+ }
+}

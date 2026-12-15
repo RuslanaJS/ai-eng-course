@@ -35,7 +35,16 @@ from pydantic import ValidationError
 
 from .faults import Faults, Unavailable, break_format, inject_before
 from .guards import clean_result
-from .tools import ARGS, RESULTS, SIDE_EFFECTS, STAGES_KEY, USER_SUPPLIED, AccessDenied, NotFound
+from .tools import (
+    ARGS,
+    DEGRADED_KEY,
+    RESULTS,
+    SIDE_EFFECTS,
+    STAGES_KEY,
+    USER_SUPPLIED,
+    AccessDenied,
+    NotFound,
+)
 
 TOOL_TIMEOUT = 20.0  # seconds for one attempt; the first search also loads the reranker, so warm up first
 RETRIES = 2  # extra attempts for read-only tools on 429, 503 and timeouts
@@ -131,10 +140,13 @@ async def execute(name, raw, tools, guard=no_guard, faults=None, timeout=TOOL_TI
                                    "it ran. Tell the user; if you call it again with the same arguments, it will "
                                    "not run twice.", "drop: answer lost after the call")
 
-    # the search stage timings go to the trace, not to the model
+    # the search stage timings and the note that it had no vectors go to the trace, not to the model
     stages = result.pop(STAGES_KEY, None) if isinstance(result, dict) else None
     if stages:
         rec["stages_ms"] = stages
+    degraded = result.pop(DEGRADED_KEY, None) if isinstance(result, dict) else None
+    if degraded:
+        rec["degraded"] = degraded
 
     # 5. the result has the expected format
     if faults.take(name, "after") == "schema":

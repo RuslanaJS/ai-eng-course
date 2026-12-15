@@ -194,7 +194,7 @@ def test_a_failed_request_keeps_its_trace_and_what_it_had_spent(watched):
     svc = service([])
     svc.llm = Limited([[("search_docs", {"query": "zwrot wpłat"})]])
     w.use(svc)
-    assert api.post("/agent", json=QUESTION, headers=KEY).status_code == 502
+    assert api.post("/agent", json=QUESTION, headers=KEY).status_code == 503
     spans = w.spans()
     assert attribute(spans, "agent-request", "status_message") == "RateLimitError 429"
     assert attribute(spans, "agent-request", "level") == "ERROR" and "secret detail" not in str(spans)
@@ -465,3 +465,16 @@ def test_a_telegram_error_never_shows_the_token(reply, reason):
     with pytest.raises(SendError) as e:
         asyncio.run(bot.send("Alert"))
     assert str(e.value) == reason
+
+
+def test_an_answer_of_the_backup_model_is_seen_in_the_trace_and_the_metrics(watched):
+    """The span carries the model that answered and why; the cost is the backup's; /metrics counts it."""
+    from tests.test_fallback import BACKUP, down_service
+    w, api = watched
+    w.use(down_service(ANSWERED))
+    assert api.post("/agent", json=QUESTION, headers=KEY).json()["degraded"] == ["backup_model"]
+    spans = w.spans()
+    assert attribute(spans, "model", "model.name") == BACKUP and attribute(spans, "model", "level") == "WARNING"
+    assert "InternalServerError 503" in attribute(spans, "model", "status_message")
+    report = api.get("/metrics", headers=KEY).json()
+    assert report["errors"]["backup_model"] == 1 and report["errors"]["model_api"] == 0

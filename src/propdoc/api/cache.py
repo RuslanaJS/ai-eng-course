@@ -10,8 +10,9 @@ The key holds everything the answer depends on, hashed together (AgentService.fi
 Change any of them (a new prompt version, a re-built corpus) and the old entries simply stop matching.
 
 What is never cached (should_cache()): an error, an answer cut by a limit (partial), an answer after any
-tool call that did not succeed (a search that was down must not be repeated for a day), a run with FAULTS
-switched on. Later steps add: answers that used the user's memory and questions with personal data.
+tool call that did not succeed (a search that was down must not be repeated for a day), an answer of the backup
+model (the key names the main one) or after a search without vectors (agent/fallback.py, retrieval/search.py), a
+run with FAULTS switched on. Later steps add: answers that used the user's memory and questions with personal data.
 
 A cache that does not work must not break the API: every Redis error here is logged and the request goes on
 to the model as if the cache were empty.
@@ -49,7 +50,7 @@ def should_cache(trace):
     if os.getenv("FAULTS"):
         return False
     return (trace["stop"] == "answer" and not trace["partial"] and bool(trace["answer"])
-            and all(c["status"] == "ok" for c in trace["tool_calls"]))
+            and not trace["fallback"] and all(c["status"] == "ok" and not c.get("degraded") for c in trace["tool_calls"]))
 
 
 class AnswerCache:

@@ -66,6 +66,7 @@ section{margin-top:20px}
 button.link{min-height:0;padding:0;border:0;color:var(--accent);text-decoration:underline;font-size:14px}
 .foot{font-size:13px;color:var(--muted);margin-top:10px}
 .error{color:var(--err)}
+.notice{border-left:3px solid var(--err);padding:6px 10px;margin-bottom:10px;font-size:14px}
 @media (prefers-reduced-motion:no-preference){.bar .fill{transition:width .4s ease}}
 </style>
 </head>
@@ -97,6 +98,7 @@ button.link{min-height:0;padding:0;border:0;color:var(--accent);text-decoration:
   <section id="out" hidden>
     <div class="card">
       <div class="steps" id="steps"></div>
+      <div class="notice" id="notice" hidden></div>
       <div class="answer" id="answer"></div>
       <div class="foot" id="foot"></div>
     </div>
@@ -284,9 +286,14 @@ function showPending(action) {
   $("reject").onclick = () => act("reject");
 }
 
+const DEGRADED = {  // AgentOut.degraded: what stood in for a service that was down
+  backup_model: "Główny model jest chwilowo niedostępny: odpowiedział model zapasowy, który częściej się myli. Sprawdź źródła albo zapytaj ponownie później.",
+  search_without_vectors: "Wyszukiwanie działało w trybie uproszczonym i mogło pominąć ważne źródło.",
+};
+
 // --- one question: POST /agent/stream, read the Server-Sent Events as they come
 async function ask(question) {
-  $("out").hidden = false; $("widget").hidden = true; $("pending").hidden = true;
+  $("out").hidden = false; $("widget").hidden = true; $("pending").hidden = true; $("notice").hidden = true;
   $("steps").innerHTML = ""; $("foot").textContent = "";
   const answer = $("answer");
   answer.className = "answer streaming"; answer.textContent = "…";
@@ -320,6 +327,8 @@ async function ask(question) {
         if (kind === "token") {
           if (d.step !== step) { step = d.step; text = ""; }  // text of a step that ends in tools is not the answer
           text += d.text; answer.textContent = text;
+        } else if (kind === "restart") {
+          text = ""; answer.textContent = "…";  // the model failed half way, another one writes this step again
         } else if (kind === "tool") {
           const waits = d.status === "blocked";  // a side effect stopped by the guard: it waits for a person, not an error
           $("steps").insertAdjacentHTML("beforeend", `<span class="chip ${d.status === "ok" || waits ? "" : "bad"}">${esc(TOOL_NAMES[d.name] || d.name)} · ${waits ? "czeka" : esc((d.ms / 1000).toFixed(1)) + " s"}</span>`);
@@ -329,6 +338,8 @@ async function ask(question) {
           $("steps").insertAdjacentHTML("beforeend", `<span class="chip bad">limit: ${esc(d.reason.split(":")[0])}</span>`);
         } else if (kind === "done") {
           answer.className = "answer"; answer.innerHTML = markdown(d.answer || "Brak odpowiedzi.");
+          $("notice").textContent = d.degraded.map(x => DEGRADED[x] || x).join(" ");
+          $("notice").hidden = !d.degraded.length;
           if (d.widget) drawWidget(d.widget);
           if (d.pending_action) showPending(d.pending_action);
           $("foot").textContent = `${d.cached ? "z pamięci podręcznej · " : ""}${d.model} · ${d.usd.toFixed(4)} USD · ${d.seconds.toFixed(1)} s` +

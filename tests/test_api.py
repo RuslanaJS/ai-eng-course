@@ -114,16 +114,22 @@ def test_a_side_effect_is_refused_through_the_api(api):
     assert body["tools"] == [{"name": "save_report", "status": "error", "ms": body["tools"][0]["ms"]}]
 
 
-def test_a_failing_model_api_is_502_with_a_reason(api):
+def test_a_model_api_that_is_down_is_503_with_retry_after_and_a_rejected_request_502(api):
+    request = httpx.Request("POST", "https://api.anthropic.com")
+
     class Down(FakeLLM):
         async def chat(self, *args, **kwargs):
-            raise anthropic.APIConnectionError(request=httpx.Request("POST", "https://api.anthropic.com"))
+            raise self.error
 
     svc = service([])
     svc.llm = Down([])
     api.use(svc)
+    svc.llm.error = anthropic.APIConnectionError(request=request)
     r = api.post("/agent", json=QUESTION, headers=KEY)
-    assert r.status_code == 502 and "try again later" in r.json()["detail"]
+    assert r.status_code == 503 and r.headers["retry-after"] == "60" and "try again later" in r.json()["detail"]
+    svc.llm.error = anthropic.AuthenticationError("secret", response=httpx.Response(401, request=request), body=None)
+    r = api.post("/agent", json=QUESTION, headers=KEY)
+    assert r.status_code == 502 and "retry-after" not in r.headers and "secret" not in r.text
 
 
 def test_the_stream_sends_steps_tokens_tools_and_the_answer(api):
@@ -204,10 +210,13 @@ def test_the_cache_key_holds_what_the_answer_depends_on():
     fp = {"model": "m", "system": "s", "tools": "t", "corpus": "c", "groups": "public"}
     assert cache_key("Czy mogę?", fp) == cache_key("czy  mogę?", fp)
     assert cache_key("Czy mogę?", fp) != cache_key("Czy mogę?", {**fp, "corpus": "c2"})
-    ok = {"stop": "answer", "partial": False, "answer": "Tak [D001#1].", "tool_calls": [{"status": "ok"}]}
+    ok = {"stop": "answer", "partial": False, "answer": "Tak [D001#1].", "tool_calls": [{"status": "ok"}],
+          "fallback": None}
     assert should_cache(ok)
     assert not should_cache({**ok, "partial": True, "stop": "max_usd: ..."})
     assert not should_cache({**ok, "tool_calls": [{"status": "unavailable"}]})
+    assert not should_cache({**ok, "tool_calls": [{"status": "ok", "degraded": "timeout"}]})
+    assert not should_cache({**ok, "fallback": {"model": "claude-haiku-4-5", "reason": "APITimeoutError"}})
 
 
 # ---------------------------------------------------------------- rate limit and budget

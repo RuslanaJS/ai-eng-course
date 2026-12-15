@@ -4,8 +4,8 @@
     trace = await service.answer("Czy ...?")        # one question, as `make ask-agent` would answer it
     trace = await service.answer(q, on_event=send)  # the same, with events for a stream (see agent_loop)
 
-What is shared between requests: the AsyncAnthropic client (its connections are reused) and the MCP
-connection (search_docs, get_document on the PropDoc MCP server; PROPDOC_MCP_URL in docker compose).
+What is shared between requests: the AsyncAnthropic client (its connections are reused; behind the main model stands a
+backup, agent/fallback.py) and the MCP connection (search_docs, get_document on the PropDoc MCP server; PROPDOC_MCP_URL in docker compose).
 What is new for every request: the tool runner (its fault counters, its guard) and the system prompt (it
 carries today's date).
 
@@ -22,11 +22,10 @@ import functools
 import hashlib
 import os
 
-import anthropic
-
 from ..agent.agent_loop import LIMITS, REF, run_agent
+from ..agent.fallback import make_client, with_fallback
 from ..agent.faults import Faults
-from ..agent.llm import MODEL, Claude
+from ..agent.llm import MODEL
 from ..agent.mcp_client import McpTools, merge
 from ..agent.prompts import SYSTEM, TOOLS, load_tool_specs, system_prompt
 from ..agent.tool_runner import make_runner
@@ -62,13 +61,17 @@ def no_person(name, args):
 
 
 def to_answer(trace, trace_id):
-    """The API answer (schemas.AgentOut) from the agent's trace."""
+    """The API answer (schemas.AgentOut) from the agent's trace. Its model is the one that wrote the answer;
+    degraded names what stood in for a service that was down."""
     sources = list(dict.fromkeys(REF.findall(trace["answer"] or "")))
     tools = [ToolCallOut(name=c["name"], status=c["status"], ms=c["ms"]) for c in trace["tool_calls"]]
     pending = trace.get("pending_actions") or []
+    degraded = ["backup_model"] * bool(trace["fallback"])
+    degraded += ["search_without_vectors"] * any(c.get("degraded") for c in trace["tool_calls"])
     return AgentOut(answer=trace["answer"], sources=sources, stop=trace["stop"], partial=trace["partial"],
                     tools=tools, widget=trace.get("widget"), pending_action=pending[-1] if pending else None,
-                    model=trace["model"], usd=round(trace["usd"], 6), seconds=trace["seconds"],
+                    model=trace["steps"][-1]["model"] if trace["steps"] else trace["model"],
+                    degraded=degraded, usd=round(trace["usd"], 6), seconds=trace["seconds"],
                     cached=False, trace_id=trace_id)
 
 
@@ -76,7 +79,7 @@ class AgentService:
     """The agent with everything it needs between requests."""
 
     def __init__(self, llm, specs, tools, system=SYSTEM, limits=None, tool_version=TOOLS):
-        """llm: agent.llm.Claude (or a fake); specs: tool specs for the model; tools: {name: function};
+        """llm: agent.fallback.FallbackLLM, agent.llm.Claude or a fake; specs: tool specs for the model; tools: {name: function};
         system: the name of the system prompt version; limits: overrides of agent_loop.LIMITS;
         tool_version: the version of the tool descriptions (for the cache key)."""
         self.llm, self.specs, self.tools = llm, specs, tools
@@ -92,12 +95,12 @@ class AgentService:
     async def start(cls, stack, model=MODEL, mcp_target=None):
         """Create the shared model client and connect to the MCP server; both are closed by `stack`
         (a contextlib.AsyncExitStack that the API's lifespan closes on shutdown)."""
-        client = anthropic.AsyncAnthropic(timeout=60.0, max_retries=3)
+        client = make_client()
         stack.push_async_callback(client.close)
         mcp = await stack.enter_async_context(McpTools(mcp_target))
         specs = load_tool_specs(TOOLS, names=[*REMOTE, *LOCAL])
         specs, tools = merge(specs, {**dict.fromkeys(REMOTE), **LOCAL}, mcp)
-        return cls(Claude(model, client=client), specs, tools)
+        return cls(with_fallback(model, client), specs, tools)
 
     async def answer(self, question, on_event=None, max_usd=None, propose=None, guard=None, watch=None):
         """Answer one question and return the agent's trace. max_usd: what this request may cost at most

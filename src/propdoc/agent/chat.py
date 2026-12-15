@@ -25,10 +25,13 @@ import json
 import time
 import uuid
 
+import anthropic
+
 from ..ingest.fetch import ROOT
 from ..observability.observer import Observer
 from .cli import ask_person, show
-from .llm import MODEL, Claude
+from .fallback import model_error, with_fallback
+from .llm import MODEL
 from .mcp_client import McpTools, merge
 from .memory import DB_PATH, MemoryStore
 from .prompts import SYSTEM, TOOLS, load_tool_specs, system_prompt
@@ -49,7 +52,7 @@ def save_candidate(trace, comment, path=CANDIDATES):
 
 async def converse(args, store):
     """Build the agent once, then answer questions and commands until /quit or the end of input."""
-    llm = Claude(args.model)
+    llm = with_fallback(args.model)
     async with contextlib.AsyncExitStack() as stack:
         stack.push_async_callback(llm.close)
         corpus = Corpus()
@@ -91,7 +94,10 @@ async def converse(args, store):
                     save_candidate(session.traces[-1], comment)
                 print("  noted, the next answers will follow it" if stored else "  thanks, noted")
             else:
-                show(await session.ask(line), session.guard)
+                try:
+                    show(await session.ask(line), session.guard)
+                except anthropic.APIError as e:  # the conversation goes on: the question can be asked again
+                    print(f"\n  no answer: {model_error(e)}")
         session.end_session()
 
 

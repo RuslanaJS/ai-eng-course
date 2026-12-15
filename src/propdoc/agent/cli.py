@@ -17,6 +17,7 @@ How the agent files fit together:
     cli.py          builds and wires everything (this file)
     agent_loop.py   the loop: model -> tools -> model, limits, trace
     llm.py          one request to the Claude API
+    fallback.py     the backup model when the main one does not answer
     prompts.py      system prompt and tool specs from prompts/
     tool_runner.py  one tool call: validation, guard, timeout, retries, result check
     faults.py       FAULTS: make tools fail on purpose
@@ -32,11 +33,14 @@ import json
 import time
 import uuid
 
+import anthropic
+
 from ..ingest.fetch import ROOT
 from ..observability.observer import Observer
 from .agent_loop import LIMITS, run_agent
+from .fallback import model_error, with_fallback
 from .guards import Guard
-from .llm import MODEL, Claude
+from .llm import MODEL
 from .mcp_client import McpTools, default_target, merge
 from .prompts import SYSTEM, TOOLS, load_tool_specs, system_prompt
 from .tool_runner import make_runner
@@ -62,6 +66,11 @@ def show(trace, guard=None):
               f" -> {c['status']}{extra}: {c['result'][:140]}")
     answer = guard.unmask(trace["answer"]) if guard else trace["answer"]
     print(f"\n{answer or '(no answer)'}")
+    if trace["fallback"]:
+        print(f"\n  ! the main model did not answer ({trace['fallback']['reason']}): this is the backup, "
+              f"{trace['fallback']['model']}; check the sources")
+    if any(c.get("degraded") for c in trace["tool_calls"]):
+        print("\n  ! the search ran without vectors and may have missed a source")
     print(f"\n  stop {trace['stop']} | {len(trace['steps'])} model calls | {len(trace['tool_calls'])} tool calls | "
           f"{trace['tokens_in'] + trace['tokens_out']} tokens | ${trace['usd']:.4f} | {trace['seconds']} s")
 
@@ -84,7 +93,7 @@ def parse_args(argv=None):
 
 async def ask(args):
     """Build the agent, answer args.question and return (trace, limits, guard)."""
-    llm = Claude(args.model)
+    llm = with_fallback(args.model)
     async with contextlib.AsyncExitStack() as stack:
         stack.push_async_callback(llm.close)
         corpus = Corpus()
@@ -114,7 +123,11 @@ async def ask(args):
 def main(argv=None):
     """Read the arguments, answer the question in an event loop, print it and save the trace."""
     args = parse_args(argv)
-    trace, limits, guard = asyncio.run(ask(args))
+    try:
+        trace, limits, guard = asyncio.run(ask(args))
+    except anthropic.APIError as e:
+        print(f"\n  no answer: {model_error(e)}")
+        return 1
     show(trace, guard)
     TRACES.mkdir(parents=True, exist_ok=True)
     path = TRACES / f"ask-{time.strftime('%Y%m%d-%H%M%S')}.json"

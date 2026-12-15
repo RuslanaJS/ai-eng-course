@@ -82,11 +82,13 @@ class Watch(RequestTrace):
 
     def record(self):
         """The numbers of this request for the metrics: no question, no answer."""
-        trace = self.trace or {"tool_calls": [], "critic": [], "answer": None}
+        trace = self.trace or {"tool_calls": [], "critic": [], "answer": None, "fallback": None}
         return {"id": self.trace_id, "client": self.user, "endpoint": self.endpoint, "outcome": self.outcome(),
                 "seconds": round(time.perf_counter() - self.started, 3), "ttft": self.ttft, "usd": round(self.usd, 6),
                 "tokens": self.tokens_in + self.tokens_out, "status": getattr(self.error, "status_code", None),
                 "critic": len(trace["critic"]), "no_data": self.trace is not None and says_no_data(trace),
+                "fallback": bool(trace["fallback"]),
+                "degraded": sum(bool(c.get("degraded")) for c in trace["tool_calls"]),
                 "tool_failures": sum(c["status"] in ("unavailable", "schema_error") for c in trace["tool_calls"])}
 
     def line(self):

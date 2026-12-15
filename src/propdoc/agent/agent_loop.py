@@ -17,7 +17,8 @@ that would not leave room for it skipped (status "skipped").
 
 on_event (optional, async) hears the request as it happens, for a streaming API: {"type": "step"} before
 each model call, {"type": "token", "text"} for every piece of text the model writes, {"type": "tool"} after
-each tool call (name, status, time), {"type": "widget", "widget"} when show_widget made a widget,
+each tool call (name, status, time), {"type": "restart"} when the main model failed in the middle of its text
+and the backup starts again (the listener drops the text of this step), {"type": "widget", "widget"} when show_widget made a widget,
 {"type": "critic"} when an answer is sent back, {"type": "limit"} when a limit stops the loop. Text streamed in a step that ends in tool calls, or that the critic sends back, is
 not the answer: the answer is only trace["answer"] at the end.
 
@@ -31,7 +32,8 @@ output rail cleans it. The decisions are in trace["guards"]; the trace keeps onl
 The trace (a dict) records everything: every model step with its tokens (prompt cache reads and writes
 included), time and time to first token, every tool call with its status, result and time, the answer, the
 widget, the stop reason, the cost and the time. trace["ttft"] is the seconds until the first text reached
-the listener; trace["timing"] splits the wall time into stages (timing()). Evals and bench.py read it later.
+the listener; trace["fallback"] is the backup model and the reason if it wrote any step (fallback.py);
+trace["timing"] splits the wall time into stages (timing()). Evals and bench.py read it later.
 
 Who uses it: agent/cli.py and session.py await run_agent() once per question. It does not know which tools
 exist or how they are guarded: it only gets an async run_tool(name, args) function from
@@ -191,7 +193,7 @@ async def run_agent(llm, question, specs, run_tool, system, limits=LIMITS, histo
     messages = list(history or []) + [{"role": "user", "content": question + note}]
     trace = {"question": question, "model": getattr(llm, "model", "?"), "answer": None, "stop": None,
              "partial": False, "steps": [], "tool_calls": [], "tokens_in": 0, "tokens_out": 0, "cache_write": 0,
-             "cache_read": 0, "usd": 0.0, "critic": [], "widget": None, "ttft": None}
+             "cache_read": 0, "usd": 0.0, "critic": [], "widget": None, "ttft": None, "fallback": None}
     started = time.perf_counter()
 
     async def emit(event):
@@ -200,7 +202,11 @@ async def run_agent(llm, question, specs, run_tool, system, limits=LIMITS, histo
             await on_event(event)
 
     async def on_text(text):
-        """Stream one piece of the model's text as a token event; the first one sets trace["ttft"]."""
+        """Stream one piece of the model's text as a token event; the first one sets trace["ttft"]. None means
+        that the model failed and another one writes this step from the beginning (fallback.py)."""
+        if text is None:
+            await emit({"type": "restart", "step": len(trace["steps"]) + 1})
+            return
         if trace["ttft"] is None:
             trace["ttft"] = round(time.perf_counter() - started, 2)
         await emit({"type": "token", "step": len(trace["steps"]) + 1, "text": text})
@@ -215,10 +221,13 @@ async def run_agent(llm, question, specs, run_tool, system, limits=LIMITS, histo
         trace["tokens_out"] += reply.tokens_out
         trace["cache_write"] += write
         trace["cache_read"] += read
-        trace["usd"] += usd(trace["model"], reply.tokens_in, reply.tokens_out, write, read)
+        answered_by = getattr(reply, "model", None) or trace["model"]
+        if getattr(reply, "fallback", None):
+            trace["fallback"] = {"model": answered_by, "reason": reply.fallback}
+        trace["usd"] += usd(answered_by, reply.tokens_in, reply.tokens_out, write, read)
         trace["steps"].append({"text": reply.text, "calls": [{"name": c["name"], "input": c["input"]}
                                                              for c in reply.calls],
-                               "stop_reason": reply.stop_reason, "final": final,
+                               "stop_reason": reply.stop_reason, "final": final, "model": answered_by,
                                "tokens_in": reply.tokens_in, "tokens_out": reply.tokens_out,
                                "cache_write": write, "cache_read": read,
                                "ms": getattr(reply, "ms", 0), "ttft_ms": getattr(reply, "ttft_ms", None)})

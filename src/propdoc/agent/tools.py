@@ -186,6 +186,7 @@ def hit(chunk):
             "where": where, "text": chunk["text"][:TEXT_CHARS]}
 
 
+DEGRADED_KEY = "degraded"  # why a search ran without vectors (retrieval/search.py), for the trace only
 STAGES_KEY = "stages_ms"  # the search stage timings in a search_docs result, for the trace only
 
 
@@ -213,24 +214,38 @@ class Corpus:
     @property
     def search(self):
         """The best HW2 search (hybrid + rerank, Gemini vectors), built the first time it is needed.
-        Building it loads the index and the reranker, which takes several seconds."""
+        Building it loads the index and the reranker, which takes several seconds. If Gemini does not answer
+        for a query, the search goes on without vectors."""
         if self._search is None:
             from ..answering.answer import CONFIG
+            from ..retrieval.embed import EmbedderDown
             from ..retrieval.search import make_configs
-            self._search = make_configs(self.chunks, [CONFIG.split("[")[1].rstrip("]")])[CONFIG]
+            from .faults import Faults  # faults.py imports this module
+            faults = Faults.from_env()
+
+            def check():
+                """Break the query embedding if FAULTS names it (503@embed)."""
+                if kind := faults.take_named("embed"):
+                    raise EmbedderDown(f"{kind} (injected)")
+
+            self._search = make_configs(self.chunks, [CONFIG.split("[")[1].rstrip("]")], fallback=True,
+                                        check=check)[CONFIG]
         return self._search
 
     def search_docs(self, args: SearchArgs) -> dict:
         """The search_docs tool: versions in force by default, older ones on request, only chunks
-        the client may read, at most k results. STAGES_KEY holds the time of each search stage in ms;
-        tool_runner moves it into the trace, so the model never reads it."""
+        the client may read, at most k results. STAGES_KEY holds the time of each search stage in ms,
+        DEGRADED_KEY the reason if the search had no vectors; tool_runner moves both into the trace, so the
+        model never reads them."""
         filters = {} if args.include_superseded else {"status": ["current", "upcoming"]}
         if args.doc_type:
             filters["doc_type"] = [args.doc_type]
-        from ..retrieval.search import stages
+        from ..retrieval.search import DEGRADED, stages
         with stages() as ms:
             found = [c for c in self.search(args.query, filters or None) if readable(c, self.groups)]
-        return {"results": [hit(c) for c in found[:args.k]], STAGES_KEY: ms}
+        degraded = ms.pop(DEGRADED, None)
+        return {"results": [hit(c) for c in found[:args.k]], STAGES_KEY: ms,
+                **({DEGRADED_KEY: degraded} if degraded else {})}
 
     def get_document(self, args: DocArgs) -> dict:
         """The get_document tool: the catalogue record and the other versions of the same series.

@@ -1,6 +1,7 @@
 """The connection to the model: one request to the Anthropic Messages API with tools, one Reply back.
 
-Who uses it: agent/cli.py creates Claude(); agent_loop.run_agent() awaits Claude.chat() once per step.
+Who uses it: agent/fallback.py puts two Claude() clients behind one (the API, the worker, cli.py, chat.py), the
+evals create one Claude(); agent_loop.run_agent() awaits Claude.chat() once per step.
 Tests use a fake object with the same async chat() method instead, so they need no key and no network.
 
 The client is asynchronous (anthropic.AsyncAnthropic): while one request waits for the model, the same
@@ -49,6 +50,8 @@ class Reply:
     cache_read: int = 0  # prompt tokens read from the prompt cache (cache_read_input_tokens)
     ms: int = 0  # time of the whole call
     ttft_ms: int | None = None  # time to the first generated token (text or tool arguments)
+    model: str | None = None  # the model that answered, if it was not the main one (fallback.py)
+    fallback: str | None = None  # why the main model did not answer, e.g. "OverloadedError 529"
 
     @property
     def text(self):

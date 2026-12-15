@@ -9,8 +9,15 @@ Set the environment variable FAULTS before a run, for example:
 Kinds: timeout, 429, 503, schema, 403, drop. "@tool" limits a fault to one tool, "*n" to its first n calls.
 Several faults are separated by commas.
 
+Three names are not tools and have to be named, a fault for "every tool" does not touch them:
+    FAULTS=503@llm                the main model fails, the backup answers (fallback.py)
+    FAULTS=503@llm,503@llm-backup both models fail: the API answers 503
+    FAULTS=503@embed              the embedding of the query fails, the search uses the words only (tools.Corpus)
+They take timeout, 429 and 503.
+
 Who uses it: tool_runner.execute() asks Faults.take() before and after each tool call;
-agent/cli.py reads FAULTS from the environment with Faults.from_env(). Tests build Faults.parse(...).
+fallback.FallbackLLM and tools.Corpus ask Faults.take_named(). agent/cli.py reads FAULTS from the environment
+with Faults.from_env(). Tests build Faults.parse(...).
 """
 
 import os
@@ -19,6 +26,7 @@ from dataclasses import dataclass, field
 from .tools import AccessDenied
 
 KINDS = ("timeout", "429", "503", "schema", "403", "drop")
+SERVICES = ("llm", "llm-backup", "embed")  # not tools: the two models and the query embedding
 STAGES = {"before": ("timeout", "429", "503", "403"), "after": ("schema",), "drop": ("drop",)}
 
 
@@ -62,6 +70,8 @@ class Faults:
                 kind, _, times = kind.partition("*")
             if kind not in KINDS:
                 raise ValueError(f"unknown fault {kind!r}, expected one of {KINDS}")
+            if tool in SERVICES and kind not in ("timeout", "429", "503"):
+                raise ValueError(f"fault {kind!r} does not apply to {tool}, use timeout, 429 or 503")
             faults.append(Fault(kind, tool or None, int(times) if times else None))
         return cls(faults)
 
@@ -76,6 +86,14 @@ class Faults:
         "drop": the call ran, but its answer is lost (a dropped connection)."""
         for f in self.faults:
             if f.kind in STAGES[stage] and f.applies(name):
+                f.used += 1
+                return f.kind
+        return None
+
+    def take_named(self, name):
+        """The fault kind for the next call of a service that is not a tool (SERVICES), or None."""
+        for f in self.faults:
+            if f.tool == name and f.applies(name):
                 f.used += 1
                 return f.kind
         return None

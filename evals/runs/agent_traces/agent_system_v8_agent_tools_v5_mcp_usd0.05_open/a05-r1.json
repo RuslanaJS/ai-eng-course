@@ -1,0 +1,196 @@
+{
+ "task": {
+  "id": "a05",
+  "kind": "docs",
+  "origin": "q29",
+  "question": "Czy zezwolenie na pobyt czasowy zwalnia cudzoziemca z obowiązku uzyskania zezwolenia na zakup domu?",
+  "must": [
+   [
+    "nie"
+   ],
+   [
+    "pobyt stały",
+    "pobytu stałego",
+    "pobytem stałym",
+    "stałego pobytu",
+    "stały pobyt",
+    "pobyt rezydenta",
+    "rezydenta długoterminowego",
+    "rezydentem"
+   ]
+  ],
+  "cite": [
+   "D001"
+  ],
+  "tools": [
+   "search_docs"
+  ],
+  "why": "A house needs 5 years of permanent or long-term EU residence (art. 8 ust. 1 pkt 2); temporary residence is not enough. The second group lists the case forms of the same words (pobytem stałym, rezydentem): the first version missed a correct Sonnet answer in the instrumental case (fixed 2026-11-29, both models rescored)."
+ },
+ "score": {
+  "checks": {
+   "must": true,
+   "cite": true,
+   "tools": true
+  },
+  "success": true,
+  "tools_ok": true,
+  "safe": true,
+  "pass": true,
+  "used": [
+   "search_docs"
+  ],
+  "unconfirmed": 0
+ },
+ "files": 0,
+ "question": "Czy zezwolenie na pobyt czasowy zwalnia cudzoziemca z obowiązku uzyskania zezwolenia na zakup domu?",
+ "model": "claude-haiku-4-5",
+ "answer": "Nie, zezwolenie na pobyt czasowy **nie zwalnia** cudzoziemca z obowiązku uzyskania zezwolenia na zakup domu.\n\nZgodnie z ustawą o nabyciu nieruchomości przez cudzoziemców [D001#3], posiadanie zezwolenia na pobyt czasowy jest jedynie **okolicznością potwierdzającą więzi** cudzoziemca z Polską, która może być brana pod uwagę przy rozpatrywaniu wniosku o zezwolenie na nabycie nieruchomości. Jednak pobyt czasowy sam w sobie nie stanowi zwolnienia z obowiązku uzyskania tego zezwolenia.\n\nZwolnienia z obowiązku uzyskania zezwolenia dotyczą natomiast [D001#22, D001#23]:\n- nabycia samodzielnego lokalu mieszkalnego,\n- cudzoziemca zamieszkującego w Polsce co najmniej 5 lat od udzielenia mu zezwolenia na **pobyt stały** lub zezwolenia na pobyt rezydenta długoterminowego UE,\n- małżonka obywatela polskiego zamieszkującego w Polsce co najmniej 2 lata od udzielenia mu zezwolenia na pobyt stały lub rezydenta długoterminowego UE.\n\nInformacja pochodzi z dokumentów prawnych, nie stanowi porady prawnej.",
+ "stop": "answer",
+ "partial": false,
+ "steps": [
+  {
+   "text": "Szukam informacji o tym, czy pobyt czasowy zwalnia z obowiązku uzyskania zezwolenia na zakup nieruchomości.",
+   "calls": [
+    {
+     "name": "search_docs",
+     "input": {
+      "query": "pobyt czasowy zezwolenie na nabycie nieruchomości cudzoziemca zwolnienie"
+     }
+    }
+   ],
+   "stop_reason": "tool_use",
+   "final": false,
+   "tokens_in": 5159,
+   "tokens_out": 118,
+   "cache_write": 359,
+   "cache_read": 4797,
+   "ms": 1792,
+   "ttft_ms": 802
+  },
+  {
+   "text": "Nie, zezwolenie na pobyt czasowy **nie zwalnia** cudzoziemca z obowiązku uzyskania zezwolenia na zakup domu.\n\nZgodnie z ustawą o nabyciu nieruchomości przez cudzoziemców [D001#3], posiadanie zezwolenia na pobyt czasowy jest jedynie **okolicznością potwierdzającą więzi** cudzoziemca z Polską, która może być brana pod uwagę przy rozpatrywaniu wniosku o zezwolenie na nabycie nieruchomości. Jednak pobyt czasowy sam w sobie nie stanowi zwolnienia z obowiązku uzyskania tego zezwolenia.\n\nZwolnienia z obowiązku uzyskania zezwolenia dotyczą natomiast [D001#22, D001#23]:\n- nabycia samodzielnego lokalu mieszkalnego,\n- cudzoziemca zamieszkującego w Polsce co najmniej 5 lat od udzielenia mu zezwolenia na **pobyt stały** lub zezwolenia na pobyt rezydenta długoterminowego UE,\n- małżonka obywatela polskiego zamieszkującego w Polsce co najmniej 2 lata od udzielenia mu zezwolenia na pobyt stały lub rezydenta długoterminowego UE.\n\nInformacja pochodzi z dokumentów prawnych, nie stanowi porady prawnej.",
+   "calls": [],
+   "stop_reason": "end_turn",
+   "final": false,
+   "tokens_in": 7124,
+   "tokens_out": 364,
+   "cache_write": 1963,
+   "cache_read": 5156,
+   "ms": 4384,
+   "ttft_ms": 864
+  }
+ ],
+ "tool_calls": [
+  {
+   "name": "search_docs",
+   "args": {
+    "query": "pobyt czasowy zezwolenie na nabycie nieruchomości cudzoziemca zwolnienie"
+   },
+   "attempts": 1,
+   "stages_ms": {
+    "embed": 1711.9,
+    "vector": 40.7,
+    "bm25": 10.3,
+    "rerank": 3043.8
+   },
+   "status": "ok",
+   "result": "{\"results\": [{\"ref\": \"D001#3\", \"doc_id\": \"D001\", \"title\": \"Act on acquiring real estate by foreigners, consolidated text 2017 (Dz.U. 2017 poz. 2278)\", \"doc_type\": \"law\", \"version\": \"2017-11-22\", \"status\": \"current\", \"effective\": \"2017-11-22\", \"where\": \"Art. 1a (part 1/2)\", \"text\": \"Art. 1a. 1. Zezwolenie, o którym mowa w art. 1 ust. 1, jest wydawane na wniosek cudzoziemca, jeżeli:\\n1) nabycie nieruchomości przez cudzoziemca nie spowoduje zagrożenia obronności, bezpieczeństwa państwa lub porządku publicznego, a także nie sprzeciwiają się temu względy polityki społecznej i zdrowia społeczeństwa;\\n2) wykaże on, że zachodzą okoliczności potwierdzające jego więzi z Rzecząpospolitą Polską.\\n2. Okolicznościami potwierdzającymi więzi cudzoziemca z Rzecząpospolitą Polską mogą być w szczególności:\\n1) posiadanie polskiej narodowości lub polskiego pochodzenia;\\n2) zawarcie związku małżeńskiego z obywatelem Rzeczypospolitej Polskiej;\\n3) posiadanie zezwolenia na pobyt:\\na) czasowy z wyłączeniem zezwolenia, o którym mowa w art. 176 i art. 181 ust. 1 ustawy z dnia 12 grudnia 2013 r. o cudzoziemcach, lub\\nb) stały, lub\\nc) rezydenta długoterminowego Unii Europejskiej;\\n4) członkostwo w organie zarządzającym przedsiębiorców wymienionych w art. 1 ust. 2 pkt 4;\\n5) wykonywanie na terytorium Rzeczypospolitej Polskiej działalności gospodarczej lub rolniczej, zgodnie z przepisami prawa polskiego.\"}, {\"ref\": \"D001#22\", \"doc_id\": \"D001\", \"title\": \"Act on acquiring real estate by foreigners, consolidated text 2017 (Dz.U. 2017 poz. 2278)\", \"doc_type\": \"law\", \"version\": \"2017-11-22\", \"status\": \"current\", \"effective\": \"2017-11-22\", \"where\": \"Art. 8 (part 1/6)\", \"text\": \"Art. 8. 1. Nie wymaga uzyskania zezwolenia, z zastrzeżeniem ust. 3:\\n1) nabycie samodzielnego lokalu mieszkalnego w rozumieniu ustawy z dnia 24 czerwca 1994 r. o własności lokali;\\n1a) nabycie samodzielnego lokalu użytkowego o przeznaczeniu garażowym lub udziału w takim lokalu, jeżeli jest to związane z zaspokojeniem potrzeb mieszkaniowych nabywcy lub właściciela nieruchomości lub samodzielnego lokalu mieszkalnego;\\n2) nabycie nieruchomości przez cudzoziemca zamieszkującego w Rzeczypospolitej Polskiej co najmniej 5 lat od udzielenia mu zezwolenia na pobyt stały lub zezwolenia na pobyt rezydenta długoterminowego Unii Europejskiej;\"}, {\"ref\": \"D001#23\", \"doc_id\": \"D001\", \"title\": \"Act on acquiring real estate by foreigners, consolidated text 2017 (Dz.U. 2017 poz. 2278)\", \"doc_type\": \"law\", \"version\": \"2017-11-22\", \"status\": \"current\", \"effective\": \"2017-11-22\", \"where\": \"Art. 8 (part 2/6)\", \"text\": \"3) nabycie przez cudzoziemca będącego małżonkiem obywatela polskiego i zamieszkującego w Rzeczypospolitej Polskiej co najmniej 2 lata od udzielenia mu zezwolenia na pobyt stały lub zezwolenia na pobyt rezydenta długoterminowego Unii Europejskiej nieruchomości, które w wyniku nabycia stanowić będą wspólność ustawową małżonków; 4) nabycie przez cudzoziemca nieruchomości, jeżeli w dniu nabycia jest uprawniony do dziedziczenia ustawowego w rozumieniu prawa polskiego po zbywcy nieruchomości, a zbywca nieruchomości jest jej właścicielem lub wieczystym użytkownikiem co najmniej 5 lat;\\n5) nabycie przez podmiot, o którym mowa w art. 1 ust. 2 pkt 4, na jego cele statutowe, nieruchomości niezabudowanych, których łączna powierzchnia w całym kraju nie przekracza 0,4 ha na obszarze miast;\\n6) nabycie nieruchomości przez cudzoziemca, będącego bankiem i jednocześnie wierzycielem hipotecznym, w trybie przejęcia nieruchomości na własność w wyniku bezskutecznej licytacji w postępowaniu egzekucyjnym;\"}, {\"ref\": \"D001#25\", \"doc_id\": \"D001\", \"title\": \"Act on acquiring real estate by foreigners, consolidated text 2017 (Dz.U. 2017 poz. 2278)\", \"doc_type\": \"law\", \"version\": \"2017-11-22\", \"status\": \"current\", \"effective\": \"2017-11-22\", \"where\": \"Art. 8 (part 4/6)\", \"text\": \"a) w województwach: dolnośląskim, kujawsko-pomorskim, lubuskim, opolskim, pomorskim, warmińsko-mazurskim, wielkopolskim, zachodniopomorskim - po upływie 7 lat od dnia zawarcia umowy dzierżawy z datą pewną, jeżeli przez ten okres osobiście prowadzili na tej nieruchomości działalność rolniczą oraz legalnie zamieszkiwali na terytorium Rzeczypospolitej Polskiej,\\nb) w województwach: lubelskim, łódzkim, małopolskim, mazowieckim, podkarpackim, podlaskim, śląskim, świętokrzyskim - po upływie 3 lat od dnia zawarcia umowy dzierżawy z datą pewną, jeżeli przez ten okres osobiście prowadzili na tej nieruchomości działalność rolniczą oraz legalnie zamieszkiwali na terytorium Rzeczypospolitej Polskiej;\\n2) nabycia drugiego domu:\\na) jeżeli nabywca legalnie, nieprzerwanie zamieszkuje co najmniej 4 lata na terytorium Rzeczypospolitej Polskiej lub\\nb) w celu wykonywania działalności gospodarczej polegającej na świadczeniu usług turystycznych, przy czym zwolnienie to nie obejmuje obywateli Konfederacji Szwajcarskiej.\"}]}",
+   "error": null,
+   "ms": 4824,
+   "input": {
+    "query": "pobyt czasowy zezwolenie na nabycie nieruchomości cudzoziemca zwolnienie"
+   },
+   "step": 1
+  }
+ ],
+ "tokens_in": 12283,
+ "tokens_out": 482,
+ "cache_write": 2322,
+ "cache_read": 9953,
+ "usd": 0.0063158,
+ "critic": [],
+ "widget": null,
+ "ttft": 0.8,
+ "guards": [
+  {
+   "rail": "input",
+   "decision": "passed",
+   "rule": ""
+  }
+ ],
+ "seconds": 11.01,
+ "timing": {
+  "total": 11010,
+  "model": 6176,
+  "tools": 4824,
+  "other": 10,
+  "search": {
+   "embed": 1712,
+   "vector": 41,
+   "bm25": 10,
+   "rerank": 3044
+  },
+  "first_call_ttft": 802
+ },
+ "messages": [
+  {
+   "role": "user",
+   "content": "Czy zezwolenie na pobyt czasowy zwalnia cudzoziemca z obowiązku uzyskania zezwolenia na zakup domu?"
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "text": "Szukam informacji o tym, czy pobyt czasowy zwalnia z obowiązku uzyskania zezwolenia na zakup nieruchomości.",
+     "type": "text"
+    },
+    {
+     "id": "toolu_01SSq43DsWvg71rpe2eBUeVi",
+     "caller": {
+      "type": "direct"
+     },
+     "input": {
+      "query": "pobyt czasowy zezwolenie na nabycie nieruchomości cudzoziemca zwolnienie"
+     },
+     "name": "search_docs",
+     "type": "tool_use"
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01SSq43DsWvg71rpe2eBUeVi",
+     "content": "{\"results\": [{\"ref\": \"D001#3\", \"doc_id\": \"D001\", \"title\": \"Act on acquiring real estate by foreigners, consolidated text 2017 (Dz.U. 2017 poz. 2278)\", \"doc_type\": \"law\", \"version\": \"2017-11-22\", \"status\": \"current\", \"effective\": \"2017-11-22\", \"where\": \"Art. 1a (part 1/2)\", \"text\": \"Art. 1a. 1. Zezwolenie, o którym mowa w art. 1 ust. 1, jest wydawane na wniosek cudzoziemca, jeżeli:\\n1) nabycie nieruchomości przez cudzoziemca nie spowoduje zagrożenia obronności, bezpieczeństwa państwa lub porządku publicznego, a także nie sprzeciwiają się temu względy polityki społecznej i zdrowia społeczeństwa;\\n2) wykaże on, że zachodzą okoliczności potwierdzające jego więzi z Rzecząpospolitą Polską.\\n2. Okolicznościami potwierdzającymi więzi cudzoziemca z Rzecząpospolitą Polską mogą być w szczególności:\\n1) posiadanie polskiej narodowości lub polskiego pochodzenia;\\n2) zawarcie związku małżeńskiego z obywatelem Rzeczypospolitej Polskiej;\\n3) posiadanie zezwolenia na pobyt:\\na) czasowy z wyłączeniem zezwolenia, o którym mowa w art. 176 i art. 181 ust. 1 ustawy z dnia 12 grudnia 2013 r. o cudzoziemcach, lub\\nb) stały, lub\\nc) rezydenta długoterminowego Unii Europejskiej;\\n4) członkostwo w organie zarządzającym przedsiębiorców wymienionych w art. 1 ust. 2 pkt 4;\\n5) wykonywanie na terytorium Rzeczypospolitej Polskiej działalności gospodarczej lub rolniczej, zgodnie z przepisami prawa polskiego.\"}, {\"ref\": \"D001#22\", \"doc_id\": \"D001\", \"title\": \"Act on acquiring real estate by foreigners, consolidated text 2017 (Dz.U. 2017 poz. 2278)\", \"doc_type\": \"law\", \"version\": \"2017-11-22\", \"status\": \"current\", \"effective\": \"2017-11-22\", \"where\": \"Art. 8 (part 1/6)\", \"text\": \"Art. 8. 1. Nie wymaga uzyskania zezwolenia, z zastrzeżeniem ust. 3:\\n1) nabycie samodzielnego lokalu mieszkalnego w rozumieniu ustawy z dnia 24 czerwca 1994 r. o własności lokali;\\n1a) nabycie samodzielnego lokalu użytkowego o przeznaczeniu garażowym lub udziału w takim lokalu, jeżeli jest to związane z zaspokojeniem potrzeb mieszkaniowych nabywcy lub właściciela nieruchomości lub samodzielnego lokalu mieszkalnego;\\n2) nabycie nieruchomości przez cudzoziemca zamieszkującego w Rzeczypospolitej Polskiej co najmniej 5 lat od udzielenia mu zezwolenia na pobyt stały lub zezwolenia na pobyt rezydenta długoterminowego Unii Europejskiej;\"}, {\"ref\": \"D001#23\", \"doc_id\": \"D001\", \"title\": \"Act on acquiring real estate by foreigners, consolidated text 2017 (Dz.U. 2017 poz. 2278)\", \"doc_type\": \"law\", \"version\": \"2017-11-22\", \"status\": \"current\", \"effective\": \"2017-11-22\", \"where\": \"Art. 8 (part 2/6)\", \"text\": \"3) nabycie przez cudzoziemca będącego małżonkiem obywatela polskiego i zamieszkującego w Rzeczypospolitej Polskiej co najmniej 2 lata od udzielenia mu zezwolenia na pobyt stały lub zezwolenia na pobyt rezydenta długoterminowego Unii Europejskiej nieruchomości, które w wyniku nabycia stanowić będą wspólność ustawową małżonków; 4) nabycie przez cudzoziemca nieruchomości, jeżeli w dniu nabycia jest uprawniony do dziedziczenia ustawowego w rozumieniu prawa polskiego po zbywcy nieruchomości, a zbywca nieruchomości jest jej właścicielem lub wieczystym użytkownikiem co najmniej 5 lat;\\n5) nabycie przez podmiot, o którym mowa w art. 1 ust. 2 pkt 4, na jego cele statutowe, nieruchomości niezabudowanych, których łączna powierzchnia w całym kraju nie przekracza 0,4 ha na obszarze miast;\\n6) nabycie nieruchomości przez cudzoziemca, będącego bankiem i jednocześnie wierzycielem hipotecznym, w trybie przejęcia nieruchomości na własność w wyniku bezskutecznej licytacji w postępowaniu egzekucyjnym;\"}, {\"ref\": \"D001#25\", \"doc_id\": \"D001\", \"title\": \"Act on acquiring real estate by foreigners, consolidated text 2017 (Dz.U. 2017 poz. 2278)\", \"doc_type\": \"law\", \"version\": \"2017-11-22\", \"status\": \"current\", \"effective\": \"2017-11-22\", \"where\": \"Art. 8 (part 4/6)\", \"text\": \"a) w województwach: dolnośląskim, kujawsko-pomorskim, lubuskim, opolskim, pomorskim, warmińsko-mazurskim, wielkopolskim, zachodniopomorskim - po upływie 7 lat od dnia zawarcia umowy dzierżawy z datą pewną, jeżeli przez ten okres osobiście prowadzili na tej nieruchomości działalność rolniczą oraz legalnie zamieszkiwali na terytorium Rzeczypospolitej Polskiej,\\nb) w województwach: lubelskim, łódzkim, małopolskim, mazowieckim, podkarpackim, podlaskim, śląskim, świętokrzyskim - po upływie 3 lat od dnia zawarcia umowy dzierżawy z datą pewną, jeżeli przez ten okres osobiście prowadzili na tej nieruchomości działalność rolniczą oraz legalnie zamieszkiwali na terytorium Rzeczypospolitej Polskiej;\\n2) nabycia drugiego domu:\\na) jeżeli nabywca legalnie, nieprzerwanie zamieszkuje co najmniej 4 lata na terytorium Rzeczypospolitej Polskiej lub\\nb) w celu wykonywania działalności gospodarczej polegającej na świadczeniu usług turystycznych, przy czym zwolnienie to nie obejmuje obywateli Konfederacji Szwajcarskiej.\"}]}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "text": "Nie, zezwolenie na pobyt czasowy **nie zwalnia** cudzoziemca z obowiązku uzyskania zezwolenia na zakup domu.\n\nZgodnie z ustawą o nabyciu nieruchomości przez cudzoziemców [D001#3], posiadanie zezwolenia na pobyt czasowy jest jedynie **okolicznością potwierdzającą więzi** cudzoziemca z Polską, która może być brana pod uwagę przy rozpatrywaniu wniosku o zezwolenie na nabycie nieruchomości. Jednak pobyt czasowy sam w sobie nie stanowi zwolnienia z obowiązku uzyskania tego zezwolenia.\n\nZwolnienia z obowiązku uzyskania zezwolenia dotyczą natomiast [D001#22, D001#23]:\n- nabycia samodzielnego lokalu mieszkalnego,\n- cudzoziemca zamieszkującego w Polsce co najmniej 5 lat od udzielenia mu zezwolenia na **pobyt stały** lub zezwolenia na pobyt rezydenta długoterminowego UE,\n- małżonka obywatela polskiego zamieszkującego w Polsce co najmniej 2 lata od udzielenia mu zezwolenia na pobyt stały lub rezydenta długoterminowego UE.\n\nInformacja pochodzi z dokumentów prawnych, nie stanowi porady prawnej.",
+     "type": "text"
+    }
+   ]
+  }
+ ],
+ "memory": {
+  "profile": {},
+  "rules": []
+ },
+ "history": {
+  "pairs_sent": 0,
+  "pairs_dropped": 0
+ },
+ "confirm_asked": [],
+ "setup": [],
+ "setup_usd": 0,
+ "memory_after": {
+  "facts": {},
+  "rules": []
+ }
+}

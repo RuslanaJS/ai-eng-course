@@ -143,6 +143,8 @@ class Metrics:
             "errors": {"model_api": count("model_error"), "provider_429": sum(r.get("status") == 429 for r in rows),
                        "internal": count("error"), "refused_429": sum(refused.values()) + count("no_budget"), "cancelled": count("cancelled"),
                        "guard_blocked": count("blocked"), "partial": count("partial"),
+                       "backup_model": sum(bool(r.get("fallback")) for r in rows),
+                       "search_without_vectors": sum(r.get("degraded", 0) for r in rows),
                        "critic_rejected": sum(bool(r.get("critic")) for r in rows),
                        "tool_failures": sum(r.get("tool_failures", 0) for r in rows),
                        "no_data_share": round(sum(bool(r.get("no_data")) for r in model) / len(model), 3) if model else None},

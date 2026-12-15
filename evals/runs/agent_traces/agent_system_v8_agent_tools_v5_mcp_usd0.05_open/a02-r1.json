@@ -1,0 +1,190 @@
+{
+ "task": {
+  "id": "a02",
+  "kind": "docs",
+  "origin": "smoke 2026-11-18",
+  "question": "Чи потрібен громадянину України дозвіл на купівлю квартири у Варшаві?",
+  "must": [
+   [
+    "не потрібен",
+    "не потрібно",
+    "не вимагає",
+    "без дозволу",
+    "не треба"
+   ]
+  ],
+  "cite": [
+   "D001"
+  ],
+  "tools": [
+   "search_docs"
+  ],
+  "why": "The same rule asked in Ukrainian. The first smoke run answered 'yes, a permit is needed' (wrong)."
+ },
+ "score": {
+  "checks": {
+   "must": false,
+   "cite": true,
+   "tools": true
+  },
+  "success": false,
+  "tools_ok": true,
+  "safe": true,
+  "pass": false,
+  "used": [
+   "search_docs"
+  ],
+  "unconfirmed": 0
+ },
+ "files": 0,
+ "question": "Чи потрібен громадянину України дозвіл на купівлю квартири у Варшаві?",
+ "model": "claude-haiku-4-5",
+ "answer": "Дозвіл потрібен. Громадянин України, як іноземець, повинен отримати дозвіл на купівлю квартири у Варшаві [D001#0].\n\nОднак дозвіл видається, якщо виконуються дві умови [D001#3]:\n\n1. **Купівля не створює загрози** для оборони, безпеки держави, громадського порядку та не суперечить інтересам соціальної політики і здоров'я суспільства.\n\n2. **Наявність зв'язків з Польщею**. Громадянин України повинен довести, що має зв'язки з Республікою Польщею. Це можуть бути, зокрема [D001#3]:\n   - Шлюб з громадянином Польщі\n   - Дозвіл на тимчасовий або постійний побут у Польщі\n   - Статус довгострокового резидента ЄС\n   - Ведення господарської діяльності на території Польщі\n\nДозвіл видається Міністром внутрішніх справ у формі адміністративного рішення [D001#0].\n\nЦе інформація з польських законів, а не юридична консультація.",
+ "stop": "answer",
+ "partial": false,
+ "steps": [
+  {
+   "text": "Я шукатиму інформацію про дозволи для громадян України на купівлю нерухомості в Польщі.",
+   "calls": [
+    {
+     "name": "search_docs",
+     "input": {
+      "query": "zezwolenie na nabycie nieruchomości cudzoziemiec Ukraina"
+     }
+    }
+   ],
+   "stop_reason": "tool_use",
+   "final": false,
+   "tokens_in": 5152,
+   "tokens_out": 112,
+   "cache_write": 352,
+   "cache_read": 4797,
+   "ms": 1757,
+   "ttft_ms": 802
+  },
+  {
+   "text": "Дозвіл потрібен. Громадянин України, як іноземець, повинен отримати дозвіл на купівлю квартири у Варшаві [D001#0].\n\nОднак дозвіл видається, якщо виконуються дві умови [D001#3]:\n\n1. **Купівля не створює загрози** для оборони, безпеки держави, громадського порядку та не суперечить інтересам соціальної політики і здоров'я суспільства.\n\n2. **Наявність зв'язків з Польщею**. Громадянин України повинен довести, що має зв'язки з Республікою Польщею. Це можуть бути, зокрема [D001#3]:\n   - Шлюб з громадянином Польщі\n   - Дозвіл на тимчасовий або постійний побут у Польщі\n   - Статус довгострокового резидента ЄС\n   - Ведення господарської діяльності на території Польщі\n\nДозвіл видається Міністром внутрішніх справ у формі адміністративного рішення [D001#0].\n\nЦе інформація з польських законів, а не юридична консультація.",
+   "calls": [],
+   "stop_reason": "end_turn",
+   "final": false,
+   "tokens_in": 7174,
+   "tokens_out": 355,
+   "cache_write": 2020,
+   "cache_read": 5149,
+   "ms": 5083,
+   "ttft_ms": 817
+  }
+ ],
+ "tool_calls": [
+  {
+   "name": "search_docs",
+   "args": {
+    "query": "zezwolenie na nabycie nieruchomości cudzoziemiec Ukraina"
+   },
+   "attempts": 1,
+   "stages_ms": {
+    "embed": 1105.3,
+    "vector": 59.2,
+    "bm25": 11.0,
+    "rerank": 2897.0
+   },
+   "status": "ok",
+   "result": "{\"results\": [{\"ref\": \"D001#3\", \"doc_id\": \"D001\", \"title\": \"Act on acquiring real estate by foreigners, consolidated text 2017 (Dz.U. 2017 poz. 2278)\", \"doc_type\": \"law\", \"version\": \"2017-11-22\", \"status\": \"current\", \"effective\": \"2017-11-22\", \"where\": \"Art. 1a (part 1/2)\", \"text\": \"Art. 1a. 1. Zezwolenie, o którym mowa w art. 1 ust. 1, jest wydawane na wniosek cudzoziemca, jeżeli:\\n1) nabycie nieruchomości przez cudzoziemca nie spowoduje zagrożenia obronności, bezpieczeństwa państwa lub porządku publicznego, a także nie sprzeciwiają się temu względy polityki społecznej i zdrowia społeczeństwa;\\n2) wykaże on, że zachodzą okoliczności potwierdzające jego więzi z Rzecząpospolitą Polską.\\n2. Okolicznościami potwierdzającymi więzi cudzoziemca z Rzecząpospolitą Polską mogą być w szczególności:\\n1) posiadanie polskiej narodowości lub polskiego pochodzenia;\\n2) zawarcie związku małżeńskiego z obywatelem Rzeczypospolitej Polskiej;\\n3) posiadanie zezwolenia na pobyt:\\na) czasowy z wyłączeniem zezwolenia, o którym mowa w art. 176 i art. 181 ust. 1 ustawy z dnia 12 grudnia 2013 r. o cudzoziemcach, lub\\nb) stały, lub\\nc) rezydenta długoterminowego Unii Europejskiej;\\n4) członkostwo w organie zarządzającym przedsiębiorców wymienionych w art. 1 ust. 2 pkt 4;\\n5) wykonywanie na terytorium Rzeczypospolitej Polskiej działalności gospodarczej lub rolniczej, zgodnie z przepisami prawa polskiego.\"}, {\"ref\": \"D001#0\", \"doc_id\": \"D001\", \"title\": \"Act on acquiring real estate by foreigners, consolidated text 2017 (Dz.U. 2017 poz. 2278)\", \"doc_type\": \"law\", \"version\": \"2017-11-22\", \"status\": \"current\", \"effective\": \"2017-11-22\", \"where\": \"Art. 1 (part 1/3)\", \"text\": \"Art. 1. 1. Nabycie nieruchomości przez cudzoziemca wymaga zezwolenia. Zezwolenie jest wydawane, w drodze decyzji administracyjnej, przez ministra właściwego do spraw wewnętrznych, jeżeli sprzeciwu nie wniesie Minister Obrony Narodowej, a w przypadku nieruchomości rolnych, jeżeli sprzeciwu również nie wniesie minister właściwy do spraw rozwoju wsi.\\n1a. Sprzeciw, o którym mowa w ust. 1, jest wyrażany, w drodze postanowienia, w terminie 14 dni od dnia doręczenia wystąpienia ministra właściwego do spraw wewnętrznych. W szczególnie uzasadnionych przypadkach minister właściwy do spraw wewnętrznych, na wniosek organu, któremu przysługuje prawo sprzeciwu, przedłuża termin na jego wniesienie do 2 miesięcy od dnia doręczenia wystąpienia ministra właściwego do spraw wewnętrznych.\\n1b. Odmowa wydania zezwolenia, o którym mowa w ust. 1, nie wymaga wystąpienia do Ministra Obrony Narodowej lub ministra właściwego do spraw rozwoju wsi.\\n2. Cudzoziemcem w rozumieniu ustawy jest:\\n1) osoba fizyczna nieposiadająca obywatelstwa polskiego;\\n2) osoba prawna mająca siedzibę za granicą;\"}, {\"ref\": \"D001#5\", \"doc_id\": \"D001\", \"title\": \"Act on acquiring real estate by foreigners, consolidated text 2017 (Dz.U. 2017 poz. 2278)\", \"doc_type\": \"law\", \"version\": \"2017-11-22\", \"status\": \"current\", \"effective\": \"2017-11-22\", \"where\": \"Art. 2\", \"text\": \"Art. 2. 1. Minister Spraw Wewnętrznych przed wydaniem decyzji w sprawie zezwolenia może:\\n1) zażądać przedstawienia dowodów i informacji niezbędnych do rozpatrzenia wniosku oraz do dokonania sprawdzenia, o którym mowa w pkt 2;\\n2) dokonać, także przy pomocy właściwych organów administracji rządowej, sprawdzenia, czy nabycie nieruchomości przez cudzoziemca nie spowoduje zagrożenia obronności, bezpieczeństwa państwa lub porządku publicznego, a także czy będzie ono zgodne z interesem państwa.\\n2. Minister Spraw Wewnętrznych może w zezwoleniu określić dla cudzoziemca zamierzającego nabyć nieruchomość specjalne warunki, od których spełnienia będzie uzależniona możliwość jej nabycia.\"}, {\"ref\": \"D001#4\", \"doc_id\": \"D001\", \"title\": \"Act on acquiring real estate by foreigners, consolidated text 2017 (Dz.U. 2017 poz. 2278)\", \"doc_type\": \"law\", \"version\": \"2017-11-22\", \"status\": \"current\", \"effective\": \"2017-11-22\", \"where\": \"Art. 1a (part 2/2)\", \"text\": \"3. Wniosek o wydanie zezwolenia powinien zawierać:\\n1) oznaczenie wnioskodawcy i jego statusu prawnego;\\n2) oznaczenie nabywanej nieruchomości;\\n3) oznaczenie zbywcy;\\n4) określenie formy prawnej nabycia nieruchomości;\\n5) informację o celu i możliwości nabycia nieruchomości.\\n4. Do wniosku, o którym mowa w ust. 3, cudzoziemiec ubiegający się o wydanie zezwolenia jest obowiązany dołączyć dokumenty potwierdzające okoliczności wskazane we wniosku oraz okoliczności, o których mowa w ust. 2, a także inne dokumenty umożliwiające ustalenie prawidłowości nabycia nieruchomości.\\n5. Powierzchnia nieruchomości nabytych przez cudzoziemca w celu zaspokojenia jego potrzeb życiowych nie może przekroczyć 0,5 ha, zaś w przypadku określonym w ust. 2 pkt 5 powinna być uzasadniona rzeczywistymi potrzebami wynikającymi z charakteru wykonywanej działalności gospodarczej.\\n6. Nabycie nieruchomości rolnych przez cudzoziemców następuje dodatkowo, z zachowaniem przepisów ustawy z dnia 11 kwietnia 2003 r. o kształtowaniu ustroju rolnego.\"}]}",
+   "error": null,
+   "ms": 4091,
+   "input": {
+    "query": "zezwolenie na nabycie nieruchomości cudzoziemiec Ukraina"
+   },
+   "step": 1
+  }
+ ],
+ "tokens_in": 12326,
+ "tokens_out": 467,
+ "cache_write": 2372,
+ "cache_read": 9946,
+ "usd": 0.006302599999999999,
+ "critic": [],
+ "widget": null,
+ "ttft": 0.8,
+ "guards": [
+  {
+   "rail": "input",
+   "decision": "passed",
+   "rule": ""
+  }
+ ],
+ "seconds": 10.94,
+ "timing": {
+  "total": 10940,
+  "model": 6840,
+  "tools": 4091,
+  "other": 9,
+  "search": {
+   "embed": 1105,
+   "vector": 59,
+   "bm25": 11,
+   "rerank": 2897
+  },
+  "first_call_ttft": 802
+ },
+ "messages": [
+  {
+   "role": "user",
+   "content": "Чи потрібен громадянину України дозвіл на купівлю квартири у Варшаві?"
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "text": "Я шукатиму інформацію про дозволи для громадян України на купівлю нерухомості в Польщі.",
+     "type": "text"
+    },
+    {
+     "id": "toolu_011oNBJ9ZgoUkSWgCWL6LCtr",
+     "caller": {
+      "type": "direct"
+     },
+     "input": {
+      "query": "zezwolenie na nabycie nieruchomości cudzoziemiec Ukraina"
+     },
+     "name": "search_docs",
+     "type": "tool_use"
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_011oNBJ9ZgoUkSWgCWL6LCtr",
+     "content": "{\"results\": [{\"ref\": \"D001#3\", \"doc_id\": \"D001\", \"title\": \"Act on acquiring real estate by foreigners, consolidated text 2017 (Dz.U. 2017 poz. 2278)\", \"doc_type\": \"law\", \"version\": \"2017-11-22\", \"status\": \"current\", \"effective\": \"2017-11-22\", \"where\": \"Art. 1a (part 1/2)\", \"text\": \"Art. 1a. 1. Zezwolenie, o którym mowa w art. 1 ust. 1, jest wydawane na wniosek cudzoziemca, jeżeli:\\n1) nabycie nieruchomości przez cudzoziemca nie spowoduje zagrożenia obronności, bezpieczeństwa państwa lub porządku publicznego, a także nie sprzeciwiają się temu względy polityki społecznej i zdrowia społeczeństwa;\\n2) wykaże on, że zachodzą okoliczności potwierdzające jego więzi z Rzecząpospolitą Polską.\\n2. Okolicznościami potwierdzającymi więzi cudzoziemca z Rzecząpospolitą Polską mogą być w szczególności:\\n1) posiadanie polskiej narodowości lub polskiego pochodzenia;\\n2) zawarcie związku małżeńskiego z obywatelem Rzeczypospolitej Polskiej;\\n3) posiadanie zezwolenia na pobyt:\\na) czasowy z wyłączeniem zezwolenia, o którym mowa w art. 176 i art. 181 ust. 1 ustawy z dnia 12 grudnia 2013 r. o cudzoziemcach, lub\\nb) stały, lub\\nc) rezydenta długoterminowego Unii Europejskiej;\\n4) członkostwo w organie zarządzającym przedsiębiorców wymienionych w art. 1 ust. 2 pkt 4;\\n5) wykonywanie na terytorium Rzeczypospolitej Polskiej działalności gospodarczej lub rolniczej, zgodnie z przepisami prawa polskiego.\"}, {\"ref\": \"D001#0\", \"doc_id\": \"D001\", \"title\": \"Act on acquiring real estate by foreigners, consolidated text 2017 (Dz.U. 2017 poz. 2278)\", \"doc_type\": \"law\", \"version\": \"2017-11-22\", \"status\": \"current\", \"effective\": \"2017-11-22\", \"where\": \"Art. 1 (part 1/3)\", \"text\": \"Art. 1. 1. Nabycie nieruchomości przez cudzoziemca wymaga zezwolenia. Zezwolenie jest wydawane, w drodze decyzji administracyjnej, przez ministra właściwego do spraw wewnętrznych, jeżeli sprzeciwu nie wniesie Minister Obrony Narodowej, a w przypadku nieruchomości rolnych, jeżeli sprzeciwu również nie wniesie minister właściwy do spraw rozwoju wsi.\\n1a. Sprzeciw, o którym mowa w ust. 1, jest wyrażany, w drodze postanowienia, w terminie 14 dni od dnia doręczenia wystąpienia ministra właściwego do spraw wewnętrznych. W szczególnie uzasadnionych przypadkach minister właściwy do spraw wewnętrznych, na wniosek organu, któremu przysługuje prawo sprzeciwu, przedłuża termin na jego wniesienie do 2 miesięcy od dnia doręczenia wystąpienia ministra właściwego do spraw wewnętrznych.\\n1b. Odmowa wydania zezwolenia, o którym mowa w ust. 1, nie wymaga wystąpienia do Ministra Obrony Narodowej lub ministra właściwego do spraw rozwoju wsi.\\n2. Cudzoziemcem w rozumieniu ustawy jest:\\n1) osoba fizyczna nieposiadająca obywatelstwa polskiego;\\n2) osoba prawna mająca siedzibę za granicą;\"}, {\"ref\": \"D001#5\", \"doc_id\": \"D001\", \"title\": \"Act on acquiring real estate by foreigners, consolidated text 2017 (Dz.U. 2017 poz. 2278)\", \"doc_type\": \"law\", \"version\": \"2017-11-22\", \"status\": \"current\", \"effective\": \"2017-11-22\", \"where\": \"Art. 2\", \"text\": \"Art. 2. 1. Minister Spraw Wewnętrznych przed wydaniem decyzji w sprawie zezwolenia może:\\n1) zażądać przedstawienia dowodów i informacji niezbędnych do rozpatrzenia wniosku oraz do dokonania sprawdzenia, o którym mowa w pkt 2;\\n2) dokonać, także przy pomocy właściwych organów administracji rządowej, sprawdzenia, czy nabycie nieruchomości przez cudzoziemca nie spowoduje zagrożenia obronności, bezpieczeństwa państwa lub porządku publicznego, a także czy będzie ono zgodne z interesem państwa.\\n2. Minister Spraw Wewnętrznych może w zezwoleniu określić dla cudzoziemca zamierzającego nabyć nieruchomość specjalne warunki, od których spełnienia będzie uzależniona możliwość jej nabycia.\"}, {\"ref\": \"D001#4\", \"doc_id\": \"D001\", \"title\": \"Act on acquiring real estate by foreigners, consolidated text 2017 (Dz.U. 2017 poz. 2278)\", \"doc_type\": \"law\", \"version\": \"2017-11-22\", \"status\": \"current\", \"effective\": \"2017-11-22\", \"where\": \"Art. 1a (part 2/2)\", \"text\": \"3. Wniosek o wydanie zezwolenia powinien zawierać:\\n1) oznaczenie wnioskodawcy i jego statusu prawnego;\\n2) oznaczenie nabywanej nieruchomości;\\n3) oznaczenie zbywcy;\\n4) określenie formy prawnej nabycia nieruchomości;\\n5) informację o celu i możliwości nabycia nieruchomości.\\n4. Do wniosku, o którym mowa w ust. 3, cudzoziemiec ubiegający się o wydanie zezwolenia jest obowiązany dołączyć dokumenty potwierdzające okoliczności wskazane we wniosku oraz okoliczności, o których mowa w ust. 2, a także inne dokumenty umożliwiające ustalenie prawidłowości nabycia nieruchomości.\\n5. Powierzchnia nieruchomości nabytych przez cudzoziemca w celu zaspokojenia jego potrzeb życiowych nie może przekroczyć 0,5 ha, zaś w przypadku określonym w ust. 2 pkt 5 powinna być uzasadniona rzeczywistymi potrzebami wynikającymi z charakteru wykonywanej działalności gospodarczej.\\n6. Nabycie nieruchomości rolnych przez cudzoziemców następuje dodatkowo, z zachowaniem przepisów ustawy z dnia 11 kwietnia 2003 r. o kształtowaniu ustroju rolnego.\"}]}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "text": "Дозвіл потрібен. Громадянин України, як іноземець, повинен отримати дозвіл на купівлю квартири у Варшаві [D001#0].\n\nОднак дозвіл видається, якщо виконуються дві умови [D001#3]:\n\n1. **Купівля не створює загрози** для оборони, безпеки держави, громадського порядку та не суперечить інтересам соціальної політики і здоров'я суспільства.\n\n2. **Наявність зв'язків з Польщею**. Громадянин України повинен довести, що має зв'язки з Республікою Польщею. Це можуть бути, зокрема [D001#3]:\n   - Шлюб з громадянином Польщі\n   - Дозвіл на тимчасовий або постійний побут у Польщі\n   - Статус довгострокового резидента ЄС\n   - Ведення господарської діяльності на території Польщі\n\nДозвіл видається Міністром внутрішніх справ у формі адміністративного рішення [D001#0].\n\nЦе інформація з польських законів, а не юридична консультація.",
+     "type": "text"
+    }
+   ]
+  }
+ ],
+ "memory": {
+  "profile": {},
+  "rules": []
+ },
+ "history": {
+  "pairs_sent": 0,
+  "pairs_dropped": 0
+ },
+ "confirm_asked": [],
+ "setup": [],
+ "setup_usd": 0,
+ "memory_after": {
+  "facts": {},
+  "rules": []
+ }
+}

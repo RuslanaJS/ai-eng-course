@@ -10,6 +10,7 @@ import json
 import os
 import time
 
+import httpx
 import ollama
 from dotenv import load_dotenv
 from google import genai
@@ -21,7 +22,13 @@ from .store import load_chunks
 CACHE_DIR = ROOT / "data" / "cache" / "embeddings"
 GEMINI_BATCH = 100  # contents per request, every chunk counts as one request for the quota
 OLLAMA_BATCH = 16
+QUERY_TRIES, QUERY_TIMEOUT, QUERY_WAIT = 2, 5.0, 0.5  # one query: tries, seconds for each, seconds between
 SAVE_EVERY = 200  # texts embedded between two saves of the cache
+
+
+class EmbedderDown(Exception):
+    """The embedding service did not answer (timeout, lost connection, 429, 5xx): the search may go on without
+    vectors (search.make_configs(fallback=True)). A wrong key or request is not this error."""
 
 
 class OllamaEmbedder:
@@ -58,7 +65,22 @@ class GeminiEmbedder:
         return self._embed([f"title: none | text: {c['embed_text']}" for c in chunks])
 
     def embed_query(self, text):
-        return self._embed([f"task: search result | query: {text}"])[0]
+        """The vector of one query. A person is waiting, so at most QUERY_TRIES tries of QUERY_TIMEOUT seconds,
+        then EmbedderDown; embedding the corpus (_request) waits out an outage with backoff instead."""
+        config = types.EmbedContentConfig(output_dimensionality=self.dim,
+                                          http_options=types.HttpOptions(timeout=int(QUERY_TIMEOUT * 1000)))
+        contents = [types.Content(parts=[types.Part(text=f"task: search result | query: {text}")])]
+        for attempt in range(1, QUERY_TRIES + 1):
+            try:
+                response = self.client.models.embed_content(model=self.model, contents=contents, config=config)
+                return list(response.embeddings[0].values)
+            except (errors.APIError, httpx.TransportError) as e:
+                code = getattr(e, "code", None)
+                if isinstance(e, errors.APIError) and code != 429 and code < 500:
+                    raise
+                if attempt == QUERY_TRIES:
+                    raise EmbedderDown(f"{type(e).__name__}{f' {code}' if code else ''}") from e
+            time.sleep(QUERY_WAIT)
 
     def _embed(self, texts):
         vectors = []

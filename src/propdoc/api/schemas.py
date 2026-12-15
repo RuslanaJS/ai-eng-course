@@ -57,7 +57,10 @@ class AgentOut(BaseModel):
                                   "the answer; every value carries the ref of its row.")
     pending_action: PendingActionOut | None = Field(default=None, description="A side effect waiting for "
                                                     "the client's approval (POST /actions/{id}/approve).")
-    model: str
+    model: str = Field(description="The model that wrote the answer.")
+    degraded: list[str] = Field(default_factory=list, description="What was replaced by something weaker for this "
+                                "answer: backup_model (the main model did not answer), search_without_vectors "
+                                "(the search used words only and may have missed a source). Usually empty.")
     usd: float = Field(description="What this request cost: 0 when the answer came from the cache.")
     seconds: float
     cached: bool = Field(description="True when the answer was served from the cache, without the model.")

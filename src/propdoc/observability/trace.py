@@ -189,10 +189,13 @@ class TracedLLM:
         except BaseException as e:  # a cancelled call too: the span must end
             request.close(span, **failure(e))
             raise
+        backup = getattr(reply, "fallback", None)  # the failure of the main model, if the backup answered
+        model = getattr(reply, "model", None) or model
         request.count(model, reply)
         ttft = getattr(reply, "ttft_ms", None)
         usage = usage_details(reply)
-        request.close(span, usage_details=usage, cost_details=cost_details(model, usage),
+        request.close(span, **({"model": model, "level": WARN, "status_message": f"backup model: {backup}"}
+                               if backup else {}), usage_details=usage, cost_details=cost_details(model, usage),
                       output={"text": reply.text[:MAX_TEXT],
                               "tool_calls": [{"name": c["name"], "input": describe_args(c["name"], c["input"])}
                                              for c in reply.calls]},

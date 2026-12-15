@@ -58,7 +58,8 @@ flowchart LR
     W --> J["api/jobs.py<br/>run_checklist(): cache, budget, agent<br/>per question"]
     DEP --> SVC["api/agent_service.py<br/>AgentService.answer()"]
     SVC --> LOOP["agent/agent_loop.py<br/>run_agent(on_event=...)"]
-    LOOP --> LLM["agent/llm.py<br/>AsyncAnthropic, streamed text"]
+    LOOP --> FB["agent/fallback.py<br/>main model, then the backup"]
+    FB --> LLM["agent/llm.py<br/>AsyncAnthropic, streamed text"]
     LOOP --> RUN["agent/tool_runner.py"]
     RUN --> MC["agent/mcp_client.py"] --> MS["mcp_server/server.py"]
 ```
@@ -83,6 +84,28 @@ job that arq runs again after a stopped worker skips what is done. `/agent/strea
 agent in its own task with an `on_event` function that puts events into a queue; the endpoint is a generator
 that sends each event as a Server-Sent Event. If the client leaves, the generator is cancelled, cancels the
 agent task, and the stream from the model API is closed.
+
+### When the model or Gemini does not answer
+
+```mermaid
+flowchart LR
+    L["agent_loop.run_agent()"] --> F["fallback.FallbackLLM.chat()"]
+    F -->|"not paused"| M["main: Claude(Sonnet 4.6)<br/>one retry of a 5xx or a lost connection"]
+    M -->|"is_temporary(error):<br/>pause 60 s"| B["backup: Claude(Haiku 4.5)"]
+    F -->|"paused"| B
+    B -->|"fails too"| E["app.model_failure()<br/>503 + Retry-After"]
+    M -->|"400, 401, 403"| E2["app.model_failure()<br/>502"]
+    S["tools.Corpus.search_docs()"] --> O["search.OrNothing"]
+    O -->|"embed.EmbedderDown:<br/>pause 60 s"| N["no vector hits:<br/>BM25 + reranker"]
+```
+
+The loop does not know that there are two models: `Reply.model` and `Reply.fallback` tell it which one answered and
+why, so every step is priced with its own model and `trace["fallback"]` is set. The search runs in the MCP server;
+its reason travels back in the `search_docs` result under `degraded`, and `tool_runner.execute()` moves it into the
+trace, as it does with the stage timings. `to_answer()` turns both into `AgentOut.degraded`, `should_cache()` refuses
+such an answer, `GET /metrics` counts them (`backup_model`, `search_without_vectors`). The evals use `Claude`
+directly, so that a score always belongs to one model. Results:
+[`REPORT_HW4.md`](REPORT_HW4.md#architecture-and-failover-step-5).
 
 ### Measuring speed and cost (`make bench`)
 
@@ -231,6 +254,8 @@ sequenceDiagram
 | Unknown tool, broken JSON, invalid arguments | `tool_runner.execute()` steps 1-2 | `ERROR: ...` with the reason, to fix the call | `error` |
 | `save_report` without a person's yes | `tool_runner.make_guard()` | `NOT DONE: ...` | `blocked` |
 | Service answers 429 or 503, or is too slow | `tool_runner.execute()` step 4: 2 retries, 1 s then 2 s | `ERROR: ... unavailable`, do not answer from memory | `unavailable` |
+| The main model does not answer | `fallback.FallbackLLM`: the backup model | nothing, the backup gets the same conversation | `fallback`, the step's `model` |
+| Gemini gives no query vector | `search.OrNothing`: BM25 and the reranker | ordinary results | `ok` with `degraded` |
 | Service changed its format | `tool_runner.execute()` step 5 checks `tools.RESULTS` | `ERROR: unexpected format` | `schema_error` |
 | Document not allowed (licence, group) | `tools.Corpus.get_document()` raises `AccessDenied` | `ERROR 403 ...`, do not look for a way around | `denied` |
 | Too many steps, tokens, dollars, time, or the same call repeated | `agent_loop.check_limits()` | one last call without tools: a partial answer | `stop` = the limit |
@@ -374,11 +399,12 @@ flowchart LR
 | `cli.py` | builds the agent, asks one question, prints and saves the trace | `make ask-agent` |
 | `agent_loop.py` | the loop model -> tools -> model, limits, trace; `timing()` splits a request's time into model, tools and search stages | `cli.py` |
 | `numbers.py` | `check_numbers()`: a percentage or an amount in the answer that no tool returned, or that comes from the model's own search query | `agent_loop.py`, next to `critic()` |
-| `llm.py` | one Claude API request (always streamed), prompt cache breakpoints, token counts with cache reads and writes, price, time and time to first token | `agent_loop.py` |
+| `llm.py` | one Claude API request (always streamed), prompt cache breakpoints, token counts with cache reads and writes, price, time and time to first token | `fallback.py`, the evals |
+| `fallback.py` | the backup model when the main one does not answer: which errors count, one retry, the pause; `with_fallback()` | `cli.py`, `chat.py`, `api/agent_service.py`; `api/app.py`, `api/jobs.py` (its error text) |
 | `prompts.py` | system prompt and tool specs from `prompts/` | `cli.py` |
 | `tool_runner.py` | one tool call: validation, guard, timeout, retries, result check, retrieval rail on document texts | `agent_loop.py` through `run_tool` |
 | `guards.py` | HW4 guardrails: PII placeholders (mask, unmask, stream), input rail (direct injection), retrieval rail (instructions in documents), output rail (images, foreign links, prompt leak, warning) | `agent_loop.run_agent()`, `tool_runner.execute()`, `session.py`, `cli.py`, `api/app.py` |
-| `faults.py` | the `FAULTS` variable: make tools fail on purpose | `tool_runner.py` |
+| `faults.py` | the `FAULTS` variable: make tools, the models or the query embedding fail on purpose | `tool_runner.py`, `fallback.py`, `tools.py` |
 | `tools.py` | the tools (with `price_stats` since HW4) and their argument and result shapes | `tool_runner.py`, `mcp_server/server.py` |
 | `session.py` | one user's conversation: memory in the system prompt, history budget, feedback, session lines | `chat.py`, `evaluation/agent_eval.py` |
 | `memory.py` | long-term memory in SQLite: facts with expiry, feedback rules, past sessions | `session.py`, `tools.make_tools()` (remember) |
@@ -398,8 +424,8 @@ flowchart LR
 | `compare.py` | structural vs fixed-size chunking numbers for the report | by hand |
 | **retrieval/** (HW2) | | |
 | `store.py` | load the chunk files | search, eval, agent |
-| `embed.py` | vectors from Gemini or a local model, cached by text hash | `make embed`, `search.py` |
-| `search.py` | BM25, vector, hybrid and reranked search; every configuration; `stages()` / `timed()` time the embed, vector, bm25 and rerank steps | `make search`, answering, agent |
+| `embed.py` | vectors from Gemini or a local model, cached by text hash; a query gives up on Gemini after two short tries (`EmbedderDown`) | `make embed`, `search.py` |
+| `search.py` | BM25, vector, hybrid and reranked search; every configuration; `stages()` / `timed()` time the embed, vector, bm25 and rerank steps; `OrNothing` lets the agent's search go on without vectors | `make search`, answering, agent |
 | **answering/** (HW2) | | |
 | `answer.py` | one cited answer: search, context, model, citation check | `ask.py`, `evaluation/answers.py` |
 | `context.py` | pick chunks within the token budget, format them as sources | `answer.py` |
