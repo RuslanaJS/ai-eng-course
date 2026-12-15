@@ -33,3 +33,6 @@ WORKING_NOTES.md
 reports/
 data/memory.sqlite3
 evals/runs/agent_traces/ask-*.json
+
+# HW4: every spend alert, one JSON line each (observability/alerts.py)
+logs/

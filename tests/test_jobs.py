@@ -103,11 +103,11 @@ def test_a_job_stopped_in_the_middle_continues_without_asking_again(server):
     answer = svc.answer
     calls = []
 
-    async def stops_on_the_second(question, on_event=None, max_usd=None):
+    async def stops_on_the_second(question, on_event=None, max_usd=None, watch=None):
         calls.append(question)
         if len(calls) == 2:
             raise Stop()  # the worker process ends here
-        return await answer(question, on_event=on_event, max_usd=max_usd)
+        return await answer(question, on_event=on_event, max_usd=max_usd, watch=watch)
 
     svc.answer = stops_on_the_second
 
@@ -128,9 +128,9 @@ def test_a_job_stopped_in_the_middle_continues_without_asking_again(server):
     asked = []
     second_answer = again.answer
 
-    async def record(question, on_event=None, max_usd=None):
+    async def record(question, on_event=None, max_usd=None, watch=None):
         asked.append(question)
-        return await second_answer(question, on_event=on_event, max_usd=max_usd)
+        return await second_answer(question, on_event=on_event, max_usd=max_usd, watch=watch)
 
     again.answer = record
 

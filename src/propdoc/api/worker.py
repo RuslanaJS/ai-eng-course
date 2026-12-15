@@ -4,8 +4,9 @@
     docker compose: the service "worker"
 
 What it holds for its whole life (startup() builds it, shutdown() closes it): its own Redis client for the
-job state, the limits and the cache (the same keys as the API), and its own AgentService (a model client and
-an MCP connection). It shares nothing in memory with the API: everything goes through Redis.
+job state, the limits, the cache and the metrics (the same keys as the API), its own Observer (traces, spend
+alert) and its own AgentService (a model client and an MCP connection). It shares
+nothing in memory with the API: everything goes through Redis.
 
 arq calls startup() and shutdown() in two different asyncio tasks, but the MCP client must be closed in the
 task that opened it (anyio refuses otherwise). So everything is opened and closed by one task of its own,
@@ -28,6 +29,7 @@ import redis.asyncio as aioredis
 from arq.connections import RedisSettings
 from dotenv import load_dotenv
 
+from ..observability.observer import Observer, setup_logging
 from .agent_service import AgentService
 from .cache import TTL as CACHE_TTL
 from .cache import AnswerCache
@@ -42,12 +44,15 @@ log = logging.getLogger("propdoc.api.worker")
 
 async def keep_open(ctx, ready, stop):
     """Open what the jobs need, put it into ctx, signal `ready`, wait for `stop`, then close it all."""
+    setup_logging()
     async with contextlib.AsyncExitStack() as stack:
         redis = aioredis.from_url(REDIS_URL, decode_responses=True)
         stack.push_async_callback(redis.aclose)
         ctx["state"] = redis
         ctx["limits"] = Limits.from_env(redis)
         ctx["cache"] = AnswerCache(redis, int(os.getenv("PROPDOC_CACHE_TTL", str(CACHE_TTL))))
+        ctx["observer"] = Observer.from_env(redis)
+        stack.push_async_callback(ctx["observer"].close)
         ctx["service"] = await AgentService.start(stack)
         ready.set()
         await stop.wait()
@@ -76,7 +81,7 @@ async def buyer_checklist(ctx, job_id):
     """The arq job: answer the questions of job `job_id` (api/jobs.py). On an error arq tries again; after
     the last try the job is marked failed, so the client does not wait for ever."""
     try:
-        await run_checklist(job_id, ctx["state"], ctx["service"], ctx["cache"], ctx["limits"])
+        await run_checklist(job_id, ctx["state"], ctx["service"], ctx["cache"], ctx["limits"], ctx["observer"])
     except Exception:
         if ctx.get("job_try", 1) >= MAX_TRIES:
             await mark(ctx["state"], job_id, "failed")

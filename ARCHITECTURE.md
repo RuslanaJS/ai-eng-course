@@ -8,7 +8,7 @@ and each homework reuses the previous one:
 | HW1 | extract one apartment record from a dirty text | `src/propdoc/extraction/` | `make run-hw1` |
 | HW2 | a corpus of laws and reports, search, cited answers, evals | `ingest/`, `retrieval/`, `answering/`, `evaluation/` | `make run`, `make ask` |
 | HW3 | an agent that decides when to search, with tools, limits and a guard; its search runs on an MCP server; memory and feedback | `agent/`, `mcp_server/` | `make ask-agent`, `make chat`, `make mcp` |
-| HW4 (in progress) | the agent becomes asynchronous; the MCP server also speaks streamable HTTP; an HTTP API over the agent; then cache, limits, guardrails, observability (plan: `HW4_PLAN.md`) | `api/`, `agent/`, `mcp_server/` | `make api`, `make mcp-http` |
+| HW4 (in progress) | the agent becomes asynchronous; the MCP server also speaks streamable HTTP; an HTTP API over the agent; then cache, limits, guardrails, observability (plan: `HW4_PLAN.md`) | `api/`, `agent/`, `mcp_server/`, `observability/` | `make api`, `make mcp-http` |
 
 Everything is one Python package, `src/propdoc/`. A command such as `make ask` runs
 `uv run python -m propdoc.answering.ask "..."`, which starts the `main()` function at the bottom of
@@ -116,6 +116,29 @@ flowchart LR
 
 The placeholder mapping lives in a `Guard` object: one per API request, one per `make chat` conversation; it is
 never stored. Threat model and measurements: [`REPORT_HW4.md`](REPORT_HW4.md#guardrails-and-security-step-3).
+
+### Observing one request
+
+```mermaid
+flowchart LR
+    EP["api/app.py, api/jobs.py<br/>cli.py, session.py"] -->|"async with observer.request()"| W["observability/observer.py<br/>Watch"]
+    W -->|"watch.llm(), tools(), events()<br/>wrap what the loop is given"| L["agent_loop.run_agent()<br/>knows nothing about tracing"]
+    W --> T["trace.py<br/>one observation per model call, tool,<br/>critic, guard decision"]
+    T --> K["mask_spans()<br/>personal data once more"] -->|"background thread"| LF[("Langfuse Cloud, EU")]
+    W -->|"one JSON line"| LOG["log propdoc.requests"]
+    W --> M["metrics.py<br/>one record per request"] --> R[(Redis)]
+    R --> ME["GET /metrics"]
+    R --> AL["alerts.py<br/>spend of the last hour > threshold?"]
+    AL -->|"once per window"| TG["Telegram"]
+    AL --> F[("logs/alerts.jsonl")]
+```
+
+`Observer` lives as long as the process (built in the lifespan of `app.py` and in `worker.py`), a `Watch` as long
+as one request. The agent loop is not changed: `AgentService.answer(watch=...)` passes it a wrapped model client,
+a wrapped `run_tool` and a wrapped `on_event`. When the `async with` block ends, also after an error or when the
+client has left, the trace is closed and the log line and the metrics record are written; the alert is checked in
+a task of its own, so nobody waits for Telegram. The terminal commands have no Redis and get only the trace. The
+evals are not traced.
 
 ## HW3: the agent
 
@@ -331,17 +354,22 @@ flowchart LR
 | **widgets/** (HW4) | | |
 | `spec.py` | `WidgetArgs` (what the model sends: type, title, metric, refs), `Widget` (bar, line, table), `build()`: every value from a price_stats result of the same request, by ref | `agent/agent_loop.py` (show_widget), `agent/tools.py` (its schema), `api/schemas.py` |
 | **api/** (HW4) | | |
-| `app.py` | the FastAPI app: lifespan, `/` (the page), `/me`, `/health`, `/agent`, `/agent/stream`, `/jobs`, `/actions/{id}/approve` and `/reject` | `make api` (uvicorn) |
+| `app.py` | the FastAPI app: lifespan, `/` (the page), `/me`, `/health`, `/metrics`, `/agent`, `/agent/stream`, `/jobs`, `/actions/{id}/approve` and `/reject` | `make api` (uvicorn) |
 | `actions.py` | side effects the agent proposes (save_report) wait in Redis; approve runs them once (SET NX claim), reject drops them; only the same key sees them | `app.py`, the guard of `agent/tool_runner.py` (autonomy `propose`) |
 | `static/index.html` | the page: the API key first (checked with `/me`), then a question, the streamed answer, tool chips, the widget (bar, line, table), approve and reject; plain HTML and JavaScript | `GET /` |
 | `schemas.py` | request and response shapes (Pydantic): 422 for a bad body | `app.py`, `agent_service.py` |
-| `deps.py` | `require_key` (401), `admit` (429, 503), `get_service`, `get_cache`, `get_queue`: what tests override | `app.py` |
+| `deps.py` | `require_key` (401), `require_admin` (403), `admit` (429, 503), `get_service`, `get_cache`, `get_queue`: what tests override | `app.py` |
 | `keys.py` | API keys from `PROPDOC_API_KEYS`, compared in constant time | `deps.py` |
 | `limits.py` | requests per minute and USD per day per key in Redis: 429, reservation, settle | `deps.admit`, `app.py` |
 | `cache.py` | the answer cache: key from the question and the agent's fingerprint, TTL, what is never cached | `app.py`, `jobs.py` |
 | `jobs.py` | background jobs: state in Redis, one question as /agent answers it, a checklist safe to run again | `app.py`, `worker.py` |
 | `worker.py` | the arq worker process: its own agent, startup and shutdown in one task, retries | `make worker` (arq) |
 | `agent_service.py` | the agent built once per process: model client, MCP connection, read-only runner | `app.py` (lifespan) |
+| **observability/** (HW4) | | |
+| `observer.py` | `Observer` (one per process) and `Watch` (one per request): trace, log line, metrics record and alert check of every request; `setup_logging()` | `api/app.py`, `api/deps.py`, `api/jobs.py`, `api/worker.py`, `agent/cli.py`, `agent/chat.py`, `agent/session.py` |
+| `trace.py` | the Langfuse client, the wrappers of the model, the tools and the events, what a trace may hold, the export mask `mask_spans()` | `observer.py`, `api/agent_service.py` (through `Watch`) |
+| `metrics.py` | one record per request in Redis; the four signals, the cost and the spend per key from them | `observer.py`, `GET /metrics`, `alerts.py` |
+| `alerts.py` | the spend alert: threshold, one message per window, Telegram sender, `logs/alerts.jsonl` | `observer.py`, `make alert-chat-id`, `make alert-test` |
 | **agent/** (HW3) | | |
 | `cli.py` | builds the agent, asks one question, prints and saves the trace | `make ask-agent` |
 | `agent_loop.py` | the loop model -> tools -> model, limits, trace; `timing()` splits a request's time into model, tools and search stages | `cli.py` |

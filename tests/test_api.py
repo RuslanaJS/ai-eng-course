@@ -246,7 +246,7 @@ def test_the_agent_gets_the_reserved_amount_as_its_budget(api):
     svc = service(ANSWERED)
     answer = svc.answer
 
-    async def spy(question, on_event=None, max_usd=None, propose=None, guard=None):
+    async def spy(question, on_event=None, max_usd=None, propose=None, guard=None, watch=None):
         seen["max_usd"] = max_usd
         return await answer(question, on_event=on_event, max_usd=max_usd, propose=propose)
 

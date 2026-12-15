@@ -32,6 +32,7 @@ from ..agent.prompts import SYSTEM, TOOLS, load_tool_specs, system_prompt
 from ..agent.tool_runner import make_runner
 from ..agent.tools import calculate
 from ..ingest.fetch import ROOT
+from ..observability.observer import Watch
 from ..widgets.spec import TOOL as WIDGET_TOOL
 from .schemas import AgentOut, ToolCallOut
 
@@ -98,16 +99,19 @@ class AgentService:
         specs, tools = merge(specs, {**dict.fromkeys(REMOTE), **LOCAL}, mcp)
         return cls(Claude(model, client=client), specs, tools)
 
-    async def answer(self, question, on_event=None, max_usd=None, propose=None, guard=None):
+    async def answer(self, question, on_event=None, max_usd=None, propose=None, guard=None, watch=None):
         """Answer one question and return the agent's trace. max_usd: what this request may cost at most
         (the money reserved from the client's daily budget), if less than the agent's own limit.
         propose: an async function(name, args) that stores a side effect for approval (actions.propose_for);
         without it side effects are refused (read_only).
         guard: the guards.Guard of the request (holds the placeholders of personal data; a new one if None).
+        watch: the observer.Watch of the request: the model, the tools and the events go through it, so every
+        step lands in the trace (None: not observed).
         Errors of the model API (anthropic.APIError) are not caught here: the endpoint turns them into an
         answer for the client."""
         limits = {**self.limits, "max_usd": min(self.limits["max_usd"], max_usd or self.limits["max_usd"])}
         autonomy, confirm = ("propose", propose) if propose else ("read_only", no_person)
         runner = make_runner(self.tools, autonomy, confirm, Faults.from_env(), user_text=lambda: question)
-        return await run_agent(self.llm, question, self.specs, runner, system_prompt(self.system), limits,
-                               on_event=on_event, guard=guard)
+        watch = watch or Watch()
+        return await run_agent(watch.llm(self.llm), question, self.specs, watch.tools(runner),
+                               system_prompt(self.system), limits, on_event=watch.events(on_event), guard=guard)

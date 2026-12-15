@@ -26,6 +26,7 @@ import time
 import uuid
 
 from ..ingest.fetch import ROOT
+from ..observability.observer import Observer
 from .cli import ask_person, show
 from .llm import MODEL, Claude
 from .mcp_client import McpTools, merge
@@ -58,8 +59,11 @@ async def converse(args, store):
             corpus.search  # noqa: B018 - load the index before the first question
         else:
             specs, tools = merge(specs, tools, await stack.enter_async_context(McpTools()))
+        observer = Observer.from_env()  # a Langfuse trace per question if its keys are set
+        stack.push_async_callback(observer.close)
         session = Session(args.user, store, llm, specs, system_prompt(SYSTEM),
-                          lambda said: make_runner(tools, "confirm", ask_person, user_text=lambda: said))
+                          lambda said: make_runner(tools, "confirm", ask_person, user_text=lambda: said),
+                          observer=observer)
         print(f"PropDoc chat, user {args.user}, session {session.number}. /new /up /down <comment> /memory "
               "/forget /quit")
         while True:

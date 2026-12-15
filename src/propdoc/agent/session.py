@@ -18,6 +18,9 @@ new history. feedback() turns a thumbs-down with a comment into a rule for the n
 Who uses it: agent/chat.py (make chat) and evaluation/agent_eval.py (tasks with several sessions).
 """
 
+import uuid
+
+from ..observability.observer import Observer
 from .agent_loop import REF, run_agent
 from .guards import Guard
 from .memory import memory_block
@@ -50,13 +53,16 @@ class Session:
     """One user's conversation. `runner_for(user_text)` builds the run_tool function for each question, so
     that the guard sees what the user wrote in this session."""
 
-    def __init__(self, user, store, llm, specs, system, runner_for, limits=None, budget=HISTORY_BUDGET):
+    def __init__(self, user, store, llm, specs, system, runner_for, limits=None, budget=HISTORY_BUDGET,
+                 observer=None):
         """user: the user's id in the memory store; store: memory.MemoryStore; llm, specs, system: as for
-        run_agent; runner_for: function(user_text) -> run_tool; budget: tokens of history per question."""
+        run_agent; runner_for: function(user_text) -> run_tool; budget: tokens of history per question;
+        observer: an observability.observer.Observer that records every question (None: nothing is recorded)."""
         self.user, self.store, self.llm, self.specs, self.system = user, store, llm, specs, system
         self.runner_for, self.limits, self.budget = runner_for, limits, budget
         self.number = len(store.episodes(user, n=10_000)) + 1
         self.pairs, self.traces = [], []
+        self.observer = observer or Observer()
         self.guard = Guard()  # the placeholders of personal data for this conversation, in memory only
 
     def system_prompt(self, dropped=0):
@@ -73,8 +79,10 @@ class Session:
         system = self.system_prompt(dropped)
         question = self.guard.mask(question)  # history, memory and the trace keep only placeholders
         said = "\n".join([q for q, _ in self.pairs] + [question])
-        trace = await run_agent(self.llm, question, self.specs, self.runner_for(said), system, self.limits, history,
-                                on_event=on_event, guard=self.guard)
+        async with self.observer.request(uuid.uuid4().hex, question, "chat", "chat", self.guard) as watch:
+            trace = await run_agent(watch.llm(self.llm), question, self.specs, watch.tools(self.runner_for(said)),
+                                    system, self.limits, history, on_event=watch.events(on_event), guard=self.guard)
+            watch.done(trace)
         trace["memory"] = {"profile": self.store.profile(self.user), "rules": self.store.rules(self.user)}
         trace["history"] = {"pairs_sent": len(history) // 2, "pairs_dropped": dropped}
         self.pairs.append((question, trace["answer"] or ""))

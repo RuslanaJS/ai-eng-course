@@ -33,6 +33,7 @@ import time
 import uuid
 
 from ..ingest.fetch import ROOT
+from ..observability.observer import Observer
 from .agent_loop import LIMITS, run_agent
 from .guards import Guard
 from .llm import MODEL, Claude
@@ -101,7 +102,12 @@ async def ask(args):
         question = guard.mask(args.question)
         runner = make_runner(tools, args.autonomy, ask_person, user_text=lambda: question)
         limits = {**LIMITS, "max_steps": args.max_steps, "max_usd": args.max_usd}
-        trace = await run_agent(llm, question, specs, runner, system_prompt(args.system), limits, guard=guard)
+        observer = Observer.from_env()  # a Langfuse trace if its keys are set; no metrics without Redis
+        stack.push_async_callback(observer.close)
+        async with observer.request(uuid.uuid4().hex, question, "cli", "ask-agent", guard) as watch:
+            trace = await run_agent(watch.llm(llm), question, specs, watch.tools(runner), system_prompt(args.system),
+                                    limits, on_event=watch.events(), guard=guard)
+            watch.done(trace)
     return trace, limits, guard
 
 

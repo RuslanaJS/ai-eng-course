@@ -22,6 +22,8 @@ services:
     environment:
       REDIS_URL: redis://redis:6379/0
       PROPDOC_MCP_URL: http://mcp:8765/mcp
+    volumes:
+      - logs:/app/logs  # alerts.jsonl
     depends_on:
       redis: {condition: service_healthy}
       mcp: {condition: service_healthy}
@@ -37,6 +39,8 @@ services:
     environment:
       REDIS_URL: redis://redis:6379/0
       PROPDOC_MCP_URL: http://mcp:8765/mcp
+    volumes:
+      - logs:/app/logs  # alerts.jsonl
     depends_on:
       redis: {condition: service_healthy}
       mcp: {condition: service_healthy}
@@ -71,4 +75,5 @@ services:
 
 volumes:
   embeddings:
+  logs:
   redis-data:

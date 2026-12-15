@@ -101,7 +101,7 @@ def test_remember_and_feedback_reach_the_next_session(tmp_path):
     seen = []
     llm_chat = llm.chat
 
-    async def spy(system, messages, specs, final=False):
+    async def spy(system, messages, specs, final=False, **kwargs):
         seen.append(system)
         return await llm_chat(system, messages, specs, final)
 

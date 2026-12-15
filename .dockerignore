@@ -11,6 +11,7 @@
 .claude/settings.local.json
 WORKING_NOTES.md
 reports/
+logs/
 data/texts/
 data/raw/
 data/cache/

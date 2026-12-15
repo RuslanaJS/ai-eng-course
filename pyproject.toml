@@ -24,6 +24,7 @@ dependencies = [
     "arq>=0.26",
     "duckdb>=2.0.1",
     "httpx>=0.27",
+    "langfuse>=5.3,<6",
 ]
 
 [dependency-groups]

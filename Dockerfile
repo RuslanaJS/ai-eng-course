@@ -26,10 +26,10 @@ RUN uv sync --locked --no-dev
 # 3. the reranker of the search (about 0.6 GB), so that no container downloads it at start-up
 RUN python -c "from propdoc.retrieval.search import Reranker; Reranker()"
 
-# run as an ordinary user; the embedding cache (a volume in compose) must be writable by it
+# run as an ordinary user; the embedding cache and logs/ (volumes in compose) must be writable by it
 RUN useradd --create-home --uid 1000 propdoc \
-    && mkdir -p data/cache/embeddings \
-    && chown -R propdoc:propdoc data/cache
+    && mkdir -p data/cache/embeddings logs \
+    && chown -R propdoc:propdoc data/cache logs
 USER propdoc
 
 EXPOSE 8000 8765

@@ -2,6 +2,7 @@
 
     require_key   the client name of a valid X-API-Key, or 401
     admit         count the request and reserve its budget: 429 over a limit, 503 without Redis
+    require_admin the same, if the client is in PROPDOC_ADMINS, or 403 (GET /metrics)
     get_service   the AgentService built in the lifespan
     get_cache     the AnswerCache over the Redis of the lifespan
     get_queue     the arq queue that background jobs go to
@@ -13,6 +14,7 @@ only through these functions, so a test replaces it with one line and never touc
 Who uses it: api/app.py (the endpoints); tests/test_api.py (the overrides).
 """
 
+import os
 from typing import Annotated
 
 from fastapi import Depends, HTTPException, Request
@@ -52,11 +54,20 @@ async def admit(request: Request, client: Annotated[str, Depends(require_key)]):
         await limits.count_request(client)
         reservation = await limits.reserve(client, request.app.state.max_usd)
     except LimitExceeded as e:
+        await request.app.state.observer.refused(client)  # for GET /metrics
         raise HTTPException(429, str(e), headers={"Retry-After": str(e.retry_after)}) from None
     except LimitsUnavailable:
         raise HTTPException(503, "the rate limiter is unavailable, try again later",
                             headers={"Retry-After": "30"}) from None
     return client, reservation
+
+
+def require_admin(client: Annotated[str, Depends(require_key)]) -> str:
+    """The client name if it is listed in PROPDOC_ADMINS (comma separated), else 403: /metrics shows what every
+    client spends, which is nobody else's business."""
+    if client not in {name.strip() for name in os.getenv("PROPDOC_ADMINS", "").split(",")}:
+        raise HTTPException(403, "this key may not read the metrics (PROPDOC_ADMINS)")
+    return client
 
 
 def get_cache(request: Request):

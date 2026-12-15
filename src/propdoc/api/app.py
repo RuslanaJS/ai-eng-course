@@ -9,6 +9,8 @@ Endpoints:
     GET  /               the HTML page: a question, the streamed answer, the widget, approve/reject (static/index.html)
     GET  /me             which client this key belongs to (the page checks a key with it; no model call)
     GET  /health         is the process up, which model, is the agent ready, does Redis answer (no key)
+    GET  /metrics        latency, traffic, errors, saturation and cost of the last N minutes, per key; only for the
+                         keys in PROPDOC_ADMINS (observability/metrics.py)
     POST /agent          one question -> schemas.AgentOut (JSON)
     POST /agent/stream   the same question as Server-Sent Events: step, token, tool, critic, limit, then
                          done (the AgentOut) or error
@@ -54,7 +56,7 @@ import redis.asyncio as aioredis
 from arq import create_pool
 from arq.connections import RedisSettings
 from dotenv import load_dotenv
-from fastapi import Depends, FastAPI, HTTPException
+from fastapi import Depends, FastAPI, HTTPException, Query
 from fastapi.responses import FileResponse
 from fastapi.sse import EventSourceResponse, ServerSentEvent
 from redis.exceptions import RedisError
@@ -62,11 +64,12 @@ from redis.exceptions import RedisError
 from ..agent.agent_loop import LIMITS
 from ..agent.guards import Guard
 from ..agent.llm import MODEL
+from ..observability.observer import Observer, setup_logging
 from .actions import ActionError, Actions, propose_for
 from .agent_service import AgentService, to_answer
 from .cache import TTL as CACHE_TTL
 from .cache import AnswerCache, cache_key, should_cache
-from .deps import admit, get_cache, get_queue, get_service, require_key
+from .deps import admit, get_cache, get_queue, get_service, require_admin, require_key
 from .jobs import create_job, read_job
 from .keys import load_keys
 from .limits import Limits
@@ -101,18 +104,20 @@ def from_cache(stored, trace_id, started):
                        "seconds": round(time.perf_counter() - started, 3)})
 
 
-def create_app(start=True, redis=None, queue=None):
+def create_app(start=True, redis=None, queue=None, observer=None):
     """Build the FastAPI application.
     start=False skips the agent and the MCP connection in the lifespan: tests put a fake service in with
     dependency_overrides. redis: a ready client (fakeredis in tests); by default one is created from
     REDIS_URL at start-up. queue: an object with enqueue_job() (a fake in tests); by default the arq queue
-    on the same Redis."""
+    on the same Redis. observer: an observability.observer.Observer (tests); by default the one of
+    the environment; with start=False it sends nothing to Langfuse or Telegram."""
 
     @contextlib.asynccontextmanager
     async def lifespan(app):
         """Runs once before the first request and once after the last one: load the keys, connect to Redis,
         build the agent, and close everything on shutdown."""
         load_dotenv()
+        setup_logging()
         app.state.keys = load_keys()
         async with contextlib.AsyncExitStack() as stack:
             client, jobs = redis, queue
@@ -127,6 +132,8 @@ def create_app(start=True, redis=None, queue=None):
             app.state.limits = Limits.from_env(client)
             app.state.cache = AnswerCache(client, int(os.getenv("PROPDOC_CACHE_TTL", str(CACHE_TTL))))
             app.state.actions = Actions(client)
+            app.state.observer = observer or Observer.from_env(client, network=start)
+            stack.push_async_callback(app.state.observer.close)
             app.state.max_usd = LIMITS["max_usd"]  # what one request may reserve from a daily budget
             app.state.service = await AgentService.start(stack) if start else None
             yield
@@ -161,6 +168,17 @@ def create_app(start=True, redis=None, queue=None):
         """The client name of this key, or 401. Costs nothing: no model, no budget, not counted in the rate limit."""
         return {"client": client}
 
+    @app.get("/metrics", responses={code: {"model": ErrorOut} for code in (401, 403, 503)})
+    async def metrics(admin: Annotated[str, Depends(require_admin)],
+                      minutes: Annotated[int, Query(ge=1, le=1440)] = 60):
+        """The four signals (latency, traffic, errors, saturation) and the cost of the last `minutes`, with what
+        every key spent: where the spend alert sends you."""
+        try:
+            return await app.state.observer.metrics.report(minutes, app.state.limits)
+        except RedisError:
+            raise HTTPException(503, "the metrics are unavailable, try again later",
+                                headers={"Retry-After": "30"}) from None
+
     @app.post("/agent", response_model=AgentOut, responses=ERRORS)
     async def agent(body: AgentIn, admitted: Admitted, service: Service, cache: Cache):
         """Answer one question with the agent and return the answer, its sources, the tools it used and the cost."""
@@ -168,28 +186,33 @@ def create_app(start=True, redis=None, queue=None):
         trace_id, started = uuid.uuid4().hex, time.perf_counter()
         guard = Guard()
         question = guard.mask(body.question)
-        key = cache_key(question, service.fingerprint())
-        stored = await cache.get(key)
-        if stored:
-            await settle(reservation, 0.0)
-            log.info("trace %s client %s: cache hit", trace_id, client)
-            return for_client(from_cache(stored, trace_id, started), guard)
-        pending = []  # a save_report the agent proposes lands here, for the client to approve later
-        try:
-            trace = await service.answer(question, max_usd=reservation.amount, guard=guard,
-                                         propose=propose_for(app.state.actions, client, pending))
-        except anthropic.APIError as e:
-            await settle(reservation, 0.0)
-            log.warning("trace %s client %s: %s", trace_id, client, model_error(e))
-            raise HTTPException(502, model_error(e)) from None
-        await settle(reservation, trace["usd"])
-        trace["pending_actions"] = pending
-        answer = to_answer(trace, trace_id)
-        if should_cache(trace):  # never an answer with a pending action: its save_report call was not "ok"
-            await cache.put(key, answer.model_dump(exclude={"trace_id", "cached"}))
-        log.info("trace %s client %s: %s, $%.4f, %.1f s", trace_id, client, trace["stop"].split(":")[0],
-                 trace["usd"], time.perf_counter() - started)
-        return for_client(answer, guard)
+        async with app.state.observer.request(trace_id, question, client, "/agent", guard,
+                                              service.fingerprint()) as watch:
+            key = cache_key(question, service.fingerprint())
+            stored = await cache.get(key)
+            if stored:
+                watch.cached(stored["answer"])
+                await settle(reservation, 0.0)
+                log.info("trace %s client %s: cache hit", trace_id, client)
+                return for_client(from_cache(stored, trace_id, started), guard)
+            pending = []  # a save_report the agent proposes lands here, for the client to approve later
+            try:
+                trace = await service.answer(question, max_usd=reservation.amount, guard=guard, watch=watch,
+                                             propose=propose_for(app.state.actions, client, pending))
+            except anthropic.APIError as e:
+                watch.failed(e)
+                await settle(reservation, 0.0)
+                log.warning("trace %s client %s: %s", trace_id, client, model_error(e))
+                raise HTTPException(502, model_error(e)) from None
+            watch.done(trace)
+            await settle(reservation, trace["usd"])
+            trace["pending_actions"] = pending
+            answer = to_answer(trace, trace_id)
+            if should_cache(trace):  # never an answer with a pending action: its save_report call was not "ok"
+                await cache.put(key, answer.model_dump(exclude={"trace_id", "cached"}))
+            log.info("trace %s client %s: %s, $%.4f, %.1f s", trace_id, client, trace["stop"].split(":")[0],
+                     trace["usd"], time.perf_counter() - started)
+            return for_client(answer, guard)
 
     @app.post("/agent/stream", response_class=EventSourceResponse, responses=ERRORS)
     async def agent_stream(body: AgentIn, admitted: Admitted, service: Service,
@@ -203,52 +226,58 @@ def create_app(start=True, redis=None, queue=None):
         yield ServerSentEvent(event="start", data={"trace_id": trace_id})
         guard = Guard()
         question = guard.mask(body.question)
-        key = cache_key(question, service.fingerprint())
-        stored = await cache.get(key)
-        if stored:
-            await settle(reservation, 0.0)
-            log.info("trace %s client %s: cache hit (stream)", trace_id, client)
-            answer = for_client(from_cache(stored, trace_id, started), guard)
-            yield ServerSentEvent(event="token", data={"step": 0, "text": answer.answer})
-            yield ServerSentEvent(event="done", data=answer.model_dump())
-            return
-        queue = asyncio.Queue()
-
-        async def on_event(event):
-            """Hand one event of the agent to the generator below."""
-            await queue.put(event)
-
-        pending = []
-        task = asyncio.create_task(service.answer(question, on_event=on_event, max_usd=reservation.amount,
-                                                  guard=guard, propose=propose_for(app.state.actions, client, pending)))
-        unmask = guard.stream()  # streamed text: placeholders back to the client's values
-        task.add_done_callback(lambda _: queue.put_nowait(None))  # the end of the events
-        settled = False
-        try:
-            while (event := await queue.get()) is not None:
-                kind = event.pop("type")
-                if kind == "token":
-                    event["text"] = unmask(event["text"])
-                yield ServerSentEvent(event=kind, data=event)
-            try:
-                trace = task.result()
-            except anthropic.APIError as e:
-                log.warning("trace %s client %s: %s", trace_id, client, model_error(e))
-                yield ServerSentEvent(event="error", data={"detail": model_error(e), "trace_id": trace_id})
+        async with app.state.observer.request(trace_id, question, client, "/agent/stream", guard,
+                                              service.fingerprint()) as watch:
+            key = cache_key(question, service.fingerprint())
+            stored = await cache.get(key)
+            if stored:
+                watch.cached(stored["answer"])
+                await settle(reservation, 0.0)
+                log.info("trace %s client %s: cache hit (stream)", trace_id, client)
+                answer = for_client(from_cache(stored, trace_id, started), guard)
+                yield ServerSentEvent(event="token", data={"step": 0, "text": answer.answer})
+                yield ServerSentEvent(event="done", data=answer.model_dump())
                 return
-            await settle(reservation, trace["usd"])
-            settled = True
-            trace["pending_actions"] = pending
-            answer = to_answer(trace, trace_id)
-            if should_cache(trace):
-                await cache.put(key, answer.model_dump(exclude={"trace_id", "cached"}))
-            log.info("trace %s client %s: %s, $%.4f (stream)", trace_id, client, trace["stop"].split(":")[0],
-                     trace["usd"])
-            yield ServerSentEvent(event="done", data=for_client(answer, guard).model_dump())
-        finally:
-            task.cancel()
-            if not settled:  # an error or a client that left: the cost is unknown, give the reservation back
-                await asyncio.shield(settle(reservation, 0.0))
+            queue = asyncio.Queue()
+
+            async def on_event(event):
+                """Hand one event of the agent to the generator below."""
+                await queue.put(event)
+
+            pending = []
+            task = asyncio.create_task(service.answer(question, on_event=on_event, max_usd=reservation.amount,
+                                                      guard=guard, watch=watch,
+                                                      propose=propose_for(app.state.actions, client, pending)))
+            unmask = guard.stream()  # streamed text: placeholders back to the client's values
+            task.add_done_callback(lambda _: queue.put_nowait(None))  # the end of the events
+            settled = False
+            try:
+                while (event := await queue.get()) is not None:
+                    kind = event.pop("type")
+                    if kind == "token":
+                        event["text"] = unmask(event["text"])
+                    yield ServerSentEvent(event=kind, data=event)
+                try:
+                    trace = task.result()
+                except anthropic.APIError as e:
+                    watch.failed(e)
+                    log.warning("trace %s client %s: %s", trace_id, client, model_error(e))
+                    yield ServerSentEvent(event="error", data={"detail": model_error(e), "trace_id": trace_id})
+                    return
+                watch.done(trace)
+                await settle(reservation, trace["usd"])
+                settled = True
+                trace["pending_actions"] = pending
+                answer = to_answer(trace, trace_id)
+                if should_cache(trace):
+                    await cache.put(key, answer.model_dump(exclude={"trace_id", "cached"}))
+                log.info("trace %s client %s: %s, $%.4f (stream)", trace_id, client, trace["stop"].split(":")[0],
+                         trace["usd"])
+                yield ServerSentEvent(event="done", data=for_client(answer, guard).model_dump())
+            finally:
+                task.cancel()
+                if not settled:  # an error or a client that left: the cost is unknown, give the reservation back
+                    await asyncio.shield(settle(reservation, 0.0))
 
     @app.post("/jobs/checklist", status_code=202, response_model=JobAccepted, responses=ERRORS)
     async def checklist(body: ChecklistIn, admitted: Admitted, queue: Queue):

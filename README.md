@@ -347,6 +347,7 @@ curl -N localhost:8000/agent/stream -H "X-API-Key: $KEY" -H "Content-Type: appli
 | `GET /` | the PropDoc page: a question, the streamed answer, the tools called, the widget, the sources, and an approve button for a proposed report (no key to open it: the page first asks for the API key, checks it with `GET /me` and keeps it in the browser's localStorage only if the server accepts it; then the question form; "Zmień klucz" or a later 401 goes back to the key) |
 | `GET /me` | the client name of the key, or 401: a free key check (no model, no budget) |
 | `GET /health` | the process is up, the model, whether the agent is ready (no key) |
+| `GET /metrics?minutes=60` | latency, traffic, errors, saturation and cost of the last minutes, and what every key spent; only for the keys in `PROPDOC_ADMINS` (403 for the others) |
 | `POST /agent` | the answer, the refs it cites, the tools it called with their status, the cost, a `trace_id` |
 | `POST /agent/stream` | the same as Server-Sent Events: `start`, then `step`, `token`, `tool`, `widget`, `critic`, `limit` while the agent works, then `done` (the answer) or `error` |
 | `POST /actions/{id}/approve` | runs a side effect the agent proposed in an earlier answer of the same key (`pending_action`), once |
@@ -416,6 +417,32 @@ be run again"); a new worker ran it as try 2, answered only questions 2 and 3, a
 0.13 USD. That run found two bugs, now fixed and covered by tests: the MCP connection failed to close when arq
 stopped the worker (it was opened and closed in different tasks), and the reservation of the interrupted
 question was not given back (the budget showed 0.28 USD instead of 0.13).
+
+#### Traces, metrics and the spend alert
+
+Every request is observed in four ways (`src/propdoc/observability/`); measurements are in
+[`REPORT_HW4.md`](REPORT_HW4.md#observability-and-a-spend-alert-step-4).
+
+- **A trace in Langfuse** (Cloud, EU region): the model calls with tokens, cost and time to first token, the tool
+  calls with status and time, the critic and the guard decisions. The `trace_id` of the API answer is the id of
+  the trace. It needs `LANGFUSE_PUBLIC_KEY` and `LANGFUSE_SECRET_KEY`; without them nothing is sent.
+- **A JSON line in the API log** with the same id, the cost and the stages, also without Langfuse.
+- **`GET /metrics`**: the four signals (latency, traffic, errors, saturation) and the cost, per key.
+- **One alert**, on a symptom that needs a person:
+
+| | |
+|---|---|
+| Condition | the model calls of the last hour cost more than `PROPDOC_ALERT_USD` (0.50 USD, about 15 questions) |
+| Who gets it | the owner of the service, in Telegram; every alert is also a line in `logs/alerts.jsonl` |
+| What to do | open `GET /metrics`, find the key that spends; if its traffic is not expected, remove it from `PROPDOC_API_KEYS` or lower `PROPDOC_DAILY_USD`, then restart the API; the key's requests are in Langfuse under its hashed client id |
+| How often | once per window, however many requests follow |
+
+To set up Telegram: create a bot with @BotFather, put `TELEGRAM_BOT_TOKEN` into `.env`, press Start in the chat
+with the bot (a bot cannot write first), run `make alert-chat-id`, put the id into `.env` as `TELEGRAM_CHAT_ID`,
+and check it with `make alert-test`.
+
+What goes to Langfuse: the question, the answer and the tool arguments with placeholders instead of personal
+data, refs and text lengths of the documents found (not their text), and the client as a hash of its key name.
 
 #### Measurements
 

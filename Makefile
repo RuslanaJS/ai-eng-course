@@ -1,4 +1,4 @@
-.PHONY: setup prices run-hw2 ask-agent eval-agent bench eval-guards mcp mcp-http api worker chat run run-hw1 run-all smoke metrics check-labels test lint clean clean-results fetch ingest check-ingest embed eval-retrieval search ask eval-answers check-testset eval-gate judge calibrate
+.PHONY: setup prices run-hw2 ask-agent eval-agent bench eval-guards alert-chat-id alert-test mcp mcp-http api worker chat run run-hw1 run-all smoke metrics check-labels test lint clean clean-results fetch ingest check-ingest embed eval-retrieval search ask eval-answers check-testset eval-gate judge calibrate
 
 # Like `npm install`: creates .venv and installs dependencies from pyproject.toml
 setup:
@@ -130,6 +130,14 @@ bench: setup
 # two numbers per rail, written to evals/runs/guards.json. No model calls, 0 USD
 eval-guards: setup
 	uv run python -m propdoc.evaluation.guard_eval
+
+# HW4: set up the Telegram spend alert: the ids of the chats that wrote to the bot (for TELEGRAM_CHAT_ID in .env),
+# then a test message. No model calls
+alert-chat-id: setup
+	uv run python -m propdoc.observability.alerts --chat-id
+
+alert-test: setup
+	uv run python -m propdoc.observability.alerts --test
 
 test: setup
 	uv run pytest
