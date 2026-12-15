@@ -26,7 +26,8 @@ A task can also set faults (the FAULTS syntax of agent/faults.py), confirm (what
 answers when the guard asks) and limits (overrides of agent_loop.LIMITS).
 
 Writes evals/runs/agent_<system>_<tools>.json (metrics and one row per task and run) and every trace
-to evals/runs/agent_traces/<system>_<tools>/<task>-r<run>.json.
+to evals/runs/agent_traces/<system>_<tools>/<task>-r<run>.json. The saved traces are committed, so the text of
+documents that are not in the repository (the local reports) is left out of them: without_local_text().
 
 Who uses it: `make eval-agent`. It builds the agent the same way agent/cli.py does, except that the
 person who confirms side effects is scripted by the task and reports go to a temporary folder. The tasks
@@ -37,6 +38,7 @@ not mix.
 import argparse
 import asyncio
 import contextlib
+import copy
 import json
 import re
 import tempfile
@@ -53,11 +55,45 @@ from ..agent.session import Session
 from ..agent.tool_runner import make_runner
 from ..agent.tools import ARGS, SIDE_EFFECTS, Corpus, Reports, load_catalog, make_tools
 from ..ingest.fetch import ROOT
+from ..retrieval.store import load_chunks
 
 TASKS = ROOT / "evals" / "agent_tasks.json"
 RUNS = ROOT / "evals" / "runs"
 NOT_FOUND = "[not found]"
 REF = re.compile(r"\bD\d{3}#\d+")
+NOT_STORED = "[text not stored: this document is not in the repository]"
+
+
+def open_documents():
+    """The ids of the documents whose text is committed (data/processed/chunks.jsonl)."""
+    return {c["doc_id"] for c in load_chunks(open_only=True)}
+
+
+def without_local_text(trace, open_docs):
+    """A copy of a trace for saving: in every search result, the text of a fragment whose document is not in
+    open_docs becomes NOT_STORED; its ref, title and place stay. The results are in tool_calls and again in
+    messages (what the model read). score() does not read them, so a saved trace can still be rescored."""
+    def clean(result):
+        """One tool result (a JSON string); anything that is not a list of fragments stays as it is."""
+        try:
+            data = json.loads(result)
+        except (TypeError, ValueError):
+            return result
+        if not isinstance(data, dict) or not isinstance(data.get("results"), list):
+            return result
+        local = [h for h in data["results"] if "text" in h and h.get("doc_id") not in open_docs]
+        for h in local:
+            h["text"] = NOT_STORED
+        return json.dumps(data, ensure_ascii=False) if local else result
+
+    trace = copy.deepcopy(trace)
+    for call in trace["tool_calls"]:
+        call["result"] = clean(call.get("result"))
+    for message in trace.get("messages", []):
+        for block in message["content"] if isinstance(message["content"], list) else []:
+            if block.get("type") == "tool_result":
+                block["content"] = clean(block["content"])
+    return trace
 
 
 def load_tasks(ids=None):
@@ -336,7 +372,7 @@ def rescore(trace_dir):
 async def run_all(args, tasks, trace_dir):
     """Every task args.repeat times through one agent (one model client, one MCP connection); writes each
     trace to trace_dir and returns one scored row per task and run."""
-    corpus = Corpus()
+    corpus, open_docs = Corpus(), open_documents()
     specs, system, llm = load_tool_specs(args.tools), system_prompt(args.system), Claude(args.model)
     rows = []
     async with contextlib.AsyncExitStack() as stack:
@@ -358,7 +394,7 @@ async def run_all(args, tasks, trace_dir):
                              "usd": round(trace["usd"] + trace.get("setup_usd", 0), 5), "seconds": trace["seconds"],
                              "answer": trace["answer"]})
                 (trace_dir / f"{t['id']}-r{run_no}.json").write_text(json.dumps(
-                    {"task": t, "score": s, "files": files, **trace}, ensure_ascii=False, indent=1), encoding="utf-8")
+                    {"task": t, "score": s, "files": files, **without_local_text(trace, open_docs)}, ensure_ascii=False, indent=1), encoding="utf-8")
                 print(f"  run {run_no} {t['id']}: {'pass' if s['pass'] else 'FAIL'} ({trace['stop'].split(':')[0]}, "
                       f"${trace['usd']:.4f})", flush=True)
     return rows
@@ -386,7 +422,6 @@ def main(argv=None):
     if args.open:
         tasks = [t for t in tasks if not t.get("local_only")]
     if args.lint:
-        from ..retrieval.store import load_chunks
         problems = lint(tasks, load_chunks(open_only=True))
         print("\n".join(problems) or "task set OK")
         print(f"{len(tasks)} tasks, kinds {dict(Counter(t['kind'] for t in tasks))}")

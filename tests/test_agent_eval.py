@@ -1,17 +1,22 @@
 """HW3 task set and its scorer, without a network: the checks, the lint, and one task through a fake agent."""
 
 import asyncio
+import json
 
 from propdoc.agent.prompts import load_tool_specs
 from propdoc.agent.tools import Corpus
 from propdoc.evaluation.agent_eval import (
     NOT_FOUND,
+    NOT_STORED,
+    RUNS,
     lint,
     load_tasks,
     metrics,
     norm,
+    open_documents,
     run_task,
     score,
+    without_local_text,
 )
 from tests.test_agent import CATALOG, CHUNKS, FakeLLM, fake_search
 
@@ -173,3 +178,24 @@ def test_a_negation_must_start_a_word():
     assert score(trace("Nie zapisano raportu."), task, 0)["checks"]["must"]
     assert not score(trace("Tu zezwolenie jest wymagane."), {"must": [["nie jest wymagane"]]}, 0)["checks"]["must"]
     assert score(trace("6 największych miast"), {"must": [["większ"]]}, 0)["checks"]["must"]
+
+
+def test_a_saved_trace_keeps_the_refs_but_not_the_text_of_local_documents():
+    result = json.dumps({"results": [{"ref": "D009#1", "doc_id": "D009", "title": "Raport", "text": "tekst raportu"},
+                                     {"ref": "D007#1", "doc_id": "D007", "title": "Ustawa", "text": "art. 1"}]})
+    seen = {"answer": "x", "tool_calls": [{"name": "search_docs", "result": result},
+                                          {"name": "search_docs", "result": "ERROR: search_docs is unavailable"}],
+            "messages": [{"role": "user", "content": "q"},
+                         {"role": "user", "content": [{"type": "tool_result", "content": result}]}]}
+    saved = without_local_text(seen, {"D007"})
+    for text in (saved["tool_calls"][0]["result"], saved["messages"][1]["content"][0]["content"]):
+        report, act = json.loads(text)["results"]
+        assert report["text"] == NOT_STORED and report["ref"] == "D009#1" and act["text"] == "art. 1"
+    assert saved["tool_calls"][1]["result"].startswith("ERROR") and "tekst raportu" in seen["tool_calls"][0]["result"]
+
+
+def test_no_committed_trace_holds_the_text_of_a_local_document():
+    open_docs = open_documents()
+    for path in (RUNS / "agent_traces").glob("agent_*/*.json"):
+        trace = json.loads(path.read_text(encoding="utf-8"))
+        assert without_local_text(trace, open_docs) == trace, path

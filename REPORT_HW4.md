@@ -310,6 +310,10 @@ differences and percentages computed in the head (a34 a whole column, a40 "19%" 
 of 114 read as "114%" growth. Most of the computed values were right, so the check finds unverified numbers, not
 only wrong ones.
 
+This count cannot be repeated from the repository alone: since 2026-12-15 the saved traces keep the refs but not the
+text of the local reports (NBP), whose terms give no explicit right to republish them. The scores of all saved runs
+are the same without that text.
+
 | full open set, v8, one run | before | after |
 |---|---|---|
 | pass | 36 of 38 | 38 of 38 |
