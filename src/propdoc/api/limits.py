@@ -12,7 +12,7 @@ or spend the month's money in a night.
    agent runs, the most this request may cost is reserved with INCRBYFLOAT (the agent's own max_usd, or
    less if less is left today), so two requests at once cannot both spend the last cents. The agent is told
    that amount as its budget, so it stops within it. After the run the reservation is replaced by the real
-   cost (settle()); a request that failed gives its reservation back. Over the budget: 429 with Retry-After
+   cost (settle()); a request that failed or that the client left is charged for the model calls it finished. Over the budget: 429 with Retry-After
    = the seconds until midnight UTC.
 
 Cache hits count towards the request limit but cost nothing: their reservation is given back.
@@ -106,7 +106,8 @@ class Limits:
         return Reservation(key, amount)
 
     async def settle(self, reservation, cost):
-        """Replace the reservation with the real cost of the request (0 for a cache hit or a failed call)."""
+        """Replace the reservation with the real cost of the request (0 for a cache hit; of a request that failed
+        or was left, the model calls that had finished)."""
         try:
             await self.redis.incrbyfloat(reservation.key, round(cost - reservation.amount, 6))
         except RedisError:

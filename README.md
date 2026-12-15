@@ -374,7 +374,7 @@ with `app.dependency_overrides` and Redis with fakeredis (`tests/test_api.py`).
 |---|---|---|
 | Answer cache | the same question to the same agent is answered once, then served from Redis (`cached: true`, cost 0) | `PROPDOC_CACHE_TTL`, 24 h |
 | Requests per key | a counter per key and minute, `INCR` and `EXPIRE` in one transaction; over it: 429, `Retry-After` = the rest of the minute | `PROPDOC_RATE_PER_MINUTE`, 10 |
-| Dollars per key | before a run the most it may cost is reserved from today's budget and given to the agent as its limit; afterwards the reservation becomes the real cost; over it: 429 until midnight UTC | `PROPDOC_DAILY_USD`, 1.0 |
+| Dollars per key | before a run the most it may cost is reserved from today's budget and given to the agent as its limit; afterwards the reservation becomes the real cost (of a failed or abandoned request: the model calls it finished); over it: 429 until midnight UTC | `PROPDOC_DAILY_USD`, 1.0 |
 
 The cache key is a hash of everything the answer depends on: the question (Unicode NFC, lower case, single
 spaces), the model, the prompt and tool description versions, a hash of the corpus files, and the access groups
@@ -406,7 +406,8 @@ restart here:
 - **The API restarts**: nothing is lost, the job is in Redis and the worker does not depend on the API.
 - **The worker stops in the middle** (a deploy, `SIGTERM`): arq cancels the job and runs it again when a worker
   is back. The answered questions are already in Redis and are skipped; the question in progress is asked again
-  (the API agent has no side effects, so a repeat is safe), and its budget reservation is given back.
+  (the API agent has no side effects, so a repeat is safe); the budget is charged for the model calls it had
+  finished, and the rest of its reservation is given back.
 - **A job keeps failing**: arq tries 3 times, then the job is marked `failed`.
 - **Redis is lost** (no volume): the queue and the job states are gone. In docker compose Redis is the one
   piece that must keep its data for jobs to survive.

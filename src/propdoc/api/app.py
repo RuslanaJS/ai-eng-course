@@ -201,7 +201,7 @@ def create_app(start=True, redis=None, queue=None, observer=None):
                                              propose=propose_for(app.state.actions, client, pending))
             except anthropic.APIError as e:
                 watch.failed(e)
-                await settle(reservation, 0.0)
+                await settle(reservation, watch.usd)  # the model calls before the failed one were paid for
                 log.warning("trace %s client %s: %s", trace_id, client, model_error(e))
                 raise HTTPException(502, model_error(e)) from None
             watch.done(trace)
@@ -276,8 +276,9 @@ def create_app(start=True, redis=None, queue=None, observer=None):
                 yield ServerSentEvent(event="done", data=for_client(answer, guard).model_dump())
             finally:
                 task.cancel()
-                if not settled:  # an error or a client that left: the cost is unknown, give the reservation back
-                    await asyncio.shield(settle(reservation, 0.0))
+                if not settled:  # an error or a client that left: charge the model calls that had finished (the
+                    # cost of one cut in the middle is unknown), so that leaving early does not avoid the budget
+                    await asyncio.shield(settle(reservation, watch.usd))
 
     @app.post("/jobs/checklist", status_code=202, response_model=JobAccepted, responses=ERRORS)
     async def checklist(body: ChecklistIn, admitted: Admitted, queue: Queue):

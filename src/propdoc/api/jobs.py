@@ -109,12 +109,12 @@ async def answer_watched(question, client, service, cache, limits, watch):
         trace = await service.answer(question, max_usd=reservation.amount, watch=watch)
     except anthropic.APIError as e:
         watch.failed(e)
-        await limits.settle(reservation, 0.0)
+        await limits.settle(reservation, watch.usd)  # the model calls before the failed one were paid for
         return JobItem(question=question, status="error", detail=f"the model API failed ({type(e).__name__})")
     except BaseException:
-        # the worker is stopping (the job is cancelled) or the run broke: the cost of the cut run is unknown,
-        # so the reservation is given back, as for a stream the client left; the question is asked again later
-        await asyncio.shield(limits.settle(reservation, 0.0))
+        # the worker is stopping (the job is cancelled) or the run broke: the model calls that had finished are
+        # charged, the rest of the reservation is given back; the question is asked again later
+        await asyncio.shield(limits.settle(reservation, watch.usd))
         raise
     watch.done(trace)
     await limits.settle(reservation, trace["usd"])

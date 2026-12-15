@@ -19,6 +19,7 @@ from propdoc.api.cache import AnswerCache
 from propdoc.api.deps import get_service
 from propdoc.api.jobs import create_job, run_checklist
 from propdoc.api.limits import Limits
+from propdoc.api.schemas import AgentIn
 from propdoc.observability import trace as tracing
 from propdoc.observability.alerts import SendError, SpendAlert, Telegram
 from propdoc.observability.metrics import Metrics, says_no_data
@@ -47,7 +48,8 @@ class Watched:
         self.exporter = InMemorySpanExporter()
         self.langfuse = make_client(public_key=f"pk-{uuid.uuid4().hex}", secret_key="sk-test",
                                     base_url="http://localhost:1", span_exporter=self.exporter)
-        self.redis = fakeredis.FakeAsyncRedis(decode_responses=True)
+        self.server = fakeredis.FakeServer()
+        self.redis = fakeredis.FakeAsyncRedis(server=self.server, decode_responses=True)
         self.sender, self.log = FakeSender(), tmp_path / "alerts.jsonl"
         metrics = Metrics(self.redis)
         self.alert = SpendAlert(metrics, self.sender, threshold, path=self.log)
@@ -71,6 +73,12 @@ def watched(monkeypatch, tmp_path):
     w = Watched(tmp_path)
     with TestClient(w.app) as client:
         yield w, client
+
+
+def spent_today(w):
+    """What the daily budget of "tester" has been charged, read with a client of its own event loop."""
+    redis = fakeredis.FakeRedis(server=w.server, decode_responses=True)
+    return sum(float(redis.get(k)) for k in redis.keys("budget:tester:*"))
 
 
 def attribute(spans, name, key):
@@ -193,6 +201,39 @@ def test_a_failed_request_keeps_its_trace_and_what_it_had_spent(watched):
     report = api.get("/metrics", headers=KEY).json()
     assert report["errors"]["provider_429"] == 1 and report["errors"]["model_api"] == 1
     assert report["cost"]["usd"] > 0  # the first model call was paid for
+    assert spent_today(w) == pytest.approx(report["cost"]["usd"])  # and charged to the daily budget
+
+
+class Slow(FakeLLM):
+    """Answers the first call with a tool call, then writes the answer for ever."""
+
+    async def chat(self, *args, **kwargs):
+        if self.seen:
+            await asyncio.sleep(60)
+        return await super().chat(*args, **kwargs)
+
+
+def test_leaving_a_stream_early_is_charged_to_the_budget(watched):
+    """The client goes away during the second model call: the first one is charged, the rest of the 0.15 USD
+    reservation is given back. The endpoint's generator is closed as Starlette does it."""
+    w, _ = watched
+    svc = service([])
+    svc.llm = Slow([[("search_docs", {"query": "zwrot wpłat"})]])
+    endpoint = next(r.endpoint for r in w.app.routes if getattr(r, "path", "") == "/agent/stream")
+    limits = w.app.state.limits
+
+    async def scenario():
+        reservation = await limits.reserve("tester", 0.15)
+        stream = endpoint(AgentIn(**QUESTION), ("tester", reservation), svc, w.app.state.cache)
+        async for event in stream:
+            if event.event == "tool":
+                break
+        await stream.aclose()
+        return await limits.spent_today("tester"), await w.alert.metrics.window(60)
+
+    spent, rows = asyncio.run(scenario())
+    assert [r["outcome"] for r in rows] == ["cancelled"]
+    assert 0 < spent < 0.01 and spent == pytest.approx(rows[0]["usd"])
 
 
 def test_a_client_that_leaves_is_recorded_as_cancelled(tmp_path):
