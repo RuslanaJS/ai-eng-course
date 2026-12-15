@@ -131,3 +131,29 @@ def test_a_question_can_have_several_right_passages_and_its_own_filters():
     assert question_filters(old) == {"effective_from": "2025-10-01"}  # history drops the status filter
     both = {**question, "filters": {"lang": ["en"]}}
     assert question_filters(both) == {"status": ["current", "upcoming"], "lang": ["en"]}
+
+
+def test_the_cache_file_is_read_once_and_then_only_its_new_lines(tmp_path, monkeypatch):
+    embedder, loads = FakeEmbedder(), []
+    real = embed.json.loads
+    monkeypatch.setattr(embed.json, "loads", lambda line: loads.append(1) or real(line))
+    embed.document_vectors(embedder, CHUNKS, tmp_path)
+    loads.clear()
+    first = embed.query_vector(embedder, "alfa", tmp_path)
+    assert len(loads) == 1  # the new line, not the whole file
+    assert embed.query_vector(embedder, "alfa", tmp_path) == first and len(loads) == 1
+
+
+def test_lines_of_another_process_and_a_replaced_file_are_seen(tmp_path):
+    embedder = FakeEmbedder()
+    embed.query_vector(embedder, "alfa", tmp_path)
+    path = next(tmp_path.glob("*.jsonl"))
+    row = embed.json.dumps({"k": embed.cache_key(embedder, "query", "beta"), "v": [9.0, 9.0]})
+    with open(path, "a", encoding="utf-8") as fh:
+        fh.write(row[:20])  # the other process is in the middle of a line
+        fh.flush()
+        embed.query_vector(embedder, "alfa", tmp_path)
+        fh.write(row[20:] + "\n")
+    assert embed.query_vector(embedder, "beta", tmp_path) == [9.0, 9.0]
+    path.write_text("", encoding="utf-8")
+    assert embed.query_vector(embedder, "beta", tmp_path) != [9.0, 9.0]

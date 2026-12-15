@@ -2,13 +2,19 @@
 
 python -m propdoc.retrieval.embed --models bge-m3 gemini   embeds every chunk once (a re-run embeds nothing)
 Vectors of different models are not compatible, so every model has its own cache file and its own index.
+A cache file is read once per process and then kept in memory (VectorStore): reading the 113 MB of the Gemini
+file again for every query took about 1 s of each search.
+
+Who uses it: retrieval/search.py (VectorIndex: the chunks at start-up, then one vector per query).
 """
 
 import argparse
 import hashlib
 import json
 import os
+import threading
 import time
+from array import array
 
 import httpx
 import ollama
@@ -113,25 +119,56 @@ def cache_key(embedder, kind, text):
     return hashlib.sha256(f"{embedder.name}|{kind}|{text}".encode()).hexdigest()
 
 
+class VectorStore:
+    """One cache file in memory. The file stays the source of truth: before every use only the lines added since
+    the last read are read, whether this process or another one (`make embed`) wrote them. Searches run in
+    several threads, so reading and writing hold a lock; the calls to the embedding service do not."""
+
+    def __init__(self, path):
+        """path: the .jsonl file; nothing is read until the first refresh()."""
+        self.path, self.vectors, self.read_to, self.lock = path, {}, 0, threading.Lock()
+
+    def refresh(self):
+        """Read the lines added since the last time and return {key: vector}. A file that got shorter or is gone
+        was replaced, so it is read from the start. A last line without its end is left for the next time."""
+        with self.lock:
+            size = self.path.stat().st_size if self.path.exists() else 0
+            if size < self.read_to:
+                self.vectors, self.read_to = {}, 0
+            if size > self.read_to:
+                with open(self.path, "rb") as fh:
+                    fh.seek(self.read_to)
+                    for line in fh:
+                        if not line.endswith(b"\n"):
+                            break
+                        row = json.loads(line)
+                        self.vectors[row["k"]] = array("d", row["v"])  # a list of floats takes 4 times the memory
+                        self.read_to += len(line)
+            return self.vectors
+
+    def add(self, rows):
+        """Append (key, vector) pairs to the file; the next refresh() brings them into memory."""
+        with self.lock, open(self.path, "a", encoding="utf-8") as fh:
+            fh.writelines(json.dumps({"k": key, "v": [round(x, 6) for x in vector]}) + "\n" for key, vector in rows)
+
+
+_STORES = {}  # path -> VectorStore, for the life of the process
+
+
 def cached(embedder, kind, texts, embed, cache_dir=CACHE_DIR):
     """Vectors for the texts: from the cache when the text was embedded before. Returns (vectors, new)."""
     cache_dir.mkdir(parents=True, exist_ok=True)
     path = cache_dir / f"{embedder.name}.jsonl"
-    store = {}
-    if path.exists():
-        for line in path.read_text(encoding="utf-8").splitlines():
-            row = json.loads(line)
-            store[row["k"]] = row["v"]
+    vectors = _STORES.setdefault(path, VectorStore(path))
+    store = vectors.refresh()
     keys = [cache_key(embedder, kind, t) for t in texts]
     missing = [i for i, k in enumerate(keys) if k not in store]
     for start in range(0, len(missing), SAVE_EVERY):  # saved piece by piece: a failure keeps the progress
         part = missing[start:start + SAVE_EVERY]
         fresh = embed([texts[i] for i in part])
-        with open(path, "a", encoding="utf-8") as fh:
-            for i, vector in zip(part, fresh, strict=True):
-                store[keys[i]] = [round(x, 6) for x in vector]
-                fh.write(json.dumps({"k": keys[i], "v": store[keys[i]]}) + "\n")
-    return [store[k] for k in keys], len(missing)
+        vectors.add((keys[i], vector) for i, vector in zip(part, fresh, strict=True))
+        store = vectors.refresh()
+    return [list(store[k]) for k in keys], len(missing)
 
 
 def document_vectors(embedder, chunks, cache_dir=CACHE_DIR):
@@ -143,6 +180,7 @@ def document_vectors(embedder, chunks, cache_dir=CACHE_DIR):
 
 
 def query_vector(embedder, text, cache_dir=CACHE_DIR):
+    """The vector of one query: a repeated query costs no call to the embedding service."""
     vectors, _ = cached(embedder, "query", [text], lambda t: [embedder.embed_query(t[0])], cache_dir)
     return vectors[0]
 

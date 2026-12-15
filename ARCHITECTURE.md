@@ -424,7 +424,7 @@ flowchart LR
 | `compare.py` | structural vs fixed-size chunking numbers for the report | by hand |
 | **retrieval/** (HW2) | | |
 | `store.py` | load the chunk files | search, eval, agent |
-| `embed.py` | vectors from Gemini or a local model, cached by text hash; a query gives up on Gemini after two short tries (`EmbedderDown`) | `make embed`, `search.py` |
+| `embed.py` | vectors from Gemini or a local model, cached by text hash (`VectorStore`: the file is read once per process, then only its new lines); a query gives up on Gemini after two short tries (`EmbedderDown`) | `make embed`, `search.py` |
 | `search.py` | BM25, vector, hybrid and reranked search; every configuration; `stages()` / `timed()` time the embed, vector, bm25 and rerank steps; `OrNothing` lets the agent's search go on without vectors | `make search`, answering, agent |
 | **answering/** (HW2) | | |
 | `answer.py` | one cited answer: search, context, model, citation check | `ask.py`, `evaluation/answers.py` |

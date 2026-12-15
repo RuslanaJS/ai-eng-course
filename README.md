@@ -10,7 +10,7 @@ one per homework; each stage reuses the previous one, and this README follows th
 | [HW1](#hw1-structured-extraction) | structured extraction of one apartment record from dirty texts | done, tag `v0.1` | [`REPORT_HW1.md`](REPORT_HW1.md) |
 | [HW2](#hw2-rag-over-own-data-with-evals) | RAG over laws and NBP reports: search, cited answers, evals in CI | done, tag `v0.2` | [`REPORT_HW2.md`](REPORT_HW2.md) |
 | [HW3](#hw3-an-agent-with-tools) | an agent that decides when to search, with tools, limits, a guard for side effects | done, tag `v0.3` | [`REPORT_HW3.md`](REPORT_HW3.md), [`REFLECTION.md`](REFLECTION.md) |
-| [HW4](#hw4-the-agent-as-a-service) | the agent as a service: API, cache, limits, guardrails, traces, an alert, failover | done, to be tagged `v0.4` | [`REPORT_HW4.md`](REPORT_HW4.md) |
+| [HW4](#hw4-the-agent-as-a-service) | the agent as a service: API, cache, limits, guardrails, traces, an alert, failover | done, tag `v0.4` | [`REPORT_HW4.md`](REPORT_HW4.md) |
 
 Every homework has its own report, so the `REPORT.md` of homework 4 is `REPORT_HW4.md` here.
 

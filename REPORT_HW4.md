@@ -66,7 +66,7 @@ Warm runs, 40 requests ([`evals/runs/bench_before.json`](evals/runs/bench_before
   before the clock runs. The first request of the process took 35.7 s against 33.7 s for the same question
   later.
 - **The query embedding time is not the network.** Every search reads the whole 112 MB file of cached
-  embeddings from disk to find one query's vector.
+  embeddings from disk to find one query's vector. Fixed later, see "The second change" below.
 
 ### The change: prompt caching
 
@@ -122,13 +122,27 @@ The HW2 bot (`make run-hw2` and its gate) does not use `agent/llm.py`, so this c
 ### The plan for −30% and what is next
 
 The target was −30% of the cost. One change, the prompt cache, gives **−53% per request** with quality unchanged.
-**Latency was not optimised in HW4**: it is where it was before the cache. What could be done next, by the measured
-stages (nothing below is implemented):
+The prompt cache did not change the latency; one change after it did, in the search.
+
+**The second change: the embedding cache stays in memory** (2026-12-15).
+[`retrieval/embed.py`](src/propdoc/retrieval/embed.py) reads the file once per process and then only the lines added
+to it. Measured without the agent, on the full local corpus:
+
+| | before | after |
+|---|---|---|
+| vector of a new query, median of 12 | 1.53 s | 0.41 s (all of it the Gemini call) |
+| vector of a repeated query, median of 12 | 0.99 s | under 1 ms |
+| whole search with the reranker, 16 repeated questions, median | 5.24 s | 3.82 s |
+| chunks found and their scores | | the same for all 16 questions |
+
+Limits of this number. The paid benchmark was not run again, so the tables above are from before this change; with
+1.2 searches per request it should save a little over 1 s of the 22 s. In Docker with the laws only, the gain is much
+smaller, because the file there holds 528 vectors and not 14,063.
+
+What could be done next, by the measured stages (nothing below is implemented):
 
 - **Latency:**
-  1. **Keep the query embedding cache in memory**: −1.4 s per request (−6%), no quality risk. The file is
-     read once at start instead of at every search.
-  2. **The reranker (4.4 s, 20%)**: fewer candidates, or shorter candidate texts. HW2 chose 10 candidates
+  1. **The reranker (4.4 s, 20%)**: fewer candidates, or shorter candidate texts. HW2 chose 10 candidates
      over 20 on MRR. It must be checked again with `make eval-retrieval` before a change.
 - **Cost:**
   - Answer questions that need no tool (greetings, thanks) with Haiku 4.5, by a rule in code.
@@ -487,8 +501,10 @@ The 16 retrieval questions of HW2 on the full local corpus (4210 chunks):
 | BM25 + reranker (Gemini is down) | 0.56 | 0.46 |
 
 It is much worse, mostly on questions whose words differ from those of the law or that are asked in English about
-Polish texts. The answer says so in `degraded`. The normal search had 1.00 and 0.88 in HW2; the corpus has grown by 6
-chunks since then, and one question (r05) now gets a guide in its top five instead of the article of the act.
+Polish texts. The answer says so in `degraded`. The normal search had 1.00 and 0.88 in HW2. The difference is
+the two synthetic documents that HW3 added to test an injection and an outdated rule (D032 and D033, 6 chunks):
+without them the same code gives 1.00 and 0.88 again. With them the definition asked for in r05 (an open escrow
+account) is pushed out of the top five by a paragraph of D032 on the same topic.
 
 ### Tested on failures
 
