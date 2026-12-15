@@ -1,10 +1,11 @@
 # HW4 report: a hardened production system
 
 PropDoc answers a home buyer's questions about Polish law and housing prices through an API (HW4 step 1),
-with the HW3 agent behind it. This report collects what was measured and changed in HW4. How the files fit
+with the HW3 agent behind it. How to run it, the layer diagram, what is not cached and the alert are in the
+[`README`](README.md#hw4-the-agent-as-a-service). This report collects what was measured and changed in HW4. How the files fit
 together: [`ARCHITECTURE.md`](ARCHITECTURE.md). The plan (in Ukrainian): [`HW4_PLAN.md`](HW4_PLAN.md).
 
-**Configuration measured:** Claude Sonnet 4.6 at temperature 0, `agent_system_v7` and `agent_tools_v5`, the
+**Configuration measured in step 2** (later sections name their own): Claude Sonnet 4.6 at temperature 0, `agent_system_v7` and `agent_tools_v5`, the
 search tools on the PropDoc MCP server (stdio), the full local corpus (laws and NBP reports), 0.15 USD budget
 per request, on a MacBook (the reranker runs on its CPU).
 

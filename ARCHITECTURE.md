@@ -8,7 +8,7 @@ and each homework reuses the previous one:
 | HW1 | extract one apartment record from a dirty text | `src/propdoc/extraction/` | `make run-hw1` |
 | HW2 | a corpus of laws and reports, search, cited answers, evals | `ingest/`, `retrieval/`, `answering/`, `evaluation/` | `make run`, `make ask` |
 | HW3 | an agent that decides when to search, with tools, limits and a guard; its search runs on an MCP server; memory and feedback | `agent/`, `mcp_server/` | `make ask-agent`, `make chat`, `make mcp` |
-| HW4 (in progress) | the agent becomes asynchronous; the MCP server also speaks streamable HTTP; an HTTP API over the agent; then cache, limits, guardrails, observability (plan: `HW4_PLAN.md`) | `api/`, `agent/`, `mcp_server/`, `observability/` | `make api`, `make mcp-http` |
+| HW4 | the agent becomes asynchronous; the MCP server also speaks streamable HTTP; an HTTP API over the agent with cache, limits, guardrails, observability and failover (plan: `HW4_PLAN.md`) | `api/`, `agent/`, `mcp_server/`, `observability/` | `make api`, `make mcp-http` |
 
 Everything is one Python package, `src/propdoc/`. A command such as `make ask` runs
 `uv run python -m propdoc.answering.ask "..."`, which starts the `main()` function at the bottom of
@@ -179,7 +179,7 @@ flowchart TD
     MC["mcp_client.py<br/>async MCP client"]
     MS["mcp_server/server.py<br/>separate process: search_docs, get_document,<br/>access groups, 403 for closed licences"]
     SE["retrieval/search.py<br/>HW2 search"]
-    FILES[("prompts/agent_system_v1.md<br/>prompts/agent_tools_v1.json")]
+    FILES[("prompts/agent_system_vN.md<br/>prompts/agent_tools_vN.json")]
     REP[("reports/*.md")]
 
     CLI --> PR

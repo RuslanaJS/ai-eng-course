@@ -9,7 +9,10 @@ one per homework; each stage reuses the previous one, and this README follows th
 |---|---|---|---|
 | [HW1](#hw1-structured-extraction) | structured extraction of one apartment record from dirty texts | done, tag `v0.1` | [`REPORT_HW1.md`](REPORT_HW1.md) |
 | [HW2](#hw2-rag-over-own-data-with-evals) | RAG over laws and NBP reports: search, cited answers, evals in CI | done, tag `v0.2` | [`REPORT_HW2.md`](REPORT_HW2.md) |
-| [HW3](#hw3-an-agent-with-tools) | an agent that decides when to search, with tools, limits, a guard for side effects | done, to be tagged `v0.3` | [`REPORT_HW3.md`](REPORT_HW3.md), [`REFLECTION.md`](REFLECTION.md) |
+| [HW3](#hw3-an-agent-with-tools) | an agent that decides when to search, with tools, limits, a guard for side effects | done, tag `v0.3` | [`REPORT_HW3.md`](REPORT_HW3.md), [`REFLECTION.md`](REFLECTION.md) |
+| [HW4](#hw4-the-agent-as-a-service) | the agent as a service: API, cache, limits, guardrails, traces, an alert, failover | done, to be tagged `v0.4` | [`REPORT_HW4.md`](REPORT_HW4.md) |
+
+Every homework has its own report, so the `REPORT.md` of homework 4 is `REPORT_HW4.md` here.
 
 **How the code fits together** (which file calls which, diagrams for every stage, every file in one
 table): [`ARCHITECTURE.md`](ARCHITECTURE.md). The plan of the whole project: [`PROJECT_PLAN.md`](PROJECT_PLAN.md).
@@ -160,8 +163,8 @@ has limits (8 model calls, 60k tokens, 0.15 USD, 120 s, the same call at most tw
 checked before each call with the final answer kept in reserve; when one is hit the agent stops and
 gives a partial answer. Tool failures (timeouts, 429, 503, a changed format, 403, a connection dropped
 after a side effect) are retried where safe and otherwise reported, never filled in from memory;
-`FAULTS` switches each of them on for testing. The prompts are `prompts/agent_system_v3.md` and
-`prompts/agent_tools_v2.json` (versions and their effect in `prompts/CHANGELOG.md`).
+`FAULTS` switches each of them on for testing. The prompts are `prompts/agent_system_v8.md` and
+`prompts/agent_tools_v5.json` (the release `v0.3` used v4 and v3; versions and their effect in `prompts/CHANGELOG.md`).
 
 ### The MCP server
 
@@ -251,9 +254,30 @@ be reviewed and turned into a task of the eval set. `/up` is only acknowledged. 
 of session 2 and were not there before.
 
 
-## HW4: the agent as a service (in progress)
+## HW4: the agent as a service
 
-The plan is in [`HW4_PLAN.md`](HW4_PLAN.md); this section grows with each step.
+The HW3 agent behind an HTTP API that other people can use: it limits what a client may spend, masks personal data,
+shows every request in a trace and keeps answering when a provider is down. Start it with
+[one command](#run-it-with-one-command); the plan (in Ukrainian) is [`HW4_PLAN.md`](HW4_PLAN.md).
+
+| | Result |
+|---|---|
+| Agent task set, Sonnet 4.6 | 38 of 38 (the set the prompt was tuned on, so not an estimate for new questions) |
+| Cost of 1000 benchmark questions | $69.52 before the prompt cache, $32.50 after it |
+| Attacks stopped by the input patterns | 15 of 22, and 0 of 99 normal questions stopped by mistake |
+| The backup model, Haiku 4.5 | 33 of 38 |
+
+What to look at for each part, and how to repeat the check:
+
+| Part | Where | Check |
+|---|---|---|
+| API, schemas, stream, async client | [The API](#the-api) | `tests/test_api.py` |
+| Cache, rate limit, daily budget | [Cache, rate limit and daily budget](#cache-rate-limit-and-daily-budget) | `tests/test_api.py`, `tests/test_redis_live.py` (a real Redis, in CI) |
+| Background job | [Background jobs](#background-jobs) | `tests/test_jobs.py` |
+| Speed and cost, before and after | [`REPORT_HW4.md`](REPORT_HW4.md#cost-and-latency-step-2) | `make bench` (paid, about 2 USD) |
+| Personal data, injection | [Threat model](#threat-model) | `make eval-guards` (free), `tests/test_guards.py`, tasks a28, a42, a43, a44 |
+| Traces, metrics, alert | [Traces, metrics and the spend alert](#traces-metrics-and-the-spend-alert) | `tests/test_observability.py`, `make alert-test` |
+| Layers and failover | [The layers](#the-layers), [When a service does not answer](#when-a-service-does-not-answer) | `tests/test_fallback.py`, `FAULTS=503@llm make ask-agent Q="..."` |
 
 ### The layers
 
@@ -325,6 +349,24 @@ beginning. Answers made while something was down are not cached.
 
 To see it: `FAULTS=503@llm make ask-agent Q="..."`, `FAULTS=503@llm,503@llm-backup` (both models),
 `FAULTS=503@embed` (no vectors). Measurements: [`REPORT_HW4.md`](REPORT_HW4.md#architecture-and-failover-step-5).
+
+### Threat model
+
+A leak needs three things at once (the "lethal trifecta"). PropDoc has two of them and removes the third:
+
+| Condition | In PropDoc | What is done |
+|---|---|---|
+| Private data | **yes**: a question may hold a phone, PESEL, a tax number or an address; `make chat` remembers citizenship and residence | replaced with placeholders before the model, the cache, the logs and the traces; the user gets the values back |
+| Untrusted content | **yes**: the question and every document that the search finds | known attack phrases are refused in a question and cut out of a document; patterns, so some pass |
+| A way out | **removed** | no tool sends anything; `save_report` writes a local file and only after `POST /actions/{id}/approve`; images, foreign links and foreign e-mail addresses are removed from the answer |
+
+The guarantee is the third row: whatever an injection makes the model write, nothing leaves the system and no action
+runs without a person. Every agent run is also limited in steps, tokens, dollars and time, and every API key in
+requests per minute and dollars per day.
+
+**What stays open:** a planted document can still bias the text of an answer ("recommend company X"); the citations let
+the reader check it. Personal data in a form that the patterns do not know is not masked. The whole table of risks
+(OWASP, 2025) and the measurements: [`REPORT_HW4.md`](REPORT_HW4.md#guardrails-and-security-step-3).
 
 ### Run it with one command
 
@@ -460,8 +502,9 @@ What is not cached, and why:
 - **Runs with `FAULTS`**: the answer was made under a broken tool on purpose.
 - **Answers that use a user's memory** (`make chat`, not in the API yet): they depend on who asks, and the key
   does not; one user would get an answer built for another.
-- **Questions with personal data** (planned with the PII step): the cache must not keep a phone number or a
-  tax number for a day.
+- **Personal data itself**: the cache must not keep a phone number or a tax number for a day. The question is
+  masked before the key is made and the answer is stored with the placeholders; each client gets their own values
+  back.
 - **Saving a report**: a side effect must happen when the user asks, not be skipped because an answer exists.
 
 #### Background jobs

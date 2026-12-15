@@ -4,7 +4,7 @@ without calling the model, until the entry expires.
 The key holds everything the answer depends on, hashed together (AgentService.fingerprint() gives the rest):
     the question, normalised    Unicode NFC, lower case, whitespace collapsed: "Czy  mogę?" = "czy mogę?"
     the model                   claude-sonnet-4-6
-    the prompt versions         agent_system_v4, agent_tools_v3
+    the prompt versions         agent_system_v8, agent_tools_v5
     the corpus version          a hash of the chunk files the search reads
     the access groups           what the MCP server lets this deployment read
 Change any of them (a new prompt version, a re-built corpus) and the old entries simply stop matching.
@@ -12,7 +12,7 @@ Change any of them (a new prompt version, a re-built corpus) and the old entries
 What is never cached (should_cache()): an error, an answer cut by a limit (partial), an answer after any
 tool call that did not succeed (a search that was down must not be repeated for a day), an answer of the backup
 model (the key names the main one) or after a search without vectors (agent/fallback.py, retrieval/search.py), a
-run with FAULTS switched on. Later steps add: answers that used the user's memory and questions with personal data.
+run with FAULTS switched on. Personal data never gets here: the question and the answer hold placeholders (agent/guards.py).
 
 A cache that does not work must not break the API: every Redis error here is logged and the request goes on
 to the model as if the cache were empty.
