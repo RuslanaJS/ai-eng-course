@@ -1,23 +1,166 @@
-# PropDoc: questions about buying an apartment in Poland, answered from documents
+# PropDoc: questions about buying a flat in Poland, answered from documents
 
-PropDoc answers a buyer's questions (can a foreigner buy, how payments to a developer are protected, what
-prices do) from Polish laws and NBP reports. Every claim cites a document and its part; when the documents
-do not say, it answers "I don't know". It is the course project of AI Engineering, built in stages,
-one per homework; each stage reuses the previous one, and this README follows them in order:
+PropDoc is an AI agent for people who are buying a flat in Poland. You ask in your own language. It searches Polish
+laws, central bank (NBP) reports and official price statistics (GUS), and answers with the source of every claim. When
+the documents do not hold the answer, it says so.
 
-| Stage | What it is | Status | Details |
+Contents: [the problem](#the-problem) · [why an agent](#why-an-agent) · [is it useful](#is-it-useful) ·
+[try it](#try-it) · [example questions](#example-questions) · [architecture](#architecture) · [limits](#limits) ·
+[how it was built](#how-it-was-built)
+
+## The problem
+
+**Who.** A person buying a flat in Poland, often a foreigner who does not read legal Polish well.
+
+**What is hard.** Before signing, they need three things:
+
+| They need to know | Why it is hard to find |
+|---|---|
+| the law: do I need a permit, how is my money protected, what may the developer charge | several acts, each in several versions; the exception that matters is often in another article than the rule |
+| the prices: is this price normal for the city | GUS and NBP publish different periods and different kinds of prices (asked and paid) |
+| what to trust | texts written under an older act are still around; for example, the act in force caps the reservation fee at 1% of the price, and an older text does not know it |
+
+**What they do now.** They read it themselves in Polish, ask an agent who earns on the sale, or pay a lawyer.
+
+## Why an agent
+
+**A site search or an FAQ is not enough.** The question comes in Ukrainian or English, the law is in Polish. And the
+answer is usually "yes, but": a rule, its exception, and the version in force today.
+
+**One search with a model is not enough either.** We built that first (homework 2). Asked whether a foreigner can buy
+a flat without a permit, it found the right article and still answered "no", mixing up two exemptions. The agent's first
+version also searched once, found the rule and missed the exception. Now it searches again for exceptions before a
+yes or no, and passes these questions.
+
+**Where a model is not needed, there is none.** These parts are ordinary code:
+
+- Prices come from a table, and the code puts them into the chart. The model only picks the rows.
+- Arithmetic is done by a calculator tool.
+- The code checks every citation and every percentage or amount in an answer, and sends the answer back once if a
+  source or a number did not come from a tool.
+
+For the price of one city in one quarter the GUS table alone would do. The agent is worth its cost when the answer has
+to be put together from several places.
+
+## Is it useful
+
+Usefulness here means: a right answer with its source, faster and cheaper than asking a person.
+
+| Measure | Result |
+|---|---|
+| Tasks done right (the facts, the required source, only allowed actions) | 38 of 38, on the set that the prompt was improved on |
+| Time | about 21 s for a typical question; an answer from the cache, 0.02 s |
+| Cost | about 3 cents a question ($28.70 per 1000) |
+
+**What is not measured yet:** new questions that the prompt has never been tuned on, and real buyers. The number that
+would prove the value is the share of questions that a buyer closes without a lawyer. All numbers, failures and how
+they were measured: [`REPORT.md`](REPORT.md).
+
+## Try it
+
+You need Docker and two API keys, [Anthropic](https://platform.claude.com/) and
+[Gemini](https://aistudio.google.com/).
+
+```bash
+cp .env.example .env      # fill in ANTHROPIC_API_KEY, GEMINI_API_KEY and PROPDOC_API_KEYS=me:<a long random key>
+docker compose up --build
+```
+
+Open http://localhost:8000, enter the part of `PROPDOC_API_KEYS` after `me:` and ask. The first start takes several
+minutes: it builds an image of about 3 GB and computes the vectors of the laws. Each key may spend 1 USD a day.
+
+## Example questions
+
+| Question | What comes back |
+|---|---|
+| Чи потрібен громадянину України дозвіл на купівлю квартири у Варшаві? | no, with the article of the act on foreigners; and when a permit is needed (a house with land) |
+| Rezerwuję u dewelopera mieszkanie za 720 000 zł. Ile maksymalnie może wynieść opłata rezerwacyjna? | 7 200 zł (1%), when it is returned, and a warning that an outdated guide (our test document) says otherwise |
+| Porównaj ceny za m² nowych mieszkań w Krakowie, Wrocławiu i Poznaniu. | the prices, each with its GUS row, and a chart |
+| Jaka jest mediana ceny za m² mieszkań w Lublinie? | "no data": the table has six cities, and Lublin is not one of them |
+| Ile wynosi podatek PCC przy zakupie mieszkania z rynku wtórnego? | "not in the documents", although the model knows a rate from its training |
+
+![A line chart of the median price per m² of new flats in Kraków, Wrocław and Poznań in 2025, drawn by PropDoc from GUS data](docs/price-chart.jpg)
+
+*The chart on the PropDoc page. Every point is a row of the GUS table (Źródło: GUS, Bank Danych Lokalnych).*
+
+## Architecture
+
+```mermaid
+flowchart TB
+    C["client: the page, curl, another service"]
+    subgraph GW["Gateway: api/"]
+        G1["FastAPI: API key, input schema<br/>requests per minute, USD per day"]
+        G2["answer cache"]
+        G3["guardrails: personal data, injection"]
+    end
+    subgraph RE["Reasoning: agent/"]
+        A["agent loop with limits<br/>answer checks, calculate, widget"]
+    end
+    subgraph FO["Failover: agent/fallback.py"]
+        M1["Claude Sonnet 4.6"]
+        M2["Claude Haiku 4.5"]
+        X["503 + Retry-After"]
+        M1 -->|"timeout, 5xx, 429"| M2
+        M2 -->|"down too"| X
+    end
+    subgraph RT["Retrieval: MCP server"]
+        S["search_docs: BM25 + Gemini vectors + reranker"]
+        S2["BM25 + reranker"]
+        P["price_stats: DuckDB"]
+        D["get_document: the catalogue"]
+        S -->|"Gemini is down"| S2
+    end
+    subgraph ME["Memory"]
+        R[("Redis: cache, limits, budgets,<br/>jobs, pending actions, metrics")]
+        Q[("SQLite: facts about the user,<br/>make chat only")]
+    end
+    W["worker: background jobs"]
+    O["Langfuse traces, GET /metrics, Telegram alert"]
+    C --> G1 --> G3 --> G2 -->|"not in the cache"| A
+    A --> M1
+    A --> S & P & D
+    G1 & G2 --> R
+    R -->|"job queue"| W --> A
+    A -.-> Q
+    A -.-> O
+```
+
+Which file does what in every layer: [`ARCHITECTURE.md`](ARCHITECTURE.md). What the service does when a part of it is
+down: [When a service does not answer](#when-a-service-does-not-answer). What an attacker can and cannot do:
+[Threat model](#threat-model).
+
+## Limits
+
+- **It is information, not legal advice.** Check with a notary or a lawyer before you sign.
+- **The corpus is small.** Two acts (on buyers' protection and on foreigners) with their versions and amendments, plus
+  two short guides that we wrote ourselves to test an outdated rule and a hidden instruction. There is nothing about
+  taxes, mortgages or land registers, and the agent should say so.
+- **The public version has no NBP reports.** Their terms give no clear right to republish them, so the repository holds
+  only their list. Without them the newest prices are those of GUS: six cities, up to the last quarter of 2025.
+- **It can still be wrong.** A citation shows where a claim comes from, not that it was understood correctly. The agent
+  stops at 0.15 USD per question, so a hard question may get an answer marked as partial.
+- **It is slow.** About 20 s, and up to 40-50 s when several searches are needed. The answer is streamed, so the steps
+  are visible earlier.
+- **A document can influence an answer.** Hidden instructions are filtered by patterns, and some pass. They cannot send
+  data out or save anything, but they could bias the text.
+- **Both models are from Anthropic.** If the whole provider is down, only cached answers are left.
+
+## How it was built
+
+PropDoc is the course project of AI Engineering, built in four stages, one per homework. Each stage reuses the one
+before it.
+
+| Stage | What it added | Tag | Report |
 |---|---|---|---|
-| [HW1](#hw1-structured-extraction) | structured extraction of one apartment record from dirty texts | done, tag `v0.1` | [`REPORT_HW1.md`](REPORT_HW1.md) |
-| [HW2](#hw2-rag-over-own-data-with-evals) | RAG over laws and NBP reports: search, cited answers, evals in CI | done, tag `v0.2` | [`REPORT_HW2.md`](REPORT_HW2.md) |
-| [HW3](#hw3-an-agent-with-tools) | an agent that decides when to search, with tools, limits, a guard for side effects | done, tag `v0.3` | [`REPORT_HW3.md`](REPORT_HW3.md), [`REFLECTION.md`](REFLECTION.md) |
-| [HW4](#hw4-the-agent-as-a-service) | the agent as a service: API, cache, limits, guardrails, traces, an alert, failover | done, tag `v0.4` | [`REPORT_HW4.md`](REPORT_HW4.md) |
+| [HW1](#hw1-structured-extraction) | structured extraction of one apartment record from dirty texts; the agent does not use it | `v0.1` | [`REPORT_HW1.md`](REPORT_HW1.md) |
+| [HW2](#hw2-rag-over-own-data-with-evals) | RAG over laws and NBP reports: search, cited answers, evals in CI | `v0.2` | [`REPORT_HW2.md`](REPORT_HW2.md) |
+| [HW3](#hw3-an-agent-with-tools) | an agent that decides when to search, with tools, limits and a guard for side effects | `v0.3` | [`REPORT_HW3.md`](REPORT_HW3.md), [`REFLECTION.md`](REFLECTION.md) |
+| [HW4](#hw4-the-agent-as-a-service) | the agent as a service: API, cache, limits, guardrails, traces, an alert, failover | `v0.4` | [`REPORT_HW4.md`](REPORT_HW4.md) |
 
-Every homework has its own report, so the `REPORT.md` of homework 4 is `REPORT_HW4.md` here.
+[`REPORT.md`](REPORT.md) sums up the finished system. [`PROJECT_PLAN.md`](PROJECT_PLAN.md) is the plan of the whole
+project (in Ukrainian).
 
-**How the code fits together** (which file calls which, diagrams for every stage, every file in one
-table): [`ARCHITECTURE.md`](ARCHITECTURE.md). The plan of the whole project: [`PROJECT_PLAN.md`](PROJECT_PLAN.md).
-
-## Setup
+## Setup for development
 
 ```bash
 cp .env.example .env     # add ANTHROPIC_API_KEY and GEMINI_API_KEY
@@ -281,47 +424,7 @@ What to look at for each part, and how to repeat the check:
 
 ### The layers
 
-```mermaid
-flowchart TB
-    C["client: the page, curl, another service"]
-    subgraph GW["Gateway: api/"]
-        G1["FastAPI: API key, input schema<br/>requests per minute, USD per day"]
-        G2["answer cache"]
-        G3["guardrails: personal data, injection"]
-    end
-    subgraph RE["Reasoning: agent/"]
-        A["agent loop with limits<br/>answer checks, calculate, widget"]
-    end
-    subgraph FO["Failover: agent/fallback.py"]
-        M1["Claude Sonnet 4.6"]
-        M2["Claude Haiku 4.5"]
-        X["503 + Retry-After"]
-        M1 -->|"timeout, 5xx, 429"| M2
-        M2 -->|"down too"| X
-    end
-    subgraph RT["Retrieval: MCP server"]
-        S["search_docs: BM25 + Gemini vectors + reranker"]
-        S2["BM25 + reranker"]
-        P["price_stats: DuckDB"]
-        D["get_document: the catalogue"]
-        S -->|"Gemini is down"| S2
-    end
-    subgraph ME["Memory"]
-        R[("Redis: cache, limits, budgets,<br/>jobs, pending actions, metrics")]
-        Q[("SQLite: facts about the user,<br/>make chat only")]
-    end
-    W["worker: background jobs"]
-    O["Langfuse traces, GET /metrics, Telegram alert"]
-    C --> G1 --> G3 --> G2 -->|"not in the cache"| A
-    A --> M1
-    A --> S & P & D
-    G1 & G2 --> R
-    R -->|"job queue"| W --> A
-    A -.-> Q
-    A -.-> O
-```
-
-Which file does what in every layer: [`ARCHITECTURE.md`](ARCHITECTURE.md).
+The diagram is in [Architecture](#architecture) at the top of this file.
 
 ### When a service does not answer
 
