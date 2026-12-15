@@ -394,6 +394,11 @@ again 0.02 s from the cache; a one-question job came from the cache; `mcp` is no
 after `docker compose restart api redis` the job and the cached answer were still there (Redis append-only file
 in its volume).
 
+Checked again on 2026-12-15 from a fresh clone, with the guardrails, traces and failover in place: ready in about
+3 minutes (part of the image came from the build cache), then an answer, the same question from the cache, the stream,
+a job, 429 over the rate limit, `/metrics`, the backup model with `FAULTS=503@llm`, and a job after a restart of
+Redis. Details: [`REPORT_HW4.md`](REPORT_HW4.md#release-check-in-docker).
+
 **With the local reports.** The reports (NBP, GUS, CBRE and others) are not committed, and `.dockerignore`
 keeps their chunks out of the image. `compose.local.yaml` mounts `data/processed/chunks_local.jsonl` read-only
 into the services and the embeddings cache of the machine into `mcp`:

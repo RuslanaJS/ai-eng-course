@@ -21,10 +21,11 @@ Endpoints:
     POST /actions/{id}/reject    drop it
 
 How a request goes, in this order:
-    1. FastAPI validates the body                 422 if it does not fit schemas.AgentIn
-    2. deps.require_key checks the key            401
-    3. deps.admit counts the request and reserves its budget (api/limits.py)
+    1. deps.require_key checks the key            401
+    2. deps.admit counts the request and reserves its budget (api/limits.py)
                                                   429 + Retry-After over a limit, 503 without Redis
+    3. FastAPI validates the body                 422 if it does not fit schemas.AgentIn; the endpoint does not
+                                                  run, so bad_body() gives the reservation back
     3a. personal data in the question is replaced with placeholders (agent/guards.py); the cache key, the
         trace and the logs see only the placeholders, the answer to the client has the values back
     4. the cache (api/cache.py)                   a stored answer: returned at once, the reservation back
@@ -60,6 +61,8 @@ from arq import create_pool
 from arq.connections import RedisSettings
 from dotenv import load_dotenv
 from fastapi import Depends, FastAPI, HTTPException, Query
+from fastapi.exception_handlers import request_validation_exception_handler
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse
 from fastapi.sse import EventSourceResponse, ServerSentEvent
 from redis.exceptions import RedisError
@@ -151,6 +154,14 @@ def create_app(start=True, redis=None, queue=None, observer=None):
     async def settle(reservation, cost):
         """Replace a budget reservation with the real cost of the request."""
         await app.state.limits.settle(reservation, cost)
+
+    @app.exception_handler(RequestValidationError)
+    async def bad_body(request, error):
+        """FastAPI's own 422, after the budget that deps.admit() reserved for this request is given back."""
+        reservation = getattr(request.state, "reservation", None)
+        if reservation is not None:
+            await settle(reservation, 0.0)
+        return await request_validation_exception_handler(request, error)
 
     @app.get("/", include_in_schema=False)
     async def page():

@@ -244,7 +244,7 @@ sequenceDiagram
         R-->>L: record: status + text for the model
     end
     L-->>CLI: trace (answer, steps, tool calls, cost, stop reason)
-    CLI-->>U: answer, steps, cost; trace saved to evals/runs/agent_traces/
+    CLI-->>U: answer, steps, cost, and the trace saved to evals/runs/agent_traces/
 ```
 
 ### What happens when something goes wrong

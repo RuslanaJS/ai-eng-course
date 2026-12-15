@@ -48,7 +48,7 @@ def get_service(request: Request):
 async def admit(request: Request, client: Annotated[str, Depends(require_key)]):
     """Let one request of `client` in: count it against the per-minute limit and reserve the most it may cost
     from today's budget (api/limits.py). Returns (client, Reservation); the endpoint settles the reservation
-    with the real cost. Runs before a stream starts, so a refused stream is a plain 429, not an event."""
+    with the real cost, or app.bad_body() gives it back. Runs before a stream starts, so a refused stream is a plain 429, not an event."""
     limits = request.app.state.limits
     try:
         await limits.count_request(client)
@@ -59,6 +59,7 @@ async def admit(request: Request, client: Annotated[str, Depends(require_key)]):
     except LimitsUnavailable:
         raise HTTPException(503, "the rate limiter is unavailable, try again later",
                             headers={"Retry-After": "30"}) from None
+    request.state.reservation = reservation  # for app.bad_body(): a refused body never reaches the endpoint
     return client, reservation
 
 

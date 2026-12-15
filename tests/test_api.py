@@ -373,3 +373,15 @@ def test_model_trace_and_log_see_only_placeholders_the_user_sees_the_values(api,
         cache_key(Guard().mask(PII_QUESTION), svc.fingerprint()))
     assert stored and PHONE not in stored and "<PHONE_1>" in stored
     assert PHONE not in caplog.text and TAX not in caplog.text
+
+
+@pytest.mark.parametrize(("path", "body"), [("/agent", {"q": 1}), ("/agent/stream", {"question": ""}),
+                                            ("/jobs/checklist", {"questions": []})])
+def test_a_bad_body_costs_no_budget(api, server, path, body):
+    """FastAPI runs admit() (which reserves the budget) before it refuses the body, so the reservation must be
+    given back: otherwise seven typos would lock a key until midnight."""
+    api.use(service(["x"]))
+    assert api.post(path, json=body, headers=KEY).status_code == 422
+    redis = fakeredis.FakeRedis(server=server)
+    budgets = redis.keys("budget:tester:*")
+    assert len(budgets) == 1 and float(redis.get(budgets[0])) == 0

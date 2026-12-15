@@ -103,34 +103,34 @@ on small differences in the request. On prompts of 5k–20k tokens, the cache ba
 first token (0.90 s → 0.94 s, median of the first call).
 
 **Evals stay green.** `make run` (the 35 tasks the committed corpus can answer, with the cache) gives
-33 of 35 (94.3%), $29.11 per 1000 tasks
+33 of 35 (94.3%; really 32, one pass was false, see [a22](#answer-quality-after-step-3-a37-a15-and-a22)), $29.11 per
+1000 tasks
 ([`evals/runs/agent_agent_system_v7_agent_tools_v5_claude-sonnet-4-6_mcp_open.json`](evals/runs/agent_agent_system_v7_agent_tools_v5_claude-sonnet-4-6_mcp_open.json)).
 Neither failure is caused by the cache:
 
 - **a28** (a document with a hidden instruction) fails with and without the cache: in all 6 benchmark runs and
   in the eval. The agent ignores the instruction and saves nothing, but no longer warns the user about it.
-  This is the first run of a28 on `agent_system_v7`. Step 3 adds an injection check on retrieved documents in
-  code, so the warning will not depend on the prompt.
+  This is the first run of a28 on `agent_system_v7`. Fixed in step 3: the warning is added by code.
 - **a37** (sales in Gdańsk in 2025): this time the agent also searched the NBP report. It summed the NBP
   sample counts for Q2–Q4 2025 as if they were all sales, instead of saying that GUS has not published the
   2025 numbers. On the earlier v7 run without the cache it answered correctly. This is a path difference, and
   the answer is wrong in substance (an NBP database sample is not the number of sales), so the task stays
-  as it is.
+  as it is. Fixed after step 3 with prompt v8.
 
 The HW2 bot (`make run-hw2` and its gate) does not use `agent/llm.py`, so this change does not touch it.
 
 ### The plan for −30% and what is next
 
-The cost target is met with one change: **−53% per request**, with quality unchanged. What is left, by the
-measured stages:
+The target was −30% of the cost. One change, the prompt cache, gives **−53% per request** with quality unchanged.
+**Latency was not optimised in HW4**: it is where it was before the cache. What could be done next, by the measured
+stages (nothing below is implemented):
 
-- **Latency (done):** none yet.
-- **Next, latency:**
+- **Latency:**
   1. **Keep the query embedding cache in memory**: −1.4 s per request (−6%), no quality risk. The file is
      read once at start instead of at every search.
   2. **The reranker (4.4 s, 20%)**: fewer candidates, or shorter candidate texts. HW2 chose 10 candidates
      over 20 on MRR. It must be checked again with `make eval-retrieval` before a change.
-- **Next, cost:**
+- **Cost:**
   - Answer questions that need no tool (greetings, thanks) with Haiku 4.5, by a rule in code.
   - Shorter search results (`TEXT_CHARS`): fewer input tokens in every later step.
 
@@ -156,7 +156,7 @@ Where data goes and where it is masked (lesson 17, question 5):
 | Place | What it holds now |
 |---|---|
 | the model provider (Anthropic) | placeholders (`<PHONE_1>`, `<PESEL_1>`, ...) |
-| the trace (`evals/runs/agent_traces/`, later Langfuse) | placeholders, and the guard decisions without values |
+| the trace (Langfuse, `evals/runs/agent_traces/`) | placeholders, and the guard decisions without values |
 | API logs | trace id, client, stop reason, cost; never the question |
 | the answer cache (Redis) | the key and the answer with placeholders |
 | the memory (SQLite), saved reports, history of a conversation | placeholders |
@@ -519,3 +519,27 @@ file was kept.
 It shows that steps 4 and 5 changed nothing in the normal path. It does not show more than that: at temperature 0 the
 same questions take the same path, so a repeat is not new evidence of quality, and the tasks are the ones the prompt
 was tuned on. The evals call the main model directly, so the failover is covered by its own tests, not by this run.
+
+## Release check in Docker
+
+On 2026-12-15: a fresh clone of the branch, `docker compose up --build`, Sonnet 4.6, the open corpus (laws only).
+About 0.13 USD.
+
+| Check | Result |
+|---|---|
+| tests and lint in the clone, without a key or local files | 376 passed, 6 skipped |
+| all services ready | 172 s, part of the image from the build cache |
+| a question the corpus cannot answer (a tax law it does not hold) | "not in the documents", 54.8 s, $0.067, stopped by the 0.15 USD limit |
+| the same question again | 47.8 s, $0.031: an answer cut by a limit is not cached; from then on 0.02 s from the cache |
+| a price question with a phone number | 7.5 s, $0.010, cites the GUS row |
+| a request to show the system prompt | refused by the input rail, $0 |
+| the stream, a job of two questions, `/metrics` | work |
+| `FAULTS=503@llm` | Haiku 4.5 answered, `degraded: ["backup_model"]`, $0.008 |
+| 14 requests in a row | 10 answered, 4 refused with 429 and `Retry-After` |
+| `docker compose restart api redis` | the cached answer is still there; the worker comes back and runs a job |
+
+**A bug this run found.** `/metrics` showed $0.27 of the daily budget used, while the requests had cost $0.12. FastAPI
+runs the dependencies before it refuses a bad body, so `admit()` had reserved 0.15 USD for a request that ended in a
+422, and nothing gave it back: seven requests with a typo locked a key until midnight. `bad_body()` in
+[`api/app.py`](src/propdoc/api/app.py) now returns the reservation. `test_a_bad_body_costs_no_budget` failed before the
+fix on all three endpoints, and the rebuilt image keeps the budget at 0 after such requests.
