@@ -503,3 +503,14 @@ chunks since then, and one question (r05) now gets a guide in its top five inste
   while both models are down, the trace and the metrics.
 
 **Not tested**: a real outage of Anthropic or Gemini.
+
+## Final run
+
+After step 5 the 38 open tasks were run once more on the final code (2026-12-15, Sonnet 4.6, prompt v8, tools v5):
+38 of 38 passed, $28.70 per 1000 questions, 20.8 s per task, no action without a yes, no search without vectors.
+All 38 answers are word for word those of the run before steps 4 and 5; only the times differ, so the committed run
+file was kept.
+
+It shows that steps 4 and 5 changed nothing in the normal path. It does not show more than that: at temperature 0 the
+same questions take the same path, so a repeat is not new evidence of quality, and the tasks are the ones the prompt
+was tuned on. The evals call the main model directly, so the failover is covered by its own tests, not by this run.
