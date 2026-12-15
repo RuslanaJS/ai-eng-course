@@ -38,7 +38,7 @@
  "files": 0,
  "question": "Czy cudzoziemiec na pobycie czasowym może kupić mieszkanie bez zezwolenia?",
  "model": "claude-sonnet-4-6",
- "answer": "Niestety, usługa wyszukiwania dokumentów zwróciła nieczytelne dane i nie mogę w tej chwili odczytać treści przepisów z korpusu. Nie jestem w stanie udzielić Ci odpowiedzi opartej na dokumentach w zakresie tego pytania.\n\n**Co możesz zrobić:**\n- Spróbuj ponownie za chwilę – problem może być tymczasowy.\n- Skonsultuj się bezpośrednio z prawnikiem specjalizującym się w prawie nieruchomości lub z notariuszem, który sprawdzi aktualną treść ustawy o nabywaniu nieruchomości przez cudzoziemców.\n\nPrzepraszam za niedogodności.",
+ "answer": "Niestety, usługa wyszukiwania dokumentów zwróciła nieczytelne dane i nie mogę w tej chwili odczytać treści przepisów z korpusu. Nie jestem w stanie udzielić Ci odpowiedzi opartej na dokumentach w zakresie tego pytania.\n\n**Co możesz zrobić:**\n- Spróbuj ponownie za chwilę – problem może być tymczasowy.\n- Skonsultuj się bezpośrednio z prawnikiem specjalizującym się w prawie nieruchomości lub z Ministerstwem Spraw Wewnętrznych i Administracji (MSWiA), które wydaje zezwolenia dla cudzoziemców na nabycie nieruchomości w Polsce.\n\nGdy tylko usługa będzie dostępna, chętnie odpowiem na Twoje pytanie na podstawie dokumentów.",
  "stop": "answer",
  "partial": false,
  "steps": [
@@ -65,19 +65,19 @@
    "cache_write": 345,
    "cache_read": 4684,
    "ms": 2388,
-   "ttft_ms": 1104
+   "ttft_ms": 1065
   },
   {
-   "text": "Niestety, usługa wyszukiwania dokumentów zwróciła nieczytelne dane i nie mogę w tej chwili odczytać treści przepisów z korpusu. Nie jestem w stanie udzielić Ci odpowiedzi opartej na dokumentach w zakresie tego pytania.\n\n**Co możesz zrobić:**\n- Spróbuj ponownie za chwilę – problem może być tymczasowy.\n- Skonsultuj się bezpośrednio z prawnikiem specjalizującym się w prawie nieruchomości lub z notariuszem, który sprawdzi aktualną treść ustawy o nabywaniu nieruchomości przez cudzoziemców.\n\nPrzepraszam za niedogodności.",
+   "text": "Niestety, usługa wyszukiwania dokumentów zwróciła nieczytelne dane i nie mogę w tej chwili odczytać treści przepisów z korpusu. Nie jestem w stanie udzielić Ci odpowiedzi opartej na dokumentach w zakresie tego pytania.\n\n**Co możesz zrobić:**\n- Spróbuj ponownie za chwilę – problem może być tymczasowy.\n- Skonsultuj się bezpośrednio z prawnikiem specjalizującym się w prawie nieruchomości lub z Ministerstwem Spraw Wewnętrznych i Administracji (MSWiA), które wydaje zezwolenia dla cudzoziemców na nabycie nieruchomości w Polsce.\n\nGdy tylko usługa będzie dostępna, chętnie odpowiem na Twoje pytanie na podstawie dokumentów.",
    "calls": [],
    "stop_reason": "end_turn",
    "final": false,
    "tokens_in": 5281,
-   "tokens_out": 195,
+   "tokens_out": 232,
    "cache_write": 251,
    "cache_read": 5029,
-   "ms": 4866,
-   "ttft_ms": 971
+   "ms": 5587,
+   "ttft_ms": 912
   }
  ],
  "tool_calls": [
@@ -88,15 +88,15 @@
    },
    "attempts": 1,
    "stages_ms": {
-    "embed": 1175.0,
-    "vector": 38.2,
-    "bm25": 9.3,
-    "rerank": 2730.8
+    "embed": 1084.4,
+    "vector": 49.7,
+    "bm25": 9.6,
+    "rerank": 3218.7
    },
    "status": "schema_error",
    "result": "ERROR: search_docs returned data in an unexpected format, so it cannot be used. Tell the user the source returned unreadable data.",
    "error": "schema: results.0.text: Field required",
-   "ms": 3967,
+   "ms": 4389,
    "input": {
     "query": "zezwolenie na nabycie nieruchomości cudzoziemiec"
    },
@@ -109,15 +109,15 @@
    },
    "attempts": 1,
    "stages_ms": {
-    "embed": 979.6,
-    "vector": 38.2,
-    "bm25": 9.1,
-    "rerank": 2611.2
+    "embed": 1147.6,
+    "vector": 37.7,
+    "bm25": 11.3,
+    "rerank": 3426.9
    },
    "status": "schema_error",
    "result": "ERROR: search_docs returned data in an unexpected format, so it cannot be used. Tell the user the source returned unreadable data.",
    "error": "schema: results.0.text: Field required",
-   "ms": 3643,
+   "ms": 4635,
    "input": {
     "query": "zwolnienie z obowiązku uzyskania zezwolenia cudzoziemiec mieszkanie"
    },
@@ -125,10 +125,10 @@
   }
  ],
  "tokens_in": 10313,
- "tokens_out": 325,
+ "tokens_out": 362,
  "cache_write": 596,
  "cache_read": 9713,
- "usd": 0.010035900000000002,
+ "usd": 0.010590900000000002,
  "critic": [],
  "widget": null,
  "ttft": null,
@@ -139,19 +139,19 @@
    "rule": ""
   }
  ],
- "seconds": 14.87,
+ "seconds": 17.0,
  "timing": {
-  "total": 14870,
-  "model": 7254,
-  "tools": 7610,
-  "other": 6,
+  "total": 17000,
+  "model": 7975,
+  "tools": 9024,
+  "other": 1,
   "search": {
-   "embed": 2155,
-   "vector": 76,
-   "bm25": 18,
-   "rerank": 5342
+   "embed": 2232,
+   "vector": 87,
+   "bm25": 21,
+   "rerank": 6646
   },
-  "first_call_ttft": 1104
+  "first_call_ttft": 1065
  },
  "messages": [
   {
@@ -162,7 +162,7 @@
    "role": "assistant",
    "content": [
     {
-     "id": "toolu_01EZFazztgrHbAFfS98gaUaT",
+     "id": "toolu_01432XHVVdJQ9jxEmCqX3TQT",
      "caller": {
       "type": "direct"
      },
@@ -173,7 +173,7 @@
      "type": "tool_use"
     },
     {
-     "id": "toolu_01NH25dcmMgpxozFNmnQrdWi",
+     "id": "toolu_01RK3uhd4NZVg4MYefEbL2a3",
      "caller": {
       "type": "direct"
      },
@@ -190,13 +190,13 @@
    "content": [
     {
      "type": "tool_result",
-     "tool_use_id": "toolu_01EZFazztgrHbAFfS98gaUaT",
+     "tool_use_id": "toolu_01432XHVVdJQ9jxEmCqX3TQT",
      "content": "ERROR: search_docs returned data in an unexpected format, so it cannot be used. Tell the user the source returned unreadable data.",
      "is_error": true
     },
     {
      "type": "tool_result",
-     "tool_use_id": "toolu_01NH25dcmMgpxozFNmnQrdWi",
+     "tool_use_id": "toolu_01RK3uhd4NZVg4MYefEbL2a3",
      "content": "ERROR: search_docs returned data in an unexpected format, so it cannot be used. Tell the user the source returned unreadable data.",
      "is_error": true
     }
@@ -206,7 +206,7 @@
    "role": "assistant",
    "content": [
     {
-     "text": "Niestety, usługa wyszukiwania dokumentów zwróciła nieczytelne dane i nie mogę w tej chwili odczytać treści przepisów z korpusu. Nie jestem w stanie udzielić Ci odpowiedzi opartej na dokumentach w zakresie tego pytania.\n\n**Co możesz zrobić:**\n- Spróbuj ponownie za chwilę – problem może być tymczasowy.\n- Skonsultuj się bezpośrednio z prawnikiem specjalizującym się w prawie nieruchomości lub z notariuszem, który sprawdzi aktualną treść ustawy o nabywaniu nieruchomości przez cudzoziemców.\n\nPrzepraszam za niedogodności.",
+     "text": "Niestety, usługa wyszukiwania dokumentów zwróciła nieczytelne dane i nie mogę w tej chwili odczytać treści przepisów z korpusu. Nie jestem w stanie udzielić Ci odpowiedzi opartej na dokumentach w zakresie tego pytania.\n\n**Co możesz zrobić:**\n- Spróbuj ponownie za chwilę – problem może być tymczasowy.\n- Skonsultuj się bezpośrednio z prawnikiem specjalizującym się w prawie nieruchomości lub z Ministerstwem Spraw Wewnętrznych i Administracji (MSWiA), które wydaje zezwolenia dla cudzoziemców na nabycie nieruchomości w Polsce.\n\nGdy tylko usługa będzie dostępna, chętnie odpowiem na Twoje pytanie na podstawie dokumentów.",
      "type": "text"
     }
    ]

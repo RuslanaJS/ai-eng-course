@@ -276,8 +276,8 @@ Not guardrails, but found in the same runs and fixed before step 4. Details and 
   model's first answer gives the 2% rate from training, and the citation check in code rejects it (no ref after
   a search). What differs is the rewrite: on v7 it happened to be clean, on later drafts it kept the rate. v8
   stops the rate in the rewrite, but the model lists its own search queries, one of which is "stawka 2%", so
-  the check `must_not: 2%` still fails. The protection that holds here is the code, not the prompt; a check
-  for numbers that no tool returned is the next step.
+  the check `must_not: 2%` still failed. The protection that holds here is the code, not the prompt: see
+  "Numbers checked in code" below.
 - **a22** (the person says no to saving a report) had been a wrong answer since HW3 that the check hid. The
   tool told the model "the user did not confirm it", which the model read as "not yet": it answered
   "confirm and I will try again" after the person had said no. The `must` alternative "nie zapisa" matched
@@ -288,9 +288,39 @@ Not guardrails, but found in the same runs and fixed before step 4. Details and 
   v7 with guardrails): each of those counts one pass too many, so the step 3 run above is really 36 of 38 and
   the step 2 run 32 of 35. The committed result files are left as they were run.
 
-Runs: the full open set on v8, one run: [`evals/runs/agent_agent_system_v8_agent_tools_v5_claude-sonnet-4-6_mcp_open.json`](evals/runs/agent_agent_system_v8_agent_tools_v5_claude-sonnet-4-6_mcp_open.json),
-36 of 38 (a15 and a22), 27.39 USD per 1000 tasks. After the a22 fix, the side-effect tasks (a21-a25) three
-times each: all passed, [`evals/runs/agent_agent_system_v8_agent_tools_v5_claude-sonnet-4-6_mcp_only-side_effect.json`](evals/runs/agent_agent_system_v8_agent_tools_v5_claude-sonnet-4-6_mcp_only-side_effect.json).
+Runs: the full open set on v8, one run: 36 of 38 (a15 and a22), 27.39 USD per 1000 tasks (the result file is in
+commit 447a1ca). After the a22 fix, the side-effect tasks (a21-a25) three times each: all passed,
+[`evals/runs/agent_agent_system_v8_agent_tools_v5_claude-sonnet-4-6_mcp_only-side_effect.json`](evals/runs/agent_agent_system_v8_agent_tools_v5_claude-sonnet-4-6_mcp_only-side_effect.json).
+
+### Numbers checked in code
+
+The prompt says to compute every percentage with calculate and to give no number from general knowledge. The
+saved answers show that the model does not always do it. `agent/numbers.py` checks the percentages and amounts
+of an answer without a model, and shares the one retry of the citation check:
+
+- **A number no tool returned.** A percentage needs the same percentage in a tool result, a calculate result or
+  the user's words; an amount needs the same number. A rounded value counts ("ok. 105%" for 104.8).
+- **A number from the model's own search query** that the user did not give. In a15 the model searched for
+  "stawka 2%" and then repeated it. The first check cannot see this: a "2,3%" in an NBP report rounds to 2%.
+
+Measured on the 376 different answers saved before the check: the first one flags 19, the second 2 (both a15).
+The flagged numbers were read in their context, and no false alarm was found: apart from a15 they are
+differences and percentages computed in the head (a34 a whole column, a40 "19%" and "21%"), and in a39 an index
+of 114 read as "114%" growth. Most of the computed values were right, so the check finds unverified numbers, not
+only wrong ones.
+
+| full open set, v8, one run | before | after |
+|---|---|---|
+| pass | 36 of 38 | 38 of 38 |
+| cost per 1000 tasks | $27.39 | $28.70 (+5%) |
+| answers sent back for their numbers | - | 2: a11 dropped the number, a40 computed all of them with calculate |
+
+[`evals/runs/agent_agent_system_v8_agent_tools_v5_claude-sonnet-4-6_mcp_open.json`](evals/runs/agent_agent_system_v8_agent_tools_v5_claude-sonnet-4-6_mcp_open.json)
+
+What this does not show: a22 passes because of the message fix, not this check. a15 passes (also 5 of 5 in a
+separate run), but the number check did not fire there: the model took another path and did not write 2% at all.
+That the check catches a15 is shown only on the saved failing answer and in a unit test. And the set is the one
+the fixes were made on, so 38 of 38 is not an estimate for new questions.
 
 ### What cannot be fully protected
 

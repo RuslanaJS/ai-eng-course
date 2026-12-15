@@ -216,3 +216,7 @@ Runs (Sonnet 4.6, tools v5, open set): a37 3 of 3 (0.009 USD each). Full open se
 per 1000 tasks. a15 still fails: the corrected answer gives no rate but lists the model's own query "stawka 2%"
 (see REPORT_HW4.md). a22 failed for a reason outside the prompt, fixed in code (`tool_runner.py`); the
 side-effect tasks after the fix: 5 tasks x3, all passed.
+
+Later, with the same prompt: a check in code for numbers (`agent/numbers.py`), because the prompt rules on
+calculate and on general knowledge are not always followed. Full open set, one run (2026-12-15): 38 of 38, 28.70
+USD per 1000 tasks. See REPORT_HW4.md for what it does and does not show.

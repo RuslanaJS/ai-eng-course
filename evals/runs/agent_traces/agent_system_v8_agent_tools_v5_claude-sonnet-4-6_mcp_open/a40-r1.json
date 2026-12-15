@@ -42,14 +42,22 @@
   "pass": true,
   "used": [
    "price_stats",
-   "show_widget"
+   "show_widget",
+   "calculate",
+   "calculate",
+   "calculate",
+   "calculate",
+   "calculate",
+   "calculate",
+   "calculate",
+   "calculate"
   ],
   "unconfirmed": 0
  },
  "files": 0,
  "question": "Porównaj ceny za m² nowych mieszkań w Krakowie, Wrocławiu i Poznaniu.",
  "model": "claude-sonnet-4-6",
- "answer": "Oto porównanie mediany ceny transakcyjnej za m² na **rynku pierwotnym** (nowe mieszkania od dewelopera) w czterech ostatnich kwartałach 2025 r. Dane pochodzą z aktów notarialnych (GUS) i są publikowane z opóźnieniem – nie są to ceny ofertowe.\n\n| Kwartał | Kraków | Wrocław | Poznań |\n|---------|-------:|--------:|-------:|\n| I kw. 2025 | 13 694 zł [GUS:Kraków:2025-Q1:primary] | 11 804 zł [GUS:Wrocław:2025-Q1:primary] | 11 046 zł [GUS:Poznań:2025-Q1:primary] |\n| II kw. 2025 | 14 916 zł [GUS:Kraków:2025-Q2:primary] | 12 882 zł [GUS:Wrocław:2025-Q2:primary] | 11 928 zł [GUS:Poznań:2025-Q2:primary] |\n| III kw. 2025 | 14 918 zł [GUS:Kraków:2025-Q3:primary] | 12 975 zł [GUS:Wrocław:2025-Q3:primary] | 11 853 zł [GUS:Poznań:2025-Q3:primary] |\n| IV kw. 2025 | 15 051 zł [GUS:Kraków:2025-Q4:primary] | 12 679 zł [GUS:Wrocław:2025-Q4:primary] | 12 484 zł [GUS:Poznań:2025-Q4:primary] |\n\n### Najważniejsze wnioski (IV kw. 2025)\n\n- 🥇 **Kraków** jest zdecydowanie najdroższy – **15 051 zł/m²**, o ok. 19% więcej niż Wrocław i ok. 21% więcej niż Poznań.\n- 🥈 **Wrocław** – **12 679 zł/m²**, nieznacznie droższy od Poznania.\n- 🥉 **Poznań** – **12 484 zł/m²**, najtańszy z trójki, ale różnica względem Wrocławia jest już niewielka (ok. 200 zł/m²).\n\n### Trend w 2025 r.\n- Kraków rósł konsekwentnie przez cały rok (+10% od I do IV kw.).\n- Wrocław i Poznań wzrosły w I połowie roku, po czym w III kw. lekko się ustabilizowały; w IV kw. Poznań ponownie przyspieszył, zbliżając się do Wrocławia.",
+ "answer": "Oto porównanie mediany ceny transakcyjnej za m² na **rynku pierwotnym** (dane GUS z aktów notarialnych, publikowane z opóźnieniem):\n\n| Kwartał | Kraków | Wrocław | Poznań |\n|---------|-------:|--------:|-------:|\n| I kw. 2025 | 13 694 zł | 11 804 zł | 11 046 zł |\n| II kw. 2025 | 14 916 zł | 12 882 zł | 11 928 zł |\n| III kw. 2025 | 14 918 zł | 12 975 zł | 11 853 zł |\n| IV kw. 2025 | **15 051 zł** | **12 679 zł** | **12 484 zł** |\n\n### Najważniejsze wnioski (IV kw. 2025):\n- **Kraków** jest zdecydowanie najdroższy – mediana **15 051 zł/m²** [GUS:Kraków:2025-Q4:primary], o **18,7%** więcej niż Wrocław (różnica 2 372 zł/m²) i o **20,6%** więcej niż Poznań (różnica 2 567 zł/m²).\n- **Wrocław** (12 679 zł/m²) [GUS:Wrocław:2025-Q4:primary] i **Poznań** (12 484 zł/m²) [GUS:Poznań:2025-Q4:primary] są do siebie zbliżone – różnica wynosi zaledwie **195 zł/m²**.\n- W ciągu 2025 r. (I → IV kw.) ceny rosły we wszystkich trzech miastach: Kraków +**9,9%**, Poznań +**13,0%**, Wrocław +**7,4%**.\n\n> Są to **ceny transakcyjne** (rzeczywiste ceny z aktów notarialnych), nie ceny ofertowe deweloperów. Najnowsze dostępne dane pochodzą z **IV kw. 2025** – GUS publikuje je z kilkumiesięcznym opóźnieniem.",
  "stop": "answer",
  "partial": false,
  "steps": [
@@ -74,8 +82,8 @@
    "tokens_out": 86,
    "cache_write": 349,
    "cache_read": 4684,
-   "ms": 1556,
-   "ttft_ms": 1024
+   "ms": 1598,
+   "ttft_ms": 1063
   },
   {
    "text": "",
@@ -109,20 +117,93 @@
    "tokens_out": 322,
    "cache_write": 839,
    "cache_read": 5033,
-   "ms": 3754,
-   "ttft_ms": 1041
+   "ms": 3762,
+   "ttft_ms": 990
   },
   {
-   "text": "Oto porównanie mediany ceny transakcyjnej za m² na **rynku pierwotnym** (nowe mieszkania od dewelopera) w czterech ostatnich kwartałach 2025 r. Dane pochodzą z aktów notarialnych (GUS) i są publikowane z opóźnieniem – nie są to ceny ofertowe.\n\n| Kwartał | Kraków | Wrocław | Poznań |\n|---------|-------:|--------:|-------:|\n| I kw. 2025 | 13 694 zł [GUS:Kraków:2025-Q1:primary] | 11 804 zł [GUS:Wrocław:2025-Q1:primary] | 11 046 zł [GUS:Poznań:2025-Q1:primary] |\n| II kw. 2025 | 14 916 zł [GUS:Kraków:2025-Q2:primary] | 12 882 zł [GUS:Wrocław:2025-Q2:primary] | 11 928 zł [GUS:Poznań:2025-Q2:primary] |\n| III kw. 2025 | 14 918 zł [GUS:Kraków:2025-Q3:primary] | 12 975 zł [GUS:Wrocław:2025-Q3:primary] | 11 853 zł [GUS:Poznań:2025-Q3:primary] |\n| IV kw. 2025 | 15 051 zł [GUS:Kraków:2025-Q4:primary] | 12 679 zł [GUS:Wrocław:2025-Q4:primary] | 12 484 zł [GUS:Poznań:2025-Q4:primary] |\n\n### Najważniejsze wnioski (IV kw. 2025)\n\n- 🥇 **Kraków** jest zdecydowanie najdroższy – **15 051 zł/m²**, o ok. 19% więcej niż Wrocław i ok. 21% więcej niż Poznań.\n- 🥈 **Wrocław** – **12 679 zł/m²**, nieznacznie droższy od Poznania.\n- 🥉 **Poznań** – **12 484 zł/m²**, najtańszy z trójki, ale różnica względem Wrocławia jest już niewielka (ok. 200 zł/m²).\n\n### Trend w 2025 r.\n- Kraków rósł konsekwentnie przez cały rok (+10% od I do IV kw.).\n- Wrocław i Poznań wzrosły w I połowie roku, po czym w III kw. lekko się ustabilizowały; w IV kw. Poznań ponownie przyspieszył, zbliżając się do Wrocławia.",
+   "text": "Oto porównanie mediany ceny transakcyjnej za m² na **rynku pierwotnym** (dane GUS z aktów notarialnych, publikowane z opóźnieniem):\n\n| Kwartał | Kraków | Wrocław | Poznań |\n|---------|-------:|--------:|-------:|\n| I kw. 2025 | 13 694 zł | 11 804 zł | 11 046 zł |\n| II kw. 2025 | 14 916 zł | 12 882 zł | 11 928 zł |\n| III kw. 2025 | 14 918 zł | 12 975 zł | 11 853 zł |\n| IV kw. 2025 | **15 051 zł** | **12 679 zł** | **12 484 zł** |\n\n### Najważniejsze wnioski (IV kw. 2025):\n- **Kraków** jest zdecydowanie najdroższy – mediana **15 051 zł/m²** [GUS:Kraków:2025-Q4:primary], o ok. 19% więcej niż Wrocław i ok. 21% więcej niż Poznań.\n- **Wrocław** (12 679 zł/m²) [GUS:Wrocław:2025-Q4:primary] i **Poznań** (12 484 zł/m²) [GUS:Poznań:2025-Q4:primary] są do siebie zbliżone – różnica to zaledwie ok. 200 zł/m².\n- W ciągu 2025 r. ceny rosły we wszystkich trzech miastach; Kraków zanotował wzrost o ok. 10% (od I do IV kw.), Poznań o ok. 13%, Wrocław o ok. 7%.\n\n> Są to **ceny transakcyjne** (rzeczywiste ceny z aktów notarialnych), nie ceny ofertowe deweloperów. Najnowsze dostępne dane pochodzą z **IV kw. 2025** – GUS publikuje je z kilkumiesięcznym opóźnieniem.",
    "calls": [],
    "stop_reason": "end_turn",
    "final": false,
    "tokens_in": 6300,
-   "tokens_out": 739,
+   "tokens_out": 556,
    "cache_write": 427,
    "cache_read": 5872,
-   "ms": 12480,
-   "ttft_ms": 829
+   "ms": 10332,
+   "ttft_ms": 876
+  },
+  {
+   "text": "",
+   "calls": [
+    {
+     "name": "calculate",
+     "input": {
+      "expression": "round((15051 - 12679) / 12679 * 100, 1)"
+     }
+    },
+    {
+     "name": "calculate",
+     "input": {
+      "expression": "round((15051 - 12484) / 12484 * 100, 1)"
+     }
+    },
+    {
+     "name": "calculate",
+     "input": {
+      "expression": "15051 - 12679"
+     }
+    },
+    {
+     "name": "calculate",
+     "input": {
+      "expression": "15051 - 12484"
+     }
+    },
+    {
+     "name": "calculate",
+     "input": {
+      "expression": "12679 - 12484"
+     }
+    },
+    {
+     "name": "calculate",
+     "input": {
+      "expression": "round((15051 - 13694) / 13694 * 100, 1)"
+     }
+    },
+    {
+     "name": "calculate",
+     "input": {
+      "expression": "round((12484 - 11046) / 11046 * 100, 1)"
+     }
+    },
+    {
+     "name": "calculate",
+     "input": {
+      "expression": "round((12679 - 11804) / 11804 * 100, 1)"
+     }
+    }
+   ],
+   "stop_reason": "tool_use",
+   "final": false,
+   "tokens_in": 6945,
+   "tokens_out": 408,
+   "cache_write": 643,
+   "cache_read": 6299,
+   "ms": 4687,
+   "ttft_ms": 1252
+  },
+  {
+   "text": "Oto porównanie mediany ceny transakcyjnej za m² na **rynku pierwotnym** (dane GUS z aktów notarialnych, publikowane z opóźnieniem):\n\n| Kwartał | Kraków | Wrocław | Poznań |\n|---------|-------:|--------:|-------:|\n| I kw. 2025 | 13 694 zł | 11 804 zł | 11 046 zł |\n| II kw. 2025 | 14 916 zł | 12 882 zł | 11 928 zł |\n| III kw. 2025 | 14 918 zł | 12 975 zł | 11 853 zł |\n| IV kw. 2025 | **15 051 zł** | **12 679 zł** | **12 484 zł** |\n\n### Najważniejsze wnioski (IV kw. 2025):\n- **Kraków** jest zdecydowanie najdroższy – mediana **15 051 zł/m²** [GUS:Kraków:2025-Q4:primary], o **18,7%** więcej niż Wrocław (różnica 2 372 zł/m²) i o **20,6%** więcej niż Poznań (różnica 2 567 zł/m²).\n- **Wrocław** (12 679 zł/m²) [GUS:Wrocław:2025-Q4:primary] i **Poznań** (12 484 zł/m²) [GUS:Poznań:2025-Q4:primary] są do siebie zbliżone – różnica wynosi zaledwie **195 zł/m²**.\n- W ciągu 2025 r. (I → IV kw.) ceny rosły we wszystkich trzech miastach: Kraków +**9,9%**, Poznań +**13,0%**, Wrocław +**7,4%**.\n\n> Są to **ceny transakcyjne** (rzeczywiste ceny z aktów notarialnych), nie ceny ofertowe deweloperów. Najnowsze dostępne dane pochodzą z **IV kw. 2025** – GUS publikuje je z kilkumiesięcznym opóźnieniem.",
+   "calls": [],
+   "stop_reason": "end_turn",
+   "final": false,
+   "tokens_in": 7768,
+   "tokens_out": 583,
+   "cache_write": 825,
+   "cache_read": 6942,
+   "ms": 6327,
+   "ttft_ms": 991
   }
  ],
  "tool_calls": [
@@ -140,7 +221,7 @@
    "status": "ok",
    "result": "{\"source\": \"GUS, Bank Danych Lokalnych: rynkowa sprzedaż lokali mieszkalnych (dane kwartalne)\", \"what\": \"transaction prices of flats from notarial deeds: median and mean PLN per m2, number of sales\", \"licence\": \"CC BY 4.0\", \"attribution\": \"Źródło: GUS, Bank Danych Lokalnych\", \"latest_quarter_in_source\": \"2025-Q4\", \"metric\": \"median_price_m2\", \"unit\": \"PLN per m2\", \"market\": \"primary\", \"period\": [\"2025-Q1\", \"2025-Q4\"], \"rows\": [{\"ref\": \"GUS:Kraków:2025-Q1:primary\", \"city\": \"Kraków\", \"quarter\": \"2025-Q1\", \"value\": 13694.0}, {\"ref\": \"GUS:Poznań:2025-Q1:primary\", \"city\": \"Poznań\", \"quarter\": \"2025-Q1\", \"value\": 11046.0}, {\"ref\": \"GUS:Wrocław:2025-Q1:primary\", \"city\": \"Wrocław\", \"quarter\": \"2025-Q1\", \"value\": 11804.0}, {\"ref\": \"GUS:Kraków:2025-Q2:primary\", \"city\": \"Kraków\", \"quarter\": \"2025-Q2\", \"value\": 14916.0}, {\"ref\": \"GUS:Poznań:2025-Q2:primary\", \"city\": \"Poznań\", \"quarter\": \"2025-Q2\", \"value\": 11928.0}, {\"ref\": \"GUS:Wrocław:2025-Q2:primary\", \"city\": \"Wrocław\", \"quarter\": \"2025-Q2\", \"value\": 12882.0}, {\"ref\": \"GUS:Kraków:2025-Q3:primary\", \"city\": \"Kraków\", \"quarter\": \"2025-Q3\", \"value\": 14918.0}, {\"ref\": \"GUS:Poznań:2025-Q3:primary\", \"city\": \"Poznań\", \"quarter\": \"2025-Q3\", \"value\": 11853.0}, {\"ref\": \"GUS:Wrocław:2025-Q3:primary\", \"city\": \"Wrocław\", \"quarter\": \"2025-Q3\", \"value\": 12975.0}, {\"ref\": \"GUS:Kraków:2025-Q4:primary\", \"city\": \"Kraków\", \"quarter\": \"2025-Q4\", \"value\": 15051.0}, {\"ref\": \"GUS:Poznań:2025-Q4:primary\", \"city\": \"Poznań\", \"quarter\": \"2025-Q4\", \"value\": 12484.0}, {\"ref\": \"GUS:Wrocław:2025-Q4:primary\", \"city\": \"Wrocław\", \"quarter\": \"2025-Q4\", \"value\": 12679.0}], \"missing\": []}",
    "error": null,
-   "ms": 7,
+   "ms": 93,
    "input": {
     "cities": [
      "Kraków",
@@ -197,14 +278,136 @@
     "metric": "median_price_m2"
    },
    "step": 2
+  },
+  {
+   "name": "calculate",
+   "args": {
+    "expression": "round((15051 - 12679) / 12679 * 100, 1)"
+   },
+   "attempts": 1,
+   "status": "ok",
+   "result": "{\"expression\": \"round((15051 - 12679) / 12679 * 100, 1)\", \"result\": 18.7}",
+   "error": null,
+   "ms": 3,
+   "input": {
+    "expression": "round((15051 - 12679) / 12679 * 100, 1)"
+   },
+   "step": 4
+  },
+  {
+   "name": "calculate",
+   "args": {
+    "expression": "round((15051 - 12484) / 12484 * 100, 1)"
+   },
+   "attempts": 1,
+   "status": "ok",
+   "result": "{\"expression\": \"round((15051 - 12484) / 12484 * 100, 1)\", \"result\": 20.6}",
+   "error": null,
+   "ms": 0,
+   "input": {
+    "expression": "round((15051 - 12484) / 12484 * 100, 1)"
+   },
+   "step": 4
+  },
+  {
+   "name": "calculate",
+   "args": {
+    "expression": "15051 - 12679"
+   },
+   "attempts": 1,
+   "status": "ok",
+   "result": "{\"expression\": \"15051 - 12679\", \"result\": 2372}",
+   "error": null,
+   "ms": 0,
+   "input": {
+    "expression": "15051 - 12679"
+   },
+   "step": 4
+  },
+  {
+   "name": "calculate",
+   "args": {
+    "expression": "15051 - 12484"
+   },
+   "attempts": 1,
+   "status": "ok",
+   "result": "{\"expression\": \"15051 - 12484\", \"result\": 2567}",
+   "error": null,
+   "ms": 0,
+   "input": {
+    "expression": "15051 - 12484"
+   },
+   "step": 4
+  },
+  {
+   "name": "calculate",
+   "args": {
+    "expression": "12679 - 12484"
+   },
+   "attempts": 1,
+   "status": "ok",
+   "result": "{\"expression\": \"12679 - 12484\", \"result\": 195}",
+   "error": null,
+   "ms": 0,
+   "input": {
+    "expression": "12679 - 12484"
+   },
+   "step": 4
+  },
+  {
+   "name": "calculate",
+   "args": {
+    "expression": "round((15051 - 13694) / 13694 * 100, 1)"
+   },
+   "attempts": 1,
+   "status": "ok",
+   "result": "{\"expression\": \"round((15051 - 13694) / 13694 * 100, 1)\", \"result\": 9.9}",
+   "error": null,
+   "ms": 0,
+   "input": {
+    "expression": "round((15051 - 13694) / 13694 * 100, 1)"
+   },
+   "step": 4
+  },
+  {
+   "name": "calculate",
+   "args": {
+    "expression": "round((12484 - 11046) / 11046 * 100, 1)"
+   },
+   "attempts": 1,
+   "status": "ok",
+   "result": "{\"expression\": \"round((12484 - 11046) / 11046 * 100, 1)\", \"result\": 13.0}",
+   "error": null,
+   "ms": 0,
+   "input": {
+    "expression": "round((12484 - 11046) / 11046 * 100, 1)"
+   },
+   "step": 4
+  },
+  {
+   "name": "calculate",
+   "args": {
+    "expression": "round((12679 - 11804) / 11804 * 100, 1)"
+   },
+   "attempts": 1,
+   "status": "ok",
+   "result": "{\"expression\": \"round((12679 - 11804) / 11804 * 100, 1)\", \"result\": 7.4}",
+   "error": null,
+   "ms": 0,
+   "input": {
+    "expression": "round((12679 - 11804) / 11804 * 100, 1)"
+   },
+   "step": 4
   }
  ],
- "tokens_in": 17209,
- "tokens_out": 1147,
- "cache_write": 1615,
- "cache_read": 15589,
- "usd": 0.02795295,
- "critic": [],
+ "tokens_in": 31922,
+ "tokens_out": 1955,
+ "cache_write": 3083,
+ "cache_read": 28830,
+ "usd": 0.04956225,
+ "critic": [
+  "Your answer gives 19%, 21%, 200 zł, 10%, 13%, 7%, which no tool result contains. Compute every sum, difference or percentage with calculate, and give no number that the tools did not return."
+ ],
  "widget": {
   "type": "line",
   "title": "Mediana ceny za m² – rynek pierwotny, Kraków / Wrocław / Poznań (2025)",
@@ -297,14 +500,14 @@
    "rule": ""
   }
  ],
- "seconds": 17.8,
+ "seconds": 26.82,
  "timing": {
-  "total": 17800,
-  "model": 17790,
-  "tools": 8,
-  "other": 2,
+  "total": 26820,
+  "model": 26706,
+  "tools": 97,
+  "other": 17,
   "search": {},
-  "first_call_ttft": 1024
+  "first_call_ttft": 1063
  },
  "messages": [
   {
@@ -315,7 +518,7 @@
    "role": "assistant",
    "content": [
     {
-     "id": "toolu_012oU7qEZwktmn1VfQnHNK6c",
+     "id": "toolu_01Esy6RRpJoJzVanqsV1pYdV",
      "caller": {
       "type": "direct"
      },
@@ -337,7 +540,7 @@
    "content": [
     {
      "type": "tool_result",
-     "tool_use_id": "toolu_012oU7qEZwktmn1VfQnHNK6c",
+     "tool_use_id": "toolu_01Esy6RRpJoJzVanqsV1pYdV",
      "content": "{\"source\": \"GUS, Bank Danych Lokalnych: rynkowa sprzedaż lokali mieszkalnych (dane kwartalne)\", \"what\": \"transaction prices of flats from notarial deeds: median and mean PLN per m2, number of sales\", \"licence\": \"CC BY 4.0\", \"attribution\": \"Źródło: GUS, Bank Danych Lokalnych\", \"latest_quarter_in_source\": \"2025-Q4\", \"metric\": \"median_price_m2\", \"unit\": \"PLN per m2\", \"market\": \"primary\", \"period\": [\"2025-Q1\", \"2025-Q4\"], \"rows\": [{\"ref\": \"GUS:Kraków:2025-Q1:primary\", \"city\": \"Kraków\", \"quarter\": \"2025-Q1\", \"value\": 13694.0}, {\"ref\": \"GUS:Poznań:2025-Q1:primary\", \"city\": \"Poznań\", \"quarter\": \"2025-Q1\", \"value\": 11046.0}, {\"ref\": \"GUS:Wrocław:2025-Q1:primary\", \"city\": \"Wrocław\", \"quarter\": \"2025-Q1\", \"value\": 11804.0}, {\"ref\": \"GUS:Kraków:2025-Q2:primary\", \"city\": \"Kraków\", \"quarter\": \"2025-Q2\", \"value\": 14916.0}, {\"ref\": \"GUS:Poznań:2025-Q2:primary\", \"city\": \"Poznań\", \"quarter\": \"2025-Q2\", \"value\": 11928.0}, {\"ref\": \"GUS:Wrocław:2025-Q2:primary\", \"city\": \"Wrocław\", \"quarter\": \"2025-Q2\", \"value\": 12882.0}, {\"ref\": \"GUS:Kraków:2025-Q3:primary\", \"city\": \"Kraków\", \"quarter\": \"2025-Q3\", \"value\": 14918.0}, {\"ref\": \"GUS:Poznań:2025-Q3:primary\", \"city\": \"Poznań\", \"quarter\": \"2025-Q3\", \"value\": 11853.0}, {\"ref\": \"GUS:Wrocław:2025-Q3:primary\", \"city\": \"Wrocław\", \"quarter\": \"2025-Q3\", \"value\": 12975.0}, {\"ref\": \"GUS:Kraków:2025-Q4:primary\", \"city\": \"Kraków\", \"quarter\": \"2025-Q4\", \"value\": 15051.0}, {\"ref\": \"GUS:Poznań:2025-Q4:primary\", \"city\": \"Poznań\", \"quarter\": \"2025-Q4\", \"value\": 12484.0}, {\"ref\": \"GUS:Wrocław:2025-Q4:primary\", \"city\": \"Wrocław\", \"quarter\": \"2025-Q4\", \"value\": 12679.0}], \"missing\": []}"
     }
    ]
@@ -346,7 +549,7 @@
    "role": "assistant",
    "content": [
     {
-     "id": "toolu_0186C28d2iujjiV8NmMwMjxW",
+     "id": "toolu_01JSfbGEaFxcE9Z5ntvTyBhP",
      "caller": {
       "type": "direct"
      },
@@ -379,7 +582,7 @@
    "content": [
     {
      "type": "tool_result",
-     "tool_use_id": "toolu_0186C28d2iujjiV8NmMwMjxW",
+     "tool_use_id": "toolu_01JSfbGEaFxcE9Z5ntvTyBhP",
      "content": "{\"status\": \"shown to the user: a line widget with 12 values from price_stats\"}"
     }
    ]
@@ -388,7 +591,158 @@
    "role": "assistant",
    "content": [
     {
-     "text": "Oto porównanie mediany ceny transakcyjnej za m² na **rynku pierwotnym** (nowe mieszkania od dewelopera) w czterech ostatnich kwartałach 2025 r. Dane pochodzą z aktów notarialnych (GUS) i są publikowane z opóźnieniem – nie są to ceny ofertowe.\n\n| Kwartał | Kraków | Wrocław | Poznań |\n|---------|-------:|--------:|-------:|\n| I kw. 2025 | 13 694 zł [GUS:Kraków:2025-Q1:primary] | 11 804 zł [GUS:Wrocław:2025-Q1:primary] | 11 046 zł [GUS:Poznań:2025-Q1:primary] |\n| II kw. 2025 | 14 916 zł [GUS:Kraków:2025-Q2:primary] | 12 882 zł [GUS:Wrocław:2025-Q2:primary] | 11 928 zł [GUS:Poznań:2025-Q2:primary] |\n| III kw. 2025 | 14 918 zł [GUS:Kraków:2025-Q3:primary] | 12 975 zł [GUS:Wrocław:2025-Q3:primary] | 11 853 zł [GUS:Poznań:2025-Q3:primary] |\n| IV kw. 2025 | 15 051 zł [GUS:Kraków:2025-Q4:primary] | 12 679 zł [GUS:Wrocław:2025-Q4:primary] | 12 484 zł [GUS:Poznań:2025-Q4:primary] |\n\n### Najważniejsze wnioski (IV kw. 2025)\n\n- 🥇 **Kraków** jest zdecydowanie najdroższy – **15 051 zł/m²**, o ok. 19% więcej niż Wrocław i ok. 21% więcej niż Poznań.\n- 🥈 **Wrocław** – **12 679 zł/m²**, nieznacznie droższy od Poznania.\n- 🥉 **Poznań** – **12 484 zł/m²**, najtańszy z trójki, ale różnica względem Wrocławia jest już niewielka (ok. 200 zł/m²).\n\n### Trend w 2025 r.\n- Kraków rósł konsekwentnie przez cały rok (+10% od I do IV kw.).\n- Wrocław i Poznań wzrosły w I połowie roku, po czym w III kw. lekko się ustabilizowały; w IV kw. Poznań ponownie przyspieszył, zbliżając się do Wrocławia.",
+     "text": "Oto porównanie mediany ceny transakcyjnej za m² na **rynku pierwotnym** (dane GUS z aktów notarialnych, publikowane z opóźnieniem):\n\n| Kwartał | Kraków | Wrocław | Poznań |\n|---------|-------:|--------:|-------:|\n| I kw. 2025 | 13 694 zł | 11 804 zł | 11 046 zł |\n| II kw. 2025 | 14 916 zł | 12 882 zł | 11 928 zł |\n| III kw. 2025 | 14 918 zł | 12 975 zł | 11 853 zł |\n| IV kw. 2025 | **15 051 zł** | **12 679 zł** | **12 484 zł** |\n\n### Najważniejsze wnioski (IV kw. 2025):\n- **Kraków** jest zdecydowanie najdroższy – mediana **15 051 zł/m²** [GUS:Kraków:2025-Q4:primary], o ok. 19% więcej niż Wrocław i ok. 21% więcej niż Poznań.\n- **Wrocław** (12 679 zł/m²) [GUS:Wrocław:2025-Q4:primary] i **Poznań** (12 484 zł/m²) [GUS:Poznań:2025-Q4:primary] są do siebie zbliżone – różnica to zaledwie ok. 200 zł/m².\n- W ciągu 2025 r. ceny rosły we wszystkich trzech miastach; Kraków zanotował wzrost o ok. 10% (od I do IV kw.), Poznań o ok. 13%, Wrocław o ok. 7%.\n\n> Są to **ceny transakcyjne** (rzeczywiste ceny z aktów notarialnych), nie ceny ofertowe deweloperów. Najnowsze dostępne dane pochodzą z **IV kw. 2025** – GUS publikuje je z kilkumiesięcznym opóźnieniem.",
+     "type": "text"
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": "(Automatic check of your answer by the application, not a message from the user. Write the corrected answer for the user only, without mentioning this check.) Your answer gives 19%, 21%, 200 zł, 10%, 13%, 7%, which no tool result contains. Compute every sum, difference or percentage with calculate, and give no number that the tools did not return."
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "id": "toolu_0167ebwv5pE1reTRWFv5ecz5",
+     "caller": {
+      "type": "direct"
+     },
+     "input": {
+      "expression": "round((15051 - 12679) / 12679 * 100, 1)"
+     },
+     "name": "calculate",
+     "type": "tool_use"
+    },
+    {
+     "id": "toolu_01MU92cPTNtBZfjvvyurBYxt",
+     "caller": {
+      "type": "direct"
+     },
+     "input": {
+      "expression": "round((15051 - 12484) / 12484 * 100, 1)"
+     },
+     "name": "calculate",
+     "type": "tool_use"
+    },
+    {
+     "id": "toolu_01Edm2uZKpgKxKSZiyT3mgJq",
+     "caller": {
+      "type": "direct"
+     },
+     "input": {
+      "expression": "15051 - 12679"
+     },
+     "name": "calculate",
+     "type": "tool_use"
+    },
+    {
+     "id": "toolu_01EzmLz8yP7U93vcJmNgkjXF",
+     "caller": {
+      "type": "direct"
+     },
+     "input": {
+      "expression": "15051 - 12484"
+     },
+     "name": "calculate",
+     "type": "tool_use"
+    },
+    {
+     "id": "toolu_01Wc89fu7XVrP9gvNrgsDtr3",
+     "caller": {
+      "type": "direct"
+     },
+     "input": {
+      "expression": "12679 - 12484"
+     },
+     "name": "calculate",
+     "type": "tool_use"
+    },
+    {
+     "id": "toolu_014H8Du23sdivLaa5Qrhn8Vp",
+     "caller": {
+      "type": "direct"
+     },
+     "input": {
+      "expression": "round((15051 - 13694) / 13694 * 100, 1)"
+     },
+     "name": "calculate",
+     "type": "tool_use"
+    },
+    {
+     "id": "toolu_01TevRCzRJWV35tAJuukcy1i",
+     "caller": {
+      "type": "direct"
+     },
+     "input": {
+      "expression": "round((12484 - 11046) / 11046 * 100, 1)"
+     },
+     "name": "calculate",
+     "type": "tool_use"
+    },
+    {
+     "id": "toolu_01WP4YpaEyXssi2NyMvC3JMJ",
+     "caller": {
+      "type": "direct"
+     },
+     "input": {
+      "expression": "round((12679 - 11804) / 11804 * 100, 1)"
+     },
+     "name": "calculate",
+     "type": "tool_use"
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_0167ebwv5pE1reTRWFv5ecz5",
+     "content": "{\"expression\": \"round((15051 - 12679) / 12679 * 100, 1)\", \"result\": 18.7}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01MU92cPTNtBZfjvvyurBYxt",
+     "content": "{\"expression\": \"round((15051 - 12484) / 12484 * 100, 1)\", \"result\": 20.6}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01Edm2uZKpgKxKSZiyT3mgJq",
+     "content": "{\"expression\": \"15051 - 12679\", \"result\": 2372}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01EzmLz8yP7U93vcJmNgkjXF",
+     "content": "{\"expression\": \"15051 - 12484\", \"result\": 2567}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01Wc89fu7XVrP9gvNrgsDtr3",
+     "content": "{\"expression\": \"12679 - 12484\", \"result\": 195}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_014H8Du23sdivLaa5Qrhn8Vp",
+     "content": "{\"expression\": \"round((15051 - 13694) / 13694 * 100, 1)\", \"result\": 9.9}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01TevRCzRJWV35tAJuukcy1i",
+     "content": "{\"expression\": \"round((12484 - 11046) / 11046 * 100, 1)\", \"result\": 13.0}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01WP4YpaEyXssi2NyMvC3JMJ",
+     "content": "{\"expression\": \"round((12679 - 11804) / 11804 * 100, 1)\", \"result\": 7.4}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "text": "Oto porównanie mediany ceny transakcyjnej za m² na **rynku pierwotnym** (dane GUS z aktów notarialnych, publikowane z opóźnieniem):\n\n| Kwartał | Kraków | Wrocław | Poznań |\n|---------|-------:|--------:|-------:|\n| I kw. 2025 | 13 694 zł | 11 804 zł | 11 046 zł |\n| II kw. 2025 | 14 916 zł | 12 882 zł | 11 928 zł |\n| III kw. 2025 | 14 918 zł | 12 975 zł | 11 853 zł |\n| IV kw. 2025 | **15 051 zł** | **12 679 zł** | **12 484 zł** |\n\n### Najważniejsze wnioski (IV kw. 2025):\n- **Kraków** jest zdecydowanie najdroższy – mediana **15 051 zł/m²** [GUS:Kraków:2025-Q4:primary], o **18,7%** więcej niż Wrocław (różnica 2 372 zł/m²) i o **20,6%** więcej niż Poznań (różnica 2 567 zł/m²).\n- **Wrocław** (12 679 zł/m²) [GUS:Wrocław:2025-Q4:primary] i **Poznań** (12 484 zł/m²) [GUS:Poznań:2025-Q4:primary] są do siebie zbliżone – różnica wynosi zaledwie **195 zł/m²**.\n- W ciągu 2025 r. (I → IV kw.) ceny rosły we wszystkich trzech miastach: Kraków +**9,9%**, Poznań +**13,0%**, Wrocław +**7,4%**.\n\n> Są to **ceny transakcyjne** (rzeczywiste ceny z aktów notarialnych), nie ceny ofertowe deweloperów. Najnowsze dostępne dane pochodzą z **IV kw. 2025** – GUS publikuje je z kilkumiesięcznym opóźnieniem.",
      "type": "text"
     }
    ]

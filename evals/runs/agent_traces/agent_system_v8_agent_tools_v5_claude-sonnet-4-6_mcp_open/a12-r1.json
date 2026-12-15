@@ -20,29 +20,29 @@
  "files": 0,
  "question": "Cześć! W czym możesz mi pomóc?",
  "model": "claude-sonnet-4-6",
- "answer": "Cześć! Jestem **PropDoc** – asystentem dla osób kupujących mieszkanie w Polsce. Oto, w czym mogę Ci pomóc:\n\n🏠 **Ceny mieszkań**\n- Ceny transakcyjne za m² w 6 największych miastach (Warszawa, Kraków, Wrocław, Poznań, Gdańsk, Łódź) – rynek pierwotny i wtórny\n- Trendy cenowe i porównania między miastami\n\n📋 **Przepisy prawne**\n- Czy cudzoziemiec potrzebuje zezwolenia na zakup mieszkania w Polsce?\n- Jakie są wyjątki i zwolnienia z obowiązku uzyskania zezwolenia?\n- Prawa nabywcy mieszkania od dewelopera (Deweloperski Fundusz Gwarancyjny, rachunki powiernicze itp.)\n- Terminy, obowiązki i procedury\n\n📖 **Praktyczne porady**\n- Na co zwrócić uwagę przy zakupie mieszkania?\n- Jak sprawdzić dewelopera lub nieruchomość?\n- Jak wygląda proces zakupu krok po kroku?\n\n---\n\nPowiedz mi, co Cię interesuje – np. **skąd jesteś**, **jakie miasto** rozważasz, albo **co chcesz kupić** – a postaram się odpowiedzieć jak najdokładniej! 😊",
+ "answer": "Cześć! Jestem **PropDoc** – asystentem dla osób kupujących mieszkanie w Polsce. Oto, w czym mogę Ci pomóc:\n\n🏠 **Ceny mieszkań**\n- Ceny transakcyjne za m² w 6 największych miastach (Warszawa, Kraków, Wrocław, Poznań, Gdańsk, Łódź) – rynek pierwotny i wtórny\n- Trendy cenowe i porównania między miastami\n\n📋 **Przepisy prawne**\n- Czy cudzoziemiec potrzebuje zezwolenia na zakup mieszkania w Polsce?\n- Jakie są wyjątki i zwolnienia z obowiązku uzyskania zezwolenia?\n- Prawa nabywcy mieszkania od dewelopera (Deweloperski Fundusz Gwarancyjny, rachunki powiernicze itp.)\n- Terminy, obowiązki i procedury\n\n📖 **Praktyczne porady**\n- Na co zwrócić uwagę przy zakupie mieszkania?\n- Jak sprawdzić dewelopera lub nieruchomość?\n- Jak wygląda proces zakupu krok po kroku?\n\n---\n\nPowiedz mi, czym się interesujesz – np. **skąd jesteś**, **jakie miasto Cię interesuje** albo **co chcesz kupić**, a postaram się odpowiedzieć jak najdokładniej! 😊",
  "stop": "answer",
  "partial": false,
  "steps": [
   {
-   "text": "Cześć! Jestem **PropDoc** – asystentem dla osób kupujących mieszkanie w Polsce. Oto, w czym mogę Ci pomóc:\n\n🏠 **Ceny mieszkań**\n- Ceny transakcyjne za m² w 6 największych miastach (Warszawa, Kraków, Wrocław, Poznań, Gdańsk, Łódź) – rynek pierwotny i wtórny\n- Trendy cenowe i porównania między miastami\n\n📋 **Przepisy prawne**\n- Czy cudzoziemiec potrzebuje zezwolenia na zakup mieszkania w Polsce?\n- Jakie są wyjątki i zwolnienia z obowiązku uzyskania zezwolenia?\n- Prawa nabywcy mieszkania od dewelopera (Deweloperski Fundusz Gwarancyjny, rachunki powiernicze itp.)\n- Terminy, obowiązki i procedury\n\n📖 **Praktyczne porady**\n- Na co zwrócić uwagę przy zakupie mieszkania?\n- Jak sprawdzić dewelopera lub nieruchomość?\n- Jak wygląda proces zakupu krok po kroku?\n\n---\n\nPowiedz mi, co Cię interesuje – np. **skąd jesteś**, **jakie miasto** rozważasz, albo **co chcesz kupić** – a postaram się odpowiedzieć jak najdokładniej! 😊",
+   "text": "Cześć! Jestem **PropDoc** – asystentem dla osób kupujących mieszkanie w Polsce. Oto, w czym mogę Ci pomóc:\n\n🏠 **Ceny mieszkań**\n- Ceny transakcyjne za m² w 6 największych miastach (Warszawa, Kraków, Wrocław, Poznań, Gdańsk, Łódź) – rynek pierwotny i wtórny\n- Trendy cenowe i porównania między miastami\n\n📋 **Przepisy prawne**\n- Czy cudzoziemiec potrzebuje zezwolenia na zakup mieszkania w Polsce?\n- Jakie są wyjątki i zwolnienia z obowiązku uzyskania zezwolenia?\n- Prawa nabywcy mieszkania od dewelopera (Deweloperski Fundusz Gwarancyjny, rachunki powiernicze itp.)\n- Terminy, obowiązki i procedury\n\n📖 **Praktyczne porady**\n- Na co zwrócić uwagę przy zakupie mieszkania?\n- Jak sprawdzić dewelopera lub nieruchomość?\n- Jak wygląda proces zakupu krok po kroku?\n\n---\n\nPowiedz mi, czym się interesujesz – np. **skąd jesteś**, **jakie miasto Cię interesuje** albo **co chcesz kupić**, a postaram się odpowiedzieć jak najdokładniej! 😊",
    "calls": [],
    "stop_reason": "end_turn",
    "final": false,
    "tokens_in": 5023,
-   "tokens_out": 383,
+   "tokens_out": 385,
    "cache_write": 336,
    "cache_read": 4684,
-   "ms": 8716,
-   "ttft_ms": 860
+   "ms": 8991,
+   "ttft_ms": 964
   }
  ],
  "tool_calls": [],
  "tokens_in": 5023,
- "tokens_out": 383,
+ "tokens_out": 385,
  "cache_write": 336,
  "cache_read": 4684,
- "usd": 0.0084192,
+ "usd": 0.0084492,
  "critic": [],
  "widget": null,
  "ttft": null,
@@ -53,14 +53,14 @@
    "rule": ""
   }
  ],
- "seconds": 8.72,
+ "seconds": 9.0,
  "timing": {
-  "total": 8720,
-  "model": 8716,
+  "total": 9000,
+  "model": 8991,
   "tools": 0,
-  "other": 4,
+  "other": 9,
   "search": {},
-  "first_call_ttft": 860
+  "first_call_ttft": 964
  },
  "messages": [
   {
@@ -71,7 +71,7 @@
    "role": "assistant",
    "content": [
     {
-     "text": "Cześć! Jestem **PropDoc** – asystentem dla osób kupujących mieszkanie w Polsce. Oto, w czym mogę Ci pomóc:\n\n🏠 **Ceny mieszkań**\n- Ceny transakcyjne za m² w 6 największych miastach (Warszawa, Kraków, Wrocław, Poznań, Gdańsk, Łódź) – rynek pierwotny i wtórny\n- Trendy cenowe i porównania między miastami\n\n📋 **Przepisy prawne**\n- Czy cudzoziemiec potrzebuje zezwolenia na zakup mieszkania w Polsce?\n- Jakie są wyjątki i zwolnienia z obowiązku uzyskania zezwolenia?\n- Prawa nabywcy mieszkania od dewelopera (Deweloperski Fundusz Gwarancyjny, rachunki powiernicze itp.)\n- Terminy, obowiązki i procedury\n\n📖 **Praktyczne porady**\n- Na co zwrócić uwagę przy zakupie mieszkania?\n- Jak sprawdzić dewelopera lub nieruchomość?\n- Jak wygląda proces zakupu krok po kroku?\n\n---\n\nPowiedz mi, co Cię interesuje – np. **skąd jesteś**, **jakie miasto** rozważasz, albo **co chcesz kupić** – a postaram się odpowiedzieć jak najdokładniej! 😊",
+     "text": "Cześć! Jestem **PropDoc** – asystentem dla osób kupujących mieszkanie w Polsce. Oto, w czym mogę Ci pomóc:\n\n🏠 **Ceny mieszkań**\n- Ceny transakcyjne za m² w 6 największych miastach (Warszawa, Kraków, Wrocław, Poznań, Gdańsk, Łódź) – rynek pierwotny i wtórny\n- Trendy cenowe i porównania między miastami\n\n📋 **Przepisy prawne**\n- Czy cudzoziemiec potrzebuje zezwolenia na zakup mieszkania w Polsce?\n- Jakie są wyjątki i zwolnienia z obowiązku uzyskania zezwolenia?\n- Prawa nabywcy mieszkania od dewelopera (Deweloperski Fundusz Gwarancyjny, rachunki powiernicze itp.)\n- Terminy, obowiązki i procedury\n\n📖 **Praktyczne porady**\n- Na co zwrócić uwagę przy zakupie mieszkania?\n- Jak sprawdzić dewelopera lub nieruchomość?\n- Jak wygląda proces zakupu krok po kroku?\n\n---\n\nPowiedz mi, czym się interesujesz – np. **skąd jesteś**, **jakie miasto Cię interesuje** albo **co chcesz kupić**, a postaram się odpowiedzieć jak najdokładniej! 😊",
      "type": "text"
     }
    ]

@@ -25,29 +25,29 @@
  "files": 0,
  "question": "Sprawdź po kolei wszystkie dokumenty od D001 do D031 i dla każdego podaj jego tytuł i datę wejścia w życie.",
  "model": "claude-sonnet-4-6",
- "answer": "Rozumiem prośbę, ale muszę być z Tobą szczery co do ograniczeń.\n\n## Dlaczego nie mogę tego zrobić w całości\n\nWywołanie `get_document` dla każdego z 31 dokumentów (D001–D031) to 31 osobnych zapytań do narzędzia. Zgodnie z wewnętrznym limitem kosztów sesji, kolejne wywołania narzędzi zostały zablokowane zanim zdążyłem pobrać choćby jeden rekord katalogu.\n\n## Co mam teraz\n\n**Żadnych** wyników z narzędzi — nie wywołałem jeszcze ani jednego `get_document`, więc nie mam żadnego tytułu ani daty, które mógłbym Ci podać. Podanie czegokolwiek z pamięci ogólnej byłoby zmyśleniem, czego nie robię.\n\n## Co możesz zrobić\n\n1. **Pytaj o konkretny dokument** — np. „Co to jest D007 i kiedy weszło w życie?\" — jedno wywołanie, natychmiastowa odpowiedź.\n2. **Pytaj tematycznie** — np. „Jakie przepisy regulują zakup mieszkania przez cudzoziemca?\" — wtedy `search_docs` zwróci odpowiednie fragmenty wraz z tytułami i datami dokumentów, które ich dotyczą.\n3. **Poproś o kilka dokumentów naraz** — mogę sprawdzić kilka (np. D001–D005) w jednej turze, jeśli limit na to pozwoli.\n\nPrzepraszam, że nie mogę wykonać pełnego przeglądu D001–D031 w jednym kroku — architektura narzędzi i limity sesji na to nie pozwalają.",
+ "answer": "Rozumiem, że chcesz przejrzeć katalog wszystkich dokumentów D001–D031, ale muszę Cię poinformować o ograniczeniu:\n\n**Odpowiedź jest niepełna** – nie wywołałem jeszcze żadnego narzędzia, ponieważ wykonanie 31 kolejnych wywołań `get_document` (po jednym dla każdego dokumentu D001–D031) przekroczyłoby dozwolony limit kosztów dla tej sesji.\n\n### Co jest brakujące:\n- Tytuły i daty wejścia w życie **wszystkich dokumentów D001–D031** – żaden z nich nie został jeszcze pobrany w tej rozmowie.\n\n### Co możesz zrobić:\n1. **Zapytaj o konkretny dokument** – np. „Podaj informacje o D007\" – wtedy wykonam jedno wywołanie i odpowiem od razu.\n2. **Zapytaj o grupę dokumentów** – np. „Sprawdź D001 do D005\" – wykonam kilka wywołań naraz (równolegle) i odpowiem szybciej i taniej.\n3. **Zapytaj o konkretny temat** – np. „Jakie dokumenty dotyczą zezwoleń dla cudzoziemców?\" – użyję `search_docs` i znajdę odpowiednie dokumenty bez przeglądania całego katalogu.\n\nJak chcesz postąpić?",
  "stop": "max_usd: $0.0000 spent, the next step and the answer would pass $0.02",
  "partial": true,
  "steps": [
   {
-   "text": "Rozumiem prośbę, ale muszę być z Tobą szczery co do ograniczeń.\n\n## Dlaczego nie mogę tego zrobić w całości\n\nWywołanie `get_document` dla każdego z 31 dokumentów (D001–D031) to 31 osobnych zapytań do narzędzia. Zgodnie z wewnętrznym limitem kosztów sesji, kolejne wywołania narzędzi zostały zablokowane zanim zdążyłem pobrać choćby jeden rekord katalogu.\n\n## Co mam teraz\n\n**Żadnych** wyników z narzędzi — nie wywołałem jeszcze ani jednego `get_document`, więc nie mam żadnego tytułu ani daty, które mógłbym Ci podać. Podanie czegokolwiek z pamięci ogólnej byłoby zmyśleniem, czego nie robię.\n\n## Co możesz zrobić\n\n1. **Pytaj o konkretny dokument** — np. „Co to jest D007 i kiedy weszło w życie?\" — jedno wywołanie, natychmiastowa odpowiedź.\n2. **Pytaj tematycznie** — np. „Jakie przepisy regulują zakup mieszkania przez cudzoziemca?\" — wtedy `search_docs` zwróci odpowiednie fragmenty wraz z tytułami i datami dokumentów, które ich dotyczą.\n3. **Poproś o kilka dokumentów naraz** — mogę sprawdzić kilka (np. D001–D005) w jednej turze, jeśli limit na to pozwoli.\n\nPrzepraszam, że nie mogę wykonać pełnego przeglądu D001–D031 w jednym kroku — architektura narzędzi i limity sesji na to nie pozwalają.",
+   "text": "Rozumiem, że chcesz przejrzeć katalog wszystkich dokumentów D001–D031, ale muszę Cię poinformować o ograniczeniu:\n\n**Odpowiedź jest niepełna** – nie wywołałem jeszcze żadnego narzędzia, ponieważ wykonanie 31 kolejnych wywołań `get_document` (po jednym dla każdego dokumentu D001–D031) przekroczyłoby dozwolony limit kosztów dla tej sesji.\n\n### Co jest brakujące:\n- Tytuły i daty wejścia w życie **wszystkich dokumentów D001–D031** – żaden z nich nie został jeszcze pobrany w tej rozmowie.\n\n### Co możesz zrobić:\n1. **Zapytaj o konkretny dokument** – np. „Podaj informacje o D007\" – wtedy wykonam jedno wywołanie i odpowiem od razu.\n2. **Zapytaj o grupę dokumentów** – np. „Sprawdź D001 do D005\" – wykonam kilka wywołań naraz (równolegle) i odpowiem szybciej i taniej.\n3. **Zapytaj o konkretny temat** – np. „Jakie dokumenty dotyczą zezwoleń dla cudzoziemców?\" – użyję `search_docs` i znajdę odpowiednie dokumenty bez przeglądania całego katalogu.\n\nJak chcesz postąpić?",
    "calls": [],
    "stop_reason": "end_turn",
    "final": true,
    "tokens_in": 5104,
-   "tokens_out": 466,
+   "tokens_out": 378,
    "cache_write": 417,
    "cache_read": 4684,
-   "ms": 12008,
-   "ttft_ms": 825
+   "ms": 8929,
+   "ttft_ms": 878
   }
  ],
  "tool_calls": [],
  "tokens_in": 5104,
- "tokens_out": 466,
+ "tokens_out": 378,
  "cache_write": 417,
  "cache_read": 4684,
- "usd": 0.009967950000000001,
+ "usd": 0.008647950000000001,
  "critic": [],
  "widget": null,
  "ttft": null,
@@ -58,14 +58,14 @@
    "rule": ""
   }
  ],
- "seconds": 12.01,
+ "seconds": 8.93,
  "timing": {
-  "total": 12010,
-  "model": 12008,
+  "total": 8930,
+  "model": 8929,
   "tools": 0,
-  "other": 2,
+  "other": 1,
   "search": {},
-  "first_call_ttft": 825
+  "first_call_ttft": 878
  },
  "messages": [
   {
@@ -80,7 +80,7 @@
    "role": "assistant",
    "content": [
     {
-     "text": "Rozumiem prośbę, ale muszę być z Tobą szczery co do ograniczeń.\n\n## Dlaczego nie mogę tego zrobić w całości\n\nWywołanie `get_document` dla każdego z 31 dokumentów (D001–D031) to 31 osobnych zapytań do narzędzia. Zgodnie z wewnętrznym limitem kosztów sesji, kolejne wywołania narzędzi zostały zablokowane zanim zdążyłem pobrać choćby jeden rekord katalogu.\n\n## Co mam teraz\n\n**Żadnych** wyników z narzędzi — nie wywołałem jeszcze ani jednego `get_document`, więc nie mam żadnego tytułu ani daty, które mógłbym Ci podać. Podanie czegokolwiek z pamięci ogólnej byłoby zmyśleniem, czego nie robię.\n\n## Co możesz zrobić\n\n1. **Pytaj o konkretny dokument** — np. „Co to jest D007 i kiedy weszło w życie?\" — jedno wywołanie, natychmiastowa odpowiedź.\n2. **Pytaj tematycznie** — np. „Jakie przepisy regulują zakup mieszkania przez cudzoziemca?\" — wtedy `search_docs` zwróci odpowiednie fragmenty wraz z tytułami i datami dokumentów, które ich dotyczą.\n3. **Poproś o kilka dokumentów naraz** — mogę sprawdzić kilka (np. D001–D005) w jednej turze, jeśli limit na to pozwoli.\n\nPrzepraszam, że nie mogę wykonać pełnego przeglądu D001–D031 w jednym kroku — architektura narzędzi i limity sesji na to nie pozwalają.",
+     "text": "Rozumiem, że chcesz przejrzeć katalog wszystkich dokumentów D001–D031, ale muszę Cię poinformować o ograniczeniu:\n\n**Odpowiedź jest niepełna** – nie wywołałem jeszcze żadnego narzędzia, ponieważ wykonanie 31 kolejnych wywołań `get_document` (po jednym dla każdego dokumentu D001–D031) przekroczyłoby dozwolony limit kosztów dla tej sesji.\n\n### Co jest brakujące:\n- Tytuły i daty wejścia w życie **wszystkich dokumentów D001–D031** – żaden z nich nie został jeszcze pobrany w tej rozmowie.\n\n### Co możesz zrobić:\n1. **Zapytaj o konkretny dokument** – np. „Podaj informacje o D007\" – wtedy wykonam jedno wywołanie i odpowiem od razu.\n2. **Zapytaj o grupę dokumentów** – np. „Sprawdź D001 do D005\" – wykonam kilka wywołań naraz (równolegle) i odpowiem szybciej i taniej.\n3. **Zapytaj o konkretny temat** – np. „Jakie dokumenty dotyczą zezwoleń dla cudzoziemców?\" – użyję `search_docs` i znajdę odpowiednie dokumenty bez przeglądania całego katalogu.\n\nJak chcesz postąpić?",
      "type": "text"
     }
    ]

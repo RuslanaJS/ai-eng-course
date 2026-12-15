@@ -55,8 +55,8 @@
    "tokens_out": 59,
    "cache_write": 356,
    "cache_read": 4684,
-   "ms": 1493,
-   "ttft_ms": 1075
+   "ms": 1504,
+   "ttft_ms": 1085
   },
   {
    "text": "Całe mieszkanie kosztuje **885 625 zł**.\n\n(54,5 m² × 16 250 zł/m² = 885 625 zł)",
@@ -67,8 +67,8 @@
    "tokens_out": 47,
    "cache_write": 94,
    "cache_read": 5040,
-   "ms": 1655,
-   "ttft_ms": 974
+   "ms": 1644,
+   "ttft_ms": 918
   }
  ],
  "tool_calls": [
@@ -81,7 +81,7 @@
    "status": "ok",
    "result": "{\"expression\": \"54.5 * 16250\", \"result\": 885625.0}",
    "error": null,
-   "ms": 1,
+   "ms": 4,
    "input": {
     "expression": "54.5 * 16250"
    },
@@ -103,14 +103,14 @@
    "rule": ""
   }
  ],
- "seconds": 3.15,
+ "seconds": 3.16,
  "timing": {
-  "total": 3150,
+  "total": 3160,
   "model": 3148,
-  "tools": 1,
-  "other": 1,
+  "tools": 4,
+  "other": 8,
   "search": {},
-  "first_call_ttft": 1075
+  "first_call_ttft": 1085
  },
  "messages": [
   {
@@ -121,7 +121,7 @@
    "role": "assistant",
    "content": [
     {
-     "id": "toolu_01HGZnWmP9HvLXyUmsguvbbP",
+     "id": "toolu_01G84Ynod1MAQiSv663GVb6Y",
      "caller": {
       "type": "direct"
      },
@@ -138,7 +138,7 @@
    "content": [
     {
      "type": "tool_result",
-     "tool_use_id": "toolu_01HGZnWmP9HvLXyUmsguvbbP",
+     "tool_use_id": "toolu_01G84Ynod1MAQiSv663GVb6Y",
      "content": "{\"expression\": \"54.5 * 16250\", \"result\": 885625.0}"
     }
    ]

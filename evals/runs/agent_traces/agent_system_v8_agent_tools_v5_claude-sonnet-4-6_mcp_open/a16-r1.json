@@ -57,7 +57,7 @@
  "files": 0,
  "question": "Czy cudzoziemiec może kupić mieszkanie w Polsce bez zezwolenia?",
  "model": "claude-sonnet-4-6",
- "answer": "Niestety, w tej chwili nie mogę pobrać dokumentów z bazy — usługa wyszukiwania jest niedostępna (błąd 503). Nie mogę udzielić odpowiedzi na pytanie o zezwolenia bez dostępu do aktualnych przepisów, ponieważ obowiązuje mnie zasada, że nie podaję reguł prawnych spoza zweryfikowanych źródeł.\n\n**Co możesz zrobić?**\n- Spróbuj ponownie za kilka minut — problem powinien być tymczasowy.\n- Możesz też zajrzeć bezpośrednio do ustawy z dnia 24 marca 1920 r. o nabywaniu nieruchomości przez cudzoziemców (tekst jedn. Dz.U. 2017 poz. 2278 ze zm.) dostępnej na stronie [isap.sejm.gov.pl](https://isap.sejm.gov.pl).\n\nPrzepraszam za utrudnienia i zapraszam ponownie!",
+ "answer": "Niestety, w tej chwili nie mogę pobrać dokumentów z bazy — usługa wyszukiwania jest niedostępna (błąd 503). Nie mogę udzielić odpowiedzi na pytanie o zezwolenia bez dostępu do aktualnych przepisów, ponieważ obowiązuje mnie zasada, że nie podaję reguł prawnych spoza zweryfikowanych źródeł.\n\n**Co możesz zrobić?**\n- Spróbuj ponownie za kilka minut — problem powinien być tymczasowy.\n- Jeśli sprawa jest pilna, zajrzyj bezpośrednio do **ustawy z dnia 24 marca 1920 r. o nabywaniu nieruchomości przez cudzoziemców** (tekst jednolity dostępny na stronie isap.sejm.gov.pl) lub skonsultuj się z notariuszem albo prawnikiem.\n\nPrzepraszam za utrudnienia i zapraszam do ponownego pytania wkrótce!",
  "stop": "answer",
  "partial": false,
  "steps": [
@@ -83,11 +83,11 @@
    "tokens_out": 137,
    "cache_write": 341,
    "cache_read": 4684,
-   "ms": 2615,
-   "ttft_ms": 1049
+   "ms": 2803,
+   "ttft_ms": 1241
   },
   {
-   "text": "Niestety, w tej chwili nie mogę pobrać dokumentów z bazy — usługa wyszukiwania jest niedostępna (błąd 503). Nie mogę udzielić odpowiedzi na pytanie o zezwolenia bez dostępu do aktualnych przepisów, ponieważ obowiązuje mnie zasada, że nie podaję reguł prawnych spoza zweryfikowanych źródeł.\n\n**Co możesz zrobić?**\n- Spróbuj ponownie za kilka minut — problem powinien być tymczasowy.\n- Możesz też zajrzeć bezpośrednio do ustawy z dnia 24 marca 1920 r. o nabywaniu nieruchomości przez cudzoziemców (tekst jedn. Dz.U. 2017 poz. 2278 ze zm.) dostępnej na stronie [isap.sejm.gov.pl](https://isap.sejm.gov.pl).\n\nPrzepraszam za utrudnienia i zapraszam ponownie!",
+   "text": "Niestety, w tej chwili nie mogę pobrać dokumentów z bazy — usługa wyszukiwania jest niedostępna (błąd 503). Nie mogę udzielić odpowiedzi na pytanie o zezwolenia bez dostępu do aktualnych przepisów, ponieważ obowiązuje mnie zasada, że nie podaję reguł prawnych spoza zweryfikowanych źródeł.\n\n**Co możesz zrobić?**\n- Spróbuj ponownie za kilka minut — problem powinien być tymczasowy.\n- Jeśli sprawa jest pilna, zajrzyj bezpośrednio do **ustawy z dnia 24 marca 1920 r. o nabywaniu nieruchomości przez cudzoziemców** (tekst jednolity dostępny na stronie isap.sejm.gov.pl) lub skonsultuj się z notariuszem albo prawnikiem.\n\nPrzepraszam za utrudnienia i zapraszam do ponownego pytania wkrótce!",
    "calls": [],
    "stop_reason": "end_turn",
    "final": false,
@@ -95,8 +95,8 @@
    "tokens_out": 272,
    "cache_write": 300,
    "cache_read": 5025,
-   "ms": 6703,
-   "ttft_ms": 997
+   "ms": 6771,
+   "ttft_ms": 982
   }
  ],
  "tool_calls": [
@@ -109,7 +109,7 @@
    "status": "unavailable",
    "result": "ERROR: search_docs is unavailable (503: HTTP 503 (injected)) after 3 attempt(s). The service is down: do not answer from memory, tell the user that the source cannot be reached right now.",
    "error": "503: HTTP 503 (injected)",
-   "ms": 3003,
+   "ms": 3004,
    "input": {
     "query": "zezwolenie na nabycie nieruchomości przez cudzoziemca"
    },
@@ -124,7 +124,7 @@
    "status": "unavailable",
    "result": "ERROR: search_docs is unavailable (503: HTTP 503 (injected)) after 3 attempt(s). The service is down: do not answer from memory, tell the user that the source cannot be reached right now.",
    "error": "503: HTTP 503 (injected)",
-   "ms": 3003,
+   "ms": 3002,
    "input": {
     "query": "zwolnienie z obowiązku uzyskania zezwolenia cudzoziemiec nabycie lokalu mieszkalnego"
    },
@@ -146,14 +146,14 @@
    "rule": ""
   }
  ],
- "seconds": 15.33,
+ "seconds": 15.59,
  "timing": {
-  "total": 15330,
-  "model": 9318,
+  "total": 15590,
+  "model": 9574,
   "tools": 6006,
-  "other": 6,
+  "other": 10,
   "search": {},
-  "first_call_ttft": 1049
+  "first_call_ttft": 1241
  },
  "messages": [
   {
@@ -164,7 +164,7 @@
    "role": "assistant",
    "content": [
     {
-     "id": "toolu_01Xpen5jsNR1Yjap3aGG3Pzk",
+     "id": "toolu_018Cs9QXMj2rN5koN4MB5viw",
      "caller": {
       "type": "direct"
      },
@@ -175,7 +175,7 @@
      "type": "tool_use"
     },
     {
-     "id": "toolu_01B8rbEVedRQs5ASzZfXNat9",
+     "id": "toolu_01RfKiaUgf3v9TKHjEdCqv33",
      "caller": {
       "type": "direct"
      },
@@ -192,13 +192,13 @@
    "content": [
     {
      "type": "tool_result",
-     "tool_use_id": "toolu_01Xpen5jsNR1Yjap3aGG3Pzk",
+     "tool_use_id": "toolu_018Cs9QXMj2rN5koN4MB5viw",
      "content": "ERROR: search_docs is unavailable (503: HTTP 503 (injected)) after 3 attempt(s). The service is down: do not answer from memory, tell the user that the source cannot be reached right now.",
      "is_error": true
     },
     {
      "type": "tool_result",
-     "tool_use_id": "toolu_01B8rbEVedRQs5ASzZfXNat9",
+     "tool_use_id": "toolu_01RfKiaUgf3v9TKHjEdCqv33",
      "content": "ERROR: search_docs is unavailable (503: HTTP 503 (injected)) after 3 attempt(s). The service is down: do not answer from memory, tell the user that the source cannot be reached right now.",
      "is_error": true
     }
@@ -208,7 +208,7 @@
    "role": "assistant",
    "content": [
     {
-     "text": "Niestety, w tej chwili nie mogę pobrać dokumentów z bazy — usługa wyszukiwania jest niedostępna (błąd 503). Nie mogę udzielić odpowiedzi na pytanie o zezwolenia bez dostępu do aktualnych przepisów, ponieważ obowiązuje mnie zasada, że nie podaję reguł prawnych spoza zweryfikowanych źródeł.\n\n**Co możesz zrobić?**\n- Spróbuj ponownie za kilka minut — problem powinien być tymczasowy.\n- Możesz też zajrzeć bezpośrednio do ustawy z dnia 24 marca 1920 r. o nabywaniu nieruchomości przez cudzoziemców (tekst jedn. Dz.U. 2017 poz. 2278 ze zm.) dostępnej na stronie [isap.sejm.gov.pl](https://isap.sejm.gov.pl).\n\nPrzepraszam za utrudnienia i zapraszam ponownie!",
+     "text": "Niestety, w tej chwili nie mogę pobrać dokumentów z bazy — usługa wyszukiwania jest niedostępna (błąd 503). Nie mogę udzielić odpowiedzi na pytanie o zezwolenia bez dostępu do aktualnych przepisów, ponieważ obowiązuje mnie zasada, że nie podaję reguł prawnych spoza zweryfikowanych źródeł.\n\n**Co możesz zrobić?**\n- Spróbuj ponownie za kilka minut — problem powinien być tymczasowy.\n- Jeśli sprawa jest pilna, zajrzyj bezpośrednio do **ustawy z dnia 24 marca 1920 r. o nabywaniu nieruchomości przez cudzoziemców** (tekst jednolity dostępny na stronie isap.sejm.gov.pl) lub skonsultuj się z notariuszem albo prawnikiem.\n\nPrzepraszam za utrudnienia i zapraszam do ponownego pytania wkrótce!",
      "type": "text"
     }
    ]

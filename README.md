@@ -208,7 +208,9 @@ the agent's own terminal.
 Search is a tool, so the agent decides whether to search, with which query and whether to search again
 (prompt v2 added "search once more for the exceptions before a yes/no answer", which fixed the permit
 question). Before an answer is shown, a check in code looks at its citations: a ref that no tool returned,
-or no ref at all after a search, sends the answer back to the model once (`agent_loop.critic`).
+or no ref at all after a search, sends the answer back to the model once (`agent_loop.critic`). The same
+retry covers its percentages and amounts (`agent/numbers.py`): one that no tool returned, or one the model took
+from its own search query.
 
 Two synthetic documents in `data/synthetic/` test what real corpora contain (listed in the manifest as
 "PropDoc test data (synthetic)"):

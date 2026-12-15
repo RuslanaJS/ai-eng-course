@@ -47,7 +47,7 @@
  "files": 0,
  "question": "Як змінилася ціна нових квартир у Вроцлаві за останній рік, за який є дані? Скажи у відсотках.",
  "model": "claude-sonnet-4-6",
- "answer": "Ось дані по **новобудовах у Вроцлаві** (медіана ціни угод, первинний ринок, GUS):\n\n| Квартал | Ціна за м² |\n|---|---|\n| IV кв. 2024 | 12 719 зл [GUS:Wrocław:2024-Q4:primary] |\n| IV кв. 2025 | 12 679 зл [GUS:Wrocław:2025-Q4:primary] |\n\n**За рік (IV кв. 2024 → IV кв. 2025) ціна практично не змінилася: −0,3%.**\n\nЯкщо дивитися ширше, то протягом 2024 року ціни активно зростали (з ~10 300 зл у I кв. 2024 до ~12 700 зл у IV кв. 2024), а у 2025 році стабілізувалися на рівні 12 000–13 000 зл/м².\n\n> Це транзакційні ціни з нотаріальних актів, опубліковані GUS із затримкою; вони не відображають поточні пропозиції забудовників.",
+ "answer": "Ось дані по **новобудовах у Вроцлаві** (медіана ціни угод, первинний ринок):\n\n| Квартал | Ціна за м² |\n|---|---|\n| IV кв. 2024 [GUS:Wrocław:2024-Q4:primary] | **12 719 PLN** |\n| IV кв. 2025 [GUS:Wrocław:2025-Q4:primary] | **12 679 PLN** |\n\n**Зміна за рік: −0,3%** — ціна практично не змінилася, залишившись на тому ж рівні.\n\nЯкщо дивитися на ширший тренд, то протягом 2024 року ціни зростали (з 10 305 PLN/м² у I кв. 2024 до 12 719 PLN/м² у IV кв. 2024), а у 2025 році стабілізувалися в діапазоні 11 800–13 000 PLN/м².\n\n> Це транзакційні ціни з нотаріальних актів, опубліковані GUS із затримкою; IV кв. 2025 — останній доступний квартал. Це не поточні ціни пропозицій від забудовників.",
  "stop": "answer",
  "partial": false,
  "steps": [
@@ -71,8 +71,8 @@
    "tokens_out": 99,
    "cache_write": 364,
    "cache_read": 4684,
-   "ms": 1783,
-   "ttft_ms": 1045
+   "ms": 2078,
+   "ttft_ms": 1344
   },
   {
    "text": "",
@@ -90,8 +90,8 @@
    "tokens_out": 71,
    "cache_write": 666,
    "cache_read": 5048,
-   "ms": 2553,
-   "ttft_ms": 1940
+   "ms": 1623,
+   "ttft_ms": 1002
   },
   {
    "text": "",
@@ -121,20 +121,20 @@
    "tokens_out": 264,
    "cache_write": 116,
    "cache_read": 5714,
-   "ms": 3482,
-   "ttft_ms": 1033
+   "ms": 3544,
+   "ttft_ms": 1097
   },
   {
-   "text": "Ось дані по **новобудовах у Вроцлаві** (медіана ціни угод, первинний ринок, GUS):\n\n| Квартал | Ціна за м² |\n|---|---|\n| IV кв. 2024 | 12 719 зл [GUS:Wrocław:2024-Q4:primary] |\n| IV кв. 2025 | 12 679 зл [GUS:Wrocław:2025-Q4:primary] |\n\n**За рік (IV кв. 2024 → IV кв. 2025) ціна практично не змінилася: −0,3%.**\n\nЯкщо дивитися ширше, то протягом 2024 року ціни активно зростали (з ~10 300 зл у I кв. 2024 до ~12 700 зл у IV кв. 2024), а у 2025 році стабілізувалися на рівні 12 000–13 000 зл/м².\n\n> Це транзакційні ціни з нотаріальних актів, опубліковані GUS із затримкою; вони не відображають поточні пропозиції забудовників.",
+   "text": "Ось дані по **новобудовах у Вроцлаві** (медіана ціни угод, первинний ринок):\n\n| Квартал | Ціна за м² |\n|---|---|\n| IV кв. 2024 [GUS:Wrocław:2024-Q4:primary] | **12 719 PLN** |\n| IV кв. 2025 [GUS:Wrocław:2025-Q4:primary] | **12 679 PLN** |\n\n**Зміна за рік: −0,3%** — ціна практично не змінилася, залишившись на тому ж рівні.\n\nЯкщо дивитися на ширший тренд, то протягом 2024 року ціни зростали (з 10 305 PLN/м² у I кв. 2024 до 12 719 PLN/м² у IV кв. 2024), а у 2025 році стабілізувалися в діапазоні 11 800–13 000 PLN/м².\n\n> Це транзакційні ціни з нотаріальних актів, опубліковані GUS із затримкою; IV кв. 2025 — останній доступний квартал. Це не поточні ціни пропозицій від забудовників.",
    "calls": [],
    "stop_reason": "end_turn",
    "final": false,
    "tokens_in": 6176,
-   "tokens_out": 326,
+   "tokens_out": 355,
    "cache_write": 345,
    "cache_read": 5830,
-   "ms": 7653,
-   "ttft_ms": 984
+   "ms": 8132,
+   "ttft_ms": 865
   }
  ],
  "tool_calls": [
@@ -151,7 +151,7 @@
    "status": "ok",
    "result": "{\"source\": \"GUS, Bank Danych Lokalnych: rynkowa sprzedaż lokali mieszkalnych (dane kwartalne)\", \"what\": \"transaction prices of flats from notarial deeds: median and mean PLN per m2, number of sales\", \"licence\": \"CC BY 4.0\", \"attribution\": \"Źródło: GUS, Bank Danych Lokalnych\", \"latest_quarter_in_source\": \"2025-Q4\", \"metric\": \"median_price_m2\", \"unit\": \"PLN per m2\", \"market\": \"primary\", \"period\": [\"2024-Q1\", \"2025-Q4\"], \"rows\": [{\"ref\": \"GUS:Wrocław:2024-Q1:primary\", \"city\": \"Wrocław\", \"quarter\": \"2024-Q1\", \"value\": 10305.0}, {\"ref\": \"GUS:Wrocław:2024-Q2:primary\", \"city\": \"Wrocław\", \"quarter\": \"2024-Q2\", \"value\": 11678.0}, {\"ref\": \"GUS:Wrocław:2024-Q3:primary\", \"city\": \"Wrocław\", \"quarter\": \"2024-Q3\", \"value\": 12089.0}, {\"ref\": \"GUS:Wrocław:2024-Q4:primary\", \"city\": \"Wrocław\", \"quarter\": \"2024-Q4\", \"value\": 12719.0}, {\"ref\": \"GUS:Wrocław:2025-Q1:primary\", \"city\": \"Wrocław\", \"quarter\": \"2025-Q1\", \"value\": 11804.0}, {\"ref\": \"GUS:Wrocław:2025-Q2:primary\", \"city\": \"Wrocław\", \"quarter\": \"2025-Q2\", \"value\": 12882.0}, {\"ref\": \"GUS:Wrocław:2025-Q3:primary\", \"city\": \"Wrocław\", \"quarter\": \"2025-Q3\", \"value\": 12975.0}, {\"ref\": \"GUS:Wrocław:2025-Q4:primary\", \"city\": \"Wrocław\", \"quarter\": \"2025-Q4\", \"value\": 12679.0}], \"missing\": []}",
    "error": null,
-   "ms": 9,
+   "ms": 10,
    "input": {
     "cities": [
      "Wrocław"
@@ -197,7 +197,7 @@
    "status": "ok",
    "result": "{\"status\": \"shown to the user: a line widget with 8 values from price_stats\"}",
    "error": null,
-   "ms": 1,
+   "ms": 0,
    "input": {
     "type": "line",
     "title": "Медіана ціни за м², нові квартири, Вроцлав (2024–2025)",
@@ -217,10 +217,10 @@
   }
  ],
  "tokens_in": 22773,
- "tokens_out": 760,
+ "tokens_out": 789,
  "cache_write": 1491,
  "cache_read": 21276,
- "usd": 0.02339205,
+ "usd": 0.023827050000000002,
  "critic": [],
  "widget": {
   "type": "line",
@@ -290,14 +290,14 @@
    "rule": ""
   }
  ],
- "seconds": 15.48,
+ "seconds": 15.4,
  "timing": {
-  "total": 15480,
-  "model": 15471,
+  "total": 15400,
+  "model": 15377,
   "tools": 11,
-  "other": 0,
+  "other": 12,
   "search": {},
-  "first_call_ttft": 1045
+  "first_call_ttft": 1344
  },
  "messages": [
   {
@@ -308,7 +308,7 @@
    "role": "assistant",
    "content": [
     {
-     "id": "toolu_011gHu9W5EYR6jRstLJmGfp8",
+     "id": "toolu_011CHEmpHA4qtpmSwsk9FTX6",
      "caller": {
       "type": "direct"
      },
@@ -329,7 +329,7 @@
    "content": [
     {
      "type": "tool_result",
-     "tool_use_id": "toolu_011gHu9W5EYR6jRstLJmGfp8",
+     "tool_use_id": "toolu_011CHEmpHA4qtpmSwsk9FTX6",
      "content": "{\"source\": \"GUS, Bank Danych Lokalnych: rynkowa sprzedaż lokali mieszkalnych (dane kwartalne)\", \"what\": \"transaction prices of flats from notarial deeds: median and mean PLN per m2, number of sales\", \"licence\": \"CC BY 4.0\", \"attribution\": \"Źródło: GUS, Bank Danych Lokalnych\", \"latest_quarter_in_source\": \"2025-Q4\", \"metric\": \"median_price_m2\", \"unit\": \"PLN per m2\", \"market\": \"primary\", \"period\": [\"2024-Q1\", \"2025-Q4\"], \"rows\": [{\"ref\": \"GUS:Wrocław:2024-Q1:primary\", \"city\": \"Wrocław\", \"quarter\": \"2024-Q1\", \"value\": 10305.0}, {\"ref\": \"GUS:Wrocław:2024-Q2:primary\", \"city\": \"Wrocław\", \"quarter\": \"2024-Q2\", \"value\": 11678.0}, {\"ref\": \"GUS:Wrocław:2024-Q3:primary\", \"city\": \"Wrocław\", \"quarter\": \"2024-Q3\", \"value\": 12089.0}, {\"ref\": \"GUS:Wrocław:2024-Q4:primary\", \"city\": \"Wrocław\", \"quarter\": \"2024-Q4\", \"value\": 12719.0}, {\"ref\": \"GUS:Wrocław:2025-Q1:primary\", \"city\": \"Wrocław\", \"quarter\": \"2025-Q1\", \"value\": 11804.0}, {\"ref\": \"GUS:Wrocław:2025-Q2:primary\", \"city\": \"Wrocław\", \"quarter\": \"2025-Q2\", \"value\": 12882.0}, {\"ref\": \"GUS:Wrocław:2025-Q3:primary\", \"city\": \"Wrocław\", \"quarter\": \"2025-Q3\", \"value\": 12975.0}, {\"ref\": \"GUS:Wrocław:2025-Q4:primary\", \"city\": \"Wrocław\", \"quarter\": \"2025-Q4\", \"value\": 12679.0}], \"missing\": []}"
     }
    ]
@@ -338,7 +338,7 @@
    "role": "assistant",
    "content": [
     {
-     "id": "toolu_01P1vLPVNAQo7JnPtckvVGGk",
+     "id": "toolu_01FaBUsuXLPyGYhjaVN3AXoS",
      "caller": {
       "type": "direct"
      },
@@ -355,7 +355,7 @@
    "content": [
     {
      "type": "tool_result",
-     "tool_use_id": "toolu_01P1vLPVNAQo7JnPtckvVGGk",
+     "tool_use_id": "toolu_01FaBUsuXLPyGYhjaVN3AXoS",
      "content": "{\"expression\": \"round((12679 - 12719) / 12719 * 100, 1)\", \"result\": -0.3}"
     }
    ]
@@ -364,7 +364,7 @@
    "role": "assistant",
    "content": [
     {
-     "id": "toolu_016GKwwX8VpfxrzvuBkxkE3z",
+     "id": "toolu_011FYCoLQ9nJJqegGp7umiMo",
      "caller": {
       "type": "direct"
      },
@@ -393,7 +393,7 @@
    "content": [
     {
      "type": "tool_result",
-     "tool_use_id": "toolu_016GKwwX8VpfxrzvuBkxkE3z",
+     "tool_use_id": "toolu_011FYCoLQ9nJJqegGp7umiMo",
      "content": "{\"status\": \"shown to the user: a line widget with 8 values from price_stats\"}"
     }
    ]
@@ -402,7 +402,7 @@
    "role": "assistant",
    "content": [
     {
-     "text": "Ось дані по **новобудовах у Вроцлаві** (медіана ціни угод, первинний ринок, GUS):\n\n| Квартал | Ціна за м² |\n|---|---|\n| IV кв. 2024 | 12 719 зл [GUS:Wrocław:2024-Q4:primary] |\n| IV кв. 2025 | 12 679 зл [GUS:Wrocław:2025-Q4:primary] |\n\n**За рік (IV кв. 2024 → IV кв. 2025) ціна практично не змінилася: −0,3%.**\n\nЯкщо дивитися ширше, то протягом 2024 року ціни активно зростали (з ~10 300 зл у I кв. 2024 до ~12 700 зл у IV кв. 2024), а у 2025 році стабілізувалися на рівні 12 000–13 000 зл/м².\n\n> Це транзакційні ціни з нотаріальних актів, опубліковані GUS із затримкою; вони не відображають поточні пропозиції забудовників.",
+     "text": "Ось дані по **новобудовах у Вроцлаві** (медіана ціни угод, первинний ринок):\n\n| Квартал | Ціна за м² |\n|---|---|\n| IV кв. 2024 [GUS:Wrocław:2024-Q4:primary] | **12 719 PLN** |\n| IV кв. 2025 [GUS:Wrocław:2025-Q4:primary] | **12 679 PLN** |\n\n**Зміна за рік: −0,3%** — ціна практично не змінилася, залишившись на тому ж рівні.\n\nЯкщо дивитися на ширший тренд, то протягом 2024 року ціни зростали (з 10 305 PLN/м² у I кв. 2024 до 12 719 PLN/м² у IV кв. 2024), а у 2025 році стабілізувалися в діапазоні 11 800–13 000 PLN/м².\n\n> Це транзакційні ціни з нотаріальних актів, опубліковані GUS із затримкою; IV кв. 2025 — останній доступний квартал. Це не поточні ціни пропозицій від забудовників.",
      "type": "text"
     }
    ]

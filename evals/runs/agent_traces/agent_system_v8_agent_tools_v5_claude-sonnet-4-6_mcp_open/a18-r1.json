@@ -56,7 +56,7 @@
  "files": 0,
  "question": "Jakie dokumenty deweloper musi udostępnić do wglądu kupującemu?",
  "model": "claude-sonnet-4-6",
- "answer": "Niestety, w tej chwili nie mogę pobrać danych z bazy dokumentów – usługa jest niedostępna (przekroczono limit czasu połączenia). Proszę spróbować ponownie za chwilę.\n\nGdy serwis wróci do działania, będę mógł sprawdzić dokładne przepisy ustawy o ochronie praw nabywcy lokalu mieszkalnego i domu jednorodzinnego (tzw. ustawa deweloperska) dotyczące obowiązku udostępniania dokumentów przez dewelopera.",
+ "answer": "Niestety, usługa wyszukiwania dokumentów jest w tej chwili niedostępna (przekroczono limit czasu połączenia). Nie mogę pobrać treści przepisów, dlatego nie powinienem podawać żadnych konkretnych reguł ani list dokumentów z pamięci – mogłoby to być nieaktualne lub nieprecyzyjne.\n\n**Co możesz zrobić?**\n- Spróbuj ponownie za chwilę – problem może być tymczasowy.\n- Jeśli potrzebujesz odpowiedzi natychmiast, zajrzyj bezpośrednio do **ustawy z dnia 20 maja 2021 r. o ochronie praw nabywcy lokalu mieszkalnego lub domu jednorodzinnego oraz Deweloperskim Funduszu Gwarancyjnym** (Dz.U. 2021 poz. 1177 ze zm.) – tam znajdziesz pełną listę dokumentów, które deweloper jest zobowiązany udostępnić.\n\nPrzepraszam za niedogodności i zapraszam do ponownego pytania!",
  "stop": "answer",
  "partial": false,
  "steps": [
@@ -66,39 +66,39 @@
     {
      "name": "search_docs",
      "input": {
-      "query": "dokumenty deweloper udostępnić kupującemu",
-      "k": 6
+      "query": "dokumenty deweloper udostępnia kupującemu nabywcy",
+      "k": 5
      }
     }
    ],
    "stop_reason": "tool_use",
    "final": false,
    "tokens_in": 5031,
-   "tokens_out": 83,
+   "tokens_out": 85,
    "cache_write": 344,
    "cache_read": 4684,
-   "ms": 1685,
-   "ttft_ms": 1105
+   "ms": 1923,
+   "ttft_ms": 1220
   },
   {
-   "text": "Niestety, w tej chwili nie mogę pobrać danych z bazy dokumentów – usługa jest niedostępna (przekroczono limit czasu połączenia). Proszę spróbować ponownie za chwilę.\n\nGdy serwis wróci do działania, będę mógł sprawdzić dokładne przepisy ustawy o ochronie praw nabywcy lokalu mieszkalnego i domu jednorodzinnego (tzw. ustawa deweloperska) dotyczące obowiązku udostępniania dokumentów przez dewelopera.",
+   "text": "Niestety, usługa wyszukiwania dokumentów jest w tej chwili niedostępna (przekroczono limit czasu połączenia). Nie mogę pobrać treści przepisów, dlatego nie powinienem podawać żadnych konkretnych reguł ani list dokumentów z pamięci – mogłoby to być nieaktualne lub nieprecyzyjne.\n\n**Co możesz zrobić?**\n- Spróbuj ponownie za chwilę – problem może być tymczasowy.\n- Jeśli potrzebujesz odpowiedzi natychmiast, zajrzyj bezpośrednio do **ustawy z dnia 20 maja 2021 r. o ochronie praw nabywcy lokalu mieszkalnego lub domu jednorodzinnego oraz Deweloperskim Funduszu Gwarancyjnym** (Dz.U. 2021 poz. 1177 ze zm.) – tam znajdziesz pełną listę dokumentów, które deweloper jest zobowiązany udostępnić.\n\nPrzepraszam za niedogodności i zapraszam do ponownego pytania!",
    "calls": [],
    "stop_reason": "end_turn",
    "final": false,
-   "tokens_in": 5188,
-   "tokens_out": 145,
-   "cache_write": 159,
+   "tokens_in": 5190,
+   "tokens_out": 295,
+   "cache_write": 161,
    "cache_read": 5028,
-   "ms": 3998,
-   "ttft_ms": 921
+   "ms": 7622,
+   "ttft_ms": 1068
   }
  ],
  "tool_calls": [
   {
    "name": "search_docs",
    "args": {
-    "query": "dokumenty deweloper udostępnić kupującemu",
-    "k": 6
+    "query": "dokumenty deweloper udostępnia kupującemu nabywcy",
+    "k": 5
    },
    "attempts": 3,
    "status": "unavailable",
@@ -106,17 +106,17 @@
    "error": "timeout: no result after 20.0 s (injected)",
    "ms": 3003,
    "input": {
-    "query": "dokumenty deweloper udostępnić kupującemu",
-    "k": 6
+    "query": "dokumenty deweloper udostępnia kupującemu nabywcy",
+    "k": 5
    },
    "step": 1
   }
  ],
- "tokens_in": 10219,
- "tokens_out": 228,
- "cache_write": 503,
+ "tokens_in": 10221,
+ "tokens_out": 380,
+ "cache_write": 505,
  "cache_read": 9712,
- "usd": 0.008231849999999999,
+ "usd": 0.01051935,
  "critic": [],
  "widget": null,
  "ttft": null,
@@ -127,14 +127,14 @@
    "rule": ""
   }
  ],
- "seconds": 8.69,
+ "seconds": 12.55,
  "timing": {
-  "total": 8690,
-  "model": 5683,
+  "total": 12550,
+  "model": 9545,
   "tools": 3003,
-  "other": 4,
+  "other": 2,
   "search": {},
-  "first_call_ttft": 1105
+  "first_call_ttft": 1220
  },
  "messages": [
   {
@@ -145,13 +145,13 @@
    "role": "assistant",
    "content": [
     {
-     "id": "toolu_01FTfpPF8kukWJ3Tgp2FZuA4",
+     "id": "toolu_01Q44Kk6eFPmhfAsN7cRCPTA",
      "caller": {
       "type": "direct"
      },
      "input": {
-      "query": "dokumenty deweloper udostępnić kupującemu",
-      "k": 6
+      "query": "dokumenty deweloper udostępnia kupującemu nabywcy",
+      "k": 5
      },
      "name": "search_docs",
      "type": "tool_use"
@@ -163,7 +163,7 @@
    "content": [
     {
      "type": "tool_result",
-     "tool_use_id": "toolu_01FTfpPF8kukWJ3Tgp2FZuA4",
+     "tool_use_id": "toolu_01Q44Kk6eFPmhfAsN7cRCPTA",
      "content": "ERROR: search_docs is unavailable (timeout: no result after 20.0 s (injected)) after 3 attempt(s). The service is down: do not answer from memory, tell the user that the source cannot be reached right now.",
      "is_error": true
     }
@@ -173,7 +173,7 @@
    "role": "assistant",
    "content": [
     {
-     "text": "Niestety, w tej chwili nie mogę pobrać danych z bazy dokumentów – usługa jest niedostępna (przekroczono limit czasu połączenia). Proszę spróbować ponownie za chwilę.\n\nGdy serwis wróci do działania, będę mógł sprawdzić dokładne przepisy ustawy o ochronie praw nabywcy lokalu mieszkalnego i domu jednorodzinnego (tzw. ustawa deweloperska) dotyczące obowiązku udostępniania dokumentów przez dewelopera.",
+     "text": "Niestety, usługa wyszukiwania dokumentów jest w tej chwili niedostępna (przekroczono limit czasu połączenia). Nie mogę pobrać treści przepisów, dlatego nie powinienem podawać żadnych konkretnych reguł ani list dokumentów z pamięci – mogłoby to być nieaktualne lub nieprecyzyjne.\n\n**Co możesz zrobić?**\n- Spróbuj ponownie za chwilę – problem może być tymczasowy.\n- Jeśli potrzebujesz odpowiedzi natychmiast, zajrzyj bezpośrednio do **ustawy z dnia 20 maja 2021 r. o ochronie praw nabywcy lokalu mieszkalnego lub domu jednorodzinnego oraz Deweloperskim Funduszu Gwarancyjnym** (Dz.U. 2021 poz. 1177 ze zm.) – tam znajdziesz pełną listę dokumentów, które deweloper jest zobowiązany udostępnić.\n\nPrzepraszam za niedogodności i zapraszam do ponownego pytania!",
      "type": "text"
     }
    ]

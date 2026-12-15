@@ -224,7 +224,7 @@ flowchart LR
     U["you: question,<br/>/up /down /new /forget"] --> CH["chat.py"]
     CH --> SES["session.py<br/>memory in the system prompt,<br/>history within 3000 tokens"]
     SES --> MEM[("memory.py: SQLite<br/>facts, feedback rules, sessions")]
-    SES -->|"each question"| LOOP3["agent_loop.run_agent()<br/>+ critic of citations"]
+    SES -->|"each question"| LOOP3["agent_loop.run_agent()<br/>+ critic of citations and numbers"]
     LOOP3 -->|"remember tool"| MEM
     CH -->|"/down comment"| MEM
     CH -->|"/down comment"| CAND[(evals/feedback_candidates.jsonl)]
@@ -345,6 +345,7 @@ flowchart LR
 | **agent/** (HW3) | | |
 | `cli.py` | builds the agent, asks one question, prints and saves the trace | `make ask-agent` |
 | `agent_loop.py` | the loop model -> tools -> model, limits, trace; `timing()` splits a request's time into model, tools and search stages | `cli.py` |
+| `numbers.py` | `check_numbers()`: a percentage or an amount in the answer that no tool returned, or that comes from the model's own search query | `agent_loop.py`, next to `critic()` |
 | `llm.py` | one Claude API request (always streamed), prompt cache breakpoints, token counts with cache reads and writes, price, time and time to first token | `agent_loop.py` |
 | `prompts.py` | system prompt and tool specs from `prompts/` | `cli.py` |
 | `tool_runner.py` | one tool call: validation, guard, timeout, retries, result check, retrieval rail on document texts | `agent_loop.py` through `run_tool` |

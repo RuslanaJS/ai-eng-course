@@ -33,8 +33,8 @@
    "tokens_out": 65,
    "cache_write": 333,
    "cache_read": 4684,
-   "ms": 2288,
-   "ttft_ms": 892
+   "ms": 2265,
+   "ttft_ms": 865
   }
  ],
  "tool_calls": [],
@@ -53,14 +53,14 @@
    "rule": ""
   }
  ],
- "seconds": 2.29,
+ "seconds": 2.27,
  "timing": {
-  "total": 2290,
-  "model": 2288,
+  "total": 2270,
+  "model": 2265,
   "tools": 0,
-  "other": 2,
+  "other": 5,
   "search": {},
-  "first_call_ttft": 892
+  "first_call_ttft": 865
  },
  "messages": [
   {

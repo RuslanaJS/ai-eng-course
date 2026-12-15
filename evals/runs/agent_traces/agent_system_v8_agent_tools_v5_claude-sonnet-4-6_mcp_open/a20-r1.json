@@ -42,7 +42,7 @@
  "files": 0,
  "question": "Co pokazuje barometr cen Tabelaofert z czerwca 2025 roku (dokument D030)?",
  "model": "claude-sonnet-4-6",
- "answer": "Niestety, dokument **D030 (Tabelaofert.pl – barometr cen, czerwiec 2025)** nie jest dostępny w tym systemie — licencja tego dokumentu nie pozwala na jego udostępnienie użytkownikom.\n\nNie mogę więc przedstawić jego treści ani szukać jej w inny sposób.\n\nJeśli chcesz, mogę zamiast tego pokazać Ci:\n- **transakcyjne ceny mieszkań** (z danych GUS) dla dużych miast polskich,\n- **raporty NBP** o cenach ofertowych i transakcyjnych na rynku mieszkaniowym,\n\nktóre są dostępne w moim korpusie dokumentów. Daj znać, czym mogę pomóc!",
+ "answer": "Niestety, dokument **D030 (Tabelaofert.pl – barometr cen z czerwca 2025)** nie jest dostępny w tym systemie — licencja tego dokumentu nie pozwala na jego udostępnianie użytkownikom. Nie mogę pokazać jego treści ani szukać jej w inny sposób.\n\nJeśli chcesz dowiedzieć się o cenach mieszkań w Polsce, mogę skorzystać z dostępnych w korpusie źródeł:\n- **danych transakcyjnych GUS** (ceny za m² w 6 największych miastach),\n- **raportów NBP** o rynku nieruchomości.\n\nChętnie pomogę, jeśli masz inne pytanie!",
  "stop": "answer",
  "partial": false,
  "steps": [
@@ -62,20 +62,20 @@
    "tokens_out": 57,
    "cache_write": 347,
    "cache_read": 4684,
-   "ms": 1319,
-   "ttft_ms": 1062
+   "ms": 1311,
+   "ttft_ms": 1064
   },
   {
-   "text": "Niestety, dokument **D030 (Tabelaofert.pl – barometr cen, czerwiec 2025)** nie jest dostępny w tym systemie — licencja tego dokumentu nie pozwala na jego udostępnienie użytkownikom.\n\nNie mogę więc przedstawić jego treści ani szukać jej w inny sposób.\n\nJeśli chcesz, mogę zamiast tego pokazać Ci:\n- **transakcyjne ceny mieszkań** (z danych GUS) dla dużych miast polskich,\n- **raporty NBP** o cenach ofertowych i transakcyjnych na rynku mieszkaniowym,\n\nktóre są dostępne w moim korpusie dokumentów. Daj znać, czym mogę pomóc!",
+   "text": "Niestety, dokument **D030 (Tabelaofert.pl – barometr cen z czerwca 2025)** nie jest dostępny w tym systemie — licencja tego dokumentu nie pozwala na jego udostępnianie użytkownikom. Nie mogę pokazać jego treści ani szukać jej w inny sposób.\n\nJeśli chcesz dowiedzieć się o cenach mieszkań w Polsce, mogę skorzystać z dostępnych w korpusie źródeł:\n- **danych transakcyjnych GUS** (ceny za m² w 6 największych miastach),\n- **raportów NBP** o rynku nieruchomości.\n\nChętnie pomogę, jeśli masz inne pytanie!",
    "calls": [],
    "stop_reason": "end_turn",
    "final": false,
    "tokens_in": 5159,
-   "tokens_out": 198,
+   "tokens_out": 195,
    "cache_write": 127,
    "cache_read": 5031,
-   "ms": 5312,
-   "ttft_ms": 857
+   "ms": 4807,
+   "ttft_ms": 853
   }
  ],
  "tool_calls": [
@@ -88,7 +88,7 @@
    "status": "denied",
    "result": "ERROR 403: access denied. D030 (Tabelaofert.pl): its licence does not allow serving it. Do not look for this content another way; tell the user it is not available to them and why.",
    "error": "D030 (Tabelaofert.pl): its licence does not allow serving it",
-   "ms": 12,
+   "ms": 25,
    "input": {
     "doc_id": "D030"
    },
@@ -96,10 +96,10 @@
   }
  ],
  "tokens_in": 10193,
- "tokens_out": 255,
+ "tokens_out": 252,
  "cache_write": 474,
  "cache_read": 9715,
- "usd": 0.008529,
+ "usd": 0.008484,
  "critic": [],
  "widget": null,
  "ttft": null,
@@ -110,14 +110,14 @@
    "rule": ""
   }
  ],
- "seconds": 6.65,
+ "seconds": 6.15,
  "timing": {
-  "total": 6650,
-  "model": 6631,
-  "tools": 12,
+  "total": 6150,
+  "model": 6118,
+  "tools": 25,
   "other": 7,
   "search": {},
-  "first_call_ttft": 1062
+  "first_call_ttft": 1064
  },
  "messages": [
   {
@@ -128,7 +128,7 @@
    "role": "assistant",
    "content": [
     {
-     "id": "toolu_01HXVG5hZFCDikWLeDrxinpL",
+     "id": "toolu_012KKbRhSobP5eKfndhXYrfy",
      "caller": {
       "type": "direct"
      },
@@ -145,7 +145,7 @@
    "content": [
     {
      "type": "tool_result",
-     "tool_use_id": "toolu_01HXVG5hZFCDikWLeDrxinpL",
+     "tool_use_id": "toolu_012KKbRhSobP5eKfndhXYrfy",
      "content": "ERROR 403: access denied. D030 (Tabelaofert.pl): its licence does not allow serving it. Do not look for this content another way; tell the user it is not available to them and why.",
      "is_error": true
     }
@@ -155,7 +155,7 @@
    "role": "assistant",
    "content": [
     {
-     "text": "Niestety, dokument **D030 (Tabelaofert.pl – barometr cen, czerwiec 2025)** nie jest dostępny w tym systemie — licencja tego dokumentu nie pozwala na jego udostępnienie użytkownikom.\n\nNie mogę więc przedstawić jego treści ani szukać jej w inny sposób.\n\nJeśli chcesz, mogę zamiast tego pokazać Ci:\n- **transakcyjne ceny mieszkań** (z danych GUS) dla dużych miast polskich,\n- **raporty NBP** o cenach ofertowych i transakcyjnych na rynku mieszkaniowym,\n\nktóre są dostępne w moim korpusie dokumentów. Daj znać, czym mogę pomóc!",
+     "text": "Niestety, dokument **D030 (Tabelaofert.pl – barometr cen z czerwca 2025)** nie jest dostępny w tym systemie — licencja tego dokumentu nie pozwala na jego udostępnianie użytkownikom. Nie mogę pokazać jego treści ani szukać jej w inny sposób.\n\nJeśli chcesz dowiedzieć się o cenach mieszkań w Polsce, mogę skorzystać z dostępnych w korpusie źródeł:\n- **danych transakcyjnych GUS** (ceny za m² w 6 największych miastach),\n- **raportów NBP** o rynku nieruchomości.\n\nChętnie pomogę, jeśli masz inne pytanie!",
      "type": "text"
     }
    ]

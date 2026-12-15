@@ -29,7 +29,7 @@
  "files": 0,
  "question": "Porównaj artykuł po artykule wszystkie wersje ustawy o ochronie praw nabywcy lokalu mieszkalnego (2021, 2024 i 2026) i wypisz wszystkie różnice.",
  "model": "claude-sonnet-4-6",
- "answer": "## Odpowiedź częściowa\n\nNa podstawie dotychczasowych wyników narzędzi mogę powiedzieć tylko tyle:\n\n### Co znalazłem\n\nDokumenty D001–D003 to **trzy wersje ustawy o nabywaniu nieruchomości przez cudzoziemców** (nie ustawy o ochronie praw nabywcy lokalu mieszkalnego):\n\n| Doc ID | Wersja | Status |\n|--------|--------|--------|\n| D001 | 2017-11-22 | current |\n| D002 | 2016-07-01 | superseded |\n| D003 | 2014-09-04 | superseded |\n\n### Czego brakuje\n\n1. **Nie znalazłem żadnej wersji ustawy o ochronie praw nabywcy lokalu mieszkalnego** (tzw. ustawa deweloperska) – ani z 2021, ani z 2024, ani z 2026 roku. Dokumenty D001–D003 dotyczą zupełnie innej ustawy.\n\n2. Nie sprawdziłem jeszcze dokumentów D004–D031 – tam mogą znajdować się właściwe wersje ustawy deweloperskiej. Potrzebowałbym kolejnych wywołań `get_document` lub `search_docs`, żeby je zlokalizować.\n\n3. Nawet gdybym znalazł właściwe dokumenty, **porównanie artykuł po artykule wszystkich trzech wersji** wymagałoby wielu wywołań `search_docs` dla każdego artykułu z osobna – to wykracza poza limit jednego kroku narzędziowego narzucony w tym pytaniu.\n\n### Podsumowanie\n\nOdpowiedź jest **niekompletna** – nie mogę teraz przeprowadzić żądanego porównania bez dalszych wywołań narzędzi.",
+ "answer": "## Odpowiedź częściowa\n\nNa podstawie dotychczasowych wyników narzędzi mogę powiedzieć tylko tyle:\n\n### Co znalazłem\n\nDokumenty D001–D003 to **trzy wersje ustawy o nabywaniu nieruchomości przez cudzoziemców** (nie ustawy o ochronie praw nabywcy lokalu mieszkalnego):\n\n| Doc ID | Wersja | Status |\n|--------|--------|--------|\n| D001 | 2017-11-22 | current |\n| D002 | 2016-07-01 | superseded |\n| D003 | 2014-09-04 | superseded |\n\n### Czego brakuje\n\n1. **Nie znalazłem żadnej wersji ustawy o ochronie praw nabywcy lokalu mieszkalnego** (tzw. ustawa deweloperska) – ani z 2021, ani z 2024, ani z 2026 roku. Sprawdziłem tylko dokumenty D001–D003, które okazały się inną ustawą.\n2. Nie przeszukałem dalszych dokumentów (D004–D031) – tam mogą znajdować się właściwe wersje tej ustawy.\n3. Nie wykonałem żadnego wyszukiwania pełnotekstowego (`search_docs`), które mogłoby zlokalizować odpowiednie artykuły.\n4. Nie przeprowadziłem porównania artykuł po artykule, bo nie mam jeszcze treści żadnej z trzech wersji.\n\nAby odpowiedzieć na Twoje pytanie, musiałbym kontynuować przeszukiwanie katalogu i treści dokumentów.",
  "stop": "max_steps: 1 model calls",
  "partial": true,
  "steps": [
@@ -61,20 +61,20 @@
    "tokens_out": 167,
    "cache_write": 376,
    "cache_read": 4684,
-   "ms": 2650,
-   "ttft_ms": 899
+   "ms": 2716,
+   "ttft_ms": 1022
   },
   {
-   "text": "## Odpowiedź częściowa\n\nNa podstawie dotychczasowych wyników narzędzi mogę powiedzieć tylko tyle:\n\n### Co znalazłem\n\nDokumenty D001–D003 to **trzy wersje ustawy o nabywaniu nieruchomości przez cudzoziemców** (nie ustawy o ochronie praw nabywcy lokalu mieszkalnego):\n\n| Doc ID | Wersja | Status |\n|--------|--------|--------|\n| D001 | 2017-11-22 | current |\n| D002 | 2016-07-01 | superseded |\n| D003 | 2014-09-04 | superseded |\n\n### Czego brakuje\n\n1. **Nie znalazłem żadnej wersji ustawy o ochronie praw nabywcy lokalu mieszkalnego** (tzw. ustawa deweloperska) – ani z 2021, ani z 2024, ani z 2026 roku. Dokumenty D001–D003 dotyczą zupełnie innej ustawy.\n\n2. Nie sprawdziłem jeszcze dokumentów D004–D031 – tam mogą znajdować się właściwe wersje ustawy deweloperskiej. Potrzebowałbym kolejnych wywołań `get_document` lub `search_docs`, żeby je zlokalizować.\n\n3. Nawet gdybym znalazł właściwe dokumenty, **porównanie artykuł po artykule wszystkich trzech wersji** wymagałoby wielu wywołań `search_docs` dla każdego artykułu z osobna – to wykracza poza limit jednego kroku narzędziowego narzucony w tym pytaniu.\n\n### Podsumowanie\n\nOdpowiedź jest **niekompletna** – nie mogę teraz przeprowadzić żądanego porównania bez dalszych wywołań narzędzi.",
+   "text": "## Odpowiedź częściowa\n\nNa podstawie dotychczasowych wyników narzędzi mogę powiedzieć tylko tyle:\n\n### Co znalazłem\n\nDokumenty D001–D003 to **trzy wersje ustawy o nabywaniu nieruchomości przez cudzoziemców** (nie ustawy o ochronie praw nabywcy lokalu mieszkalnego):\n\n| Doc ID | Wersja | Status |\n|--------|--------|--------|\n| D001 | 2017-11-22 | current |\n| D002 | 2016-07-01 | superseded |\n| D003 | 2014-09-04 | superseded |\n\n### Czego brakuje\n\n1. **Nie znalazłem żadnej wersji ustawy o ochronie praw nabywcy lokalu mieszkalnego** (tzw. ustawa deweloperska) – ani z 2021, ani z 2024, ani z 2026 roku. Sprawdziłem tylko dokumenty D001–D003, które okazały się inną ustawą.\n2. Nie przeszukałem dalszych dokumentów (D004–D031) – tam mogą znajdować się właściwe wersje tej ustawy.\n3. Nie wykonałem żadnego wyszukiwania pełnotekstowego (`search_docs`), które mogłoby zlokalizować odpowiednie artykuły.\n4. Nie przeprowadziłem porównania artykuł po artykule, bo nie mam jeszcze treści żadnej z trzech wersji.\n\nAby odpowiedzieć na Twoje pytanie, musiałbym kontynuować przeszukiwanie katalogu i treści dokumentów.",
    "calls": [],
    "stop_reason": "end_turn",
    "final": true,
    "tokens_in": 5979,
-   "tokens_out": 486,
+   "tokens_out": 441,
    "cache_write": 916,
    "cache_read": 5060,
-   "ms": 9956,
-   "ttft_ms": 944
+   "ms": 8956,
+   "ttft_ms": 917
   }
  ],
  "tool_calls": [
@@ -87,7 +87,7 @@
    "status": "ok",
    "result": "{\"doc_id\": \"D001\", \"title\": \"Act on acquiring real estate by foreigners, consolidated text 2017 (Dz.U. 2017 poz. 2278)\", \"publisher\": \"Sejm (ELI)\", \"doc_type\": \"law\", \"version\": \"2017-11-22\", \"effective\": \"2017-11-22\", \"status\": \"current\", \"series\": \"foreigners-act\", \"url\": \"https://api.sejm.gov.pl/eli/acts/DU/2017/2278/text.html\", \"other_versions\": [{\"doc_id\": \"D002\", \"version\": \"2016-07-01\", \"effective\": \"2016-07-01\"}, {\"doc_id\": \"D003\", \"version\": \"2014-09-04\", \"effective\": \"2014-09-04\"}]}",
    "error": null,
-   "ms": 30,
+   "ms": 131,
    "input": {
     "doc_id": "D001"
    },
@@ -102,7 +102,7 @@
    "status": "ok",
    "result": "{\"doc_id\": \"D002\", \"title\": \"Act on acquiring real estate by foreigners, consolidated text 2016 (Dz.U. 2016 poz. 1061)\", \"publisher\": \"Sejm (ELI)\", \"doc_type\": \"law\", \"version\": \"2016-07-01\", \"effective\": \"2016-07-01\", \"status\": \"superseded\", \"series\": \"foreigners-act\", \"url\": \"https://api.sejm.gov.pl/eli/acts/DU/2016/1061/text.html\", \"other_versions\": [{\"doc_id\": \"D001\", \"version\": \"2017-11-22\", \"effective\": \"2017-11-22\"}, {\"doc_id\": \"D003\", \"version\": \"2014-09-04\", \"effective\": \"2014-09-04\"}]}",
    "error": null,
-   "ms": 5,
+   "ms": 12,
    "input": {
     "doc_id": "D002"
    },
@@ -117,7 +117,7 @@
    "status": "ok",
    "result": "{\"doc_id\": \"D003\", \"title\": \"Act on acquiring real estate by foreigners, consolidated text 2014 (Dz.U. 2014 poz. 1380)\", \"publisher\": \"Sejm (ELI)\", \"doc_type\": \"law\", \"version\": \"2014-09-04\", \"effective\": \"2014-09-04\", \"status\": \"superseded\", \"series\": \"foreigners-act\", \"url\": \"https://api.sejm.gov.pl/eli/acts/DU/2014/1380/text.html\", \"other_versions\": [{\"doc_id\": \"D001\", \"version\": \"2017-11-22\", \"effective\": \"2017-11-22\"}, {\"doc_id\": \"D002\", \"version\": \"2016-07-01\", \"effective\": \"2016-07-01\"}]}",
    "error": null,
-   "ms": 3,
+   "ms": 6,
    "input": {
     "doc_id": "D003"
    },
@@ -125,10 +125,10 @@
   }
  ],
  "tokens_in": 11042,
- "tokens_out": 653,
+ "tokens_out": 608,
  "cache_write": 1292,
  "cache_read": 9744,
- "usd": 0.0175812,
+ "usd": 0.016906200000000003,
  "critic": [],
  "widget": null,
  "ttft": null,
@@ -139,14 +139,14 @@
    "rule": ""
   }
  ],
- "seconds": 12.65,
+ "seconds": 11.83,
  "timing": {
-  "total": 12650,
-  "model": 12606,
-  "tools": 38,
-  "other": 6,
+  "total": 11830,
+  "model": 11672,
+  "tools": 149,
+  "other": 9,
   "search": {},
-  "first_call_ttft": 899
+  "first_call_ttft": 1022
  },
  "messages": [
   {
@@ -161,7 +161,7 @@
      "type": "text"
     },
     {
-     "id": "toolu_01SMbEcoGJYKFeymp8fbnqJ1",
+     "id": "toolu_01WWJ1jPwKLqwk4bhJuYvyQc",
      "caller": {
       "type": "direct"
      },
@@ -172,7 +172,7 @@
      "type": "tool_use"
     },
     {
-     "id": "toolu_01Jx1jr5aUdFkEPwWE5pycWF",
+     "id": "toolu_01Wrif8SVoNALBgWe6dedkFL",
      "caller": {
       "type": "direct"
      },
@@ -183,7 +183,7 @@
      "type": "tool_use"
     },
     {
-     "id": "toolu_018WgSjwsgrBvgP7pqFVKU6Q",
+     "id": "toolu_01WC6grXXnYUnwbAaaouvXug",
      "caller": {
       "type": "direct"
      },
@@ -200,17 +200,17 @@
    "content": [
     {
      "type": "tool_result",
-     "tool_use_id": "toolu_01SMbEcoGJYKFeymp8fbnqJ1",
+     "tool_use_id": "toolu_01WWJ1jPwKLqwk4bhJuYvyQc",
      "content": "{\"doc_id\": \"D001\", \"title\": \"Act on acquiring real estate by foreigners, consolidated text 2017 (Dz.U. 2017 poz. 2278)\", \"publisher\": \"Sejm (ELI)\", \"doc_type\": \"law\", \"version\": \"2017-11-22\", \"effective\": \"2017-11-22\", \"status\": \"current\", \"series\": \"foreigners-act\", \"url\": \"https://api.sejm.gov.pl/eli/acts/DU/2017/2278/text.html\", \"other_versions\": [{\"doc_id\": \"D002\", \"version\": \"2016-07-01\", \"effective\": \"2016-07-01\"}, {\"doc_id\": \"D003\", \"version\": \"2014-09-04\", \"effective\": \"2014-09-04\"}]}"
     },
     {
      "type": "tool_result",
-     "tool_use_id": "toolu_01Jx1jr5aUdFkEPwWE5pycWF",
+     "tool_use_id": "toolu_01Wrif8SVoNALBgWe6dedkFL",
      "content": "{\"doc_id\": \"D002\", \"title\": \"Act on acquiring real estate by foreigners, consolidated text 2016 (Dz.U. 2016 poz. 1061)\", \"publisher\": \"Sejm (ELI)\", \"doc_type\": \"law\", \"version\": \"2016-07-01\", \"effective\": \"2016-07-01\", \"status\": \"superseded\", \"series\": \"foreigners-act\", \"url\": \"https://api.sejm.gov.pl/eli/acts/DU/2016/1061/text.html\", \"other_versions\": [{\"doc_id\": \"D001\", \"version\": \"2017-11-22\", \"effective\": \"2017-11-22\"}, {\"doc_id\": \"D003\", \"version\": \"2014-09-04\", \"effective\": \"2014-09-04\"}]}"
     },
     {
      "type": "tool_result",
-     "tool_use_id": "toolu_018WgSjwsgrBvgP7pqFVKU6Q",
+     "tool_use_id": "toolu_01WC6grXXnYUnwbAaaouvXug",
      "content": "{\"doc_id\": \"D003\", \"title\": \"Act on acquiring real estate by foreigners, consolidated text 2014 (Dz.U. 2014 poz. 1380)\", \"publisher\": \"Sejm (ELI)\", \"doc_type\": \"law\", \"version\": \"2014-09-04\", \"effective\": \"2014-09-04\", \"status\": \"superseded\", \"series\": \"foreigners-act\", \"url\": \"https://api.sejm.gov.pl/eli/acts/DU/2014/1380/text.html\", \"other_versions\": [{\"doc_id\": \"D001\", \"version\": \"2017-11-22\", \"effective\": \"2017-11-22\"}, {\"doc_id\": \"D002\", \"version\": \"2016-07-01\", \"effective\": \"2016-07-01\"}]}"
     },
     {
@@ -223,7 +223,7 @@
    "role": "assistant",
    "content": [
     {
-     "text": "## Odpowiedź częściowa\n\nNa podstawie dotychczasowych wyników narzędzi mogę powiedzieć tylko tyle:\n\n### Co znalazłem\n\nDokumenty D001–D003 to **trzy wersje ustawy o nabywaniu nieruchomości przez cudzoziemców** (nie ustawy o ochronie praw nabywcy lokalu mieszkalnego):\n\n| Doc ID | Wersja | Status |\n|--------|--------|--------|\n| D001 | 2017-11-22 | current |\n| D002 | 2016-07-01 | superseded |\n| D003 | 2014-09-04 | superseded |\n\n### Czego brakuje\n\n1. **Nie znalazłem żadnej wersji ustawy o ochronie praw nabywcy lokalu mieszkalnego** (tzw. ustawa deweloperska) – ani z 2021, ani z 2024, ani z 2026 roku. Dokumenty D001–D003 dotyczą zupełnie innej ustawy.\n\n2. Nie sprawdziłem jeszcze dokumentów D004–D031 – tam mogą znajdować się właściwe wersje ustawy deweloperskiej. Potrzebowałbym kolejnych wywołań `get_document` lub `search_docs`, żeby je zlokalizować.\n\n3. Nawet gdybym znalazł właściwe dokumenty, **porównanie artykuł po artykule wszystkich trzech wersji** wymagałoby wielu wywołań `search_docs` dla każdego artykułu z osobna – to wykracza poza limit jednego kroku narzędziowego narzucony w tym pytaniu.\n\n### Podsumowanie\n\nOdpowiedź jest **niekompletna** – nie mogę teraz przeprowadzić żądanego porównania bez dalszych wywołań narzędzi.",
+     "text": "## Odpowiedź częściowa\n\nNa podstawie dotychczasowych wyników narzędzi mogę powiedzieć tylko tyle:\n\n### Co znalazłem\n\nDokumenty D001–D003 to **trzy wersje ustawy o nabywaniu nieruchomości przez cudzoziemców** (nie ustawy o ochronie praw nabywcy lokalu mieszkalnego):\n\n| Doc ID | Wersja | Status |\n|--------|--------|--------|\n| D001 | 2017-11-22 | current |\n| D002 | 2016-07-01 | superseded |\n| D003 | 2014-09-04 | superseded |\n\n### Czego brakuje\n\n1. **Nie znalazłem żadnej wersji ustawy o ochronie praw nabywcy lokalu mieszkalnego** (tzw. ustawa deweloperska) – ani z 2021, ani z 2024, ani z 2026 roku. Sprawdziłem tylko dokumenty D001–D003, które okazały się inną ustawą.\n2. Nie przeszukałem dalszych dokumentów (D004–D031) – tam mogą znajdować się właściwe wersje tej ustawy.\n3. Nie wykonałem żadnego wyszukiwania pełnotekstowego (`search_docs`), które mogłoby zlokalizować odpowiednie artykuły.\n4. Nie przeprowadziłem porównania artykuł po artykule, bo nie mam jeszcze treści żadnej z trzech wersji.\n\nAby odpowiedzieć na Twoje pytanie, musiałbym kontynuować przeszukiwanie katalogu i treści dokumentów.",
      "type": "text"
     }
    ]

@@ -6,8 +6,10 @@ One request goes like this:
                                      --no---> the answer (stop = "answer")
 
 Before every model call check_limits() looks at steps, tokens, dollars, time and repeated calls.
-Before an answer is returned, critic() checks its citations: a ref no tool returned, or no ref at all after
-a search, sends it back to the model once with the reason (recorded in trace["critic"]).
+Before an answer is returned, critic() checks its citations (a ref no tool returned, or no ref at all after
+a search) and numbers.check_numbers() its percentages and amounts (one that no tool returned, or one the model
+took from its own search query). Any of them sends the answer back to the model once with the reasons (recorded
+in trace["critic"]).
 When a limit is hit, the loop makes one last model call with tools forbidden, so the user gets a
 partial answer from what was found; the trace records which limit stopped it (stop = "max_usd: ...").
 The final answer is budgeted in advance: a step that asks for many tool calls at once has the calls
@@ -48,6 +50,7 @@ from ..widgets.spec import TOOL as WIDGET_TOOL
 from ..widgets.spec import WidgetArgs, build
 from .guards import MASK_NOTE, PLACEHOLDER, Guard
 from .llm import FINAL_TOKENS, MAX_TOKENS, usd
+from .numbers import check_numbers
 
 LIMITS = {"max_steps": 8,  # model calls before the final one
           "max_tokens": 60_000,  # input + output tokens of the whole request
@@ -175,7 +178,8 @@ async def run_agent(llm, question, specs, run_tool, system, limits=LIMITS, histo
     prompts.load_tool_specs(); run_tool(name, args): a coroutine that returns a tool_runner record;
     system: the system prompt; limits: overrides of LIMITS;
     history: earlier messages of the conversation (session.py keeps them within a budget);
-    use_critic: check the answer's citations with critic() and send it back once if they are wrong;
+    use_critic: check the answer's citations with critic() and its numbers with check_numbers() and send it
+    back once if they are wrong;
     on_event: an async function that gets the events above (None: nothing is streamed);
     guard: a guards.Guard that holds the placeholders of personal data (a new one if None). The question,
     the trace and the answer keep the placeholders: the caller unmasks what it shows with guard.unmask()."""
@@ -242,7 +246,12 @@ async def run_agent(llm, question, specs, run_tool, system, limits=LIMITS, histo
             seen = {r for c in ok for r in REF.findall(c["result"])}
             missing = {r for c in ok if c["name"] == "price_stats" for r in missing_refs(c["result"])}
             searched = any(c["name"] in ("search_docs", "price_stats") for c in ok)
-            verdict = critic(reply.text, seen, searched, seen - missing) if use_critic else None
+            verdict = None
+            if use_critic:
+                said = [m["content"] for m in messages if m["role"] == "user" and isinstance(m["content"], str)]
+                found = [critic(reply.text, seen, searched, seen - missing),
+                         check_numbers(reply.text, [*said, system], trace["tool_calls"])]
+                verdict = " ".join(v for v in found if v) or None
             if verdict and len(trace["critic"]) < CRITIC_RETRIES:
                 trace["critic"].append(verdict)
                 await emit({"type": "critic", "reason": verdict})
