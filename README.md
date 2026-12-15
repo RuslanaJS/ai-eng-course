@@ -8,6 +8,8 @@ Contents: [the problem](#the-problem) · [why an agent](#why-an-agent) · [is it
 [try it](#try-it) · [example questions](#example-questions) · [architecture](#architecture) · [limits](#limits) ·
 [how it was built](#how-it-was-built)
 
+Slides: [`docs/propdoc-slides.pdf`](docs/propdoc-slides.pdf) (in Ukrainian).
+
 ## The problem
 
 **Who.** A person buying a flat in Poland, often a foreigner who does not read legal Polish well.
